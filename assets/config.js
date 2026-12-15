@@ -1,6 +1,6 @@
 /* ตั้งค่าเว็บ: ใส่ URL ของ Google Apps Script (Web app) ที่ได้หลัง Deploy เพื่อส่งคะแนนเข้า Google Sheet
    ถ้าเว้นว่าง เว็บจะเก็บคะแนนไว้ในเครื่องอย่างเดียว */
 window.SITE_CONFIG = {
-  sheetUrl: '',
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbzZHP_EJcXxBtcG037EwiRuLRDaU-9SgtYfagr9OBioClZgrLdqU3ZecOW3ruyKPFd73w/exec',
   defaultKids: [{ en: 'Pune', th: 'ปุญญ์' }, { en: 'Pryn', th: 'ปริญ' }]
 };

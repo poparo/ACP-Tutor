@@ -6950,183 +6950,1179 @@
    "icon": "🔦",
    "color": "#8338EC",
    "lang": "en",
-   "scope": "Unit 3 Light: What is light? • Sources of light • Light in everyday life • Light and colours • Light and shadows",
-   "topics": [
+   "examDay": "สอบศุกร์ 18 ธ.ค.",
+   "scope": "Unit 3 Light: What is light? • Sources • everyday life • colours • shadows",
+   "exam": {
+    "title": "Midterm practice (Unit 3 Light)",
+    "size": 30
+   },
+   "chapters": [
     {
-     "title": "What is light?",
-     "points": [
-      "Light is a kind of **energy**. It travels in **straight lines**.",
-      "We see when light goes: **source → object → our eyes**",
-      "Light passes through clear glass."
+     "id": "what",
+     "title": "Topic 1 What is light?",
+     "icon": "💡",
+     "scope": "Light is energy • straight lines • how we see • passes through clear glass • reflects from a mirror",
+     "explain": [
+      {
+       "title": "Light is a form of energy",
+       "points": [
+        "**Light is energy** (พลังงาน). It **helps us see** the world.",
+        "The **Sun** gives us **light and heat** (แสงและความร้อน). It keeps Earth warm.",
+        "**No light = dark.** In a dark room or a dark cave we **cannot see** anything.",
+        "**Light travels in straight lines** (เส้นตรง). It does not bend around corners.",
+        "We can see **sunbeams** travelling in straight lines through gaps in the clouds."
+       ],
+       "tip": "Trap! Light travels in **straight** lines, NOT curved lines."
+      },
+      {
+       "title": "How do we see things?",
+       "steps": [
+        "**Light source**: a lamp gives out light.",
+        "**Object**: the light hits the book and **bounces off** (สะท้อน).",
+        "**Our eyes**: the light goes **into our eyes**. We see the book!"
+       ],
+       "points": [
+        "We see an object only when **light falls on it and enters our eyes**.",
+        "A toy in a **closed box** cannot be seen, because there is no light."
+       ]
+      },
+      {
+       "title": "What does light do when it hits things?",
+       "table": {
+        "head": [
+         "Material",
+         "What happens to light",
+         "Shadow?"
+        ],
+        "rows": [
+         [
+          "Clear glass / clear water",
+          "Light **passes through** (ผ่านได้). We can see through a window.",
+          "No dark shadow"
+         ],
+         [
+          "Mirror",
+          "Light **bounces off**. It is **reflected** (สะท้อน).",
+          "—"
+         ],
+         [
+          "Wood, cardboard, a ruler",
+          "Light is **blocked** (ถูกบัง).",
+          "Dark shadow"
+         ]
+        ]
+       }
+      },
+      {
+       "title": "Keep your eyes safe",
+       "table": {
+        "head": [
+         "Action",
+         "Good or not good?"
+        ],
+        "rows": [
+         [
+          "Wear sunglasses in bright sunlight",
+          "✅ Good"
+         ],
+         [
+          "Read a book in a bright room",
+          "✅ Good"
+         ],
+         [
+          "Look directly at the Sun",
+          "❌ Not good"
+         ],
+         [
+          "Shine a laser at your friend",
+          "❌ Not good"
+         ]
+        ]
+       },
+       "tip": "Never look directly at the Sun or a laser. It can harm your **eyes**."
+      }
+     ],
+     "mindmap": {
+      "label": "💡 What is light?",
+      "children": [
+       {
+        "label": "Light is energy",
+        "children": [
+         "helps us see",
+         "Sun gives light + heat",
+         "no light = dark"
+        ]
+       },
+       {
+        "label": "Straight lines",
+        "children": [
+         "not curved",
+         "sunbeams through clouds"
+        ]
+       },
+       {
+        "label": "How we see",
+        "children": [
+         "light source",
+         "bounces off object",
+         "enters our eyes"
+        ]
+       },
+       {
+        "label": "Materials",
+        "children": [
+         "clear glass: passes through",
+         "mirror: reflects",
+         "wood: blocks"
+        ]
+       },
+       {
+        "label": "Eye safety",
+        "children": [
+         "sunglasses ✅",
+         "look at the Sun ❌",
+         "laser ❌"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**Light is energy.** It helps us see. No light = **dark**.",
+      "Light travels in **straight lines**.",
+      "We see because light **bounces off** an object and **enters our eyes**.",
+      "Clear glass lets light **pass through** • a mirror **reflects** light • wood **blocks** light.",
+      "Never look **directly at the Sun** or a laser."
+     ],
+     "quiz": [
+      {
+       "q": "What is light?",
+       "choices": [
+        "A kind of food",
+        "A kind of water",
+        "A form of energy that helps us see",
+        "A kind of sound"
+       ],
+       "answer": 2,
+       "explain": "Light is energy. It helps us see."
+      },
+      {
+       "q": "When there is no light in a room, the room is ___.",
+       "choices": [
+        "dark",
+        "bright",
+        "loud",
+        "hot"
+       ],
+       "answer": 0,
+       "explain": "No light = dark"
+      },
+      {
+       "q": "The Sun gives us light and ___ to keep us warm.",
+       "choices": [
+        "wind",
+        "water",
+        "heat",
+        "shadow"
+       ],
+       "answer": 2,
+       "explain": "light and heat"
+      },
+      {
+       "q": "Light always travels in ___.",
+       "choices": [
+        "zigzag lines",
+        "curved lines",
+        "straight lines",
+        "circles"
+       ],
+       "answer": 2,
+       "explain": "straight lines"
+      },
+      {
+       "q": "Which is NOT true about light?",
+       "choices": [
+        "Light helps us see things.",
+        "Light can pass through clear glass.",
+        "Light travels in straight lines.",
+        "Light travels in curved lines."
+       ],
+       "answer": 3,
+       "explain": "Light travels in straight lines, not curved."
+      },
+      {
+       "q": "We can see ___ travelling in straight lines through gaps in the clouds.",
+       "choices": [
+        "shadows",
+        "sunbeams",
+        "rainbows",
+        "stars"
+       ],
+       "answer": 1,
+       "explain": "sunbeams"
+      },
+      {
+       "q": "We can see an object only when ___ falls on it and enters our eyes.",
+       "choices": [
+        "light",
+        "water",
+        "darkness",
+        "sound"
+       ],
+       "answer": 0,
+       "explain": "light"
+      },
+      {
+       "q": "Why can we see a book on the table?",
+       "choices": [
+        "The book makes its own light.",
+        "The book is heavy.",
+        "Our eyes make light.",
+        "Light bounces off the book and enters our eyes."
+       ],
+       "answer": 3,
+       "explain": "Light bounces off the book into our eyes."
+      },
+      {
+       "q": "Put the steps in order: how do we see a book?",
+       "choices": [
+        "Light source → light hits the book → light enters our eyes",
+        "Book → light source → our eyes",
+        "Light enters our eyes → light source → book",
+        "Our eyes → book → light source"
+       ],
+       "answer": 0,
+       "explain": "source → object → eyes"
+      },
+      {
+       "q": "Why can we NOT see a toy in a closed box?",
+       "choices": [
+        "The toy is too small.",
+        "There is no light in the box.",
+        "The toy is sleeping.",
+        "Our eyes are closed."
+       ],
+       "answer": 1,
+       "explain": "No light = we cannot see"
+      },
+      {
+       "q": "We cannot ___ anything inside a dark cave without a torch.",
+       "choices": [
+        "smell",
+        "see",
+        "hear",
+        "touch"
+       ],
+       "answer": 1,
+       "explain": "no light, cannot see"
+      },
+      {
+       "q": "A clear glass plate is put in front of a torch. What happens to the light?",
+       "choices": [
+        "It stops at the glass plate.",
+        "It goes through the glass plate.",
+        "It turns into a dark shadow.",
+        "It turns into water."
+       ],
+       "answer": 1,
+       "explain": "Light passes through clear glass."
+      },
+      {
+       "q": "Through which material can we see clearly?",
+       "choices": [
+        "A brick wall",
+        "Clear glass",
+        "A wooden door",
+        "Thick cardboard"
+       ],
+       "answer": 1,
+       "explain": "clear glass"
+      },
+      {
+       "q": "What happens when light falls on a mirror?",
+       "choices": [
+        "It disappears.",
+        "It is reflected (bounces off).",
+        "It turns black.",
+        "It is blocked completely."
+       ],
+       "answer": 1,
+       "explain": "A mirror reflects light."
+      },
+      {
+       "q": "Which object can make a dark shadow?",
+       "choices": [
+        "A wooden ruler",
+        "Clear water",
+        "A clear glass window",
+        "Air"
+       ],
+       "answer": 0,
+       "explain": "Wood blocks light."
+      },
+      {
+       "q": "Why should you never look directly at the Sun?",
+       "choices": [
+        "It makes you sleepy.",
+        "It can harm your ears.",
+        "It makes you hungry.",
+        "It can harm your eyes."
+       ],
+       "answer": 3,
+       "explain": "Protect your eyes."
+      },
+      {
+       "q": "Which is GOOD for your eyes?",
+       "choices": [
+        "Shine a laser at your friend.",
+        "Look directly at the Sun.",
+        "Read in a very dark room.",
+        "Wear sunglasses in bright sunlight."
+       ],
+       "answer": 3,
+       "explain": "sunglasses = good"
+      },
+      {
+       "q": "Which is NOT good for your eyes?",
+       "choices": [
+        "Read a book in a bright room.",
+        "Shine a laser at your friend.",
+        "Rest your eyes.",
+        "Wear sunglasses in the sun."
+       ],
+       "answer": 1,
+       "explain": "Never shine a laser at people."
+      },
+      {
+       "q": "True or False: Without light, there is darkness.",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 0,
+       "explain": "No light = dark"
+      },
+      {
+       "q": "True or False: Light can pass through a wooden door.",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "Wood blocks light."
+      },
+      {
+       "q": "Light helps us ___ things around us.",
+       "choices": [
+        "see",
+        "hear",
+        "eat",
+        "smell"
+       ],
+       "answer": 0,
+       "explain": "Light helps us see."
+      }
      ]
     },
     {
-     "title": "Sources of light",
-     "points": [
-      "**Natural**: the Sun, stars, fire, lightning, fireflies",
-      "**Artificial** (people made): lamps, torches, candles, TV screens",
-      "The **Sun** is the brightest source and the **closest star**. Stars look tiny because they are far away.",
-      "The **Moon** and **mirrors** are NOT sources. They **reflect** light."
+     "id": "sources",
+     "title": "Topics 2–3 Sources of light & light in everyday life",
+     "icon": "☀️",
+     "scope": "Natural • Artificial • the Sun • stars • the Moon and mirrors are not sources • uses of light",
+     "explain": [
+      {
+       "title": "Natural or artificial?",
+       "table": {
+        "head": [
+         "Natural (จากธรรมชาติ)",
+         "Artificial (คนทำขึ้น)"
+        ],
+        "rows": [
+         [
+          "Sun",
+          "Electric bulb"
+         ],
+         [
+          "Star",
+          "Torch (flashlight)"
+         ],
+         [
+          "Lightning",
+          "Candle"
+         ],
+         [
+          "Firefly",
+          "TV screen"
+         ],
+         [
+          "Anglerfish",
+          "Street lamp"
+         ]
+        ]
+       },
+       "points": [
+        "**Natural sources** come from nature.",
+        "**Artificial sources** are made by people. A **torch** and an **electric bulb** both work on **electricity**."
+       ],
+       "tip": "Trap! The **Moon** and a **mirror** are **NOT** sources of light."
+      },
+      {
+       "title": "Important facts",
+       "points": [
+        "**The Sun** is the **brightest** and most powerful natural source of light. It is the **closest star** to Earth.",
+        "**Stars** look like tiny dots and are not as bright as the Sun because they are **very far away** from Earth.",
+        "**The Moon** does **not make light**. It only **reflects light from the Sun**.",
+        "A **mirror** reflects light. It does not make light.",
+        "A **firefly** and an **anglerfish** make their own light. They are natural sources."
+       ]
+      },
+      {
+       "title": "We use light every day",
+       "table": {
+        "head": [
+         "Light",
+         "How it helps us"
+        ],
+        "rows": [
+         [
+          "Traffic lights",
+          "Tell cars and people when to **stop or go** (safety)"
+         ],
+         [
+          "Car headlights",
+          "Light up the dark road at night (safety)"
+         ],
+         [
+          "Sunlight",
+          "Plants use it to **make food** (photosynthesis)"
+         ],
+         [
+          "Screens",
+          "Phones and TVs help us talk and learn"
+         ]
+        ]
+       },
+       "points": [
+        "Green plants need **sunlight** to make food.",
+        "Without sunlight, plants cannot make food, and plants and animals would **die from hunger**.",
+        "The Sun is important because it **helps plants make food** AND **gives us light and warmth**."
+       ]
+      }
      ],
-     "tip": "Never look at the Sun or a laser!"
-    },
-    {
-     "title": "Light in everyday life",
-     "points": [
-      "Traffic lights, car headlights, screens",
-      "Plants need sunlight to make food (**photosynthesis**)"
+     "mindmap": {
+      "label": "☀️ Sources of light",
+      "children": [
+       {
+        "label": "Natural",
+        "children": [
+         "Sun (brightest, closest star)",
+         "Stars (far away)",
+         "Lightning",
+         "Firefly",
+         "Anglerfish"
+        ]
+       },
+       {
+        "label": "Artificial",
+        "children": [
+         "Electric bulb",
+         "Torch",
+         "Candle",
+         "TV screen",
+         "Street lamp"
+        ]
+       },
+       {
+        "label": "NOT sources",
+        "children": [
+         "Moon: reflects Sun light",
+         "Mirror: reflects light"
+        ]
+       },
+       {
+        "label": "Everyday life",
+        "children": [
+         "Traffic lights",
+         "Headlights",
+         "Plants make food",
+         "Screens"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**Natural**: Sun, stars, lightning, firefly, anglerfish.",
+      "**Artificial**: bulb, torch, candle, TV screen, street lamp.",
+      "The **Moon** and a **mirror** are NOT light sources. They **reflect** light.",
+      "The **Sun** is the brightest natural source and the closest star. Stars are **far away**.",
+      "Plants need **sunlight** to make food. Traffic lights and headlights keep us **safe**."
+     ],
+     "quiz": [
+      {
+       "q": "Which group has ONLY natural sources of light?",
+       "choices": [
+        "Firefly, lamp, torch",
+        "Candle, bulb, TV",
+        "Sun, moon, candle",
+        "Sun, star, lightning"
+       ],
+       "answer": 3,
+       "explain": "Moon is not a source; candle, lamp, torch are artificial."
+      },
+      {
+       "q": "Candles, torches and electric bulbs are ___ sources of light.",
+       "choices": [
+        "water",
+        "animal",
+        "natural",
+        "artificial"
+       ],
+       "answer": 3,
+       "explain": "made by people"
+      },
+      {
+       "q": "Which is a natural source of light?",
+       "choices": [
+        "Street lamp",
+        "Candle",
+        "Firefly",
+        "Torch"
+       ],
+       "answer": 2,
+       "explain": "A firefly makes its own light."
+      },
+      {
+       "q": "Which is an artificial source of light?",
+       "choices": [
+        "Lightning",
+        "Electric bulb",
+        "Sun",
+        "Star"
+       ],
+       "answer": 1,
+       "explain": "made by people"
+      },
+      {
+       "q": "Which of these is NOT a source of light?",
+       "choices": [
+        "Sun and lightning",
+        "Firefly and star",
+        "Moon and mirror",
+        "Candle and street lamp"
+       ],
+       "answer": 2,
+       "explain": "They only reflect light."
+      },
+      {
+       "q": "Why is the Moon NOT a source of light?",
+       "choices": [
+        "It is only out at night.",
+        "It is too small.",
+        "It is made of cheese.",
+        "It only reflects light from the Sun."
+       ],
+       "answer": 3,
+       "explain": "reflects Sun light"
+      },
+      {
+       "q": "The ___ is the brightest and most powerful natural source of light.",
+       "choices": [
+        "Sun",
+        "firefly",
+        "candle",
+        "Moon"
+       ],
+       "answer": 0,
+       "explain": "the Sun"
+      },
+      {
+       "q": "The Sun is the ___ star to Earth.",
+       "choices": [
+        "smallest",
+        "closest",
+        "farthest",
+        "coldest"
+       ],
+       "answer": 1,
+       "explain": "closest star"
+      },
+      {
+       "q": "Stars do not look as bright as the Sun because they are ___ Earth.",
+       "choices": [
+        "bigger than",
+        "farther away from",
+        "hotter than",
+        "closer to"
+       ],
+       "answer": 1,
+       "explain": "very far away"
+      },
+      {
+       "q": "Which source of light works on electricity?",
+       "choices": [
+        "A candle",
+        "Both a torch and an electric bulb",
+        "The Sun",
+        "A firefly"
+       ],
+       "answer": 1,
+       "explain": "torch and bulb"
+      },
+      {
+       "q": "True or False: A firefly and an anglerfish are natural sources of light.",
+       "choices": [
+        "False",
+        "True"
+       ],
+       "answer": 1,
+       "explain": "They make their own light in nature."
+      },
+      {
+       "q": "True or False: A mirror is a source of light.",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "A mirror only reflects light."
+      },
+      {
+       "q": "Green plants need ___ to make food.",
+       "choices": [
+        "moonlight",
+        "sunlight",
+        "candlelight",
+        "starlight"
+       ],
+       "answer": 1,
+       "explain": "photosynthesis needs sunlight"
+      },
+      {
+       "q": "Without sunlight, plants and animals would die from ___.",
+       "choices": [
+        "hunger",
+        "laughing",
+        "anger",
+        "cold water"
+       ],
+       "answer": 0,
+       "explain": "no food"
+      },
+      {
+       "q": "Why is the Sun important for all living things?",
+       "choices": [
+        "It gives us rain only.",
+        "It makes noise.",
+        "It makes shadows only.",
+        "It helps plants make food and gives us light and warmth."
+       ],
+       "answer": 3,
+       "explain": "both"
+      },
+      {
+       "q": "Which is an example of light used for safety?",
+       "choices": [
+        "Traffic lights and car headlights",
+        "A closed box",
+        "A wooden chair",
+        "A dark bedroom"
+       ],
+       "answer": 0,
+       "explain": "safety"
+      },
+      {
+       "q": "What do traffic lights do?",
+       "choices": [
+        "Keep food cold",
+        "Make music",
+        "Make plants grow",
+        "Tell cars and people when to stop or go"
+       ],
+       "answer": 3,
+       "explain": "stop or go"
+      },
+      {
+       "q": "Why do cars use headlights at night?",
+       "choices": [
+        "To light up the dark road",
+        "To make shadows",
+        "To cook food",
+        "To make the car fast"
+       ],
+       "answer": 0,
+       "explain": "see the road"
+      },
+      {
+       "q": "Which one is a natural source of light that we see in a storm?",
+       "choices": [
+        "Lightning",
+        "Torch",
+        "Candle",
+        "TV screen"
+       ],
+       "answer": 0,
+       "explain": "lightning"
+      },
+      {
+       "q": "Sort it: \"candle\" is ___.",
+       "choices": [
+        "artificial",
+        "natural",
+        "not a light source"
+       ],
+       "answer": 0,
+       "explain": "made by people"
+      },
+      {
+       "q": "Sort it: \"star\" is ___.",
+       "choices": [
+        "not a light source",
+        "artificial",
+        "natural"
+       ],
+       "answer": 2,
+       "explain": "from nature"
+      }
      ]
     },
     {
-     "title": "Light and colours",
-     "points": [
-      "White light has **7 colours**: Red, Orange, Yellow, Green, Blue, Indigo, Violet (ROYGBIV)",
-      "We see the colours through a **prism** or **raindrops** (rainbow)",
-      "Black and pink are **not** rainbow colours."
+     "id": "colours",
+     "title": "Topics 4–5 Light, colours and shadows",
+     "icon": "🌈",
+     "scope": "White light = 7 colours • prism • rainbow • how a shadow is made • near / far • shadow in the Sun",
+     "explain": [
+      {
+       "title": "White light has 7 colours",
+       "points": [
+        "White sunlight is made of **7 colours**.",
+        "A **glass prism** splits white light into 7 colours.",
+        "A **rainbow** forms when sunlight shines through **raindrops** in the sky."
+       ],
+       "table": {
+        "head": [
+         "#",
+         "Colour",
+         "สี"
+        ],
+        "rows": [
+         [
+          "1",
+          "Red",
+          "แดง"
+         ],
+         [
+          "2",
+          "Orange",
+          "ส้ม"
+         ],
+         [
+          "3",
+          "Yellow",
+          "เหลือง"
+         ],
+         [
+          "4",
+          "Green",
+          "เขียว"
+         ],
+         [
+          "5",
+          "Blue",
+          "น้ำเงิน"
+         ],
+         [
+          "6",
+          "Indigo",
+          "คราม"
+         ],
+         [
+          "7",
+          "Violet",
+          "ม่วง"
+         ]
+        ]
+       },
+       "tip": "Remember **ROYGBIV**. Trap! **Black** and **pink** are NOT rainbow colours."
+      },
+      {
+       "title": "How is a shadow made?",
+       "steps": [
+        "**Light source**: a torch or the Sun gives light.",
+        "**Opaque object**: the object **blocks** the light.",
+        "**Shadow**: a dark area forms behind it, on the **opposite side** of the light."
+       ],
+       "points": [
+        "You need **BOTH** a light source **AND** an object that blocks light.",
+        "A shadow has the **same shape** as the object.",
+        "A shadow is **dark** (black or grey). It does **not** show the colours of our clothes.",
+        "Clear glass lets light through, so it does not make a dark shadow."
+       ]
+      },
+      {
+       "title": "Shadow size: near or far?",
+       "table": {
+        "head": [
+         "Where is the object?",
+         "Shadow"
+        ],
+        "rows": [
+         [
+          "**Close** to the torch",
+          "**Bigger** shadow"
+         ],
+         [
+          "**Far** from the torch",
+          "**Smaller** shadow"
+         ]
+        ]
+       },
+       "points": [
+        "A shadow can be **bigger, smaller or the same size** as the object.",
+        "To make your hand shadow **smaller**, move your hand **farther** from the torch."
+       ]
+      },
+      {
+       "title": "Your shadow in the Sun",
+       "table": {
+        "head": [
+         "Time",
+         "Sun",
+         "Shadow"
+        ],
+        "rows": [
+         [
+          "7:00 am",
+          "low",
+          "**long**"
+         ],
+         [
+          "12:00 noon",
+          "above your head",
+          "**shortest** (just below you)"
+         ],
+         [
+          "5:00 pm",
+          "low again",
+          "**long**"
+         ]
+        ]
+       },
+       "points": [
+        "The shadow is always on the side **opposite the Sun**.",
+        "Sun on the **right** → shadow on the **left**. Sun on the **left** → shadow on the **right**.",
+        "Shadows change position and length during the day because **the position of the Sun changes**."
+       ]
+      }
+     ],
+     "mindmap": {
+      "label": "🌈 Colours & shadows",
+      "children": [
+       {
+        "label": "7 colours",
+        "children": [
+         "ROYGBIV",
+         "prism splits white light",
+         "rainbow = sun + raindrops",
+         "not black, not pink"
+        ]
+       },
+       {
+        "label": "Making a shadow",
+        "children": [
+         "light source",
+         "object blocks light",
+         "shadow on opposite side",
+         "same shape, dark colour"
+        ]
+       },
+       {
+        "label": "Size",
+        "children": [
+         "close to torch = bigger",
+         "far from torch = smaller"
+        ]
+       },
+       {
+        "label": "In the Sun",
+        "children": [
+         "morning = long",
+         "noon = shortest",
+         "evening = long",
+         "opposite the Sun"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "White light = **7 colours** (ROYGBIV). A **prism** or **raindrops** split it.",
+      "Black and pink are **not** rainbow colours.",
+      "Shadow = **light source + object that blocks light**. It forms on the **opposite side**.",
+      "Close to the torch = **bigger** shadow • far = **smaller** shadow.",
+      "In the Sun: morning and evening = **long** • noon = **shortest**."
+     ],
+     "quiz": [
+      {
+       "q": "How many colours are in white sunlight?",
+       "type": "number",
+       "answer": 7,
+       "unit": "colours",
+       "explain": "ROYGBIV = 7 colours"
+      },
+      {
+       "q": "White sunlight is made up of ___ rainbow colours.",
+       "choices": [
+        "five",
+        "three",
+        "seven",
+        "ten"
+       ],
+       "answer": 2,
+       "explain": "7 colours"
+      },
+      {
+       "q": "What can split white light into seven colours?",
+       "choices": [
+        "A stone",
+        "A glass prism",
+        "A mirror only",
+        "A wooden box"
+       ],
+       "answer": 1,
+       "explain": "prism"
+      },
+      {
+       "q": "How does a rainbow form?",
+       "choices": [
+        "Wind blows the clouds.",
+        "The Moon shines on clouds.",
+        "Birds paint the sky.",
+        "Sunlight shines through raindrops in the sky."
+       ],
+       "answer": 3,
+       "explain": "sun + raindrops"
+      },
+      {
+       "q": "Which is NOT one of the 7 rainbow colours?",
+       "choices": [
+        "Green and violet",
+        "Black and pink",
+        "Red and orange",
+        "Blue and indigo"
+       ],
+       "answer": 1,
+       "explain": "Trap: black and pink"
+      },
+      {
+       "q": "What is the FIRST colour of the rainbow (ROYGBIV)?",
+       "choices": [
+        "Green",
+        "Violet",
+        "Red",
+        "Blue"
+       ],
+       "answer": 2,
+       "explain": "R = Red"
+      },
+      {
+       "q": "What is the LAST colour of the rainbow (ROYGBIV)?",
+       "choices": [
+        "Yellow",
+        "Violet",
+        "Red",
+        "Indigo"
+       ],
+       "answer": 1,
+       "explain": "V = Violet"
+      },
+      {
+       "q": "Which colour comes after Yellow in ROYGBIV?",
+       "choices": [
+        "Red",
+        "Orange",
+        "Green",
+        "Blue"
+       ],
+       "answer": 2,
+       "explain": "R O Y G"
+      },
+      {
+       "q": "What do you need to make a shadow?",
+       "choices": [
+        "A light source only",
+        "Water only",
+        "An object only",
+        "Both a light source and an object that blocks light"
+       ],
+       "answer": 3,
+       "explain": "need both"
+      },
+      {
+       "q": "A shadow is formed when the path of light is ___ by an object.",
+       "choices": [
+        "coloured",
+        "blocked",
+        "heated",
+        "passed"
+       ],
+       "answer": 1,
+       "explain": "blocked"
+      },
+      {
+       "q": "A shadow always forms on the ___ side of the light source.",
+       "choices": [
+        "same",
+        "opposite",
+        "inside",
+        "top"
+       ],
+       "answer": 1,
+       "explain": "opposite side"
+      },
+      {
+       "q": "The closer an object is to the torch, the ___ its shadow becomes.",
+       "choices": [
+        "bigger",
+        "more colourful",
+        "smaller",
+        "brighter"
+       ],
+       "answer": 0,
+       "explain": "close = bigger"
+      },
+      {
+       "q": "The farther an object is from the torch, the ___ its shadow becomes.",
+       "choices": [
+        "smaller",
+        "longer forever",
+        "bigger",
+        "darker red"
+       ],
+       "answer": 0,
+       "explain": "far = smaller"
+      },
+      {
+       "q": "Torch A is CLOSER to the ball than Torch B. Which makes a BIGGER shadow?",
+       "choices": [
+        "Torch B (far)",
+        "Torch A (close)",
+        "Both are the same"
+       ],
+       "answer": 1,
+       "explain": "close = bigger"
+      },
+      {
+       "q": "How can you make the shadow of your hand SMALLER on the wall?",
+       "choices": [
+        "Move your hand closer to the torch.",
+        "Turn off the torch.",
+        "Move your hand farther from the torch.",
+        "Wear a red glove."
+       ],
+       "answer": 2,
+       "explain": "farther = smaller"
+      },
+      {
+       "q": "A shadow of an object ___.",
+       "choices": [
+        "has many colours",
+        "is always bigger",
+        "is always smaller",
+        "can be the same size, bigger or smaller"
+       ],
+       "answer": 3,
+       "explain": "it can change"
+      },
+      {
+       "q": "When is your shadow in the Sun the SHORTEST?",
+       "choices": [
+        "At sunset",
+        "At 5:00 pm",
+        "At 12:00 noon",
+        "At 7:00 am"
+       ],
+       "answer": 2,
+       "explain": "Sun above your head"
+      },
+      {
+       "q": "If the Sun is high directly above your head, where is your shadow?",
+       "choices": [
+        "There is no shadow and no light",
+        "High up in the sky",
+        "Short and below you",
+        "Long and in front of you"
+       ],
+       "answer": 2,
+       "explain": "noon: short, below"
+      },
+      {
+       "q": "True or False: Shadows are very short in the early morning.",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "Morning shadows are long."
+      },
+      {
+       "q": "Why do shadows change position and length during the day?",
+       "choices": [
+        "Because the position of the Sun changes.",
+        "Because shadows walk on their own.",
+        "Because of the wind.",
+        "Because objects grow bigger."
+       ],
+       "answer": 0,
+       "explain": "the Sun moves across the sky"
+      },
+      {
+       "q": "When the Sun is on the right, the flagpole's shadow forms on the ___.",
+       "choices": [
+        "flag",
+        "right",
+        "left",
+        "top"
+       ],
+       "answer": 2,
+       "explain": "opposite the Sun"
+      },
+      {
+       "q": "When the Sun is on the left, the house's shadow forms on the ___.",
+       "choices": [
+        "roof",
+        "right",
+        "left",
+        "sky"
+       ],
+       "answer": 1,
+       "explain": "opposite the Sun"
+      },
+      {
+       "q": "True or False: A shadow has the same shape as the object.",
+       "choices": [
+        "False",
+        "True"
+       ],
+       "answer": 1,
+       "explain": "same shape"
+      },
+      {
+       "q": "True or False: A shadow shows the bright colours of our clothes.",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "A shadow is dark."
+      },
+      {
+       "q": "True or False: A shadow is formed when light passes through clear glass.",
+       "choices": [
+        "False",
+        "True"
+       ],
+       "answer": 0,
+       "explain": "Clear glass lets light through, so no dark shadow."
+      }
      ]
-    },
-    {
-     "title": "Light and shadows",
-     "points": [
-      "A shadow needs a **light source** and an **opaque** object (light can't pass through)",
-      "The shadow is on the **opposite side** from the light",
-      "Object **closer** to the torch → **bigger** shadow",
-      "Shadows are **long** at 7 am and 5 pm, **shortest** at noon"
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "q": "Light travels in ___ lines.",
-     "choices": [
-      "straight",
-      "curved",
-      "zigzag",
-      "round"
-     ],
-     "answer": 0,
-     "explain": "Light always travels in straight lines."
-    },
-    {
-     "q": "Which is a **natural** source of light?",
-     "choices": [
-      "the Sun",
-      "a lamp",
-      "a torch",
-      "a TV"
-     ],
-     "answer": 0,
-     "explain": "The Sun is natural. The others are made by people."
-    },
-    {
-     "q": "Which is **NOT** a source of light?",
-     "choices": [
-      "the Moon",
-      "a candle",
-      "a star",
-      "a firefly"
-     ],
-     "answer": 0,
-     "explain": "The Moon only reflects light from the Sun."
-    },
-    {
-     "q": "What is the **closest star** to Earth?",
-     "choices": [
-      "the Sun",
-      "the Moon",
-      "Mars",
-      "the North Star"
-     ],
-     "answer": 0,
-     "explain": "The Sun is a star and it is the closest one."
-    },
-    {
-     "q": "How do we see a book?",
-     "choices": [
-      "Light → book → eyes",
-      "Eyes → book → light",
-      "The book makes light",
-      "Book → light → eyes"
-     ],
-     "answer": 0,
-     "explain": "Light hits the book and reflects into our eyes."
-    },
-    {
-     "q": "How many colours are in white light?",
-     "choices": [
-      "7",
-      "3",
-      "5",
-      "10"
-     ],
-     "answer": 0,
-     "explain": "ROYGBIV = 7 colours"
-    },
-    {
-     "q": "Which is **NOT** a rainbow colour?",
-     "choices": [
-      "pink",
-      "green",
-      "violet",
-      "orange"
-     ],
-     "answer": 0,
-     "explain": "Black and pink are not in the rainbow."
-    },
-    {
-     "q": "What splits white light into colours?",
-     "choices": [
-      "a prism",
-      "a mirror",
-      "a book",
-      "a wall"
-     ],
-     "answer": 0,
-     "explain": "A prism (or raindrops) splits light into 7 colours."
-    },
-    {
-     "q": "A shadow forms on the ___ side from the light.",
-     "choices": [
-      "opposite",
-      "same",
-      "top",
-      "inside"
-     ],
-     "answer": 0,
-     "explain": "The object blocks light, so the shadow is behind it."
-    },
-    {
-     "q": "Move a toy **closer** to the torch. The shadow gets ___.",
-     "choices": [
-      "bigger",
-      "smaller",
-      "the same",
-      "brighter"
-     ],
-     "answer": 0,
-     "explain": "Closer to the light → bigger shadow."
-    },
-    {
-     "q": "When is your shadow the **shortest**?",
-     "choices": [
-      "at noon",
-      "at 7 am",
-      "at 5 pm",
-      "at night"
-     ],
-     "answer": 0,
-     "explain": "At noon the Sun is high, so the shadow is shortest."
-    },
-    {
-     "q": "Plants need sunlight to ___.",
-     "choices": [
-      "make food",
-      "sleep",
-      "drink water",
-      "move"
-     ],
-     "answer": 0,
-     "explain": "Plants make food with sunlight (photosynthesis)."
     }
    ]
   }

@@ -11,25 +11,29 @@
      "id": "t1-mid",
      "name": "เทอม 1 กลางภาค",
      "icon": "🌱",
-     "status": "outline"
+     "status": "school",
+     "note": " 6 วิชา"
     },
     {
      "id": "t1-final",
      "name": "เทอม 1 ปลายภาค",
      "icon": "🌳",
-     "status": "outline"
+     "status": "school",
+     "note": " 3 วิชา"
     },
     {
      "id": "t2-mid",
      "name": "เทอม 2 กลางภาค",
      "icon": "🌼",
-     "status": "outline"
+     "status": "school",
+     "note": " 7 วิชา"
     },
     {
      "id": "t2-final",
      "name": "เทอม 2 ปลายภาค",
      "icon": "🏆",
-     "status": "outline"
+     "status": "school",
+     "note": " 7 วิชา"
     }
    ]
   },

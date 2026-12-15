@@ -18,6 +18,12 @@
     "title": "ข้อสอบรวม 5 บท",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "หลักภาษาและการอ่านจับใจความ",
+     "id": "16zxGsS9V_n0xuvJdBj74nF7LJUEtP83KWh5CK_5Tufg"
+    }
+   ],
    "chapters": [
     {
      "id": "matra",
@@ -2371,6 +2377,16 @@
      "label": "🎮 เกมฝึกหารยาวทีละขั้น"
     }
    ],
+   "slides": [
+    {
+     "title": "การหาร เวลา และรูปเรขาคณิต",
+     "id": "1RI47RKC6vKZvZnwRtTzwjIFCi3rJKN5EFfaXpK4q5s8"
+    },
+    {
+     "title": "หารยาว ทีละขั้น",
+     "id": "1aMuZOslHD5pwfS_vc389CDOfRH3eVX4eEaWuJ8byGsU"
+    }
+   ],
    "chapters": [
     {
      "id": "div",
@@ -3925,6 +3941,12 @@
    "examDay": "สอบศุกร์ 18 ธ.ค.",
    "scope": "Unit 7 Word Problems • Unit 8 Fractions • Unit 9 Shapes, Solid figures and Patterns",
    "notice": "คำตอบที่เป็นเศษส่วน พิมพ์แบบ **5/8** (ตัวบน / ตัวล่าง)",
+   "slides": [
+    {
+     "title": "Word Problems, Fractions and Shapes",
+     "id": "14k_oCqI7COfBnppVtfYw6Hmy0eqKXK6qCFkAs7N-ijA"
+    }
+   ],
    "chapters": [
     {
      "id": "u8",
@@ -5358,6 +5380,12 @@
     "title": "ข้อสอบรวม 3 บท",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "บุคคลสำคัญของชาติ",
+     "id": "1nlbzNn3lriRi6VzUqFqGNLcuBoDuiB5bLlP1qPspw28"
+    }
+   ],
    "chapters": [
     {
      "id": "r9",
@@ -6972,6 +7000,12 @@
     "title": "ข้อสอบรวม 3 หน่วย",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "ครอบครัว โรงเรียน และชุมชน",
+     "id": "1xTfiqXCDEHQjylJtwN-n5JyE5AxzWvSzpkCryPRyRPc"
+    }
+   ],
    "chapters": [
     {
      "id": "fam",
@@ -8473,6 +8507,12 @@
     "title": "Midterm practice (6 topics)",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "Grammar and Reading Review",
+     "id": "1k4Sa5OFStE3-v5VLq8l8Y40OYaaayedItBW4nnxAVV4"
+    }
+   ],
    "chapters": [
     {
      "id": "present",
@@ -11347,6 +11387,12 @@
     "title": "ข้อสอบรวม 5 เรื่อง (11 หัวข้อ)",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "แสงและการมองเห็น",
+     "id": "15P-k0lrp45GqRxEvQNMjIoPHgM6sLJ70zwLwwv0SE_U"
+    }
+   ],
    "chapters": [
     {
      "id": "src",
@@ -12859,6 +12905,12 @@
     "title": "Midterm practice (Unit 3 Light)",
     "size": 30
    },
+   "slides": [
+    {
+     "title": "Unit 3 Light",
+     "id": "1nbhVcqF5sr6FkxBpHMr0C01h4kX33_OKVvFDMN2UecE"
+    }
+   ],
    "chapters": [
     {
      "id": "what",

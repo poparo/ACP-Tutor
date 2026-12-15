@@ -15,6 +15,7 @@
   var cache = {};
   var KEYS = ['ก', 'ข', 'ค', 'ง', 'จ'];
   var TABS = [
+    { id: 'slides', label: '🎞️ สไลด์', need: 'slides' },
     { id: 'explain', label: '📖 อธิบาย' },
     { id: 'mindmap', label: '🧠 Mindmap' },
     { id: 'summary', label: '📝 สรุป' },
@@ -330,6 +331,45 @@
       '<div class="actions">' + quizBtn + '<a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
   }
 
+  /* สไลด์: ฝัง Google Slides ของวิชา (s.slides = [{title, id}]) */
+  function slideSrc(id) { return 'https://docs.google.com/presentation/d/' + encodeURIComponent(id) + '/embed?start=false&loop=false&delayms=60000'; }
+  function slidesHtml(s) {
+    var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
+    if (!decks.length) return '<p class="sub">วิชานี้ยังไม่มีสไลด์</p>';
+    var pick = decks.length > 1 ? '<div class="actions deckpick">' + decks.map(function (d, i) {
+      return '<button class="btn' + (i ? ' alt' : '') + '" data-deck="' + i + '">🎞️ ' + esc(d.title) + '</button>';
+    }).join('') + '</div>' : '<p class="sub">🎞️ ' + esc(decks[0].title) + '</p>';
+    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="สไลด์" src="' + slideSrc(decks[0].id) + '" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
+      '<div class="actions"><button class="btn" data-slidefull>⛶ เต็มจอ</button>' +
+      '<a class="btn alt" id="slideopen" href="https://docs.google.com/presentation/d/' + encodeURIComponent(decks[0].id) + '/present" target="_blank" rel="noopener">เปิดใน Google Slides ↗</a></div>' +
+      '<p class="sub slidehint">ถ้าสไลด์ไม่ขึ้น ให้เข้าสู่ระบบ Google ด้วยบัญชีที่ดูไฟล์นี้ได้ หรือให้ผู้ปกครองเปิดสิทธิ์ดูไฟล์</p>';
+  }
+  function bindSlides(s) {
+    var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
+    var fr = app.querySelector('#slideframe'); if (!fr) return;
+    app.querySelectorAll('[data-deck]').forEach(function (b) {
+      b.onclick = function () {
+        var d = decks[+b.getAttribute('data-deck')];
+        fr.src = slideSrc(d.id);
+        app.querySelector('#slideopen').href = 'https://docs.google.com/presentation/d/' + encodeURIComponent(d.id) + '/present';
+        app.querySelectorAll('[data-deck]').forEach(function (x) { x.classList.toggle('alt', x !== b); });
+      };
+    });
+    var full = app.querySelector('[data-slidefull]');
+    if (full) full.onclick = function () {
+      var w = app.querySelector('#slidewrap');
+      var fn = w.requestFullscreen || w.webkitRequestFullscreen;
+      if (fn) fn.call(w);
+    };
+  }
+  function subjectSlidesPage(ctx, s) {
+    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
+    setCrumbs(crumbsFor(ctx, s, [{ label: 'สไลด์' }]));
+    render('<h1>🎞️ สไลด์ ' + esc(s.name) + '</h1>' + slidesHtml(s) +
+      '<div class="actions"><a class="btn alt" href="' + base + '">📚 รายชื่อบท</a></div>');
+    bindSlides(s);
+  }
+
   function chapterListPage(ctx, s) {
     var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
     setCrumbs(crumbsFor(ctx, s));
@@ -350,6 +390,7 @@
     var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
       (s.notice ? '<div class="notice">' + rich(s.notice) + '</div>' : '') +
+      (s.slides && s.slides.length ? '<div class="grid"><a class="tile" href="' + base + '/slides" style="border-color:#7048E8"><span class="big">🎞️</span><span class="name">สไลด์สอน</span><span class="meta">' + s.slides.length + ' ชุด • เปิดบน TV ได้</span></a></div>' : '') +
       '<p class="sub">เลือกบทที่จะทบทวน</p><div class="grid">' + tiles + '</div>' + exam +
       (links ? '<div class="actions">' + links + '</div>' : '') +
       '<div class="actions"><a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
@@ -398,12 +439,14 @@
     setCrumbs(crumbsFor(ctx, s, [{ label: c.title }]));
     var idx = s.chapters.indexOf(c), prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
     var open = answersOpen(ctx, s, c);
-    var tabs = '<div class="ctabs" role="tablist">' + TABS.map(function (t) {
+    var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return !t.need || (s[t.need] && s[t.need].length); }).map(function (t) {
       var lock = t.id === 'answers' && !open ? ' 🔒' : '';
       return '<a role="tab" class="ctab' + (t.id === tab ? ' on' : '') + '" href="' + base + '/' + t.id + '"' + (t.id === tab ? ' aria-selected="true" data-autofocus' : '') + '>' + t.label + lock + '</a>';
     }).join('') + '</div>';
     var body = '';
-    if (tab === 'explain') {
+    if (tab === 'slides' && s.slides && s.slides.length) {
+      body = slidesHtml(s);
+    } else if (tab === 'explain') {
       body = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>';
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
@@ -435,6 +478,7 @@
         app.querySelectorAll('.mindmap details').forEach(function (d) { d.open = o; });
       };
     });
+    if (tab === 'slides' && s.slides && s.slides.length) bindSlides(s);
   }
 
   /* ---------- quiz ---------- */
@@ -641,6 +685,7 @@
         var s = subjectOf(ctx, parts[2]); if (!s) return notFound();
         if (parts[3] === 'quiz' && s.quiz) return startQuiz(legacySource(ctx, s));
         if (parts[3] === 'exam' && s.chapters) return startQuiz(examSource(ctx, s));
+        if (parts[3] === 'slides' && s.slides && s.slides.length) return subjectSlidesPage(ctx, s);
         if (parts[3] === 'c') {
           var c = chapterOf(s, parts[4]); if (!c) return notFound();
           if (parts[5] === 'quiz' && parts[6] === 'go' && c.quiz && c.quiz.length) return startQuiz(chapterSource(ctx, s, c));
@@ -652,6 +697,32 @@
       render('<h1>โหลดไม่สำเร็จ</h1><p class="sub">' + esc(err.message) + '</p><div class="actions"><a class="btn" href="#/">ลองใหม่</a></div>');
     });
   }
+  /* ---------- โหมดมืด ---------- */
+  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function savedTheme() { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {} return (t === 'dark' || t === 'light') ? t : null; }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('themebtn');
+    if (b) {
+      b.textContent = t === 'dark' ? '☀️' : '🌙';
+      b.setAttribute('aria-label', t === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด');
+      b.title = b.getAttribute('aria-label');
+    }
+  }
+  applyTheme(savedTheme() || (darkMq && darkMq.matches ? 'dark' : 'light'));
+  (function () {
+    var b = document.getElementById('themebtn');
+    if (b) b.onclick = function () {
+      var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', t); } catch (e) {}
+      applyTheme(t);
+    };
+    if (darkMq) {
+      var onSys = function (e) { if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); };
+      if (darkMq.addEventListener) darkMq.addEventListener('change', onSys); else if (darkMq.addListener) darkMq.addListener(onSys);
+    }
+  })();
+
   window.addEventListener('hashchange', route);
   route();
 })();

@@ -13,7 +13,7 @@ body{font-family:'Mali','Sarabun','Noto Sans Thai',system-ui,sans-serif;backgrou
 a{color:inherit}
 button{font:inherit;color:inherit}
 main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:1rem 1rem 3rem;outline:none}
-.topbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.6rem 1rem}
+.topbar{position:relative;z-index:5;background:#fff;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.6rem 1rem}
 .brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--pri)}
 .crumbs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;font-size:.95rem}
 .crumbs a{text-decoration:none;background:#F1F3FF;padding:.15rem .7rem;border-radius:99px}

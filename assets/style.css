@@ -113,3 +113,49 @@ h2{font-size:1.35rem;margin:1.2rem 0 .5rem}
 button.tile{font:inherit;cursor:pointer;text-align:center}
 .kidbar{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-weight:700;white-space:nowrap}
 .btn.small{padding:.35rem .8rem;font-size:.9rem;min-height:0}
+
+/* ---------- รายบท: แท็บ ---------- */
+.ctabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1rem;position:sticky;top:3.6rem;z-index:4;background:var(--bg);padding:.4rem 0}
+.ctab{text-decoration:none;background:#fff;border:3px solid var(--line);border-radius:16px;padding:.45rem 1rem;font-weight:700;min-height:48px;display:inline-flex;align-items:center}
+.ctab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.ctab:focus-visible{outline:5px solid #FFB703;outline-offset:2px}
+.tabbody{min-height:30vh}
+.topic p{margin:.2rem 0 .5rem}
+.topic ol.steps{margin:.3rem 0;padding-left:1.5rem}
+.topic ol.steps li{margin:.25rem 0}
+.tablewrap{overflow-x:auto}
+.example{background:#F1F8FF;border:2px dashed #A5D8FF;border-radius:14px;padding:.6rem .9rem;margin:.6rem 0}
+.example .exlines{font-variant-numeric:tabular-nums;white-space:pre-wrap;margin-top:.2rem}
+.summary li{margin:.4rem 0;font-size:1.05rem}
+.qintro{text-align:center;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem 1rem}
+.qintro .big{font-size:3rem}
+.actions.small{margin:.4rem 0}
+
+/* ---------- mindmap ---------- */
+.mindmap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.mm-root{background:var(--pri);color:#fff;font-weight:700;font-size:1.4rem;padding:.8rem 1.6rem;border-radius:999px;box-shadow:var(--shadow);text-align:center}
+.mm-branches{display:grid;gap:1rem;width:100%;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mm-branch{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border-top:8px solid var(--c);padding:.6rem .9rem}
+.mm-branch summary{cursor:pointer;list-style:none}
+.mm-branch summary::-webkit-details-marker{display:none}
+.mm-branch summary::before{content:'▸ ';color:var(--c)}
+.mm-branch details[open]>summary::before{content:'▾ '}
+.mm-head{font-weight:700;font-size:1.2rem;color:var(--c)}
+.mm-tree,.mm-tree ul{list-style:none;margin:.2rem 0 0;padding-left:1rem;border-left:3px solid var(--c)}
+.mm-tree li{margin:.3rem 0;position:relative}
+.mm-tree li.mm-leaf::before{content:'•';color:var(--c);margin-right:.35rem}
+.mm-label{display:inline}
+
+/* ---------- เติมตัวเลข / โหมดผู้ปกครอง ---------- */
+.numans{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.numin{font:inherit;font-size:1.8rem;font-weight:700;width:min(16rem,100%);padding:.5rem .9rem;border:4px solid var(--line);border-radius:18px;text-align:center}
+.numin:focus{outline:none;border-color:var(--pri)}
+.unit{font-size:1.3rem;font-weight:700}
+.parentbox{display:flex;align-items:center;gap:.35rem;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.parentbox input{width:1.3rem;height:1.3rem}
+.parentbar{background:#FFF0F6;border:2px solid #F783AC;color:#A61E4D;border-radius:14px;padding:.4rem .9rem;margin:.4rem 0;font-weight:700;font-size:.95rem}
+.choice.right{border-color:var(--ok);background:var(--okbg)}
+.peek{margin-top:1rem;background:#FFF0F6;border-radius:14px;padding:.6rem .9rem}
+.ans-choices{list-style:none;padding:0;margin:.4rem 0}
+.ans-choices li{padding:.15rem .4rem;border-radius:8px}
+.ans-choices li.ok{background:var(--okbg);font-weight:700}

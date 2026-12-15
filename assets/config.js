@@ -2,5 +2,7 @@
    ถ้าเว้นว่าง เว็บจะเก็บคะแนนไว้ในเครื่องอย่างเดียว */
 window.SITE_CONFIG = {
   sheetUrl: 'https://script.google.com/macros/s/AKfycbzZHP_EJcXxBtcG037EwiRuLRDaU-9SgtYfagr9OBioClZgrLdqU3ZecOW3ruyKPFd73w/exec',
+  // รหัสผู้ปกครอง 4 หลัก สำหรับติ๊ก "แสดงเฉลย" ที่หัวเว็บ (เปลี่ยนเองได้)
+  parentPin: '0000',
   defaultKids: [{ en: 'Pune', th: 'ปุญญ์' }, { en: 'Pryn', th: 'ปริญ' }]
 };

@@ -159,3 +159,4 @@ button.tile{font:inherit;cursor:pointer;text-align:center}
 .ans-choices{list-style:none;padding:0;margin:.4rem 0}
 .ans-choices li{padding:.15rem .4rem;border-radius:8px}
 .ans-choices li.ok{background:var(--okbg);font-weight:700}
+.passage{background:#FFF8E1;border-left:5px solid #F4A261;border-radius:10px;padding:.7rem .9rem;margin:.3rem 0 .8rem;font-size:1.05rem;line-height:1.6;white-space:pre-line}

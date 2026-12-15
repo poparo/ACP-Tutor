@@ -7873,200 +7873,1841 @@
   },
   {
    "id": "english",
-   "name": "ภาษาอังกฤษ",
+   "name": "English",
    "icon": "🔤",
    "color": "#3A86FF",
    "lang": "en",
-   "scope": "Present Simple • At the farm • My town • Our clothes • Unseen passages",
-   "topics": [
+   "examDay": "สอบอังคาร 22 ธ.ค.",
+   "scope": "Present Simple • At the farm • My town • Our clothes • Unseen Passages",
+   "exam": {
+    "title": "Midterm practice (5 topics)",
+    "size": 30
+   },
+   "chapters": [
     {
-     "title": "Present Simple",
-     "points": [
-      "I / You / We / They + **V1**: I play, They swim",
-      "He / She / It + **V1 + s/es**: She **watches**, He **brushes**, It **goes**, She **does**",
-      "study → **studies** • play → **plays** (vowel + y adds s)",
-      "Negative: I **don't** play • He **doesn't** play (no s after doesn't!)"
+     "id": "present",
+     "title": "Topic 1 Present Simple",
+     "icon": "⏰",
+     "scope": "Daily routines • I/You/We/They + V1 • He/She/It + s/es • don't / doesn't • Do/Does questions",
+     "explain": [
+      {
+       "title": "What is Present Simple?",
+       "points": [
+        "We use Present Simple for things we do **every day** (ทำเป็นประจำ): every day, every morning, every Sunday, after school.",
+        "**I, You, We, They** + verb (V1): I play football. We study English. They swim every day.",
+        "**He, She, It** + verb **+ s / es**: He watches TV. She goes to school. It sleeps at night.",
+        "Two people or more (Leo and Max, the children, cows) = **They** → no s: The children **play** football."
+       ],
+       "tip": "One person or one animal (Tom, my sister, the cat) = He / She / It → add **s / es**."
+      },
+      {
+       "title": "Adding s or es (He, She, It)",
+       "table": {
+        "head": [
+         "Rule",
+         "Verb",
+         "He / She / It"
+        ],
+        "rows": [
+         [
+          "most verbs + s",
+          "play, sleep, swim, drink, read",
+          "plays, sleeps, swims, drinks, reads"
+         ],
+         [
+          "ch, sh, o + es",
+          "watch, brush, go, do",
+          "watches, brushes, goes, does"
+         ],
+         [
+          "consonant + y → ies",
+          "study",
+          "studies"
+         ],
+         [
+          "a e i o u + y → s",
+          "play",
+          "plays (not plaies!)"
+         ]
+        ]
+       }
+      },
+      {
+       "title": "Negative sentences",
+       "points": [
+        "**I, You, We, They + don't** + V1: I don't play football. They don't go to school on Saturdays.",
+        "**He, She, It + doesn't** + V1: He doesn't watch TV. Tom doesn't eat spicy food.",
+        "don't = do not • doesn't = does not"
+       ],
+       "tip": "Trap! After **don't / doesn't** the verb has **NO s**. She doesn't **watch** (not watches)."
+      },
+      {
+       "title": "Questions and short answers",
+       "table": {
+        "head": [
+         "Question",
+         "Yes",
+         "No"
+        ],
+        "rows": [
+         [
+          "Do you play football?",
+          "Yes, I do.",
+          "No, I don't."
+         ],
+         [
+          "Does Peter play basketball?",
+          "Yes, he does.",
+          "No, he doesn't."
+         ],
+         [
+          "What does your father do?",
+          "He drives his car to work.",
+          ""
+         ]
+        ]
+       }
+      }
      ],
-     "tip": "ลงท้าย ch sh o s x → เติม **es** • พยัญชนะ + y → เปลี่ยน y เป็น **ies**"
-    },
-    {
-     "title": "At the farm",
-     "points": [
-      "I like cows. → **So do I.** (ชอบด้วย) / **I don't.** (ไม่ชอบ)",
-      "can / can't + V1: A duck **can** swim. A cow **can't** fly.",
-      "Can a duck swim? **Yes, it can.** • Can a dog fly? **No, it can't.**",
-      "Where **is** the cat? (1 ตัว) • Where **are** the cows? (หลายตัว)"
+     "mindmap": {
+      "label": "⏰ Present Simple",
+      "children": [
+       {
+        "label": "I / You / We / They",
+        "children": [
+         "+ V1",
+         "I play.",
+         "They swim."
+        ]
+       },
+       {
+        "label": "He / She / It",
+        "children": [
+         "+ s / es",
+         "watches, goes",
+         "studies"
+        ]
+       },
+       {
+        "label": "Negative",
+        "children": [
+         "don't + V1",
+         "doesn't + V1",
+         "no s after doesn't"
+        ]
+       },
+       {
+        "label": "Question",
+        "children": [
+         "Do you…? Yes, I do.",
+         "Does he…? Yes, he does."
+        ]
+       },
+       {
+        "label": "Time words",
+        "children": [
+         "every day",
+         "every morning",
+         "after school"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**I / You / We / They + V1** • **He / She / It + V1 + s / es**",
+      "ch, sh, o → **es** (watches, brushes, goes) • study → **studies** • play → **plays**",
+      "Negative: **don't / doesn't + V1** (no s)",
+      "Do you…? → Yes, I **do**. • Does he…? → Yes, he **does**."
+     ],
+     "quiz": [
+      {
+       "q": "My sister ___ TV in the living room every evening.",
+       "choices": [
+        "watching",
+        "watch",
+        "watches",
+        "watchs"
+       ],
+       "answer": 2,
+       "explain": "My sister = she → watch + es"
+      },
+      {
+       "q": "Leo and Max ___ in the swimming pool every Sunday.",
+       "choices": [
+        "swim",
+        "swims",
+        "swam",
+        "swimming"
+       ],
+       "answer": 0,
+       "explain": "Leo and Max = they → no s"
+      },
+      {
+       "q": "Ben ___ his teeth every morning before breakfast.",
+       "choices": [
+        "brushing",
+        "brushs",
+        "brushes",
+        "brush"
+       ],
+       "answer": 2,
+       "explain": "brush ends in sh → brushes"
+      },
+      {
+       "q": "The children ___ football in the park after school.",
+       "choices": [
+        "playing",
+        "plays",
+        "play",
+        "plaies"
+       ],
+       "answer": 2,
+       "explain": "children = they → play"
+      },
+      {
+       "q": "I ___ to school by school bus at seven o'clock.",
+       "choices": [
+        "goes",
+        "going",
+        "went",
+        "go"
+       ],
+       "answer": 3,
+       "explain": "I + V1"
+      },
+      {
+       "q": "He ___ his car to work every day.",
+       "choices": [
+        "driving",
+        "drives",
+        "drive",
+        "drove"
+       ],
+       "answer": 1,
+       "explain": "He + s"
+      },
+      {
+       "q": "We ___ our homework together after school.",
+       "choices": [
+        "do",
+        "doing",
+        "does",
+        "did"
+       ],
+       "answer": 0,
+       "explain": "We + V1"
+      },
+      {
+       "q": "Sarah ___ English and Math at school every day.",
+       "choices": [
+        "study",
+        "studying",
+        "studys",
+        "studies"
+       ],
+       "answer": 3,
+       "explain": "study → studies"
+      },
+      {
+       "q": "The little cat ___ on the soft pillow at night.",
+       "choices": [
+        "sleeps",
+        "sleeping",
+        "slept",
+        "sleep"
+       ],
+       "answer": 0,
+       "explain": "the cat = it → sleeps"
+      },
+      {
+       "q": "She ___ to school every day.",
+       "choices": [
+        "go",
+        "goes",
+        "gos",
+        "going"
+       ],
+       "answer": 1,
+       "explain": "go ends in o → goes"
+      },
+      {
+       "q": "We ___ English every day.",
+       "choices": [
+        "studys",
+        "study",
+        "studies",
+        "studying"
+       ],
+       "answer": 1,
+       "explain": "We + V1"
+      },
+      {
+       "q": "My brother ___ basketball after school.",
+       "choices": [
+        "play",
+        "plays",
+        "plaies",
+        "playing"
+       ],
+       "answer": 1,
+       "explain": "a + y → plays (not plaies)"
+      },
+      {
+       "q": "Which word is correct for \"he\"?",
+       "choices": [
+        "he studyes",
+        "he studies",
+        "he study",
+        "he studys"
+       ],
+       "answer": 1,
+       "explain": "consonant + y → ies"
+      },
+      {
+       "q": "Which word is correct for \"she\"?",
+       "choices": [
+        "she do",
+        "she does",
+        "she doing",
+        "she dos"
+       ],
+       "answer": 1,
+       "explain": "do ends in o → does"
+      },
+      {
+       "q": "Tom ___ eat spicy food.",
+       "choices": [
+        "doesn't",
+        "isn't",
+        "don't",
+        "aren't"
+       ],
+       "answer": 0,
+       "explain": "Tom = he → doesn't"
+      },
+      {
+       "q": "They ___ go to school on Saturdays.",
+       "choices": [
+        "isn't",
+        "doesn't",
+        "aren't",
+        "don't"
+       ],
+       "answer": 3,
+       "explain": "They → don't"
+      },
+      {
+       "q": "She ___ watch cartoons in the morning.",
+       "choices": [
+        "isn't",
+        "don't",
+        "hasn't",
+        "doesn't"
+       ],
+       "answer": 3,
+       "explain": "She → doesn't"
+      },
+      {
+       "q": "Which sentence is correct? (doesn't)",
+       "choices": [
+        "He doesn't watches TV.",
+        "He doesn't watch TV.",
+        "He not watch TV.",
+        "He don't watch TV."
+       ],
+       "answer": 1,
+       "explain": "doesn't + V1 (no s)"
+      },
+      {
+       "q": "Which sentence is correct? (don't)",
+       "choices": [
+        "I not play football.",
+        "I doesn't play football.",
+        "I don't play football.",
+        "I don't plays football."
+       ],
+       "answer": 2,
+       "explain": "I → don't + V1"
+      },
+      {
+       "q": "A: Does Peter play basketball? B: Yes, he ___.",
+       "choices": [
+        "can",
+        "does",
+        "do",
+        "is"
+       ],
+       "answer": 1,
+       "explain": "Does…? → Yes, he does."
+      },
+      {
+       "q": "A: Do you like milk? B: Yes, I ___.",
+       "choices": [
+        "does",
+        "am",
+        "do",
+        "is"
+       ],
+       "answer": 2,
+       "explain": "Do you…? → Yes, I do."
+      },
+      {
+       "q": "A: What do you and Kate do? B: We ___ storybooks.",
+       "choices": [
+        "read",
+        "reads",
+        "reading",
+        "is reading"
+       ],
+       "answer": 0,
+       "explain": "We + V1"
+      },
+      {
+       "q": "Choose the correct order: \"milk / drinks / My sister / every morning\"",
+       "choices": [
+        "My sister every morning milk drinks.",
+        "My sister drink milk every morning.",
+        "My sister drinks milk every morning.",
+        "Drinks my sister milk every morning."
+       ],
+       "answer": 2,
+       "explain": "Subject + verb + object + time"
+      },
+      {
+       "q": "Choose the correct sentence.",
+       "choices": [
+        "They not do watch TV at night.",
+        "They do not watch TV at night.",
+        "They does not watch TV at night.",
+        "They do not watches TV at night."
+       ],
+       "answer": 1,
+       "explain": "They + do not + V1"
+      }
      ]
     },
     {
-     "title": "My town",
-     "points": [
-      "Prepositions: **in** (ใน) • **on** (บน) • **under** (ใต้) • **next to** (ข้างๆ)",
-      "**between** (ระหว่าง) • **in front of** (ข้างหน้า) • **behind** (ข้างหลัง)",
-      "How many shops are there? → There **are** three shops.",
-      "There **is** a park. (1) • There **are** two banks. (มากกว่า 1)"
+     "id": "farm",
+     "title": "Topic 3 At the farm",
+     "icon": "🐄",
+     "scope": "So do I / I don't • There is / There are • can / can't • Where is / Where are • How many",
+     "explain": [
+      {
+       "title": "I like cows! So do I. / I don't.",
+       "table": {
+        "head": [
+         "A says",
+         "B agrees",
+         "B does not agree"
+        ],
+        "rows": [
+         [
+          "I like cows.",
+          "So do I. (= I like cows too.)",
+          "I don't. (= I don't like cows.)"
+         ],
+         [
+          "I like sheep and goats.",
+          "So do I! They are cute.",
+          ""
+         ],
+         [
+          "I like spiders.",
+          "",
+          "I don't. I am scared of spiders!"
+         ]
+        ]
+       },
+       "tip": "**So do I** = me too (เหมือนกัน) • **I don't** = not me (ไม่ชอบ)"
+      },
+      {
+       "title": "There is / There are",
+       "points": [
+        "**There is** + 1 animal: There is a chicken.",
+        "**There are** + 2 or more: There are three sheep. There are many white ducks.",
+        "**How many** ducks **are** there? → There are ten ducks."
+       ]
+      },
+      {
+       "title": "can / can't + V1",
+       "table": {
+        "head": [
+         "",
+         "Example"
+        ],
+        "rows": [
+         [
+          "can (ทำได้)",
+          "A horse can run fast. A fish can swim."
+         ],
+         [
+          "can't (ทำไม่ได้)",
+          "A pig can't fly. A fish can't walk."
+         ],
+         [
+          "Question",
+          "Can a duck swim? **Yes, it can.** • Can a cow climb? **No, it can't.**"
+         ]
+        ]
+       },
+       "tip": "can / can't + verb with **NO s**: He can **swim** (not swims)."
+      },
+      {
+       "title": "Where is / Where are",
+       "points": [
+        "Where **is** the cat? → **It's** on the chair. (1)",
+        "Where **are** the ducks? → **They are** in the pond. (2 or more)"
+       ]
+      },
+      {
+       "title": "Animals have got…",
+       "points": [
+        "Cows and goats **have got** four legs.",
+        "A spider **has got** eight legs.",
+        "A chicken **has got** two legs."
+       ]
+      }
+     ],
+     "mindmap": {
+      "label": "🐄 At the farm",
+      "children": [
+       {
+        "label": "Agree / not agree",
+        "children": [
+         "So do I.",
+         "I don't."
+        ]
+       },
+       {
+        "label": "There is / are",
+        "children": [
+         "There is + 1",
+         "There are + 2+",
+         "How many…are there?"
+        ]
+       },
+       {
+        "label": "can / can't",
+        "children": [
+         "A horse can run fast.",
+         "A pig can't fly.",
+         "Yes, it can. / No, it can't."
+        ]
+       },
+       {
+        "label": "Where",
+        "children": [
+         "Where is…? It's…",
+         "Where are…? They are…"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**So do I** = me too • **I don't** = not me",
+      "**There is** + 1 • **There are** + 2 or more",
+      "**can / can't + V1** • Can it…? → Yes, it can. / No, it can't.",
+      "Where **is**…? It's… • Where **are**…? They are…"
+     ],
+     "quiz": [
+      {
+       "q": "A: I like sheep and goats. B: ___! They are cute.",
+       "choices": [
+        "Yes, it is",
+        "So am I",
+        "So do I",
+        "I haven't"
+       ],
+       "answer": 2,
+       "explain": "So do I = I like them too"
+      },
+      {
+       "q": "A: I like spiders. B: ___. I am scared of spiders!",
+       "choices": [
+        "Yes, I do",
+        "So do I",
+        "I can't",
+        "I don't"
+       ],
+       "answer": 3,
+       "explain": "scared → I don't like them"
+      },
+      {
+       "q": "\"So do I.\" means…",
+       "choices": [
+        "me too",
+        "goodbye",
+        "I can't",
+        "not me"
+       ],
+       "answer": 0,
+       "explain": "So do I = เหมือนกัน"
+      },
+      {
+       "q": "A: I like pigs. B (does not like pigs): ___",
+       "choices": [
+        "Yes, I do.",
+        "I don't.",
+        "So do I.",
+        "I can."
+       ],
+       "answer": 1,
+       "explain": "I don't = I don't like pigs"
+      },
+      {
+       "q": "A fish ___ swim in the pond, but it ___ walk.",
+       "choices": [
+        "has / hasn't",
+        "can / can't",
+        "is / isn't",
+        "can't / can"
+       ],
+       "answer": 1,
+       "explain": "fish swim, but no legs"
+      },
+      {
+       "q": "A: Can a horse run fast? B: Yes, ___.",
+       "choices": [
+        "it does",
+        "it can",
+        "it is",
+        "it has"
+       ],
+       "answer": 1,
+       "explain": "Can…? → Yes, it can."
+      },
+      {
+       "q": "A: Can a cow climb a tree? B: ___",
+       "choices": [
+        "No, it doesn't.",
+        "No, it isn't.",
+        "No, it can't.",
+        "Yes, it can."
+       ],
+       "answer": 2,
+       "explain": "Cows can't climb"
+      },
+      {
+       "q": "A pig ___ fly.",
+       "choices": [
+        "can",
+        "can't",
+        "is",
+        "has"
+       ],
+       "answer": 1,
+       "explain": "Pigs can't fly"
+      },
+      {
+       "q": "Can a duck swim?",
+       "choices": [
+        "Yes, it can.",
+        "Yes, it is.",
+        "No, it can't.",
+        "No, it isn't."
+       ],
+       "answer": 0,
+       "explain": "Ducks can swim"
+      },
+      {
+       "q": "Which sentence is correct? (can + verb)",
+       "choices": [
+        "He cans ride a bike.",
+        "He can rides a bike.",
+        "He can riding a bike.",
+        "He can ride a bike."
+       ],
+       "answer": 3,
+       "explain": "can + V1 (no s)"
+      },
+      {
+       "q": "How many ducks ___ there in the farmyard?",
+       "choices": [
+        "are",
+        "do",
+        "has",
+        "is"
+       ],
+       "answer": 0,
+       "explain": "ducks = 2 or more → are"
+      },
+      {
+       "q": "There ___ a chicken in the barn.",
+       "choices": [
+        "do",
+        "have",
+        "are",
+        "is"
+       ],
+       "answer": 3,
+       "explain": "1 chicken → There is"
+      },
+      {
+       "q": "There ___ three sheep on the farm.",
+       "choices": [
+        "are",
+        "does",
+        "has",
+        "is"
+       ],
+       "answer": 0,
+       "explain": "3 sheep → There are"
+      },
+      {
+       "q": "Where ___ the ducks? They are in the pond.",
+       "choices": [
+        "are",
+        "is",
+        "do",
+        "can"
+       ],
+       "answer": 0,
+       "explain": "ducks → are"
+      },
+      {
+       "q": "Where is the cat?",
+       "choices": [
+        "Yes, it is.",
+        "They are on the chair.",
+        "It's on the chair.",
+        "It can on the chair."
+       ],
+       "answer": 2,
+       "explain": "Where is…? → It's…"
+      },
+      {
+       "q": "Where are the cows?",
+       "choices": [
+        "It's in the field.",
+        "Yes, they are.",
+        "They are in the field.",
+        "They can field."
+       ],
+       "answer": 2,
+       "explain": "Where are…? → They are…"
+      },
+      {
+       "q": "Cows and goats ___ got four legs.",
+       "choices": [
+        "do",
+        "have",
+        "are",
+        "has"
+       ],
+       "answer": 1,
+       "explain": "cows and goats = they → have got"
+      },
+      {
+       "q": "A spider ___ got eight legs.",
+       "choices": [
+        "is",
+        "have",
+        "can",
+        "has"
+       ],
+       "answer": 3,
+       "explain": "a spider = it → has got"
+      },
+      {
+       "q": "A spider has got ___ legs. (write a number)",
+       "type": "number",
+       "answer": 8,
+       "explain": "A spider has got eight legs."
+      },
+      {
+       "q": "Cows and goats have got ___ legs. (write a number)",
+       "type": "number",
+       "answer": 4,
+       "explain": "four legs"
+      },
+      {
+       "q": "Which animal can fly?",
+       "choices": [
+        "a cow",
+        "a bird",
+        "a pig",
+        "a sheep"
+       ],
+       "answer": 1,
+       "explain": "A bird can fly."
+      },
+      {
+       "q": "Which sentence is correct? (There are)",
+       "choices": [
+        "There are many white duck in the pond.",
+        "There is many white ducks in the pond.",
+        "There are many white ducks in the pond.",
+        "There is a white ducks in the pond."
+       ],
+       "answer": 2,
+       "explain": "many ducks → There are + ducks"
+      }
      ]
     },
     {
-     "title": "Our clothes",
-     "points": [
-      "I / You / We / They **have got** a hat.",
-      "He / She / It **has got** a red T-shirt.",
-      "Negative: I **haven't got** shoes. • She **hasn't got** a scarf."
+     "id": "town",
+     "title": "Topic 4 My town (prepositions)",
+     "icon": "🏙️",
+     "scope": "in • on • under • next to • between • in front of • behind • at the corner • How many…? • Where is…?",
+     "explain": [
+      {
+       "title": "Prepositions of place",
+       "table": {
+        "head": [
+         "Word",
+         "Thai",
+         "Example"
+        ],
+        "rows": [
+         [
+          "in",
+          "ข้างใน",
+          "The children are in the park. Put your books in your bag."
+         ],
+         [
+          "on",
+          "บน (แตะพื้นผิว)",
+          "The lamp is on the table. The picture is on the wall."
+         ],
+         [
+          "under",
+          "ใต้",
+          "There is a box under the bed."
+         ],
+         [
+          "next to",
+          "ข้าง ๆ",
+          "The bank is next to the post office."
+         ],
+         [
+          "between … and …",
+          "ระหว่าง",
+          "The bed is between the table and the toy box."
+         ],
+         [
+          "in front of",
+          "ข้างหน้า",
+          "The teacher stands in front of the whiteboard."
+         ],
+         [
+          "behind",
+          "ข้างหลัง",
+          "The wardrobe is behind the door."
+         ],
+         [
+          "at the corner",
+          "ตรงหัวมุม",
+          "There is a shop at the corner."
+         ]
+        ]
+       },
+       "tip": "**between** always has **and**: between the school **and** the hospital."
+      },
+      {
+       "title": "Asking about my town",
+       "points": [
+        "**Where** is…? asks about a **place** (ที่ไหน): Where is the post office? → It's next to the bank.",
+        "**How many**…? asks about a **number** (กี่…): How many hospitals are there? → There is one hospital.",
+        "There **is** + 1 thing • There **are** + 2 or more"
+       ]
+      },
+      {
+       "title": "Places in town",
+       "points": [
+        "school, hospital, bank, post office, park, supermarket, library, bakery, shop, playground"
+       ]
+      }
+     ],
+     "mindmap": {
+      "label": "🏙️ My town",
+      "children": [
+       {
+        "label": "Prepositions",
+        "children": [
+         "in",
+         "on",
+         "under",
+         "next to",
+         "between…and…",
+         "in front of",
+         "behind",
+         "at the corner"
+        ]
+       },
+       {
+        "label": "Questions",
+        "children": [
+         "Where is…? (place)",
+         "How many…? (number)"
+        ]
+       },
+       {
+        "label": "There is / are",
+        "children": [
+         "There is one hospital.",
+         "There are five cars."
+        ]
+       },
+       {
+        "label": "Places",
+        "children": [
+         "bank",
+         "post office",
+         "library",
+         "supermarket",
+         "park"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "in • on • under • next to • between…and… • in front of • behind • at the corner",
+      "**Where** = place • **How many** = number",
+      "There **is** + 1 • There **are** + 2 or more"
+     ],
+     "quiz": [
+      {
+       "q": "There is a bakery ___ the corner of the street.",
+       "choices": [
+        "inside",
+        "at",
+        "under",
+        "between"
+       ],
+       "answer": 1,
+       "explain": "at the corner"
+      },
+      {
+       "q": "The library is ___ the school and the hospital.",
+       "choices": [
+        "in",
+        "under",
+        "between",
+        "on"
+       ],
+       "answer": 2,
+       "explain": "between … and …"
+      },
+      {
+       "q": "The teacher stands ___ the whiteboard in class.",
+       "choices": [
+        "under",
+        "on",
+        "inside",
+        "in front of"
+       ],
+       "answer": 3,
+       "explain": "in front of = ข้างหน้า"
+      },
+      {
+       "q": "A: ___ is the supermarket? B: It is near the park.",
+       "choices": [
+        "Who",
+        "Where",
+        "How many",
+        "What"
+       ],
+       "answer": 1,
+       "explain": "Where asks about a place"
+      },
+      {
+       "q": "The children are playing ___ the playground.",
+       "choices": [
+        "on",
+        "in",
+        "between",
+        "under"
+       ],
+       "answer": 1,
+       "explain": "in the playground / in the park"
+      },
+      {
+       "q": "Please put your English books ___ your school bag.",
+       "choices": [
+        "in",
+        "at",
+        "behind",
+        "between"
+       ],
+       "answer": 0,
+       "explain": "in your bag"
+      },
+      {
+       "q": "My shoes are ___ the door.",
+       "choices": [
+        "next to",
+        "above",
+        "inside",
+        "between"
+       ],
+       "answer": 0,
+       "explain": "next to = ข้าง ๆ"
+      },
+      {
+       "q": "A: ___ cars are there on the street? B: There are five cars.",
+       "choices": [
+        "What",
+        "Who",
+        "Where",
+        "How many"
+       ],
+       "answer": 3,
+       "explain": "How many asks about a number"
+      },
+      {
+       "q": "The lamp is ___ the table. (บนโต๊ะ)",
+       "choices": [
+        "in",
+        "between",
+        "on",
+        "under"
+       ],
+       "answer": 2,
+       "explain": "on = บน"
+      },
+      {
+       "q": "There is a box ___ the bed. (ใต้เตียง)",
+       "choices": [
+        "at",
+        "next to",
+        "under",
+        "on"
+       ],
+       "answer": 2,
+       "explain": "under = ใต้"
+      },
+      {
+       "q": "The wardrobe is ___ the door. (ข้างหลังประตู)",
+       "choices": [
+        "under",
+        "on",
+        "behind",
+        "in front of"
+       ],
+       "answer": 2,
+       "explain": "behind = ข้างหลัง"
+      },
+      {
+       "q": "The bank is ___ the post office. (ข้าง ๆ)",
+       "choices": [
+        "under",
+        "between",
+        "on",
+        "next to"
+       ],
+       "answer": 3,
+       "explain": "next to"
+      },
+      {
+       "q": "The picture is ___ the wall.",
+       "choices": [
+        "in front",
+        "on",
+        "under",
+        "between"
+       ],
+       "answer": 1,
+       "explain": "on the wall"
+      },
+      {
+       "q": "The cat is below the table. Where is the cat?",
+       "choices": [
+        "It's under the table.",
+        "It's between the table.",
+        "It's on the table.",
+        "It's behind the table."
+       ],
+       "answer": 0,
+       "explain": "below = under"
+      },
+      {
+       "q": "Where is the post office?",
+       "choices": [
+        "There are two.",
+        "It is a post office.",
+        "Yes, it is.",
+        "It's next to the bank."
+       ],
+       "answer": 3,
+       "explain": "Answer with a place"
+      },
+      {
+       "q": "How many hospitals are there?",
+       "choices": [
+        "Yes, there is.",
+        "There is one hospital.",
+        "The hospital is big.",
+        "It's next to the bank."
+       ],
+       "answer": 1,
+       "explain": "Answer with a number"
+      },
+      {
+       "q": "Which sentence is correct? (between)",
+       "choices": [
+        "The bed between is the table and the toy box.",
+        "The bed is between the table.",
+        "The bed is between the table and the toy box.",
+        "The bed is between the table or the toy box."
+       ],
+       "answer": 2,
+       "explain": "between … and …"
+      },
+      {
+       "q": "Choose the correct order: \"is / The supermarket / next to / the bank\"",
+       "choices": [
+        "The supermarket next to is the bank.",
+        "The supermarket is next to the bank.",
+        "Is the supermarket next to the bank the.",
+        "The bank is the supermarket next to."
+       ],
+       "answer": 1,
+       "explain": "Subject + is + place"
+      },
+      {
+       "q": "There ___ two banks in my town.",
+       "choices": [
+        "am",
+        "is",
+        "has",
+        "are"
+       ],
+       "answer": 3,
+       "explain": "two → are"
+      },
+      {
+       "q": "There ___ a shop at the corner.",
+       "choices": [
+        "is",
+        "be",
+        "are",
+        "have"
+       ],
+       "answer": 0,
+       "explain": "a shop → is"
+      },
+      {
+       "q": "Which word means \"ข้างหน้า\"?",
+       "choices": [
+        "between",
+        "in front of",
+        "under",
+        "behind"
+       ],
+       "answer": 1,
+       "explain": "in front of"
+      },
+      {
+       "q": "Which word means \"ระหว่าง\"?",
+       "choices": [
+        "on",
+        "next to",
+        "behind",
+        "between"
+       ],
+       "answer": 3,
+       "explain": "between"
+      },
+      {
+       "q": "Read: \"There are five cars on the street.\" How many cars are there?",
+       "type": "number",
+       "answer": 5,
+       "explain": "five = 5"
+      }
      ]
     },
     {
-     "title": "Unseen passage: Ben's farm",
-     "points": [
-      "Ben lives on a farm. He gets up at six o'clock.",
-      "He feeds the cows and the chickens.",
-      "He has a big brown dog. It can run fast but it can't swim."
+     "id": "clothes",
+     "title": "Topic 5 Our clothes (have got / has got)",
+     "icon": "👕",
+     "scope": "Clothes words • I/You/We/They have got • He/She/It has got • haven't got / hasn't got • and / but",
+     "explain": [
+      {
+       "title": "have got / has got",
+       "table": {
+        "head": [
+         "Who",
+         "Use",
+         "Example"
+        ],
+        "rows": [
+         [
+          "I, You, We, They",
+          "**have got**",
+          "I have got a blue T-shirt. They have got jeans."
+         ],
+         [
+          "He, She, It",
+          "**has got**",
+          "She has got a red dress. He has got a cap."
+         ],
+         [
+          "Anna / my brother (1 person)",
+          "**has got**",
+          "Anna has got a pink dress."
+         ],
+         [
+          "The boys / my friends (2+)",
+          "**have got**",
+          "The boys have got blue jeans."
+         ]
+        ]
+       }
+      },
+      {
+       "title": "Not have: haven't got / hasn't got",
+       "points": [
+        "I **haven't got** gloves. (have not)",
+        "He **hasn't got** a hat. (has not)"
+       ]
+      },
+      {
+       "title": "and / but",
+       "points": [
+        "**and** joins two things that are the same kind: I have got a hat **and** a coat.",
+        "**but** joins two things that are different (have / haven't): I have got a yellow T-shirt, **but** I haven't got a hat."
+       ],
+       "tip": "have got … **but** haven't got (มี แต่ ไม่มี)"
+      },
+      {
+       "title": "Clothes words",
+       "points": [
+        "T-shirt, dress, jeans, cap, hat, coat, gloves, socks, shoes, jacket"
+       ]
+      }
+     ],
+     "mindmap": {
+      "label": "👕 Our clothes",
+      "children": [
+       {
+        "label": "have got",
+        "children": [
+         "I / You / We / They",
+         "I have got a blue T-shirt."
+        ]
+       },
+       {
+        "label": "has got",
+        "children": [
+         "He / She / It",
+         "She has got a red dress."
+        ]
+       },
+       {
+        "label": "Negative",
+        "children": [
+         "haven't got",
+         "hasn't got"
+        ]
+       },
+       {
+        "label": "Join",
+        "children": [
+         "and = same",
+         "but = different"
+        ]
+       },
+       {
+        "label": "Clothes",
+        "children": [
+         "T-shirt",
+         "dress",
+         "jeans",
+         "cap",
+         "socks"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**I / You / We / They have got** • **He / She / It has got**",
+      "haven't got / hasn't got = ไม่มี",
+      "and = และ • but = แต่ (have … but haven't)"
+     ],
+     "quiz": [
+      {
+       "q": "Anna ___ got a pink dress and white socks.",
+       "choices": [
+        "is",
+        "have",
+        "are",
+        "has"
+       ],
+       "answer": 3,
+       "explain": "Anna = she → has got"
+      },
+      {
+       "q": "The boys ___ got blue jeans and black shoes.",
+       "choices": [
+        "does",
+        "have",
+        "has",
+        "is"
+       ],
+       "answer": 1,
+       "explain": "The boys = they → have got"
+      },
+      {
+       "q": "He ___ a blue cap.",
+       "choices": [
+        "haven't",
+        "have",
+        "has got",
+        "have got"
+       ],
+       "answer": 2,
+       "explain": "He → has got"
+      },
+      {
+       "q": "I ___ got a yellow T-shirt, ___ I haven't got a hat.",
+       "choices": [
+        "have / but",
+        "have / and",
+        "has / but",
+        "has / and"
+       ],
+       "answer": 0,
+       "explain": "I have… but I haven't…"
+      },
+      {
+       "q": "She ___ got a red dress.",
+       "choices": [
+        "are",
+        "do",
+        "has",
+        "have"
+       ],
+       "answer": 2,
+       "explain": "She → has got"
+      },
+      {
+       "q": "They ___ got jeans.",
+       "choices": [
+        "does",
+        "has",
+        "is",
+        "have"
+       ],
+       "answer": 3,
+       "explain": "They → have got"
+      },
+      {
+       "q": "We ___ got new shoes.",
+       "choices": [
+        "am",
+        "have",
+        "is",
+        "has"
+       ],
+       "answer": 1,
+       "explain": "We → have got"
+      },
+      {
+       "q": "My brother ___ got a green jacket.",
+       "choices": [
+        "have",
+        "am",
+        "has",
+        "are"
+       ],
+       "answer": 2,
+       "explain": "my brother = he → has got"
+      },
+      {
+       "q": "Which sentence is correct? (has got)",
+       "choices": [
+        "He have got a blue T-shirt.",
+        "He has a got blue T-shirt.",
+        "He has got a blue T-shirt.",
+        "He got has a blue T-shirt."
+       ],
+       "answer": 2,
+       "explain": "He + has got"
+      },
+      {
+       "q": "Which sentence is correct? (and)",
+       "choices": [
+        "I have get a hat and a coat.",
+        "I have got a hat but a coat.",
+        "I have got a hat and a coat.",
+        "I has got a hat and a coat."
+       ],
+       "answer": 2,
+       "explain": "same kind → and"
+      },
+      {
+       "q": "I have got a hat and a coat, ___ I haven't got gloves.",
+       "choices": [
+        "so",
+        "but",
+        "and",
+        "or"
+       ],
+       "answer": 1,
+       "explain": "have … but haven't"
+      },
+      {
+       "q": "He ___ got a hat. (ไม่มี)",
+       "choices": [
+        "isn't",
+        "haven't",
+        "don't",
+        "hasn't"
+       ],
+       "answer": 3,
+       "explain": "He → hasn't got"
+      },
+      {
+       "q": "I ___ got gloves. (ไม่มี)",
+       "choices": [
+        "isn't",
+        "haven't",
+        "doesn't",
+        "hasn't"
+       ],
+       "answer": 1,
+       "explain": "I → haven't got"
+      },
+      {
+       "q": "Choose the correct order: \"has / He / got / blue / a / T-shirt\"",
+       "choices": [
+        "He has got a blue T-shirt.",
+        "He has a got T-shirt blue.",
+        "Has he got blue a T-shirt.",
+        "He got has a blue T-shirt."
+       ],
+       "answer": 0,
+       "explain": "He has got + a + colour + thing"
+      },
+      {
+       "q": "Choose the correct order: \"got / have / We / a toy box / under the bed\"",
+       "choices": [
+        "Have we got under the bed a toy box.",
+        "We have got a toy box under the bed.",
+        "We have a got toy box under the bed.",
+        "We got have a toy box under the bed."
+       ],
+       "answer": 1,
+       "explain": "We have got + thing + place"
+      },
+      {
+       "q": "What do we wear on our feet?",
+       "choices": [
+        "a cap",
+        "a T-shirt",
+        "socks and shoes",
+        "a dress"
+       ],
+       "answer": 2,
+       "explain": "feet → socks, shoes"
+      },
+      {
+       "q": "What do we wear on our head?",
+       "choices": [
+        "gloves",
+        "socks",
+        "a cap",
+        "jeans"
+       ],
+       "answer": 2,
+       "explain": "head → cap / hat"
+      },
+      {
+       "q": "What do we wear on our hands?",
+       "choices": [
+        "shoes",
+        "gloves",
+        "a hat",
+        "jeans"
+       ],
+       "answer": 1,
+       "explain": "hands → gloves"
+      },
+      {
+       "q": "Mia and Ben ___ got red caps.",
+       "choices": [
+        "have",
+        "has",
+        "does",
+        "is"
+       ],
+       "answer": 0,
+       "explain": "Mia and Ben = they → have got"
+      },
+      {
+       "q": "The cat ___ got a little bell.",
+       "choices": [
+        "are",
+        "have",
+        "do",
+        "has"
+       ],
+       "answer": 3,
+       "explain": "the cat = it → has got"
+      }
      ]
-    }
-   ],
-   "quiz": [
-    {
-     "q": "She ___ TV every evening.",
-     "choices": [
-      "watches",
-      "watch",
-      "watchs",
-      "watching"
-     ],
-     "answer": 0,
-     "explain": "She + V1 + es (watch ends with ch → watches)"
     },
     {
-     "q": "He ___ his teeth at 7 o'clock.",
-     "choices": [
-      "brushes",
-      "brush",
-      "brushs",
-      "brushies"
+     "id": "reading",
+     "title": "Topic 6 Unseen Passages (reading)",
+     "icon": "📖",
+     "scope": "Read the story • find key words • answer Wh- questions • True / False • Yes / No answers",
+     "explain": [
+      {
+       "title": "How to read and answer",
+       "steps": [
+        "Read the **questions first**.",
+        "Find the **key words** (When? Where? What colour? How many? Why?).",
+        "Look for the key words **in the story**, then read that sentence carefully."
+       ],
+       "table": {
+        "head": [
+         "Question word",
+         "Look for"
+        ],
+        "rows": [
+         [
+          "When / What time",
+          "a time or a day (six o'clock, Saturday)"
+         ],
+         [
+          "Where",
+          "a place (in the pond, under a tree)"
+         ],
+         [
+          "What colour",
+          "a colour (red, green, brown)"
+         ],
+         [
+          "How many",
+          "a number (six, ten)"
+         ],
+         [
+          "Why",
+          "because …"
+         ]
+        ]
+       }
+      },
+      {
+       "title": "Story 1: Ben's farm",
+       "text": "Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+      },
+      {
+       "title": "Story 2: My Weekend at Uncle Sam's Farm",
+       "text": "Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!",
+       "tip": "Answer the Story questions by finding the sentence in the story. Open this page again if you forget."
+      }
      ],
-     "answer": 0,
-     "explain": "brush ends with sh → add es → brushes"
-    },
-    {
-     "q": "My sister ___ English every day.",
-     "choices": [
-      "studies",
-      "studys",
-      "study",
-      "studyes"
+     "mindmap": {
+      "label": "📖 Reading",
+      "children": [
+       {
+        "label": "Steps",
+        "children": [
+         "Read questions first",
+         "Find key words",
+         "Find them in the story"
+        ]
+       },
+       {
+        "label": "Story 1",
+        "children": [
+         "gets up at six",
+         "feeds cows & chickens",
+         "brown dog: run fast, can't swim"
+        ]
+       },
+       {
+        "label": "Uncle Sam's farm",
+        "children": [
+         "Ben is 8",
+         "Saturday morning",
+         "red barn, green tractor",
+         "6 cows, 10 sheep, ducks",
+         "lunch under an apple tree",
+         "home at five"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Read the **questions first**, find **key words**, then find them in the story.",
+      "When → time • Where → place • How many → number • Why → because",
+      "Short answers: Can Mia ride the horse? **No, she can't.**"
      ],
-     "answer": 0,
-     "explain": "consonant + y → change y to ies → studies"
-    },
-    {
-     "q": "Tom ___ like milk.",
-     "choices": [
-      "doesn't",
-      "don't",
-      "isn't",
-      "not"
-     ],
-     "answer": 0,
-     "explain": "He/She/It (Tom) uses doesn't."
-    },
-    {
-     "q": "He doesn't ___ football.",
-     "choices": [
-      "play",
-      "plays",
-      "playes",
-      "playing"
-     ],
-     "answer": 0,
-     "explain": "After doesn't use V1 with no s."
-    },
-    {
-     "q": "\"I like horses.\" — \"___\" (you like them too)",
-     "choices": [
-      "So do I.",
-      "I don't.",
-      "Yes, I can.",
-      "No, it isn't."
-     ],
-     "answer": 0,
-     "explain": "Agree → So do I."
-    },
-    {
-     "q": "Can a duck swim?",
-     "choices": [
-      "Yes, it can.",
-      "No, it can't.",
-      "Yes, it is.",
-      "So do I."
-     ],
-     "answer": 0,
-     "explain": "Ducks can swim → Yes, it can."
-    },
-    {
-     "q": "Where ___ the cows?",
-     "choices": [
-      "are",
-      "is",
-      "am",
-      "do"
-     ],
-     "answer": 0,
-     "explain": "cows = more than one → are"
-    },
-    {
-     "q": "The ball is ___ the table. (ใต้โต๊ะ)",
-     "choices": [
-      "under",
-      "on",
-      "in",
-      "behind"
-     ],
-     "answer": 0,
-     "explain": "under = ใต้"
-    },
-    {
-     "q": "The bank is ___ the school and the park. (อยู่ระหว่าง)",
-     "choices": [
-      "between",
-      "next to",
-      "in front of",
-      "on"
-     ],
-     "answer": 0,
-     "explain": "between = ระหว่าง 2 สิ่ง"
-    },
-    {
-     "q": "She ___ got a red hat.",
-     "choices": [
-      "has",
-      "have",
-      "is",
-      "do"
-     ],
-     "answer": 0,
-     "explain": "He/She/It → has got"
-    },
-    {
-     "q": "What time does Ben get up?",
-     "choices": [
-      "At six o'clock",
-      "At seven o'clock",
-      "At noon",
-      "At night"
-     ],
-     "answer": 0,
-     "explain": "The passage says: He gets up at six o'clock."
-    },
-    {
-     "q": "Can Ben's dog swim?",
-     "choices": [
-      "No, it can't.",
-      "Yes, it can.",
-      "Yes, it does.",
-      "So do I."
-     ],
-     "answer": 0,
-     "explain": "The dog can run fast but it can't swim."
+     "quiz": [
+      {
+       "q": "When does Ben get up?",
+       "choices": [
+        "At seven o'clock",
+        "At five o'clock",
+        "At noon",
+        "At six o'clock"
+       ],
+       "answer": 3,
+       "explain": "He gets up at six o'clock every morning.",
+       "passage": "📖 Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+      },
+      {
+       "q": "What does Ben feed?",
+       "choices": [
+        "the cows and the chickens",
+        "the horse",
+        "the ducks and the sheep",
+        "the cat"
+       ],
+       "answer": 0,
+       "explain": "He feeds the cows and the chickens.",
+       "passage": "📖 Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+      },
+      {
+       "q": "What colour is Ben's dog?",
+       "choices": [
+        "red",
+        "black",
+        "brown",
+        "white"
+       ],
+       "answer": 2,
+       "explain": "a big brown dog",
+       "passage": "📖 Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+      },
+      {
+       "q": "Can Ben's dog swim?",
+       "choices": [
+        "Yes, it can.",
+        "No, it isn't.",
+        "No, it can't.",
+        "Yes, it does."
+       ],
+       "answer": 2,
+       "explain": "The dog can run fast, but it can't swim.",
+       "passage": "📖 Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+      },
+      {
+       "q": "When does Ben go to Uncle Sam's farm?",
+       "choices": [
+        "Every Friday night",
+        "Every Sunday morning",
+        "Every Monday afternoon",
+        "Every Saturday morning"
+       ],
+       "answer": 3,
+       "explain": "Every Saturday morning",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "How old is Ben? (write a number)",
+       "type": "number",
+       "answer": 8,
+       "explain": "I am eight years old.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What colour is Uncle Sam's tractor?",
+       "choices": [
+        "Brown",
+        "White",
+        "Red",
+        "Green"
+       ],
+       "answer": 3,
+       "explain": "a big red barn and a green tractor",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What colour is the barn?",
+       "choices": [
+        "White",
+        "Red",
+        "Brown",
+        "Green"
+       ],
+       "answer": 1,
+       "explain": "a big red barn",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "How many sheep are there? (write a number)",
+       "type": "number",
+       "answer": 10,
+       "explain": "ten sheep",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "How many cows are there? (write a number)",
+       "type": "number",
+       "answer": 6,
+       "explain": "six cows",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Where are the white ducks?",
+       "choices": [
+        "Under the tree",
+        "In the pond",
+        "In the barn",
+        "In the garden"
+       ],
+       "answer": 1,
+       "explain": "many white ducks in the pond",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What does Mia like doing on the farm?",
+       "choices": [
+        "riding the horse",
+        "collecting apples",
+        "driving the tractor",
+        "feeding the ducks"
+       ],
+       "answer": 3,
+       "explain": "Mia likes feeding the ducks.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Why can't Mia ride the brown horse?",
+       "choices": [
+        "Because the horse is sleeping",
+        "Because she is too small",
+        "Because she doesn't like horses",
+        "Because she is scared"
+       ],
+       "answer": 1,
+       "explain": "Mia can't because she is too small.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Can Mia ride the horse?",
+       "choices": [
+        "No, she doesn't.",
+        "No, she can't.",
+        "Yes, she can.",
+        "Yes, she is."
+       ],
+       "answer": 1,
+       "explain": "Short answer with can",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Where do they have lunch?",
+       "choices": [
+        "In the house",
+        "In the big red barn",
+        "Under a big apple tree",
+        "Near the pond"
+       ],
+       "answer": 2,
+       "explain": "At noon, we have lunch under a big apple tree.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What does Ben drink for lunch?",
+       "choices": [
+        "Water",
+        "Orange juice",
+        "Milk",
+        "Apple juice"
+       ],
+       "answer": 1,
+       "explain": "I eat sandwiches and drink orange juice.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What does Ben eat for lunch?",
+       "choices": [
+        "Sandwiches",
+        "Eggs",
+        "Rice",
+        "Apples"
+       ],
+       "answer": 0,
+       "explain": "I eat sandwiches.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Who do they help collect fresh eggs?",
+       "choices": [
+        "Mia",
+        "Mum",
+        "Aunt May",
+        "Uncle Sam"
+       ],
+       "answer": 2,
+       "explain": "we help Aunt May collect fresh eggs",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "When do they collect eggs?",
+       "choices": [
+        "In the morning",
+        "In the afternoon",
+        "At noon",
+        "At night"
+       ],
+       "answer": 1,
+       "explain": "In the afternoon, we help Aunt May…",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "They go home at ___ o'clock. (write a number)",
+       "type": "number",
+       "answer": 5,
+       "explain": "We go home at five o'clock.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "True or False: \"Ben is nine years old.\"",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "Ben is eight.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "True or False: \"Uncle Sam has got six cows.\"",
+       "choices": [
+        "False",
+        "True"
+       ],
+       "answer": 1,
+       "explain": "six cows",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "True or False: \"Ben can ride the brown horse.\"",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 0,
+       "explain": "I can ride the horse.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "True or False: \"They collect eggs in the morning.\"",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 1,
+       "explain": "They collect eggs in the afternoon.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "True or False: \"Ben eats sandwiches for lunch.\"",
+       "choices": [
+        "True",
+        "False"
+       ],
+       "answer": 0,
+       "explain": "I eat sandwiches.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      }
+     ]
     }
    ]
   },

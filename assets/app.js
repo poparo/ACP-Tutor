@@ -469,7 +469,7 @@
     render('<div class="qhead"><h1>✏️ ' + esc(src.title) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
       '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + '</b><button class="speak" data-speak title="ฟังคำถาม">🔊 ฟังคำถาม</button></div>' +
-      (q.passage ? '<div class="passage">' + '<div class="passhead">' + sayButton(q.passage, s.lang, '🔊 ฟังเรื่อง') + '</div>' + rich(q.passage) + '</div>' : '') +
+      (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, '🔊 ฟังเรื่อง') + '</div>' : '') + rich(q.passage) + '</div>' : '') +
       '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
       '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>◀ ข้อก่อน</button>' +
       (last ? '<button class="btn green" data-submit>✅ ส่งคำตอบ</button>' : '<button class="btn" data-next>ข้อต่อไป ▶</button>') + '</div>');

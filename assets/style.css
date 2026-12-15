@@ -169,3 +169,9 @@ button.tile{font:inherit;cursor:pointer;text-align:center}
 details.trans{margin:.2rem 0 .4rem;background:#F1F8E9;border-radius:10px;padding:.4rem .8rem}
 details.trans summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
 details.trans p{margin:.4rem 0 .2rem}
+
+/* grade page: periods grouped by term */
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1rem}
+.term{background:#FFFFFFAA;border-radius:var(--radius);padding:.8rem 1rem 1rem;border:2px dashed #D0D7E2}
+.term h2{margin:.1rem 0 .7rem;font-size:1.35rem}
+.termgrid{grid-template-columns:repeat(2,minmax(0,1fr))}

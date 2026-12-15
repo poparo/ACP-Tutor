@@ -233,13 +233,23 @@
     var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
     if (!g) return notFound();
     setCrumbs([{ label: g.name }]);
-    var tiles = g.periods.map(function (p) {
-      var dis = p.status === 'empty';
-      return '<' + (dis ? 'div' : 'a href="#/' + g.id + '/' + p.id + '"') + ' class="tile' + (dis ? ' disabled' : '') + '">' +
-        '<span class="big">' + p.icon + '</span><span class="name">' + esc(p.name) + '</span>' +
-        '<span class="meta">' + badge(p.status) + esc(p.note || '') + '</span></' + (dis ? 'div' : 'a') + '>';
+    /* จัดกลุ่มตามเทอม: t1-mid → เทอม 1 / Midterm */
+    var terms = [];
+    g.periods.forEach(function (p) {
+      var m = /^t(\d+)-(mid|final)$/.exec(p.id);
+      var key = m ? m[1] : p.id, t = terms.filter(function (x) { return x.key === key; })[0];
+      if (!t) { t = { key: key, name: m ? 'เทอม ' + m[1] : p.name, items: [] }; terms.push(t); }
+      t.items.push({ p: p, label: m ? (m[2] === 'mid' ? 'Midterm' : 'Final') : p.name });
+    });
+    var groups = terms.map(function (t) {
+      return '<section class="term"><h2>📘 ' + esc(t.name) + '</h2><div class="grid termgrid">' + t.items.map(function (it) {
+        var p = it.p, dis = p.status === 'empty';
+        return '<' + (dis ? 'div' : 'a href="#/' + g.id + '/' + p.id + '"') + ' class="tile' + (dis ? ' disabled' : '') + '" title="' + esc(p.name) + '">' +
+          '<span class="big">' + p.icon + '</span><span class="name">' + esc(it.label) + '</span>' +
+          '<span class="meta">' + badge(p.status) + esc(p.note || '') + '</span></' + (dis ? 'div' : 'a') + '>';
+      }).join('') + '</div></section>';
     }).join('');
-    render('<h1>' + g.icon + ' ' + esc(g.name) + '</h1><p class="sub">เลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>');
+    render('<h1>' + g.icon + ' ' + esc(g.name) + '</h1><p class="sub">เลือกเทอมและช่วงสอบ</p><div class="terms">' + groups + '</div>');
   }
 
   function periodData(cat, gid, pid) {

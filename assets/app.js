@@ -152,12 +152,39 @@
 
   function speak(text, lang) {
     if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
+    speechSynthesis.cancel(); sayReset();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = lang || 'th-TH';
     u.rate = 0.9;
     speechSynthesis.speak(u);
   }
+
+  /* ปุ่มฟังเนื้อเรื่อง: กดอีกครั้งเพื่อหยุด */
+  var sayBtn = null;
+  function sayReset() {
+    if (sayBtn) { sayBtn.textContent = sayBtn.getAttribute('data-label') || '🔊 ฟัง'; sayBtn.classList.remove('on'); }
+    sayBtn = null;
+  }
+  function sayToggle(btn, text, lang) {
+    if (!('speechSynthesis' in window)) { alert('เครื่องนี้อ่านออกเสียงไม่ได้'); return; }
+    var again = sayBtn === btn;
+    speechSynthesis.cancel(); sayReset();
+    if (again) return;
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || 'en-US'; u.rate = 0.85;
+    u.onend = u.onerror = function () { if (sayBtn === btn) sayReset(); };
+    sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
+    speechSynthesis.speak(u);
+  }
+  function storyText(s) { return plain(s).replace(/^\s*📖\s*/, ''); }
+  function sayButton(text, lang, label) {
+    label = label || '🔊 ฟัง';
+    return '<button class="speak say" data-say="' + esc(storyText(text)) + '" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" data-label="' + esc(label) + '">' + esc(label) + '</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-say]');
+    if (b) sayToggle(b, b.getAttribute('data-say'), b.getAttribute('data-lang'));
+  });
 
   function shuffle(a) {
     a = a.slice();
@@ -248,9 +275,12 @@
   function subjectOf(ctx, sid) { return ctx.d.subjects.filter(function (s) { return s.id === sid; })[0]; }
   function chapterOf(s, cid) { return (s.chapters || []).filter(function (c) { return c.id === cid; })[0]; }
 
-  function topicHtml(t, color) {
-    var h = '<section class="topic" style="--c:' + (color || '#4C6EF5') + '"><h3>' + rich(t.title) + '</h3>';
+  function topicHtml(t, color, lang) {
+    var listen = t.listen && t.text;
+    var h = '<section class="topic" style="--c:' + (color || '#4C6EF5') + '">' +
+      (listen ? '<div class="topichead"><h3>' + rich(t.title) + '</h3>' + sayButton(t.text, lang) + '</div>' : '<h3>' + rich(t.title) + '</h3>');
     if (t.text) h += '<p>' + rich(t.text) + '</p>';
+    if (t.th) h += '<details class="trans"><summary>🇹🇭 ดูคำแปล</summary><p>' + rich(t.th) + '</p></details>';
     if (t.points && t.points.length) h += '<ul>' + t.points.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
     if (t.steps && t.steps.length) h += '<ol class="steps">' + t.steps.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ol>';
     if (t.table) {
@@ -286,7 +316,7 @@
     var quizBtn = s.quiz && s.quiz.length ? '<a class="btn green" href="' + base + '/quiz" data-autofocus>✏️ ทำแบบฝึกหัด ' + s.quiz.length + ' ข้อ</a>' : '';
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') + warn +
       '<div class="actions">' + quizBtn + links + '</div>' +
-      (s.topics || []).map(function (t) { return topicHtml(t, s.color); }).join('') +
+      (s.topics || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') +
       '<div class="actions">' + quizBtn + '<a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
   }
 
@@ -364,7 +394,7 @@
     }).join('') + '</div>';
     var body = '';
     if (tab === 'explain') {
-      body = (c.explain || []).map(function (t) { return topicHtml(t, s.color); }).join('') || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>';
+      body = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>';
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
     } else if (tab === 'summary') {
@@ -438,8 +468,8 @@
     var last = quiz.cur === n - 1;
     render('<div class="qhead"><h1>✏️ ' + esc(src.title) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
-      '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + '</b><button class="speak" data-speak title="ฟังคำถาม">🔊 ฟัง</button></div>' +
-      (q.passage ? '<div class="passage">' + rich(q.passage) + '</div>' : '') +
+      '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + '</b><button class="speak" data-speak title="ฟังคำถาม">🔊 ฟังคำถาม</button></div>' +
+      (q.passage ? '<div class="passage">' + '<div class="passhead">' + sayButton(q.passage, s.lang, '🔊 ฟังเรื่อง') + '</div>' + rich(q.passage) + '</div>' : '') +
       '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
       '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>◀ ข้อก่อน</button>' +
       (last ? '<button class="btn green" data-submit>✅ ส่งคำตอบ</button>' : '<button class="btn" data-next>ข้อต่อไป ▶</button>') + '</div>');
@@ -578,6 +608,8 @@
   }
 
   function route() {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    sayReset();
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
     if (!inQuiz) quiz = null;

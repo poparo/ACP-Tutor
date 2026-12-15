@@ -160,3 +160,12 @@ button.tile{font:inherit;cursor:pointer;text-align:center}
 .ans-choices li{padding:.15rem .4rem;border-radius:8px}
 .ans-choices li.ok{background:var(--okbg);font-weight:700}
 .passage{background:#FFF8E1;border-left:5px solid #F4A261;border-radius:10px;padding:.7rem .9rem;margin:.3rem 0 .8rem;font-size:1.05rem;line-height:1.6;white-space:pre-line}
+
+/* listen + translation */
+.topichead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.topichead h3{margin:.1rem 0}
+.speak.on{background:#FFE3E3}
+.passhead{display:flex;justify-content:flex-end;margin:-.2rem 0 .3rem;white-space:normal}
+details.trans{margin:.2rem 0 .4rem;background:#F1F8E9;border-radius:10px;padding:.4rem .8rem}
+details.trans summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+details.trans p{margin:.4rem 0 .2rem}

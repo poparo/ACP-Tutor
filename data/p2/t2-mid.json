@@ -10848,20 +10848,28 @@
       },
       {
        "title": "Story 1: Ben's farm",
-       "text": "Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim."
+       "text": "Ben lives on a farm. He gets up at six o'clock every morning. He feeds the cows and the chickens. He has got a big brown dog. The dog can run fast, but it can't swim.",
+       "listen": true,
+       "th": "เบ็นอาศัยอยู่ในฟาร์ม เขาตื่นนอนตอนหกโมงเช้าทุกวัน เขาให้อาหารวัวและไก่ เขามีสุนัขตัวใหญ่สีน้ำตาลหนึ่งตัว สุนัขวิ่งได้เร็ว แต่ว่ายน้ำไม่ได้"
       },
       {
        "title": "Story 2: My Weekend at Uncle Sam's Farm",
        "text": "Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!",
+       "listen": true,
+       "th": "สวัสดี! ฉันชื่อเบ็น ฉันอายุแปดขวบ ทุกเช้าวันเสาร์ ฉันไปฟาร์มของลุงแซมกับครอบครัว ลุงแซมมีโรงนาสีแดงหลังใหญ่และรถแทรกเตอร์สีเขียว ในฟาร์มมีวัวหกตัว แกะสิบตัว และเป็ดสีขาวหลายตัวในบ่อน้ำ น้องสาวของฉันชื่อมีอา ชอบให้อาหารเป็ด ฉันก็ชอบเหมือนกัน! ลุงแซมมีม้าสีน้ำตาลด้วย ฉันขี่ม้าได้ แต่มีอาขี่ไม่ได้เพราะเธอตัวเล็กเกินไป ตอนเที่ยง เรากินข้าวกลางวันใต้ต้นแอปเปิลต้นใหญ่ ฉันกินแซนด์วิชและดื่มน้ำส้ม ตอนบ่าย เราช่วยป้าเมย์เก็บไข่สดจากเล้าไก่ เรากลับบ้านตอนห้าโมงเย็น ฉันชอบไปเที่ยวฟาร์มมาก!",
        "tip": "Answer the Story questions by finding the sentence in the story. Open this page again if you forget."
       },
       {
        "title": "Story 3: My brother Jack",
-       "text": "I have my brother. His name is Jack. He is seven years old. He has got a big bedroom. His bedroom is clean. There are two teddies on his bed. A clock is on the desk. The white lamp is on the table. There are five cats in his bedroom. He loves cats."
+       "text": "I have my brother. His name is Jack. He is seven years old. He has got a big bedroom. His bedroom is clean. There are two teddies on his bed. A clock is on the desk. The white lamp is on the table. There are five cats in his bedroom. He loves cats.",
+       "listen": true,
+       "th": "ฉันมีน้องชายหนึ่งคน เขาชื่อแจ็ก เขาอายุเจ็ดขวบ เขามีห้องนอนห้องใหญ่ ห้องนอนของเขาสะอาด มีตุ๊กตาหมีสองตัวอยู่บนเตียง นาฬิกาอยู่บนโต๊ะเขียนหนังสือ โคมไฟสีขาวอยู่บนโต๊ะ มีแมวห้าตัวอยู่ในห้องนอนของเขา เขารักแมว"
       },
       {
        "title": "Story 4: Thomas's day",
-       "text": "Hello! My name is Thomas. I am eight years old. I live with my family. Every morning, I get up at six o'clock. I brush my teeth and have breakfast. I go to school by bus. I go to bed at nine o'clock."
+       "text": "Hello! My name is Thomas. I am eight years old. I live with my family. Every morning, I get up at six o'clock. I brush my teeth and have breakfast. I go to school by bus. I go to bed at nine o'clock.",
+       "listen": true,
+       "th": "สวัสดี! ฉันชื่อโทมัส ฉันอายุแปดขวบ ฉันอาศัยอยู่กับครอบครัว ทุกเช้า ฉันตื่นนอนตอนหกโมง ฉันแปรงฟันและกินอาหารเช้า ฉันไปโรงเรียนด้วยรถบัส ฉันเข้านอนตอนสามทุ่ม"
       }
      ],
      "mindmap": {

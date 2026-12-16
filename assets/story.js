@@ -11,11 +11,16 @@
         alt: 'พระบรมฉายาลักษณ์ ในหลวง รัชกาลที่ 9',
         credit: 'ภาพวาดพระบรมฉายาลักษณ์ โดยศิลปิน Jerasak'
       },
-      queen: {
-        src: 'assets/story/queen.jpg',
-        alt: 'พระบรมฉายาลักษณ์ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง',
-        credit: 'ภาพวาดพระบรมฉายาลักษณ์ โดยศิลปิน Jerasak'
-      }
+      queen: { src: 'assets/story/q_portrait.jpg', alt: 'พระบรมฉายาลักษณ์ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชชนนีพันปีหลวง', credit: 'ภาพถ่ายจริง' },
+      r9_accession: { src: 'assets/story/r9_accession.jpg', alt: 'ในหลวง รัชกาลที่ 9 ประทับบนพระราชบัลลังก์ เมื่อยังหนุ่ม', credit: 'ภาพถ่ายจริง' },
+      r9_coronation: { src: 'assets/story/r9_coronation.jpg', alt: 'พระราชพิธีบรมราชาภิเษก ประทับใต้นพปฎลมหาเศวตฉัตร', credit: 'ภาพถ่ายจริง' },
+      r9_wedding: { src: 'assets/story/r9_wedding.jpg', alt: 'ในหลวงกับพระราชินี ในพระราชพิธีราชาภิเษกสมรส', credit: 'ภาพถ่ายจริง' },
+      r9_visit: { src: 'assets/story/r9_visit.jpg', alt: 'ในหลวงถือกล้องและแผนที่ เสด็จไปเยี่ยมราษฎร', credit: 'ภาพถ่ายจริง' },
+      q_wedding: { src: 'assets/story/q_wedding.jpg', alt: 'ในหลวงกับสมเด็จพระนางเจ้าสิริกิติ์ เมื่อยังทรงพระเยาว์', credit: 'ภาพถ่ายจริง' },
+      q_silapachip: { src: 'assets/story/q_silapachip.jpg', alt: 'สมเด็จพระนางเจ้าสิริกิติ์ ทอดพระเนตรเสื่อทอของชาวบ้าน', credit: 'ภาพถ่ายจริง' },
+      rain_plane: { src: 'assets/story/rain_plane.jpg', alt: 'เครื่องบินฝนหลวง 2 ลำ กำลังโปรยสารทำฝน', credit: 'ภาพถ่ายจริง' },
+      kaemling: { src: 'assets/story/kaemling.jpg', alt: 'บ่อเก็บน้ำแก้มลิงขนาดใหญ่ มองจากบนฟ้า', credit: 'ภาพถ่ายจริง' },
+      dam: { src: 'assets/story/dam.jpg', alt: 'เขื่อนเก็บน้ำ มีประตูระบายน้ำ', credit: 'ภาพถ่ายจริง' },
     },
     svg: {
       // แก้มลิง 1: ฝนตกหนัก น้ำท่วมเมือง ไหลเข้าบ่อแก้มลิง

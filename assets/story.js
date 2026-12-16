@@ -7,14 +7,14 @@
   window.STORY = {
     photos: {
       r9: {
-        src: 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Aankomst_Koning_Bhumibol_en_Koningin_Sirikit_te_Den_Haag%2C_Koning_Bhumibol%2C_Bestanddeelnr_911-6993_%28cropped%29%282%29.jpg',
+        src: 'assets/story/king_r9.jpg',
         alt: 'พระบรมฉายาลักษณ์ ในหลวง รัชกาลที่ 9',
-        credit: 'ภาพ: Nationaal Archief (เนเธอร์แลนด์) ผ่าน Wikimedia Commons'
+        credit: 'ภาพวาดพระบรมฉายาลักษณ์ โดยศิลปิน Jerasak'
       },
       queen: {
-        src: 'https://upload.wikimedia.org/wikipedia/commons/d/d7/Queen_Sirikit_1960.jpg',
+        src: 'assets/story/queen.jpg',
         alt: 'พระบรมฉายาลักษณ์ สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง',
-        credit: 'ภาพ: Wikimedia Commons (พ.ศ. 2503)'
+        credit: 'ภาพวาดพระบรมฉายาลักษณ์ โดยศิลปิน Jerasak'
       }
     },
     svg: {

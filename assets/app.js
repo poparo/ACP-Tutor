@@ -347,31 +347,43 @@
     return (names || []).map(function (n) { return '<img class="' + cls + '" src="assets/story/' + esc(n) + '.png" alt="" loading="lazy" width="144" height="144">'; }).join('');
   }
   function storyHtml(st, s, num) {
-    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th';
-    var all = st.panels.map(function (p) { return p.say || plain(p.text); }).join(' ');
+    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = st.panels.length;
     var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
-      '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' + sayButton(all, lang, '🔊 ฟังทั้งเรื่อง') + '</div>' +
-      (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') + '<div class="panels">';
+      '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' +
+      '<button class="speak bookplay" data-bookplay data-label="🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)">🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)</button></div>' +
+      (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') +
+      '<div class="book" data-page="0" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" aria-roledescription="หนังสือภาพ"><div class="bpages">';
     st.panels.forEach(function (p, i) {
-      var art = '';
-      var ph = p.photo && S.photos[p.photo];
-      if (ph) art = '<img class="photo" src="' + esc(ph.src) + '" alt="' + esc(ph.alt) + '" loading="lazy" referrerpolicy="no-referrer">' +
-        '<div class="credit">' + esc(ph.credit) + '</div>';
-      else if (p.svg && S.svg[p.svg]) art = '<div class="psvg">' + S.svg[p.svg] + '</div>';
-      else art = storyPics(p.pics, 'pic');
-      h += '<figure class="panel">' +
-        '<div class="pnum">' + 'ภาพที่ ' + (i + 1) + '</div>' +
+      var art = '', cls = 'art', keys = [].concat(p.photo || []).filter(function (k) { return S.photos[k]; });
+      if (keys.length) {
+        var credits = [];
+        art = keys.map(function (k) {
+          var ph = S.photos[k]; if (credits.indexOf(ph.credit) < 0) credits.push(ph.credit);
+          return '<div class="ph"><img class="photo" src="' + esc(ph.src) + '" alt="' + esc(ph.alt) + '" loading="lazy" referrerpolicy="no-referrer"></div>';
+        }).join('');
+        cls += ' gal g' + Math.min(keys.length, 4);
+        art = '<div class="' + cls + '">' + art + '</div><div class="credit">' + esc(credits.join(' · ')) + '</div>';
+      } else if (p.svg && S.svg[p.svg]) art = '<div class="art"><div class="psvg">' + S.svg[p.svg] + '</div></div>';
+      else art = '<div class="art">' + storyPics(p.pics, 'pic') + '</div>';
+      var say = p.say || plain(p.text);
+      h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(say)) + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
+        '<div class="pnum">หน้า ' + (i + 1) + '</div>' +
         (p.exam === false ? '<div class="ptag extra">⭐ เสริม</div>' : '<div class="ptag">📝 ออกสอบ</div>') +
-        '<div class="art">' + art + '</div>' +
-        '<div class="chip">' + rich(p.chip) + '</div>' +
+        art +
+        '<div class="ptext"><div class="chip">' + rich(p.chip) + '</div>' +
         (p.ex && p.ex.length ? '<div class="exrow">' + storyPics(p.ex, 'mini') + '</div>' : '') +
         '<figcaption>' + rich(p.text) + '</figcaption>' +
         (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
-        (p.say ? '<div class="psay">' + sayButton(p.say, lang, '🔊 ฟังภาพนี้') + '</div>' : '') +
+        '<div class="psay"><button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button></div></div>' +
+        (i === n - 1 ? '<div class="theend" aria-hidden="true">🎉 จบเรื่องแล้ว เก่งมาก! 🎉</div>' : '') +
         '</figure>';
     });
-    setTimeout(storyReveal, 0);
-    return h + '</div></section>';
+    return h + '</div><div class="bnav">' +
+      '<button class="bbtn bprev" aria-label="หน้าก่อน" disabled>◀</button>' +
+      '<div class="bcount"><b>1</b> / ' + n + '</div>' +
+      '<button class="bbtn bnext" aria-label="หน้าถัดไป">▶</button>' +
+      '<button class="bbtn bfull" aria-label="เต็มจอ" title="เต็มจอ">⛶</button>' +
+      '</div><div class="bbar"><i style="width:' + (100 / n) + '%"></i></div></div></section>';
   }
   // ค่อย ๆ โผล่ทีละภาพตอนเลื่อนลงมา
   function storyReveal() {

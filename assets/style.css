@@ -242,20 +242,25 @@ details.trans p{margin:.4rem 0 .2rem}
 :root[data-theme=dark] .fig{border-color:#4A4F60}
 
 /* นาฬิกาหมุนเล่น */
-.clockwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin:12px 0}
-.clockcol{flex:1 1 300px;max-width:440px;margin:0 auto}
+.clockwrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:8px 0}
+.clockcol{flex:1 1 280px;max-width:440px;margin:0 auto}
+@media (min-width:700px){.clockcol{max-width:max(280px,min(440px,calc(100vh - 290px)))}}
 .clockface{width:100%}
-.clockopts{margin-top:6px;padding:0 6px}
+.clockopts{margin-top:4px;padding:0 4px}
 .clk{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .clk.dragging{cursor:grabbing}
 .clk .hand{cursor:grab}
 .clockinfo{flex:1 1 280px}
-.digital{font:700 56px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:2px;text-align:center;background:#10131C;color:#7CFC9A;border-radius:16px;padding:12px 8px;margin-bottom:10px}
-.readas{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:18px;line-height:1.6}
-.readas .big{font-size:24px;font-weight:700;color:var(--pri)}
-.readas .hint,.mission .hint{font-size:15px;color:var(--muted)}
-.clockbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.digital{font:700 44px/1.1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:2px;text-align:center;background:#10131C;color:#7CFC9A;border-radius:14px;padding:6px 8px;margin-bottom:6px}
+.readas{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:16px;line-height:1.45;margin-top:6px}
+.readas .big{font-size:21px;font-weight:700;color:var(--pri)}
+.readas .hint,.mission .hint{font-size:14px;color:var(--muted)}
+.clockbtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.clockwrap .clockbtns .btn{min-height:44px;padding:.45rem .9rem;font-size:1rem}
 .clockbtns .btn{flex:1 1 auto}
-.chk{display:block;margin:6px 0;font-size:16px}
-.mission{margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--warnbg);border:2px solid var(--warn);font-size:18px}
+.chk{display:block;margin:3px 0;font-size:15px}
+.mission{margin-top:6px;padding:8px 12px;border-radius:14px;background:var(--warnbg);border:2px solid var(--warn);font-size:17px;line-height:1.45}
 .mission.ok{background:var(--okbg);border-color:var(--ok)}
+
+.spokenrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spokenrow .btn.sm{padding:4px 10px;font-size:15px;min-height:0}

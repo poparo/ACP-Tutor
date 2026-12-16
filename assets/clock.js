@@ -88,16 +88,16 @@
       '<div class="clockopts">' +
         '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
         '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
+        '<label class="chk"><input type="checkbox" id="cSound"' + (muted ? '' : ' checked') + '> 🔔 เปิดเสียงระฆัง</label>' +
         '<div class="clockbtns">' +
         '<button class="btn alt" data-add="-60">−1 ชม.</button><button class="btn alt" data-add="-5">−5 นาที</button>' +
         '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
       '</div></div>' +
       '<div class="clockinfo">' +
       '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
-      '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="big" id="rSpoken"></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
-      '<div class="clockbtns"><button class="btn" id="cSay">🔊 อ่านเวลา</button><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button>' +
-      '<button class="btn alt" id="cMute"></button></div>' +
+      '<div class="clockbtns"><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button></div>' +
       '<div class="mission" id="mBox" hidden></div>' +
+      '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="spokenrow"><span class="big" id="rSpoken"></span><button class="btn sm" id="cSay" title="อ่านเวลาออกเสียง">🔊 อ่านเวลา</button></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
       '</div></div>' +
       '<div class="tip">💡 <b>วิธีอ่าน:</b> ดู<b>เข็มสั้น</b>ก่อนว่าผ่านเลขอะไรมาแล้ว นั่นคือชั่วโมง แล้วดู<b>เข็มยาว</b> นับทีละ 5 คือ 5, 10, 15, ... นั่นคือนาที ' +
       'ถ้าเข็มสั้นอยู่ระหว่างเลข 3 กับ 4 ให้ตอบ <b>3</b> เพราะยังเดินไปไม่ถึงเลข 4</div>' +
@@ -120,7 +120,6 @@
       app.querySelector('#rPeriod').textContent = p.icon + ' ' + p.name;
       app.querySelector('#rHint').innerHTML = hh >= 13 ? 'หลังเที่ยงวัน เข็มสั้นเดินรอบที่ 2 แล้ว: ' + (hh - 12) + ' + 12 = <b>' + hh + ' นาฬิกา</b>' :
         hh === 0 ? 'เที่ยงคืน เขียนได้ทั้ง 24.00 น. และ 00.00 น.' : '';
-      app.querySelector('#cMute').textContent = muted ? '🔕 ปิดเสียงอยู่' : '🔔 เปิดเสียงอยู่';
     }
 
     function setT(nt) {
@@ -183,7 +182,7 @@
       if (t % 720 === T % 720) t = mod(t + 65, 1440);
       mission = { t: t, done: false };
       var box = app.querySelector('#mBox'); box.hidden = false;
-      box.innerHTML = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> (' + dotted(t) + ')<div class="hint">เวลาบ่ายหรือกลางคืน หน้าปัดก็หน้าตาเหมือนตอนเช้า หมุนเข็มให้ตรงก็ถูกแล้ว</div>';
+      box.innerHTML = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> (' + dotted(t) + ')<div class="hint">บ่ายหรือกลางคืน หน้าปัดก็เหมือนตอนเช้า หมุนให้ตรงก็ถูก</div>';
       box.className = 'mission';
     }
     function checkMission() {
@@ -201,12 +200,16 @@
       if (t.hasAttribute('data-add')) { audio(); setT(T + Number(t.getAttribute('data-add'))); }
       else if (t.id === 'cSay') h.speak('ตอนนี้เวลา ' + spoken(T) + ' หรือ ' + formal(T));
       else if (t.id === 'cMission' || t.id === 'mNext') { newMission(); draw(); }
-      else if (t.id === 'cMute') { muted = !muted; try { localStorage.setItem('clockMute', muted ? '1' : '0'); } catch (x) {} if (!muted) bell(660); draw(); }
     });
     app.querySelector('#cStep').addEventListener('change', function (e) {
       step = e.target.checked ? 5 : 1;
       if (step === 5 && T % 5) { T = T - T % 5; draw(); }
       if (step === 5 && mission && !mission.done && mission.t % 5) newMission();
+    });
+    app.querySelector('#cSound').addEventListener('change', function (e) {
+      muted = !e.target.checked;
+      try { localStorage.setItem('clockMute', muted ? '1' : '0'); } catch (x) {}
+      if (!muted) bell(660);
     });
     app.querySelector('#cMin').addEventListener('change', function (e) {
       showMin = e.target.checked;

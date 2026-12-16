@@ -24,6 +24,10 @@
     return base + ' ' + m + ' นาที';
   }
   function formal(T) { return Math.floor(T / 60) + ' นาฬิกา' + (T % 60 ? ' ' + (T % 60) + ' นาที' : ' ตรง'); }
+  function ampm(T, sec) { // แบบฝรั่ง 12 ชั่วโมง
+    var h = Math.floor(T / 60), m = T % 60, h12 = h % 12 || 12;
+    return h12 + ':' + pad(m) + (sec != null ? ':' + pad(sec) : '') + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
   function dotted(T) { return pad(Math.floor(T / 60)) + '.' + pad(T % 60) + ' น.'; }
   function period(T) {
     var h = Math.floor(T / 60);
@@ -99,7 +103,7 @@
       '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
       '<div class="clockbtns"><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button></div>' +
       '<div class="mission" id="mBox" hidden></div>' +
-      '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="spokenrow"><span class="big" id="rSpoken"></span><button class="btn sm" id="cSay" title="อ่านเวลาออกเสียง">🔊 อ่านเวลา</button></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
+      '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div id="rEn"></div><div class="spokenrow"><span class="big" id="rSpoken"></span><button class="btn sm" id="cSay" title="อ่านเวลาออกเสียง">🔊 อ่านเวลา</button></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
       '</div></div>' +
       '<details class="knowbox"><summary>💡 รู้หรือไม่? ทำไมเรียก <b>โมง</b> <b>ทุ่ม</b> <b>ตี</b></summary>' +
         '<div class="knowbody">' +
@@ -131,6 +135,7 @@
       app.querySelector('#rFormal').textContent = formal(T);
       app.querySelector('#rDot').textContent = 'เขียนว่า ' + dotted(T);
       app.querySelector('#rSpoken').textContent = spoken(T);
+      app.querySelector('#rEn').innerHTML = '🇬🇧 แบบฝรั่ง: <b>' + ampm(T, showSec ? S : null) + '</b> <span class="hint">(' + (hh < 12 ? 'AM = ก่อนเที่ยงวัน' : 'PM = หลังเที่ยงวัน') + ')</span>';
       var p = period(T);
       app.querySelector('#rPeriod').textContent = p.icon + ' ' + p.name;
       app.querySelector('#rHint').innerHTML = hh >= 13 ? 'หลังเที่ยงวัน เข็มสั้นเดินรอบที่ 2 แล้ว: ' + (hh - 12) + ' + 12 = <b>' + hh + ' นาฬิกา</b>' :
@@ -257,5 +262,5 @@
     grabHands(); draw();
   };
   window.Games.clock.label = 'นาฬิกาหมุนเล่น';
-  window.Games.clock.spoken = spoken; // ให้ทดสอบได้
+  window.Games.clock.spoken = spoken; window.Games.clock.ampm = ampm; // ให้ทดสอบได้
 })();

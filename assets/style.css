@@ -264,3 +264,11 @@ details.trans p{margin:.4rem 0 .2rem}
 
 .spokenrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spokenrow .btn.sm{padding:4px 10px;font-size:15px;min-height:0}
+.knowbox{margin:10px 0;border:2px solid var(--pri);border-radius:14px;background:var(--card);padding:0}
+.knowbox summary{cursor:pointer;padding:10px 14px;font-size:17px;font-weight:700;list-style:none}
+.knowbox summary::-webkit-details-marker{display:none}
+.knowbox summary::after{content:' ▼';font-size:13px;color:var(--muted)}
+.knowbox[open] summary::after{content:' ▲'}
+.knowbody{padding:0 14px 12px;font-size:16px;line-height:1.55}
+.knowbody ul{margin:6px 0;padding-left:1.2rem}
+.knowbody .btn.sm{padding:4px 10px;font-size:15px;min-height:0;margin-bottom:4px}

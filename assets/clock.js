@@ -28,6 +28,10 @@
     var h = Math.floor(T / 60), m = T % 60, h12 = h % 12 || 12;
     return h12 + ':' + pad(m) + (sec != null ? ':' + pad(sec) : '') + ' ' + (h < 12 ? 'AM' : 'PM');
   }
+  // อ่านออกเสียงเป็นช่วงสั้นๆ แต่ละช่วงเป็นประโยคแยก จะได้มีจังหวะหยุดระหว่างชั่วโมงกับนาที
+  var RATE = 0.75; // หน้านาฬิกาอ่านช้ากว่าหน้าอื่น
+  function sayParts(T) { return spoken(T).split(/ (?=\d+ นาที$)/); }
+  function formalParts(T) { return [Math.floor(T / 60) + ' นาฬิกา', T % 60 ? (T % 60) + ' นาที' : 'ตรง']; }
   function dotted(T) { return pad(Math.floor(T / 60)) + '.' + pad(T % 60) + ' น.'; }
   function period(T) {
     var h = Math.floor(T / 60);
@@ -86,6 +90,10 @@
     var T = 7 * 60, step = 1, mission = null;
     var muted = false; try { muted = localStorage.getItem('clockMute') === '1'; } catch (e) {}
     var showMin = true, showSec = false, S = 0, secTimer = null;
+    var level = 1, stars = 0, streak = 0;
+    try { level = Number(localStorage.getItem('clockLevel')) || 1; } catch (e) {}
+    if (level < 1 || level > 4) level = 1;
+    var LEVELS = ['ตั้งตามตัวเลข', 'ฟังแล้วหมุน', 'บวกเวลา', 'อ่านหน้าปัด'];
 
     h.render('<h1>🕐 นาฬิกาหมุนเล่น</h1>' +
       '<p class="sub">ลาก<b style="color:#1971C2">เข็มยาว (นาที)</b> หรือ<b style="color:#E03131">เข็มสั้น (ชั่วโมง)</b> ให้หมุน เวลาดิจิทัลจะขยับตาม พอเข็มยาวถึงเลข 12 ระฆังจะดัง 🔔</p>' +
@@ -101,8 +109,14 @@
       '</div></div>' +
       '<div class="clockinfo">' +
       '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
-      '<div class="clockbtns"><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button></div>' +
-      '<div class="mission" id="mBox" hidden></div>' +
+      '<div class="missionarea">' +
+        '<div class="lvls" role="group" aria-label="ระดับภารกิจ">' + LEVELS.map(function (n, i) {
+          return '<button class="lvl' + (level === i + 1 ? ' on' : '') + '" data-lvl="' + (i + 1) + '">ระดับ ' + (i + 1) + '<small>' + n + '</small></button>';
+        }).join('') + '</div>' +
+        '<div class="clockbtns"><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button></div>' +
+        '<div class="mstat" id="mStat" hidden></div>' +
+        '<div class="mission" id="mBox" hidden></div>' +
+      '</div>' +
       '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div id="rEn"></div><div class="spokenrow"><span class="big" id="rSpoken"></span><button class="btn sm" id="cSay" title="อ่านเวลาออกเสียง">🔊 อ่านเวลา</button></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
       '</div></div>' +
       '<details class="knowbox"><summary>💡 รู้หรือไม่? ทำไมเรียก <b>โมง</b> <b>ทุ่ม</b> <b>ตี</b></summary>' +
@@ -182,6 +196,7 @@
     function bindDrag() {
       svg.addEventListener('pointerdown', function (e) {
         audio();
+        if (locked()) return;
         var p = angleAt(e); if (p.dist > R + 20) return;
         dragging = pickHand(e, p);
         svg.classList.add('dragging');
@@ -193,27 +208,95 @@
       svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     }
 
-    /* ---------- ภารกิจ ---------- */
-    function newMission() {
-      var hh = 6 + Math.floor(Math.random() * 16);
-      var mm = step === 1 ? Math.floor(Math.random() * 60) : Math.floor(Math.random() * 12) * 5;
-      if (Math.random() < (step === 1 ? 0.2 : 0.4)) mm = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
-      var t = hh * 60 + mm;
-      if (t % 720 === T % 720) t = mod(t + 65, 1440);
-      mission = { t: t, done: false };
-      var box = app.querySelector('#mBox'); box.hidden = false;
-      box.innerHTML = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> (' + dotted(t) + ')<div class="hint">บ่ายหรือกลางคืน หน้าปัดก็เหมือนตอนเช้า หมุนให้ตรงก็ถูก</div>';
-      box.className = 'mission';
+    /* ---------- ภารกิจ 4 ระดับ ---------- */
+    function rnd(n) { return Math.floor(Math.random() * n); }
+    function randMin() {
+      if (Math.random() < (step === 1 ? 0.2 : 0.4)) return [0, 15, 30, 45][rnd(4)];
+      return step === 1 ? rnd(60) : rnd(12) * 5;
     }
-    function checkMission() {
-      if (!mission || mission.done || T % 720 !== mission.t % 720) return;
-      mission.done = true; T = mission.t;
+    function randTime() { return (6 + rnd(16)) * 60 + randMin(); }
+    function dur(d) {
+      var hh = Math.floor(d / 60), m = d % 60;
+      return (hh ? hh + ' ชั่วโมง' : '') + (hh && m ? ' ' : '') + (m ? m + ' นาที' : '');
+    }
+    function locked() { return !!(mission && mission.read && !mission.done); }
+    function hideAns(on) { root.classList.toggle('hideans', !!on); }
+    function stat() {
+      var el = app.querySelector('#mStat'); el.hidden = false;
+      el.innerHTML = '⭐ ได้ดาว <b>' + stars + '</b> ดวง &nbsp; 🔥 ถูกติดกัน <b>' + streak + '</b> ข้อ';
+    }
+    function newMission() {
+      if (mission && !mission.done) streak = 0; // ข้ามข้อ
+      var box = app.querySelector('#mBox'), t, html;
+      box.hidden = false; box.className = 'mission';
+      if (level === 1) {
+        t = randTime(); if (t % 720 === T % 720) t = mod(t + 65, 1440);
+        mission = { t: t, done: false };
+        html = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> (' + dotted(t) + ')<div class="hint">บ่ายหรือกลางคืน หน้าปัดก็เหมือนตอนเช้า หมุนให้ตรงก็ถูก</div>';
+      } else if (level === 2) {
+        t = randTime(); if (t % 720 === T % 720) t = mod(t + 65, 1440);
+        mission = { t: t, done: false };
+        html = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> <button class="btn sm" id="mSay">🔊 ฟัง</button>' +
+          '<div class="hint">ไม่บอกตัวเลขแล้ว ลองคิดเองว่าเข็มสั้นกับเข็มยาวต้องชี้ที่ไหน</div>';
+      } else if (level === 3) {
+        var st = randTime(), ds = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150];
+        var d = ds[rnd(ds.length)];
+        if (step === 1 && Math.random() < 0.4) d += 1 + rnd(4);
+        T = st; S = 0;
+        mission = { t: mod(st + d, 1440), done: false, start: st, d: d };
+        html = '🎯 ตอนนี้ <b>' + dotted(st) + '</b> (' + spoken(st) + ')<br>อีก <b>' + dur(d) + '</b> จะเป็นกี่โมง หมุนเข็มให้ดู' +
+          '<div class="hint">นับต่อจากเวลาตอนนี้ ถ้าเกิน 60 นาที ชั่วโมงจะเพิ่มขึ้น 1</div>';
+      } else {
+        t = randTime(); T = t; S = 0;
+        var h12 = Math.floor(t / 60), m = t % 60, cand = [mod(t + 60, 1440), mod(t - 60, 1440), mod(t + 5, 1440), mod(t - 5, 1440)];
+        if (m % 5 === 0 && m) { // อ่านเข็มยาวเป็นตัวเลขบนหน้าปัด เช่น ชี้เลข 3 อ่านเป็น 3 นาที
+          cand.unshift(h12 * 60 + m / 5);
+        }
+        var swapH = m / 5; // สลับเข็ม
+        if (m % 5 === 0 && swapH >= 1) cand.unshift((swapH + (h12 >= 12 ? 12 : 0)) * 60 + (h12 % 12) * 5);
+        var opts = [t];
+        cand.forEach(function (c) { if (opts.length < 4 && opts.indexOf(c) < 0 && Math.floor(c / 60) % 24 === Math.floor(c / 60)) opts.push(c); });
+        while (opts.length < 4) { var x = mod(t + (rnd(2) ? 1 : -1) * (10 + rnd(5) * 5), 1440); if (opts.indexOf(x) < 0) opts.push(x); }
+        opts.sort(function () { return Math.random() - 0.5; });
+        mission = { t: t, done: false, read: true };
+        html = '🎯 ดูหน้าปัด ตอนนี้เป็น<b>' + period(t).name + '</b> นาฬิกาบอกเวลาเท่าไร' +
+          '<div class="mchoices">' + opts.map(function (o) { return '<button class="btn alt mchoice" data-t="' + o + '">' + dotted(o) + '</button>'; }).join('') + '</div>';
+      }
+      box.innerHTML = html;
+      hideAns(level >= 2);
+      stat();
+    }
+    function win() {
+      mission.done = true; T = mission.t; stars++; streak++;
+      hideAns(false);
       var box = app.querySelector('#mBox');
       box.className = 'mission ok';
       box.innerHTML = '✅ ถูกต้อง เก่งมาก! หน้าปัดนี้คือ <b>' + spoken(T) + '</b> (' + dotted(T) + ')' +
+        (mission.d ? '<div class="hint">' + dotted(mission.start) + ' + ' + dur(mission.d) + ' = ' + dotted(T) + '</div>' : '') +
+        (streak && streak % 5 === 0 ? '<div class="trophy">🏆 สุดยอด! ถูกติดกัน ' + streak + ' ข้อแล้ว</div>' : '') +
         '<div class="clockbtns"><button class="btn green" id="mNext">🎯 ภารกิจต่อไป</button></div>';
+      stat();
       if (!muted) { bell(880); setTimeout(function () { bell(1175); }, 180); }
     }
+    function checkMission() {
+      if (!mission || mission.done || mission.read || T % 720 !== mission.t % 720) return;
+      win();
+    }
+    function pickChoice(b) {
+      if (!locked()) return;
+      if (Number(b.getAttribute('data-t')) === mission.t) { win(); draw(); return; }
+      b.classList.add('wrong'); b.disabled = true; streak = 0; stat();
+      var hint = app.querySelector('#mBox .hint');
+      if (!hint) app.querySelector('#mBox').insertAdjacentHTML('beforeend', '<div class="hint">ยังไม่ใช่ ลองดูเข็มสั้นก่อน ว่าผ่านเลขอะไรมาแล้ว แล้วค่อยนับเข็มยาวทีละ 5</div>');
+    }
+    function setLevel(n) {
+      level = n; try { localStorage.setItem('clockLevel', String(n)); } catch (x) {}
+      [].forEach.call(app.querySelectorAll('.lvl'), function (b) { b.classList.toggle('on', Number(b.getAttribute('data-lvl')) === n); });
+      mission = null; hideAns(false);
+      var box = app.querySelector('#mBox'); box.hidden = true; box.innerHTML = '';
+      draw();
+    }
+    root.mission = function () { return mission; };
 
     var KNOW_STORY = 'รู้หรือไม่ สมัยก่อน บ้านคนไทยยังไม่มีนาฬิกาทุกบ้าน ' +
       'คนในวังและในวัดจึงตีเครื่องดนตรีให้ทุกคนได้ยินเสียง เพื่อบอกว่าตอนนี้กี่โมงแล้ว ' +
@@ -222,17 +305,20 @@
       'ตอนกลางคืนมีคนเฝ้ายาม ผลัดเวรกันเป็นรอบ พอถึงเที่ยงคืนผลัดไปแล้วสองรอบ เลยเรียกเที่ยงคืนว่า สองยาม ' +
       'หลังเที่ยงคืนจนถึงก่อนสว่าง เรียกว่า ตี เช่น ตีหนึ่ง ตีสอง เพราะยังตีบอกเวลาทีละครั้งสองครั้งตอนดึก ' +
       'ทุกวันนี้ เวลาเขียน เราใช้แบบยี่สิบสี่นาฬิกา เช่น สิบเก้านาฬิกา แต่เวลาพูดกับคนในบ้าน เรายังพูดว่า หนึ่งทุ่ม เหมือนคนสมัยก่อน';
-    app.querySelector('#cKnow').addEventListener('click', function () { h.speak(KNOW_STORY); });
+    app.querySelector('#cKnow').addEventListener('click', function () { h.speak(KNOW_STORY, 'th-TH', RATE); });
     root.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
-      if (t.hasAttribute('data-add')) { audio(); setT(T + Number(t.getAttribute('data-add'))); }
-      else if (t.id === 'cSay') h.speak('ตอนนี้เวลา ' + spoken(T) + ' หรือ ' + formal(T));
+      if (t.hasAttribute('data-add')) { if (locked()) return; audio(); setT(T + Number(t.getAttribute('data-add'))); }
+      else if (t.hasAttribute('data-lvl')) setLevel(Number(t.getAttribute('data-lvl')));
+      else if (t.classList.contains('mchoice')) pickChoice(t);
+      else if (t.id === 'mSay' && mission) h.speak(['หมุนเข็มให้เป็น'].concat(sayParts(mission.t)), 'th-TH', RATE);
+      else if (t.id === 'cSay') h.speak(['ตอนนี้เวลา'].concat(sayParts(T), ['หรือ'], formalParts(T)), 'th-TH', RATE);
       else if (t.id === 'cMission' || t.id === 'mNext') { newMission(); draw(); }
     });
     app.querySelector('#cStep').addEventListener('change', function (e) {
       step = e.target.checked ? 5 : 1;
       if (step === 5 && T % 5) { T = T - T % 5; draw(); }
-      if (step === 5 && mission && !mission.done && mission.t % 5) newMission();
+      if (step === 5 && mission && !mission.done && !mission.read && mission.t % 5) { newMission(); draw(); }
     });
     app.querySelector('#cSound').addEventListener('change', function (e) {
       muted = !e.target.checked;
@@ -242,7 +328,7 @@
     /* ---------- เข็มวินาที: นาฬิกาเดินเอง ครบ 60 วินาที เข็มยาวขยับ 1 นาที ---------- */
     function tickSec() {
       if (!document.body.contains(svg)) { clearInterval(secTimer); secTimer = null; return; }
-      if (dragging) return;
+      if (dragging || locked()) return;
       S++;
       if (S >= 60) { S = 0; setT(T + 1); } else draw();
     }

@@ -154,16 +154,36 @@
 
   var SPEECH_RATE = 0.9;
   // text may be an array: each part is spoken as its own sentence, so there is a pause between them
-  function speak(text, lang) {
+  function speak(text, lang, rate) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); sayReset();
-    [].concat(text).forEach(function (part) {
-      if (!part) return;
+    var parts = [].concat(text).filter(Boolean), gen = stopShow(parts.length);
+    parts.forEach(function (part) {
       var u = new SpeechSynthesisUtterance(part);
       u.lang = lang || 'th-TH';
-      u.rate = SPEECH_RATE;
+      u.rate = rate || SPEECH_RATE;
+      u.onend = u.onerror = function () { stopDone(gen); };
       speechSynthesis.speak(u);
     });
+  }
+
+  /* ปุ่มหยุดเสียงลอยมุมจอ โผล่เฉพาะตอนกำลังอ่าน ใช้ได้ทุกหน้า */
+  var stopGen = 0, stopLeft = 0, stopEl = null;
+  function stopBtn() {
+    if (!stopEl) {
+      stopEl = document.createElement('button');
+      stopEl.id = 'stopSay'; stopEl.className = 'stopsay'; stopEl.hidden = true;
+      stopEl.textContent = '⏹ หยุดเสียง';
+      stopEl.addEventListener('click', stopSpeech);
+      document.body.appendChild(stopEl);
+    }
+    return stopEl;
+  }
+  function stopShow(n) { stopGen++; stopLeft = n; stopBtn().hidden = !n; return stopGen; }
+  function stopDone(gen) { if (gen !== stopGen) return; if (--stopLeft <= 0) stopBtn().hidden = true; }
+  function stopSpeech() {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    sayReset(); stopGen++; stopLeft = 0; stopBtn().hidden = true;
   }
 
   /* ปุ่มฟังเนื้อเรื่อง: กดอีกครั้งเพื่อหยุด */
@@ -176,10 +196,11 @@
     if (!('speechSynthesis' in window)) { alert('เครื่องนี้อ่านออกเสียงไม่ได้'); return; }
     var again = sayBtn === btn;
     speechSynthesis.cancel(); sayReset();
-    if (again) return;
+    if (again) { stopShow(0); return; }
     var u = new SpeechSynthesisUtterance(text);
     u.lang = lang || 'en-US'; u.rate = SPEECH_RATE;
-    u.onend = u.onerror = function () { if (sayBtn === btn) sayReset(); };
+    var gen = stopShow(1);
+    u.onend = u.onerror = function () { stopDone(gen); if (sayBtn === btn) sayReset(); };
     sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
     speechSynthesis.speak(u);
   }
@@ -671,8 +692,7 @@
   }
 
   function route() {
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    sayReset();
+    stopSpeech();
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
     if (!inQuiz) quiz = null;

@@ -272,3 +272,26 @@ details.trans p{margin:.4rem 0 .2rem}
 .knowbody{padding:0 14px 12px;font-size:16px;line-height:1.55}
 .knowbody ul{margin:6px 0;padding-left:1.2rem}
 .knowbody .btn.sm{padding:4px 10px;font-size:15px;min-height:0;margin-bottom:4px}
+.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
+.lvl{border:2px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:6px 4px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;line-height:1.2}
+.lvl small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.lvl.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.lvl.on small{color:#fff}
+.mstat{font-size:15px;margin:2px 0}
+.mchoices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.mchoices .btn{min-height:44px;padding:.4rem .6rem;font-size:1.1rem;justify-content:center}
+.mchoices .btn.wrong{background:var(--badbg,#FFE3E3);color:#C92A2A;text-decoration:line-through;opacity:.8}
+.trophy{font-size:20px;font-weight:700;margin-top:4px}
+.clockwrap.hideans .digital{color:transparent;position:relative}
+.clockwrap.hideans .digital::after{content:'❓ ซ่อนไว้ จนกว่าจะตอบถูก';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7CFC9A;font:700 22px/1.2 inherit}
+.clockwrap.hideans .readas{display:none}
+@media (max-width:699px){
+.clockwrap{flex-direction:column;align-items:stretch}
+.clockinfo{display:contents}
+.clockinfo .digital{order:1;font-size:38px;margin-bottom:0}
+.missionarea{order:2}
+.clockcol{order:3;width:100%}
+.readas{order:4}
+}
+.stopsay{position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:999px;background:#E03131;color:#fff;font:inherit;font-weight:700;font-size:18px;padding:12px 20px;min-height:48px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.stopsay[hidden]{display:none}

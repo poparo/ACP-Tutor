@@ -88,13 +88,13 @@
       '<div class="clockopts">' +
         '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
         '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
+        '<div class="clockbtns">' +
+        '<button class="btn alt" data-add="-60">−1 ชม.</button><button class="btn alt" data-add="-5">−5 นาที</button>' +
+        '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
       '</div></div>' +
       '<div class="clockinfo">' +
       '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
       '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="big" id="rSpoken"></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
-      '<div class="clockbtns">' +
-      '<button class="btn alt" data-add="-60">−1 ชม.</button><button class="btn alt" data-add="-5">−5 นาที</button>' +
-      '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
       '<div class="clockbtns"><button class="btn" id="cSay">🔊 อ่านเวลา</button><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button>' +
       '<button class="btn alt" id="cMute"></button></div>' +
       '<div class="mission" id="mBox" hidden></div>' +

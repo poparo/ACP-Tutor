@@ -292,6 +292,7 @@
     var h = '<section class="topic" style="--c:' + (color || '#4C6EF5') + '">' +
       (listen ? '<div class="topichead"><h3>' + rich(t.title) + '</h3>' + sayButton(t.text, lang) + '</div>' : '<h3>' + rich(t.title) + '</h3>');
     h += figHtml(t);
+    if (t.link) h += '<div class="actions"><a class="btn" href="' + esc(t.link.href) + '">' + esc(t.link.label) + '</a></div>';
     if (t.text) h += '<p>' + rich(t.text) + '</p>';
     if (t.th) h += '<details class="trans"><summary>🇹🇭 ดูคำแปล</summary><p>' + rich(t.th) + '</p></details>';
     if (t.points && t.points.length) h += '<ul>' + t.points.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
@@ -392,7 +393,8 @@
     var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
       (s.notice ? '<div class="notice">' + rich(s.notice) + '</div>' : '') +
-      (s.slides && s.slides.length ? '<div class="grid"><a class="tile" href="' + base + '/slides" style="border-color:#7048E8"><span class="big">🎞️</span><span class="name">สไลด์สอน</span><span class="meta">' + s.slides.length + ' ชุด • เปิดบน TV ได้</span></a></div>' : '') +
+      (s.slides && s.slides.length || s.tools ? '<div class="grid">' + (s.slides && s.slides.length ? '<a class="tile" href="' + base + '/slides" style="border-color:#7048E8"><span class="big">🎞️</span><span class="name">สไลด์สอน</span><span class="meta">' + s.slides.length + ' ชุด • เปิดบน TV ได้</span></a>' : '') +
+        (s.tools || []).map(function (t) { return '<a class="tile" href="' + esc(t.href) + '" style="border-color:#F08C00"><span class="big">' + esc(t.icon || '🧩') + '</span><span class="name">' + esc(t.name) + '</span><span class="meta">' + esc(t.meta || '') + '</span></a>'; }).join('') + '</div>' : '') +
       '<p class="sub">เลือกบทที่จะทบทวน</p><div class="grid">' + tiles + '</div>' + exam +
       (links ? '<div class="actions">' + links + '</div>' : '') +
       '<div class="actions"><a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
@@ -674,7 +676,7 @@
     if (parts[0] === 'game') {
       var gm = window.Games && window.Games[parts[1]];
       if (!gm) return notFound();
-      setCrumbs([{ label: 'เกมฝึก' }]);
+      setCrumbs([{ label: gm.label || 'เกมฝึก' }]);
       return gm(app, { esc: esc, speak: speak, render: render });
     }
     load('data/catalog.json').then(function (cat) {

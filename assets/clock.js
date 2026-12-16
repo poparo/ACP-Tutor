@@ -1,0 +1,216 @@
+/* นาฬิกาหมุนเล่น: ลากเข็มสั้นเข็มยาวได้ เวลาดิจิทัลขยับตาม เข็มยาวถึงเลข 12 มีเสียงระฆัง */
+(function () {
+  'use strict';
+  window.Games = window.Games || {};
+  var C = 180, R = 140;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function mod(a, n) { return ((a % n) + n) % n; }
+
+  /* ---------- คำอ่านเวลา ---------- */
+  function spoken(T) { // แบบพูดทั่วไป
+    var h = Math.floor(T / 60), m = T % 60, base;
+    if (h === 0) base = 'เที่ยงคืน';
+    else if (h <= 5) base = 'ตี ' + h;
+    else if (h <= 11) base = h + ' โมงเช้า';
+    else if (h === 12) base = 'เที่ยง';
+    else if (h === 13) base = 'บ่ายโมง';
+    else if (h <= 15) base = 'บ่าย ' + (h - 12) + ' โมง';
+    else if (h <= 18) base = (h - 12) + ' โมงเย็น';
+    else base = (h - 18) + ' ทุ่ม';
+    if (m === 0) return base;
+    base = base.replace(' โมงเช้า', ' โมง').replace(' โมงเย็น', ' โมง');
+    if (m === 30) return base + 'ครึ่ง';
+    return base + ' ' + m + ' นาที';
+  }
+  function formal(T) { return Math.floor(T / 60) + ' นาฬิกา' + (T % 60 ? ' ' + (T % 60) + ' นาที' : ' ตรง'); }
+  function dotted(T) { return pad(Math.floor(T / 60)) + '.' + pad(T % 60) + ' น.'; }
+  function period(T) {
+    var h = Math.floor(T / 60);
+    if (h >= 5 && h <= 11) return { icon: '🌅', name: 'ตอนเช้า' };
+    if (h === 12) return { icon: '☀️', name: 'ตอนเที่ยง' };
+    if (h >= 13 && h <= 15) return { icon: '☀️', name: 'ตอนบ่าย' };
+    if (h >= 16 && h <= 18) return { icon: '🌇', name: 'ตอนเย็น' };
+    return { icon: '🌙', name: 'ตอนกลางคืน' };
+  }
+
+  /* ---------- เสียงระฆัง (สร้างเสียงเอง ไม่ต้องโหลดไฟล์) ---------- */
+  var ac = null, lastRing = 0;
+  function audio() {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return null;
+    if (!ac) ac = new A();
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    return ac;
+  }
+  function bell(f0) {
+    var a = audio(); if (!a) return;
+    var t = a.currentTime;
+    [[1, 0.5, 2.4], [2, 0.25, 1.6], [2.76, 0.18, 1.2], [5.4, 0.08, 0.7]].forEach(function (p) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.value = f0 * p[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(p[1], t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + p[2] + 0.05);
+    });
+  }
+
+  /* ---------- หน้าปัด ---------- */
+  function faceSvg(showMin) {
+    var s = '<svg class="clk" viewBox="0 0 360 360" role="img" aria-label="หน้าปัดนาฬิกา ลากเข็มเพื่อหมุน">' +
+      '<circle cx="180" cy="180" r="' + (R + 6) + '" fill="#FFF8E6" stroke="#495057" stroke-width="8"/>';
+    for (var i = 0; i < 60; i++) {
+      var a = i * Math.PI / 30, big = i % 5 === 0, r1 = big ? R - 14 : R - 7;
+      s += '<line x1="' + (C + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (C - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (C + R * Math.sin(a)).toFixed(1) + '" y2="' + (C - R * Math.cos(a)).toFixed(1) +
+        '" stroke="#495057" stroke-width="' + (big ? 3 : 1.2) + '"/>';
+    }
+    for (var n = 1; n <= 12; n++) {
+      var b = n * Math.PI / 6;
+      s += '<text x="' + (C + 104 * Math.sin(b)).toFixed(1) + '" y="' + (C - 104 * Math.cos(b) + 9).toFixed(1) + '" font-size="27" font-weight="700" text-anchor="middle" fill="#212529">' + n + '</text>';
+      if (showMin) s += '<text class="minlab" x="' + (C + 77 * Math.sin(b)).toFixed(1) + '" y="' + (C - 77 * Math.cos(b) + 5).toFixed(1) + '" font-size="13" text-anchor="middle" fill="#1971C2">' + (n === 12 ? '00' : n * 5) + '</text>';
+    }
+    s += '<g id="hourHand" class="hand"><line x1="180" y1="180" x2="180" y2="112" stroke="#E03131" stroke-width="11" stroke-linecap="round"/><circle cx="180" cy="112" r="16" fill="transparent"/></g>' +
+      '<g id="minHand" class="hand"><line x1="180" y1="180" x2="180" y2="62" stroke="#1971C2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="66" r="18" fill="#1971C2" fill-opacity="0.18"/></g>' +
+      '<circle cx="180" cy="180" r="9" fill="#212529"/></svg>';
+    return s;
+  }
+
+  window.Games.clock = function (app, h) {
+    var T = 7 * 60, step = 5, mission = null;
+    var muted = false; try { muted = localStorage.getItem('clockMute') === '1'; } catch (e) {}
+    var showMin = true;
+
+    h.render('<h1>🕐 นาฬิกาหมุนเล่น</h1>' +
+      '<p class="sub">ลาก<b style="color:#1971C2">เข็มยาว (นาที)</b> หรือ<b style="color:#E03131">เข็มสั้น (ชั่วโมง)</b> ให้หมุน เวลาดิจิทัลจะขยับตาม พอเข็มยาวถึงเลข 12 ระฆังจะดัง 🔔</p>' +
+      '<div class="clockwrap"><div class="clockface" id="face">' + faceSvg(showMin) + '</div>' +
+      '<div class="clockinfo">' +
+      '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
+      '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="big" id="rSpoken"></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
+      '<div class="clockbtns">' +
+      '<button class="btn alt" data-add="-60">−1 ชม.</button><button class="btn alt" data-add="-5">−5 นาที</button>' +
+      '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
+      '<div class="clockbtns"><button class="btn" id="cSay">🔊 อ่านเวลา</button><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button>' +
+      '<button class="btn alt" id="cMute"></button></div>' +
+      '<label class="chk"><input type="checkbox" id="cStep" checked> เข็มยาวขยับทีละ 5 นาที</label>' +
+      '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
+      '<div class="mission" id="mBox" hidden></div>' +
+      '</div></div>' +
+      '<div class="tip">💡 <b>วิธีอ่าน:</b> ดู<b>เข็มสั้น</b>ก่อนว่าผ่านเลขอะไรมาแล้ว นั่นคือชั่วโมง แล้วดู<b>เข็มยาว</b> นับทีละ 5 คือ 5, 10, 15, ... นั่นคือนาที ' +
+      'ถ้าเข็มสั้นอยู่ระหว่างเลข 3 กับ 4 ให้ตอบ <b>3</b> เพราะยังเดินไปไม่ถึงเลข 4</div>' +
+      '<div class="actions"><a class="btn alt" href="javascript:history.back()">↩ กลับ</a></div>');
+    var root = app.querySelector('.clockwrap');
+
+    var svg = app.querySelector('.clk'), hourHand, minHand;
+    function grabHands() { svg = app.querySelector('.clk'); hourHand = svg.querySelector('#hourHand'); minHand = svg.querySelector('#minHand'); bindDrag(); }
+
+    function draw() {
+      checkMission();
+      var m = T % 60, hh = Math.floor(T / 60);
+      hourHand.setAttribute('transform', 'rotate(' + ((mod(hh, 12) + m / 60) * 30).toFixed(2) + ' 180 180)');
+      minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 180 180)');
+      app.querySelector('#dig').textContent = pad(hh) + ':' + pad(m);
+      app.querySelector('#rFormal').textContent = formal(T);
+      app.querySelector('#rDot').textContent = 'เขียนว่า ' + dotted(T);
+      app.querySelector('#rSpoken').textContent = spoken(T);
+      var p = period(T);
+      app.querySelector('#rPeriod').textContent = p.icon + ' ' + p.name;
+      app.querySelector('#rHint').innerHTML = hh >= 13 ? 'หลังเที่ยงวัน เข็มสั้นเดินรอบที่ 2 แล้ว: ' + (hh - 12) + ' + 12 = <b>' + hh + ' นาฬิกา</b>' :
+        hh === 0 ? 'เที่ยงคืน เขียนได้ทั้ง 24.00 น. และ 00.00 น.' : '';
+      app.querySelector('#cMute').textContent = muted ? '🔕 ปิดเสียงอยู่' : '🔔 เปิดเสียงอยู่';
+    }
+
+    function setT(nt) {
+      var old = T;
+      T = mod(nt, 1440);
+      if (nt !== old && (Math.floor(nt / 60) !== Math.floor(old / 60) || mod(nt, 60) === 0)) ring();
+      draw();
+    }
+    function ring() {
+      var now = Date.now();
+      if (muted || now - lastRing < 300) return;
+      lastRing = now; bell(660);
+    }
+
+    /* ---------- ลากเข็ม ---------- */
+    function angleAt(e) {
+      var r = svg.getBoundingClientRect(), k = 360 / (r.width || 360);
+      var x = (e.clientX - r.left) * k - C, y = (e.clientY - r.top) * k - C;
+      return { deg: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), dist: Math.sqrt(x * x + y * y) };
+    }
+    var dragging = null;
+    function pickHand(e, p) {
+      if (e.target.closest && e.target.closest('#minHand')) return 'min';
+      if (e.target.closest && e.target.closest('#hourHand')) return 'hour';
+      var hDeg = (mod(Math.floor(T / 60), 12) + (T % 60) / 60) * 30;
+      var diff = Math.abs(mod(p.deg - hDeg + 180, 360) - 180);
+      return p.dist < 90 && diff < 35 ? 'hour' : 'min';
+    }
+    function moveTo(p) {
+      if (dragging === 'min') {
+        var m = Math.round(p.deg / 6 / step) * step % 60, d = m - T % 60;
+        if (d > 30) d -= 60; if (d < -30) d += 60;
+        if (d) setT(T + d);
+      } else {
+        var target = Math.round(p.deg * 2 / step) * step % 720, cur = T % 720, dd = target - cur;
+        if (dd > 360) dd -= 720; if (dd < -360) dd += 720;
+        if (dd) setT(T + dd);
+      }
+    }
+    function bindDrag() {
+      svg.addEventListener('pointerdown', function (e) {
+        audio();
+        var p = angleAt(e); if (p.dist > R + 20) return;
+        dragging = pickHand(e, p);
+        svg.classList.add('dragging');
+        if (svg.setPointerCapture && e.pointerId !== undefined) try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+        moveTo(p); e.preventDefault();
+      });
+      svg.addEventListener('pointermove', function (e) { if (dragging) { moveTo(angleAt(e)); e.preventDefault(); } });
+      function end() { dragging = null; svg.classList.remove('dragging'); }
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    }
+
+    /* ---------- ภารกิจ ---------- */
+    function newMission() {
+      var hh = 6 + Math.floor(Math.random() * 16), mm = Math.floor(Math.random() * 12) * 5;
+      if (Math.random() < 0.4) mm = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      var t = hh * 60 + mm;
+      if (t % 720 === T % 720) t = mod(t + 65, 1440);
+      mission = { t: t, done: false };
+      var box = app.querySelector('#mBox'); box.hidden = false;
+      box.innerHTML = '🎯 หมุนเข็มให้เป็น <b>' + spoken(t) + '</b> (' + dotted(t) + ')<div class="hint">เวลาบ่ายหรือกลางคืน หน้าปัดก็หน้าตาเหมือนตอนเช้า หมุนเข็มให้ตรงก็ถูกแล้ว</div>';
+      box.className = 'mission';
+    }
+    function checkMission() {
+      if (!mission || mission.done || T % 720 !== mission.t % 720) return;
+      mission.done = true; T = mission.t;
+      var box = app.querySelector('#mBox');
+      box.className = 'mission ok';
+      box.innerHTML = '✅ ถูกต้อง เก่งมาก! หน้าปัดนี้คือ <b>' + spoken(T) + '</b> (' + dotted(T) + ')' +
+        '<div class="clockbtns"><button class="btn green" id="mNext">🎯 ภารกิจต่อไป</button></div>';
+      if (!muted) { bell(880); setTimeout(function () { bell(1175); }, 180); }
+    }
+
+    root.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-add')) { audio(); setT(T + Number(t.getAttribute('data-add'))); }
+      else if (t.id === 'cSay') h.speak('ตอนนี้เวลา ' + spoken(T) + ' หรือ ' + formal(T));
+      else if (t.id === 'cMission' || t.id === 'mNext') { newMission(); draw(); }
+      else if (t.id === 'cMute') { muted = !muted; try { localStorage.setItem('clockMute', muted ? '1' : '0'); } catch (x) {} if (!muted) bell(660); draw(); }
+    });
+    app.querySelector('#cStep').addEventListener('change', function (e) {
+      step = e.target.checked ? 5 : 1;
+      if (step === 5 && T % 5) { T = T - T % 5; draw(); }
+    });
+    app.querySelector('#cMin').addEventListener('change', function (e) {
+      showMin = e.target.checked;
+      app.querySelector('#face').innerHTML = faceSvg(showMin); grabHands(); draw();
+    });
+
+    grabHands(); draw();
+  };
+  window.Games.clock.label = 'นาฬิกาหมุนเล่น';
+  window.Games.clock.spoken = spoken; // ให้ทดสอบได้
+})();

@@ -25,6 +25,7 @@
       mom_hand: { src: 'assets/story/mom_hand.jpg', alt: 'ในหลวง รัชกาลที่ 9 จูงพระหัตถ์สมเด็จย่า', credit: 'ภาพถ่ายจริง จากหอจดหมายเหตุแห่งชาติ' },
       r9_child: { src: 'assets/story/r9_child.jpg', alt: 'ในหลวง รัชกาลที่ 9 ตอนเด็ก กับพระพี่นาง สมเด็จย่า และรัชกาลที่ 8', credit: 'ภาพถ่ายจริง' },
       r9_lausanne: { src: 'assets/story/r9_lausanne.jpg', alt: 'รัชกาลที่ 8 สมเด็จย่า และในหลวง รัชกาลที่ 9 (สวมแว่น) ตอนเป็นนักศึกษา', credit: 'ภาพถ่ายจริง' },
+      r9_study: { src: 'assets/story/r9_study.jpg', alt: 'ในหลวง รัชกาลที่ 9 ตอนหนุ่ม สวมแว่น นั่งอ่านหนังสือเล่มหนา', credit: 'ภาพถ่ายจริง · ทรงศึกษาต่อ' },
       r8: { src: 'assets/story/r8.jpg', alt: 'ในหลวง รัชกาลที่ 8 ตอนหนุ่ม', credit: 'ภาพถ่ายจริง' },
       r9_baby: { src: 'assets/story/r9_baby.jpg', alt: 'ในหลวง รัชกาลที่ 9 ตอนเป็นทารก กับพระบิดาและพระมารดา', credit: 'ภาพถ่ายจริง' },
       r9_boy_color: { src: 'assets/story/r9_boy_color.jpg', alt: 'ในหลวง รัชกาลที่ 9 ตอนเด็ก สวมแว่น', credit: 'ภาพถ่ายจริง (ลงสี)' },

@@ -20,6 +20,7 @@
       q_silapachip: { src: 'assets/story/q_silapachip.jpg', alt: 'สมเด็จพระนางเจ้าสิริกิติ์ ทอดพระเนตรเสื่อทอของชาวบ้าน', credit: 'ภาพถ่ายจริง' },
       rain_plane: { src: 'assets/story/rain_plane.jpg', alt: 'เครื่องบินฝนหลวง 2 ลำ กำลังโปรยสารทำฝน', credit: 'ภาพถ่ายจริง' },
       kaemling: { src: 'assets/story/kaemling.jpg', alt: 'บ่อเก็บน้ำแก้มลิงขนาดใหญ่ มองจากบนฟ้า', credit: 'ภาพถ่ายจริง' },
+      r9_later: { src: 'assets/story/r9_later.jpg', alt: 'ในหลวง รัชกาลที่ 9 เมื่อทรงพระชรา ฉลองพระองค์สีขาว', credit: 'ภาพถ่ายจริง' },
       dam: { src: 'assets/story/dam.jpg', alt: 'เขื่อนเก็บน้ำ มีประตูระบายน้ำ', credit: 'ภาพถ่ายจริง' },
     },
     svg: {

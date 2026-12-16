@@ -152,13 +152,18 @@
   }
   function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
+  var SPEECH_RATE = 0.75;
+  // text may be an array: each part is spoken as its own sentence, so there is a pause between them
   function speak(text, lang) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); sayReset();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'th-TH';
-    u.rate = 0.9;
-    speechSynthesis.speak(u);
+    [].concat(text).forEach(function (part) {
+      if (!part) return;
+      var u = new SpeechSynthesisUtterance(part);
+      u.lang = lang || 'th-TH';
+      u.rate = SPEECH_RATE;
+      speechSynthesis.speak(u);
+    });
   }
 
   /* ปุ่มฟังเนื้อเรื่อง: กดอีกครั้งเพื่อหยุด */
@@ -173,7 +178,7 @@
     speechSynthesis.cancel(); sayReset();
     if (again) return;
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'en-US'; u.rate = 0.85;
+    u.lang = lang || 'en-US'; u.rate = SPEECH_RATE;
     u.onend = u.onerror = function () { if (sayBtn === btn) sayReset(); };
     sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
     speechSynthesis.speak(u);
@@ -520,7 +525,7 @@
       body = '<div class="choices' + (longest < 18 ? ' two' : '') + '">' + it.order.map(function (k, j) {
         return '<button class="choice' + (it.pick === k ? ' sel' : '') + (par && k === q.answer ? ' right' : '') + '" data-pick="' + k + '"><span class="k">' + KEYS[j] + '</span><span>' + rich(q.choices[k]) + '</span></button>';
       }).join('') + '</div>';
-      spoken = plain(q.q) + ' ' + it.order.map(function (k, j) { return KEYS[j] + ' ' + plain(q.choices[k]); }).join(' ');
+      spoken = [plain(q.q)].concat(it.order.map(function (k, j) { return (s.lang === 'en' ? '' : 'ข้อ ') + KEYS[j] + ', ' + plain(q.choices[k]); }));
     }
     var peek = par ? '<div class="peek">🔑 เฉลย: <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
     var last = quiz.cur === n - 1;

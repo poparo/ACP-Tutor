@@ -234,3 +234,9 @@ details.trans p{margin:.4rem 0 .2rem}
 :root[data-theme=dark] .key.alt{background:#5A6070}
 :root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:var(--soft);color:var(--ink)}
 :root[data-theme=dark] .tile .meta,:root[data-theme=dark] .sub{color:var(--muted)}
+
+/* รูปประกอบโจทย์ */
+.fig{background:#fff;color:#212529;border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;text-align:center}
+.fig svg{width:100%;max-width:420px;height:auto;display:inline-block}
+.rev .fig{max-width:360px}
+:root[data-theme=dark] .fig{border-color:#4A4F60}

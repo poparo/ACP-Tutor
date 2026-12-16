@@ -31,6 +31,7 @@
   }
   // allow **bold** in content
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function figHtml(o) { var f = o && o.fig && window.FIGS && window.FIGS[o.fig]; return f ? '<div class="fig">' + f + '</div>' : ''; }
   function plain(s) { return String(s == null ? '' : s).replace(/\*\*/g, ''); }
 
   function load(path) {
@@ -290,6 +291,7 @@
     var listen = t.listen && t.text;
     var h = '<section class="topic" style="--c:' + (color || '#4C6EF5') + '">' +
       (listen ? '<div class="topichead"><h3>' + rich(t.title) + '</h3>' + sayButton(t.text, lang) + '</div>' : '<h3>' + rich(t.title) + '</h3>');
+    h += figHtml(t);
     if (t.text) h += '<p>' + rich(t.text) + '</p>';
     if (t.th) h += '<details class="trans"><summary>🇹🇭 ดูคำแปล</summary><p>' + rich(t.th) + '</p></details>';
     if (t.points && t.points.length) h += '<ul>' + t.points.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
@@ -425,7 +427,7 @@
       var ch = isNum(q) ? '' : '<ol class="ans-choices">' + q.choices.map(function (x, k) {
         return '<li class="' + (k === q.answer ? 'ok' : '') + '"><span class="k">' + KEYS[k] + '</span> ' + rich(x) + (k === q.answer ? ' ✅' : '') + '</li>';
       }).join('') + '</ol>';
-      return '<div class="rev"><div class="q">ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + ch +
+      return '<div class="rev"><div class="q">ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) + ch +
         '<div class="line">คำตอบ: <span class="ok">' + answerText(q) + '</span></div>' +
         (q.explain ? '<div class="why">💡 ' + rich(q.explain) + '</div>' : '') + '</div>';
     }).join('');
@@ -524,7 +526,7 @@
       '<div class="dots">' + dots + '</div>' +
       '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + '</b><button class="speak" data-speak title="ฟังคำถาม">🔊 ฟังคำถาม</button></div>' +
       (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, '🔊 ฟังเรื่อง') + '</div>' : '') + rich(q.passage) + '</div>' : '') +
-      '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
+      figHtml(q) + '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
       '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>◀ ข้อก่อน</button>' +
       (last ? '<button class="btn green" data-submit>✅ ส่งคำตอบ</button>' : '<button class="btn" data-next>ข้อต่อไป ▶</button>') + '</div>');
     app.querySelector('[data-speak]').onclick = function () { speak(spoken, s.lang === 'en' ? 'en-US' : 'th-TH'); };
@@ -575,7 +577,7 @@
       var q = qs[x.qi], ok = isRight(q, x.pick);
       if (!ok) wrongIdx.push(x.qi);
       return '<div class="rev' + (ok ? '' : ' wrong') + '" data-kind="' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="q">' + (ok ? '✅' : '❌') + ' ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' +
+        '<div class="q">' + (ok ? '✅' : '❌') + ' ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) +
         '<div class="line">หนูตอบ: <span class="' + (ok ? 'ok' : 'bad') + '">' + pickText(q, x.pick) + '</span></div>' +
         (ok ? '' : '<div class="line">คำตอบที่ถูก: <span class="ok">' + answerText(q) + '</span></div>') +
         (q.explain ? '<div class="why">💡 ' + rich(q.explain) + '</div>' : '') + '</div>';

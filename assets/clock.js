@@ -174,8 +174,9 @@
 
     /* ---------- ภารกิจ ---------- */
     function newMission() {
-      var hh = 6 + Math.floor(Math.random() * 16), mm = Math.floor(Math.random() * 12) * 5;
-      if (Math.random() < 0.4) mm = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
+      var hh = 6 + Math.floor(Math.random() * 16);
+      var mm = step === 1 ? Math.floor(Math.random() * 60) : Math.floor(Math.random() * 12) * 5;
+      if (Math.random() < (step === 1 ? 0.2 : 0.4)) mm = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
       var t = hh * 60 + mm;
       if (t % 720 === T % 720) t = mod(t + 65, 1440);
       mission = { t: t, done: false };
@@ -203,6 +204,7 @@
     app.querySelector('#cStep').addEventListener('change', function (e) {
       step = e.target.checked ? 5 : 1;
       if (step === 5 && T % 5) { T = T - T % 5; draw(); }
+      if (step === 5 && mission && !mission.done && mission.t % 5) newMission();
     });
     app.querySelector('#cMin').addEventListener('change', function (e) {
       showMin = e.target.checked;

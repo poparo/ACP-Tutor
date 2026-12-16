@@ -78,7 +78,7 @@
   }
 
   window.Games.clock = function (app, h) {
-    var T = 7 * 60, step = 5, mission = null;
+    var T = 7 * 60, step = 1, mission = null;
     var muted = false; try { muted = localStorage.getItem('clockMute') === '1'; } catch (e) {}
     var showMin = true;
 
@@ -93,7 +93,7 @@
       '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
       '<div class="clockbtns"><button class="btn" id="cSay">🔊 อ่านเวลา</button><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button>' +
       '<button class="btn alt" id="cMute"></button></div>' +
-      '<label class="chk"><input type="checkbox" id="cStep" checked> เข็มยาวขยับทีละ 5 นาที</label>' +
+      '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
       '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
       '<div class="mission" id="mBox" hidden></div>' +
       '</div></div>' +

@@ -91,6 +91,9 @@
       q_kot_hall: { src: 'assets/story/q_kot_hall.jpg', alt: 'พระโกศสีทอง ตั้งในพระที่นั่ง ข้างพระฉายาลักษณ์', credit: 'ภาพถ่ายจริง' },
       q_kot_meru: { src: 'assets/story/q_kot_meru.jpg', alt: 'พระโกศสีทอง บนบันไดพระเมรุมาศ มีทหารยืนเฝ้า', credit: 'ภาพถ่ายจริง' },
       q_kot_drawing: { src: 'assets/story/q_kot_drawing.jpg', alt: 'ภาพวาดลายเส้น ฐานและยอดแหลมแบบไทย', credit: 'ภาพวาดลายเส้น' },
+      q_r10_hand: { src: 'assets/story/q_r10_hand.jpg', alt: 'ในหลวง รัชกาลที่ 10 จูงมือสมเด็จพระพันปีหลวง', credit: 'ภาพถ่ายจริง (AP)' },
+      q_r10_balcony: { src: 'assets/story/q_r10_balcony.jpg', alt: 'ในหลวง รัชกาลที่ 9 รัชกาลที่ 10 และสมเด็จพระพันปีหลวง', credit: 'ภาพถ่ายจริง' },
+      q_r10_garden: { src: 'assets/story/q_r10_garden.jpg', alt: 'รัชกาลที่ 10 ตอนหนุ่ม กับสมเด็จพระพันปีหลวง และในหลวง รัชกาลที่ 9', credit: 'ภาพถ่ายจริง' },
       dam: { src: 'assets/story/dam.jpg', alt: 'เขื่อนเก็บน้ำ มีประตูระบายน้ำ', credit: 'ภาพถ่ายจริง' },
     },
     svg: {

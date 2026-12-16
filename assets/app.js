@@ -337,6 +337,53 @@
     return h + '</section>';
   }
 
+  /* นิทานภาพ: ภาพเยอะ ตัวหนังสือน้อย กด 🔊 ฟังทีละภาพ */
+  // พระบรมฉายาลักษณ์โหลดไม่ได้ (ออฟไลน์) ให้แสดงรูปมงกุฎแทน
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('photo') && !t.dataset.fb) { t.dataset.fb = '1'; t.className = 'pic'; t.src = 'assets/story/crown.png'; }
+  }, true);
+  function storyPics(names, cls) {
+    return (names || []).map(function (n) { return '<img class="' + cls + '" src="assets/story/' + esc(n) + '.png" alt="" loading="lazy" width="144" height="144">'; }).join('');
+  }
+  function storyHtml(st, s, num) {
+    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th';
+    var all = st.panels.map(function (p) { return p.say || plain(p.text); }).join(' ');
+    var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
+      '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' + sayButton(all, lang, '🔊 ฟังทั้งเรื่อง') + '</div>' +
+      (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') + '<div class="panels">';
+    st.panels.forEach(function (p, i) {
+      var art = '';
+      var ph = p.photo && S.photos[p.photo];
+      if (ph) art = '<img class="photo" src="' + esc(ph.src) + '" alt="' + esc(ph.alt) + '" loading="lazy" referrerpolicy="no-referrer">' +
+        '<div class="credit">' + esc(ph.credit) + '</div>';
+      else if (p.svg && S.svg[p.svg]) art = '<div class="psvg">' + S.svg[p.svg] + '</div>';
+      else art = storyPics(p.pics, 'pic');
+      h += '<figure class="panel">' +
+        '<div class="pnum">' + 'ภาพที่ ' + (i + 1) + '</div>' +
+        (p.exam === false ? '<div class="ptag extra">⭐ เสริม</div>' : '<div class="ptag">📝 ออกสอบ</div>') +
+        '<div class="art">' + art + '</div>' +
+        '<div class="chip">' + rich(p.chip) + '</div>' +
+        (p.ex && p.ex.length ? '<div class="exrow">' + storyPics(p.ex, 'mini') + '</div>' : '') +
+        '<figcaption>' + rich(p.text) + '</figcaption>' +
+        (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
+        (p.say ? '<div class="psay">' + sayButton(p.say, lang, '🔊 ฟังภาพนี้') + '</div>' : '') +
+        '</figure>';
+    });
+    setTimeout(storyReveal, 0);
+    return h + '</div></section>';
+  }
+  // ค่อย ๆ โผล่ทีละภาพตอนเลื่อนลงมา
+  function storyReveal() {
+    var ps = document.querySelectorAll('.panel:not(.seen)');
+    if (!ps.length) return;
+    if (!('IntersectionObserver' in window)) { ps.forEach(function (p) { p.classList.add('seen'); }); return; }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    ps.forEach(function (p) { p.classList.add('hid'); io.observe(p); });
+  }
+
   function crumbsFor(ctx, s, extra) {
     var g = ctx.g, p = ctx.p;
     var list = [{ label: g.name, href: '#/' + g.id }, { label: p.name, href: '#/' + g.id + '/' + p.id }];
@@ -477,7 +524,10 @@
     if (tab === 'slides' && s.slides && s.slides.length) {
       body = slidesHtml(s);
     } else if (tab === 'explain') {
-      body = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>';
+      var detail = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('');
+      body = c.story
+        ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)</summary>' + detail + '</details>' : '')
+        : (detail || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>');
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
     } else if (tab === 'summary') {

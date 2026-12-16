@@ -283,14 +283,15 @@ details.trans p{margin:.4rem 0 .2rem}
 .mchoices .btn.wrong{background:var(--badbg,#FFE3E3);color:#C92A2A;text-decoration:line-through;opacity:.8}
 .trophy{font-size:20px;font-weight:700;margin-top:4px}
 .clockwrap.hideans .digital{color:transparent;position:relative}
-.clockwrap.hideans .digital::after{content:'❓ ซ่อนไว้ จนกว่าจะตอบถูก';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7CFC9A;font:700 22px/1.2 inherit}
+.clockwrap.hideans .digital::after{content:'❓ ซ่อนไว้ ตอบถูกแล้วจะเห็น';white-space:nowrap;font-size:clamp(16px,4.5vw,26px);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7CFC9A;font-weight:700;line-height:1.2}
 .clockwrap.hideans .readas{display:none}
 @media (max-width:699px){
 .clockwrap{flex-direction:column;align-items:stretch}
 .clockinfo{display:contents}
 .clockinfo .digital{order:1;font-size:38px;margin-bottom:0}
 .missionarea{order:2}
-.clockcol{order:3;width:100%}
+.clockcol{order:3;width:100%;max-width:min(100%,360px);align-self:center}
+.clockwrap.hideans .digital{display:none}
 .readas{order:4}
 }
 .stopsay{position:fixed;right:14px;bottom:14px;z-index:50;border:0;border-radius:999px;background:#E03131;color:#fff;font:inherit;font-weight:700;font-size:18px;padding:12px 20px;min-height:48px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}

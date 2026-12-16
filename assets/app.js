@@ -152,7 +152,7 @@
   }
   function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
-  var SPEECH_RATE = 0.75;
+  var SPEECH_RATE = 0.9;
   // text may be an array: each part is spoken as its own sentence, so there is a pause between them
   function speak(text, lang) {
     if (!('speechSynthesis' in window)) return;

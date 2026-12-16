@@ -58,7 +58,7 @@
   }
 
   /* ---------- หน้าปัด ---------- */
-  function faceSvg(showMin) {
+  function faceSvg(showMin, showSec) {
     var s = '<svg class="clk" viewBox="0 0 360 360" role="img" aria-label="หน้าปัดนาฬิกา ลากเข็มเพื่อหมุน">' +
       '<circle cx="180" cy="180" r="' + (R + 6) + '" fill="#FFF8E6" stroke="#495057" stroke-width="8"/>';
     for (var i = 0; i < 60; i++) {
@@ -73,6 +73,7 @@
     }
     s += '<g id="hourHand" class="hand"><line x1="180" y1="180" x2="180" y2="112" stroke="#E03131" stroke-width="11" stroke-linecap="round"/><circle cx="180" cy="112" r="16" fill="transparent"/></g>' +
       '<g id="minHand" class="hand"><line x1="180" y1="180" x2="180" y2="62" stroke="#1971C2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="66" r="18" fill="#1971C2" fill-opacity="0.18"/></g>' +
+      '<g id="secHand" style="pointer-events:none' + (showSec ? '' : ';display:none') + '"><line x1="180" y1="205" x2="180" y2="50" stroke="#F08C00" stroke-width="2.5" stroke-linecap="round"/><circle cx="180" cy="180" r="5" fill="#F08C00"/></g>' +
       '<circle cx="180" cy="180" r="9" fill="#212529"/></svg>';
     return s;
   }
@@ -80,13 +81,14 @@
   window.Games.clock = function (app, h) {
     var T = 7 * 60, step = 1, mission = null;
     var muted = false; try { muted = localStorage.getItem('clockMute') === '1'; } catch (e) {}
-    var showMin = true;
+    var showMin = true, showSec = false, S = 0, secTimer = null;
 
     h.render('<h1>🕐 นาฬิกาหมุนเล่น</h1>' +
       '<p class="sub">ลาก<b style="color:#1971C2">เข็มยาว (นาที)</b> หรือ<b style="color:#E03131">เข็มสั้น (ชั่วโมง)</b> ให้หมุน เวลาดิจิทัลจะขยับตาม พอเข็มยาวถึงเลข 12 ระฆังจะดัง 🔔</p>' +
-      '<div class="clockwrap"><div class="clockcol"><div class="clockface" id="face">' + faceSvg(showMin) + '</div>' +
+      '<div class="clockwrap"><div class="clockcol"><div class="clockface" id="face">' + faceSvg(showMin, showSec) + '</div>' +
       '<div class="clockopts">' +
         '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
+        '<label class="chk"><input type="checkbox" id="cSec"> <span style="color:#F08C00">●</span> แสดงเข็มวินาที (นาฬิกาเดินเอง)</label>' +
         '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
         '<label class="chk"><input type="checkbox" id="cSound"' + (muted ? '' : ' checked') + '> 🔔 เปิดเสียงระฆัง</label>' +
         '<div class="clockbtns">' +
@@ -116,15 +118,16 @@
       '<div class="actions"><a class="btn alt" href="javascript:history.back()">↩ กลับ</a></div>');
     var root = app.querySelector('.clockwrap');
 
-    var svg = app.querySelector('.clk'), hourHand, minHand;
-    function grabHands() { svg = app.querySelector('.clk'); hourHand = svg.querySelector('#hourHand'); minHand = svg.querySelector('#minHand'); bindDrag(); }
+    var svg = app.querySelector('.clk'), hourHand, minHand, secHand;
+    function grabHands() { svg = app.querySelector('.clk'); hourHand = svg.querySelector('#hourHand'); minHand = svg.querySelector('#minHand'); secHand = svg.querySelector('#secHand'); bindDrag(); }
 
     function draw() {
       checkMission();
       var m = T % 60, hh = Math.floor(T / 60);
       hourHand.setAttribute('transform', 'rotate(' + ((mod(hh, 12) + m / 60) * 30).toFixed(2) + ' 180 180)');
       minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 180 180)');
-      app.querySelector('#dig').textContent = pad(hh) + ':' + pad(m);
+      app.querySelector('#dig').textContent = pad(hh) + ':' + pad(m) + (showSec ? ':' + pad(S) : '');
+      secHand.setAttribute('transform', 'rotate(' + (S * 6) + ' 180 180)');
       app.querySelector('#rFormal').textContent = formal(T);
       app.querySelector('#rDot').textContent = 'เขียนว่า ' + dotted(T);
       app.querySelector('#rSpoken').textContent = spoken(T);
@@ -231,9 +234,24 @@
       try { localStorage.setItem('clockMute', muted ? '1' : '0'); } catch (x) {}
       if (!muted) bell(660);
     });
+    /* ---------- เข็มวินาที: นาฬิกาเดินเอง ครบ 60 วินาที เข็มยาวขยับ 1 นาที ---------- */
+    function tickSec() {
+      if (!document.body.contains(svg)) { clearInterval(secTimer); secTimer = null; return; }
+      if (dragging) return;
+      S++;
+      if (S >= 60) { S = 0; setT(T + 1); } else draw();
+    }
+    root.tickSec = tickSec;
+    app.querySelector('#cSec').addEventListener('change', function (e) {
+      showSec = e.target.checked;
+      secHand.style.display = showSec ? '' : 'none';
+      clearInterval(secTimer); secTimer = null;
+      if (showSec) secTimer = setInterval(tickSec, 1000); else S = 0;
+      draw();
+    });
     app.querySelector('#cMin').addEventListener('change', function (e) {
       showMin = e.target.checked;
-      app.querySelector('#face').innerHTML = faceSvg(showMin); grabHands(); draw();
+      app.querySelector('#face').innerHTML = faceSvg(showMin, showSec); grabHands(); draw();
     });
 
     grabHands(); draw();

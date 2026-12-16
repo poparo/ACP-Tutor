@@ -87,6 +87,9 @@
       q_rite_hall: { src: 'assets/story/q_rite_hall.jpg', alt: 'พิธีในพระที่นั่ง', credit: 'ภาพถ่ายจริง วันที่ 16 ธ.ค. 2569' },
       q_procession: { src: 'assets/story/q_procession.jpg', alt: 'ริ้วขบวนพระราชรถ', credit: 'ภาพถ่ายจริง วันที่ 16 ธ.ค. 2569' },
       q_urn_procession: { src: 'assets/story/q_urn_procession.jpg', alt: 'ริ้วขบวนอัญเชิญพระโกศ ที่พระเมรุมาศ', credit: 'ภาพถ่ายจริง วันที่ 16 ธ.ค. 2569' },
+      q_kot_hall: { src: 'assets/story/q_kot_hall.jpg', alt: 'พระโกศสีทอง ตั้งในพระที่นั่ง ข้างพระฉายาลักษณ์', credit: 'ภาพถ่ายจริง' },
+      q_kot_meru: { src: 'assets/story/q_kot_meru.jpg', alt: 'พระโกศสีทอง บนบันไดพระเมรุมาศ มีทหารยืนเฝ้า', credit: 'ภาพถ่ายจริง' },
+      q_kot_drawing: { src: 'assets/story/q_kot_drawing.jpg', alt: 'ภาพวาดลายเส้น ฐานและยอดแหลมแบบไทย', credit: 'ภาพวาดลายเส้น' },
       dam: { src: 'assets/story/dam.jpg', alt: 'เขื่อนเก็บน้ำ มีประตูระบายน้ำ', credit: 'ภาพถ่ายจริง' },
     },
     svg: {

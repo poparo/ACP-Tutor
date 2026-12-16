@@ -243,7 +243,9 @@ details.trans p{margin:.4rem 0 .2rem}
 
 /* นาฬิกาหมุนเล่น */
 .clockwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin:12px 0}
-.clockface{flex:1 1 300px;max-width:440px;margin:0 auto}
+.clockcol{flex:1 1 300px;max-width:440px;margin:0 auto}
+.clockface{width:100%}
+.clockopts{margin-top:6px;padding:0 6px}
 .clk{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .clk.dragging{cursor:grabbing}
 .clk .hand{cursor:grab}

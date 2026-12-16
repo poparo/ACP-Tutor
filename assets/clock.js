@@ -84,7 +84,11 @@
 
     h.render('<h1>🕐 นาฬิกาหมุนเล่น</h1>' +
       '<p class="sub">ลาก<b style="color:#1971C2">เข็มยาว (นาที)</b> หรือ<b style="color:#E03131">เข็มสั้น (ชั่วโมง)</b> ให้หมุน เวลาดิจิทัลจะขยับตาม พอเข็มยาวถึงเลข 12 ระฆังจะดัง 🔔</p>' +
-      '<div class="clockwrap"><div class="clockface" id="face">' + faceSvg(showMin) + '</div>' +
+      '<div class="clockwrap"><div class="clockcol"><div class="clockface" id="face">' + faceSvg(showMin) + '</div>' +
+      '<div class="clockopts">' +
+        '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
+        '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
+      '</div></div>' +
       '<div class="clockinfo">' +
       '<div class="digital" id="dig" aria-live="polite">07:00</div>' +
       '<div class="readas"><div id="rFormal"></div><div id="rDot"></div><div class="big" id="rSpoken"></div><div id="rPeriod"></div><div class="hint" id="rHint"></div></div>' +
@@ -93,8 +97,6 @@
       '<button class="btn alt" data-add="5">+5 นาที</button><button class="btn alt" data-add="60">+1 ชม.</button></div>' +
       '<div class="clockbtns"><button class="btn" id="cSay">🔊 อ่านเวลา</button><button class="btn" id="cMission">🎯 ภารกิจตั้งเวลา</button>' +
       '<button class="btn alt" id="cMute"></button></div>' +
-      '<label class="chk"><input type="checkbox" id="cStep"> เข็มยาวขยับทีละ 5 นาที</label>' +
-      '<label class="chk"><input type="checkbox" id="cMin" checked> แสดงตัวเลขนาทีสีฟ้า (5, 10, 15, ...)</label>' +
       '<div class="mission" id="mBox" hidden></div>' +
       '</div></div>' +
       '<div class="tip">💡 <b>วิธีอ่าน:</b> ดู<b>เข็มสั้น</b>ก่อนว่าผ่านเลขอะไรมาแล้ว นั่นคือชั่วโมง แล้วดู<b>เข็มยาว</b> นับทีละ 5 คือ 5, 10, 15, ... นั่นคือนาที ' +

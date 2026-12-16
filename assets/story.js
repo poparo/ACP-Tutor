@@ -21,6 +21,11 @@
       rain_plane: { src: 'assets/story/rain_plane.jpg', alt: 'เครื่องบินฝนหลวง 2 ลำ กำลังโปรยสารทำฝน', credit: 'ภาพถ่ายจริง' },
       kaemling: { src: 'assets/story/kaemling.jpg', alt: 'บ่อเก็บน้ำแก้มลิงขนาดใหญ่ มองจากบนฟ้า', credit: 'ภาพถ่ายจริง' },
       r9_later: { src: 'assets/story/r9_later.jpg', alt: 'ในหลวง รัชกาลที่ 9 เมื่อทรงพระชรา ฉลองพระองค์สีขาว', credit: 'ภาพถ่ายจริง' },
+      mom_r9: { src: 'assets/story/mom_r9.jpg', alt: 'สมเด็จพระศรีนครินทราบรมราชชนนี (สมเด็จย่า) เมื่อทรงพระชรา', credit: 'ภาพถ่ายจริง' },
+      mom_hand: { src: 'assets/story/mom_hand.jpg', alt: 'ในหลวง รัชกาลที่ 9 จูงพระหัตถ์สมเด็จย่า', credit: 'ภาพถ่ายจริง จากหอจดหมายเหตุแห่งชาติ' },
+      r9_child: { src: 'assets/story/r9_child.jpg', alt: 'ในหลวง รัชกาลที่ 9 ตอนเด็ก กับพระพี่นาง สมเด็จย่า และรัชกาลที่ 8', credit: 'ภาพถ่ายจริง' },
+      r9_lausanne: { src: 'assets/story/r9_lausanne.jpg', alt: 'รัชกาลที่ 8 สมเด็จย่า และในหลวง รัชกาลที่ 9 (สวมแว่น) ตอนเป็นนักศึกษา', credit: 'ภาพถ่ายจริง' },
+      r8: { src: 'assets/story/r8.jpg', alt: 'ในหลวง รัชกาลที่ 8 ตอนหนุ่ม', credit: 'ภาพถ่ายจริง' },
       dam: { src: 'assets/story/dam.jpg', alt: 'เขื่อนเก็บน้ำ มีประตูระบายน้ำ', credit: 'ภาพถ่ายจริง' },
     },
     svg: {

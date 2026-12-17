@@ -357,7 +357,7 @@
         '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
         '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
     }).join('');
-    var games = '<h2>🎮 เกมฝึก</h2><div class="grid"><a class="tile" href="#/game/hanyao" style="border-color:#2A9D8F"><span class="big">➗</span><span class="name">ฝึกหารยาว</span><span class="meta">ทำทีละขั้น ผลหารอยู่ด้านบน</span></a></div>';
+    var games = '<h2>🎮 เกมฝึก</h2><div class="grid"><a class="tile" href="#/game/hanyao" style="border-color:#2A9D8F"><span class="big">➗</span><span class="name">ฝึกหารยาว</span><span class="meta">ทำทีละขั้น ผลหารอยู่ด้านบน</span></a><a class="tile" href="#/game/fraction" style="border-color:#F08C00"><span class="big">🍕</span><span class="name">แบ่งเศษส่วน</span><span class="meta">แตะแบ่ง ระบายสี มีภารกิจ</span></a></div>';
     var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ใครได้ % สูงสุด</span></a></div>';
     render('<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>' + games + board);
   }

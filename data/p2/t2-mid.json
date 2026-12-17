@@ -18781,7 +18781,8 @@
         "say": "A fraction is a part of a whole. This pizza is cut into eight equal slices.",
         "th": "เศษส่วน คือ **ส่วนหนึ่งของทั้งหมด** พิซซ่าถูกตัดเป็น 8 ชิ้น **เท่า ๆ กัน**",
         "fig": "pie-8-8",
-        "exam": true
+        "exam": true,
+        "svg": "fa_cut8"
        },
        {
         "pics": [],
@@ -18799,7 +18800,8 @@
         "say": "I ate three slices. Three out of eight slices. We write three over eight, and read it, three eighths.",
         "th": "กิน 3 ชิ้น จาก 8 ชิ้น เขียนว่า **3/8** อ่านว่า three eighths (สามส่วนแปด)",
         "fig": "pie-8-3",
-        "exam": true
+        "exam": true,
+        "svg": "fa_shade38"
        },
        {
         "pics": [],
@@ -18879,7 +18881,8 @@
         "say": "Three slices were eaten. Five slices are left. So five eighths of the pizza is left.",
         "th": "กินไป 3 ชิ้น เหลือ 5 ชิ้น → เหลือ **5/8**",
         "fig": "pie-8-3-eaten",
-        "exam": true
+        "exam": true,
+        "svg": "fa_eat58"
        },
        {
         "pics": [
@@ -18961,7 +18964,8 @@
           "th": "3 + 4 = 7 ตัวล่างคง 11"
          }
         ],
-        "exam": true
+        "exam": true,
+        "svg": "fa_add257"
        },
        {
         "pics": [],
@@ -19163,7 +19167,8 @@
         "say": "A number line from zero to one, cut into eight equal jumps. Three jumps is three eighths.",
         "th": "เส้นจำนวน 0 ถึง 1 แบ่ง 8 ช่องเท่ากัน กระโดด 3 ครั้ง = **3/8**",
         "fig": "nline-8-3",
-        "exam": false
+        "exam": false,
+        "svg": "fa_line38"
        },
        {
         "pics": [],
@@ -20053,7 +20058,15 @@
    "exam": {
     "title": "Midterm practice (Units 7–9)",
     "size": 30
-   }
+   },
+   "tools": [
+    {
+     "icon": "🍕",
+     "name": "แบ่งเศษส่วน",
+     "meta": "แตะแบ่ง ระบายสี มีภารกิจ ดูวิธีทีละขั้น",
+     "href": "#/game/fraction"
+    }
+   ]
   }
  ]
 }

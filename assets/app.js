@@ -84,7 +84,7 @@
   function fitBooks() {
     var books = document.querySelectorAll('.book'); if (!books.length) return;
     var tabs = document.querySelector('.ctabs'), top = 0;
-    if (tabs) top = tabs.offsetHeight + parseFloat(getComputedStyle(tabs).top || 0);
+    if (tabs && getComputedStyle(tabs).position === 'sticky') top = tabs.offsetHeight + (parseFloat(getComputedStyle(tabs).top) || 0);
     [].forEach.call(books, function (bk) {
       var full = document.fullscreenElement || document.webkitFullscreenElement;
       if (!full) { bk.style.height = Math.max(340, Math.round(window.innerHeight - top - 14)) + 'px'; bk.style.maxHeight = 'none'; bk.style.minHeight = '0'; }
@@ -100,7 +100,7 @@
   // Turning a page brings the whole book into view, just under the sticky tabs.
   document.addEventListener('click', function (e) {
     var bb = e.target.closest && e.target.closest('.book .bprev, .book .bnext'); if (!bb) return;
-    var bk = bb.closest('.book'), tabs = document.querySelector('.ctabs'), top = tabs ? tabs.getBoundingClientRect().bottom : 0, r = bk.getBoundingClientRect();
+    var bk = bb.closest('.book'), tabs = document.querySelector('.ctabs'), top = tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.getBoundingClientRect().bottom : 0, r = bk.getBoundingClientRect();
     if (r.top < top - 2 || r.bottom > window.innerHeight + 2) window.scrollBy({ top: r.top - top - 6, behavior: 'smooth' });
   });
 

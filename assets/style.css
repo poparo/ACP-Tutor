@@ -115,7 +115,7 @@ button.tile{font:inherit;cursor:pointer;text-align:center}
 .btn.small{padding:.35rem .8rem;font-size:.9rem;min-height:0}
 
 /* ---------- รายบท: แท็บ ---------- */
-.ctabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1rem;position:sticky;top:3.6rem;z-index:4;background:var(--bg);padding:.4rem 0}
+.ctabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1rem;padding:.4rem 0}
 .ctab{text-decoration:none;background:#fff;border:3px solid var(--line);border-radius:16px;padding:.45rem 1rem;font-weight:700;min-height:48px;display:inline-flex;align-items:center}
 .ctab.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .ctab:focus-visible{outline:5px solid #FFB703;outline-offset:2px}
@@ -302,7 +302,8 @@ details.trans p{margin:.4rem 0 .2rem}
 .storyhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .storyhead h2{margin:4px 0}
 .bookplay.on,.panel .say.on{background:#E03131;color:#fff}
-.book{position:relative;display:flex;flex-direction:column;height:calc(100svh - 90px);min-height:420px;max-height:1100px;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.book{position:relative;display:flex;flex-direction:column;height:calc(100svh - 24px);min-height:340px;scroll-margin-top:.5rem;margin-top:8px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* หนังสือสูงเท่าจอพอดี; app.js (fitBooks) ย่อตัวหนังสือในแต่ละหน้าให้พอดีหน้า ถ้ายังล้นจึงเลื่อนในหน้านั้นได้ */
 .bpages{position:relative;flex:1 1 auto;min-height:0;perspective:1600px}
 .panel{background:var(--card,#fff);border:4px solid var(--c);border-radius:22px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.08)}
 .page{position:absolute;inset:0;margin:0;padding:clamp(44px,7vmin,64px) clamp(10px,2vmin,22px) clamp(8px,1.6vmin,16px);display:none;flex-direction:column;align-items:stretch;gap:clamp(4px,1vmin,10px);overflow:hidden;backface-visibility:hidden;will-change:transform,opacity}
@@ -343,9 +344,9 @@ details.trans p{margin:.4rem 0 .2rem}
 details.more{margin:12px 0}
 details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10px 14px;border:2px dashed var(--line);border-radius:14px}
 /* เต็มจอบนทีวี */
-.story:fullscreen{background:var(--bg,#fff);padding:14px 20px;overflow:hidden;display:flex;flex-direction:column}
+.story:fullscreen{background:var(--bg,#fff);padding:14px 20px;overflow:auto;display:flex;flex-direction:column}
 .story:fullscreen .book{flex:1;height:auto;max-height:none}
-.story:-webkit-full-screen{background:var(--bg,#fff);padding:14px 20px;overflow:hidden;display:flex;flex-direction:column}
+.story:-webkit-full-screen{background:var(--bg,#fff);padding:14px 20px;overflow:auto;display:flex;flex-direction:column}
 .story:-webkit-full-screen .book{flex:1;height:auto;max-height:none}
 /* จอแนวตั้ง: รูปหลายรูปเรียงซ้อนกันให้ใหญ่ขึ้น */
 @media (max-aspect-ratio:4/5){
@@ -418,7 +419,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .act .mcol{display:flex;flex-direction:column;gap:8px;flex:1 1 0}
 .act.alldone{border-color:#2B8A3E}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.page .acts{flex:1 1 auto;min-height:0;overflow-y:auto;align-self:center;touch-action:pan-y;padding-bottom:6px}
+.page .acts{flex:0 0 auto;overflow:visible;align-self:center;touch-action:pan-y;padding-bottom:6px}
 .act .ob,.act .sb{font:inherit;font-size:clamp(1rem,2.8vmin,1.45rem);padding:8px 14px;border-radius:12px;border:2px solid #4C6EF5;background:#fff;color:#1c3faa;cursor:pointer;min-height:44px}
 .act .ob.done{visibility:hidden}
 .act .ob.no,.act .sb.no{background:#FFE3E3;border-color:#E03131;color:#E03131;animation:shake .4s}
@@ -432,6 +433,12 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .act .srow.done .sb:not(.ok){opacity:.3}
 .act .sb.ok{background:#D3F9D8;border-color:#2B8A3E;color:#2B8A3E}
 .chgames .acts{width:100%;margin:0 auto}
+/* จอกว้าง: ขยายหนังสือภาพให้เต็มจอมากขึ้น */
+@media (min-width:1300px){
+  .story{width:min(94vw,1800px);margin-left:calc(50% - min(47vw,900px))}
+  .acts{width:min(100%,960px)}
+  .page .psvg.fig{max-width:min(94%,820px)}
+}
 .games details.game{border:2px solid var(--line);border-radius:14px;margin:10px 0;background:var(--card,transparent)}
 .games details.game>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:12px 14px;color:var(--c);list-style:none}
 .games details.game>summary::-webkit-details-marker{display:none}

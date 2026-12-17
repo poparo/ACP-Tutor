@@ -130,7 +130,7 @@
     if (!CFG.sheetUrl) return;
     try { fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).catch(function () {}); } catch (e) {}
   }
-  var kidsSynced = false;
+  var kidsSynced = false, kidsSheetOk = false; // kidsSheetOk: สคริปต์ในชีตเป็นรุ่นใหม่ที่รับรายชื่อได้
   function syncKids(onChange) {
     if (kidsSynced || !CFG.sheetUrl || !window.fetch) return;
     kidsSynced = true;
@@ -138,6 +138,7 @@
       .then(function (r) { return r.json(); })
       .then(function (list) {
         if (!Array.isArray(list)) return;
+        kidsSheetOk = true;
         var before = JSON.stringify(kids());
         var remote = {}, ex = [];
         list.forEach(function (k) {
@@ -173,7 +174,7 @@
       var ex = lsGet('kidsExtra', []);
       var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
       if (found) en = found.en;
-      else { ex.push({ en: en, th: th }); postSheet({ type: 'addKid', en: en, th: th }); }
+      else { ex.push({ en: en, th: th }); if (kidsSheetOk) postSheet({ type: 'addKid', en: en, th: th }); } // สคริปต์รุ่นเก่า: เก็บไว้ในเครื่องก่อน ส่งขึ้นชีตตอนเปิดครั้งหน้าที่สคริปต์อัปเดตแล้ว
       lsSet('kidsExtra', ex); lsSet('kid', en); kidBar(); route();
     };
     syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });

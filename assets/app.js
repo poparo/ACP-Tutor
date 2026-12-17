@@ -18,6 +18,7 @@
   var TABS = [
     { id: 'slides', label: '🎞️ สไลด์', need: 'slides' },
     { id: 'explain', label: '📖 อธิบาย' },
+    { id: 'games', label: '🎮 เกม', chap: 'games' },
     { id: 'mindmap', label: '🧠 Mindmap' },
     { id: 'summary', label: '📝 สรุป' },
     { id: 'quiz', label: '✏️ แบบฝึกหัด' },
@@ -67,9 +68,46 @@
     }).join('');
   }
 
+  // Make each story book exactly one screen tall (below the sticky tabs) and shrink a page's text until it fits.
+  function fitPage(pg, maxZ) {
+    var tx = pg.querySelector('.ptext'); if (!tx) return;
+    var was = pg.style.display, vis = pg.style.visibility;
+    if (!pg.classList.contains('on')) { pg.style.display = 'flex'; pg.style.visibility = 'hidden'; }
+    pg.style.overflowY = ''; tx.style.zoom = '';
+    var art = pg.querySelector('.art'), cs = getComputedStyle(pg);
+    var inner = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var room = art ? inner * 0.66 : inner, z = 1;
+    while (z > 0.5 && (tx.getBoundingClientRect().height > room || pg.scrollHeight > pg.clientHeight + 1)) { z -= 0.06; tx.style.zoom = z.toFixed(2); }
+    if (pg.scrollHeight > pg.clientHeight + 1) pg.style.overflowY = 'auto';
+    pg.style.display = was; pg.style.visibility = vis;
+  }
+  function fitBooks() {
+    var books = document.querySelectorAll('.book'); if (!books.length) return;
+    var tabs = document.querySelector('.ctabs'), top = 0;
+    if (tabs) top = tabs.offsetHeight + parseFloat(getComputedStyle(tabs).top || 0);
+    [].forEach.call(books, function (bk) {
+      var full = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!full) { bk.style.height = Math.max(340, Math.round(window.innerHeight - top - 14)) + 'px'; bk.style.maxHeight = 'none'; bk.style.minHeight = '0'; }
+      else { bk.style.height = ''; bk.style.maxHeight = ''; bk.style.minHeight = ''; }
+      [].forEach.call(bk.querySelectorAll('.page'), function (pg) { fitPage(pg); });
+    });
+  }
+  var fitT; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitBooks, 150); }
+  window.addEventListener('resize', fitSoon);
+  document.addEventListener('fullscreenchange', fitSoon);
+  document.addEventListener('webkitfullscreenchange', fitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  // Turning a page brings the whole book into view, just under the sticky tabs.
+  document.addEventListener('click', function (e) {
+    var bb = e.target.closest && e.target.closest('.book .bprev, .book .bnext'); if (!bb) return;
+    var bk = bb.closest('.book'), tabs = document.querySelector('.ctabs'), top = tabs ? tabs.getBoundingClientRect().bottom : 0, r = bk.getBoundingClientRect();
+    if (r.top < top - 2 || r.bottom > window.innerHeight + 2) window.scrollBy({ top: r.top - top - 6, behavior: 'smooth' });
+  });
+
   function render(html) {
     app.innerHTML = parentBanner() + html;
     window.scrollTo(0, 0);
+    fitBooks();
     var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
     if (first && matchMedia('(min-width:1600px)').matches) first.focus();
   }
@@ -496,14 +534,36 @@
       if (!act.querySelector('.mb:not(.done)')) act.classList.add('alldone');
     } else { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
   });
+  function isGamePanel(p) { return /^🎮/.test(p.chip || ''); }
+  function gamesOf(c) {
+    var out = (c.games || []).map(function (g) { return { title: g.title, acts: g.acts }; });
+    if (c.story) c.story.panels.forEach(function (p) {
+      if (isGamePanel(p) && p.acts) out.push({ title: p.chip, text: /^tap the answer\.?$/i.test(plain(p.text || '')) ? '' : p.text, th: p.th, acts: p.acts });
+    });
+    return out;
+  }
+  function gamesHtml(c, s) {
+    var gs = gamesOf(c);
+    return '<section class="games" style="--c:' + (s.color || '#4C6EF5') + '"><h2>🎮 เกมในบท (' + gs.length + ' ด่าน)</h2><p class="sub">แตะชื่อด่านเพื่อเปิดเกม แตะคำตอบได้เลย ไม่ต้องพิมพ์</p>' +
+      gs.map(function (g, i) {
+        var t = String(g.title || '').replace(/^🎮\s*(เกม|Game)\s*\d+\s*:\s*/i, '').replace(/^ด่าน\s*\d+\s*:\s*/, '');
+        return '<details class="game"' + (i ? '' : ' open') + '><summary>🎮 ด่าน ' + (i + 1) + ': ' + rich(t) + '</summary><div class="gbody">' +
+          (g.text ? '<p>' + rich(g.text) + '</p>' : '') + (g.th ? '<p class="gth">🇹🇭 ' + rich(g.th) + '</p>' : '') + actsHtml(g.acts) + '</div></details>';
+      }).join('') + '</section>';
+  }
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.classList || !d.classList.contains('game') || !d.open) return;
+    [].forEach.call(document.querySelectorAll('details.game[open]'), function (o) { if (o !== d) o.open = false; });
+  }, true);
   function storyHtml(st, s, num) {
-    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = st.panels.length;
+    var panels = st.panels.filter(function (p) { return !isGamePanel(p); });
+    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = panels.length;
     var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
       '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' +
       '<button class="speak bookplay" data-bookplay data-label="🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)">🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)</button></div>' +
       (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') +
       '<div class="book" data-page="0" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" aria-roledescription="หนังสือภาพ"><div class="bpages">';
-    st.panels.forEach(function (p, i) {
+    panels.forEach(function (p, i) {
       var art = '', cls = 'art', keys = [].concat(p.photo || []).filter(function (k) { return S.photos[k]; });
       if (keys.length) {
         var credits = [];
@@ -687,7 +747,7 @@
     setCrumbs(crumbsFor(ctx, s, [{ label: c.title }]));
     var idx = s.chapters.indexOf(c), prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
     var open = answersOpen(ctx, s, c);
-    var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return !t.need || (s[t.need] && s[t.need].length); }).map(function (t) {
+    var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return (!t.need || (s[t.need] && s[t.need].length)) && (!t.chap || gamesOf(c).length); }).map(function (t) {
       var lock = t.id === 'answers' && !open ? ' 🔒' : '';
       return '<a role="tab" class="ctab' + (t.id === tab ? ' on' : '') + '" href="' + base + '/' + t.id + '"' + (t.id === tab ? ' aria-selected="true" data-autofocus' : '') + '>' + t.label + lock + '</a>';
     }).join('') + '</div>';
@@ -699,8 +759,10 @@
       body = c.story
         ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)</summary>' + detail + '</details>' : '')
         : (detail || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>');
-      if (c.games && c.games.length) body = '<p><button class="btn jumpg" data-jump="games">🎮 ไปเล่นเกมในบท (' + c.games.length + ' ด่าน)</button></p>' + body + '<section class="topic chgames" id="games" style="--c:' + (s.color || '#4C6EF5') + '"><h3>🎮 เกมในบท</h3><p class="sub">แตะคำตอบได้เลย ไม่ต้องพิมพ์</p>' +
-        c.games.map(function (g) { return (g.title ? '<h4>' + rich(g.title) + '</h4>' : '') + actsHtml(g.acts); }).join('') + '</section>';
+      var ng = gamesOf(c).length;
+      if (ng) body = '<p><a class="btn green jumpg" href="' + base + '/games">🎮 เล่นเกมในบท (' + ng + ' ด่าน)</a></p>' + body;
+    } else if (tab === 'games' && gamesOf(c).length) {
+      body = gamesHtml(c, s);
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
     } else if (tab === 'summary') {

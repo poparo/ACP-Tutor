@@ -432,3 +432,10 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .act .srow.done .sb:not(.ok){opacity:.3}
 .act .sb.ok{background:#D3F9D8;border-color:#2B8A3E;color:#2B8A3E}
 .chgames .acts{width:100%;margin:0 auto}
+.games details.game{border:2px solid var(--line);border-radius:14px;margin:10px 0;background:var(--card,transparent)}
+.games details.game>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:12px 14px;color:var(--c);list-style:none}
+.games details.game>summary::-webkit-details-marker{display:none}
+.games details.game>summary::after{content:' ▸';float:right}
+.games details.game[open]>summary::after{content:' ▾'}
+.games .gbody{padding:0 14px 14px}
+.games .gth{opacity:.85}

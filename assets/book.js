@@ -35,14 +35,15 @@
     if (!('speechSynthesis' in window)) { alert('เครื่องนี้อ่านออกเสียงไม่ได้'); return; }
     var other = document.getElementById('stopSay'); if (other && !other.hidden) other.click();
     var keepAuto = S.auto; stop(); S.auto = keepAuto;
-    var g = S.gen, q = chunks(text), i = 0;
+    var T = window.SayTools;
+    var g = S.gen, q = chunks(T ? T.fix(String(text || ''), lang || 'th-TH') : text), i = 0;
     setBtn(btn);
     function next() {
       if (g !== S.gen) return;
       if (btn && !document.documentElement.contains(btn)) { stop(); return; }
       if (i >= q.length) { if (done) done(); else setBtn(null); return; }
       var c = q[i++], fin = false, u = new SpeechSynthesisUtterance(c.t);
-      u.lang = lang || 'th-TH'; u.rate = RATE;
+      u.lang = lang || 'th-TH'; u.rate = T ? T.rate(RATE) : RATE;
       u.onend = function () { if (fin) return; fin = true; if (g === S.gen) S.timer = setTimeout(next, c.p); };
       u.onerror = function (e) {
         if (fin) return; fin = true; if (g !== S.gen) return;

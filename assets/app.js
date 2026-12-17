@@ -13,7 +13,8 @@
   var app = document.getElementById('app');
   var crumbs = document.getElementById('crumbs');
   var cache = {};
-  var KEYS = ['ก', 'ข', 'ค', 'ง', 'จ'];
+  var KEYS_TH = ['ก', 'ข', 'ค', 'ง', 'จ'], KEYS_EN = ['a', 'b', 'c', 'd', 'e'];
+  function keysFor(lang) { return lang === 'en' ? KEYS_EN : KEYS_TH; }
   var TABS = [
     { id: 'slides', label: '🎞️ สไลด์', need: 'slides' },
     { id: 'explain', label: '📖 อธิบาย' },
@@ -153,15 +154,33 @@
   function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
   var SPEECH_RATE = 0.9;
+  /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
+  var SPEEDS = [{ f: 0.75, t: '🐢 ช้า' }, { f: 1, t: '🔈 ปกติ' }, { f: 1.25, t: '🐇 เร็ว' }, { f: 1.5, t: '🚀 เร็วมาก' }];
+  function speedIdx() { var i = 1; try { i = parseInt(localStorage.getItem('speechSpeed'), 10); } catch (e) {} return (i >= 0 && i < SPEEDS.length) ? i : 1; }
+  /* คำย่อภาษาไทยที่เสียงอ่านเครื่องอ่านผิด (เช่น พ.ศ. อ่านเป็น "พอ-พาน สอ-สา-ลา") เปลี่ยนเป็นคำอ่านก่อนพูด */
+  var TH_ABBR = [
+    [/พ\.\s?ศ\./g, 'พอศอ'], [/ค\.\s?ศ\./g, 'คอศอ'], [/ร\.\s?(\d+)/g, 'รัชกาลที่ $1'],
+    [/ม\.ค\./g, 'มกราคม'], [/ก\.พ\./g, 'กุมภาพันธ์'], [/มี\.ค\./g, 'มีนาคม'], [/เม\.ย\./g, 'เมษายน'],
+    [/พ\.ค\./g, 'พฤษภาคม'], [/มิ\.ย\./g, 'มิถุนายน'], [/ก\.ค\./g, 'กรกฎาคม'], [/ส\.ค\./g, 'สิงหาคม'],
+    [/ก\.ย\./g, 'กันยายน'], [/ต\.ค\./g, 'ตุลาคม'], [/พ\.ย\./g, 'พฤศจิกายน'], [/ธ\.ค\./g, 'ธันวาคม'],
+    [/ป\.\s?(\d)/g, 'ประถม $1']
+  ];
+  function sayFix(text, lang) {
+    if (lang && lang.indexOf('th') !== 0) return text;
+    TH_ABBR.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+  function rateOf(base) { return Math.min(2, (base || SPEECH_RATE) * SPEEDS[speedIdx()].f); }
+  window.SayTools = { fix: sayFix, rate: rateOf }; // ให้ book.js (นิทานภาพ) ใช้ความเร็วและคำอ่านเดียวกัน
   // text may be an array: each part is spoken as its own sentence, so there is a pause between them
   function speak(text, lang, rate) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); sayReset();
     var parts = [].concat(text).filter(Boolean), gen = stopShow(parts.length);
     parts.forEach(function (part) {
-      var u = new SpeechSynthesisUtterance(part);
+      var u = new SpeechSynthesisUtterance(sayFix(part, lang || 'th-TH'));
       u.lang = lang || 'th-TH';
-      u.rate = rate || SPEECH_RATE;
+      u.rate = rateOf(rate);
       u.onend = u.onerror = function () { stopDone(gen); };
       speechSynthesis.speak(u);
     });
@@ -197,8 +216,8 @@
     var again = sayBtn === btn;
     speechSynthesis.cancel(); sayReset();
     if (again) { stopShow(0); return; }
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'en-US'; u.rate = SPEECH_RATE;
+    var u = new SpeechSynthesisUtterance(sayFix(text, lang || 'en-US'));
+    u.lang = lang || 'en-US'; u.rate = rateOf();
     var gen = stopShow(1);
     u.onend = u.onerror = function () { stopDone(gen); if (sayBtn === btn) sayReset(); };
     sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
@@ -509,7 +528,8 @@
       '<div class="mindmap"><div class="mm-root">' + rich(m.label) + '</div><div class="mm-branches">' + branches + '</div></div>';
   }
 
-  function answerListHtml(c) {
+  function answerListHtml(c, lang) {
+    var KEYS = keysFor(lang);
     return (c.quiz || []).map(function (q, i) {
       var ch = isNum(q) ? '' : '<ol class="ans-choices">' + q.choices.map(function (x, k) {
         return '<li class="' + (k === q.answer ? 'ok' : '') + '"><span class="k">' + KEYS[k] + '</span> ' + rich(x) + (k === q.answer ? ' ✅' : '') + '</li>';
@@ -553,7 +573,7 @@
         (sc ? '<p>ครั้งล่าสุดได้ <b>' + sc.last + '/' + sc.total + '</b> • ดีที่สุด ' + sc.best + '/' + sc.total + '</p>' : '') +
         '<a class="btn green" href="' + base + '/quiz/go" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
     } else if (tab === 'answers') {
-      body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c)
+      body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c, s.lang)
         : '<div class="qintro"><div class="big">🔒</div><h2>เฉลยจะเปิดหลังส่งคำตอบ</h2><p class="sub">ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู</p>' +
           '<a class="btn green" href="' + base + '/quiz">ไปทำแบบฝึกหัด ▶</a></div>';
     } else return notFound();
@@ -606,9 +626,9 @@
     } else {
       var longest = Math.max.apply(null, q.choices.map(function (c) { return String(c).length; }));
       body = '<div class="choices' + (longest < 18 ? ' two' : '') + '">' + it.order.map(function (k, j) {
-        return '<button class="choice' + (it.pick === k ? ' sel' : '') + (par && k === q.answer ? ' right' : '') + '" data-pick="' + k + '"><span class="k">' + KEYS[j] + '</span><span>' + rich(q.choices[k]) + '</span></button>';
+        return '<button class="choice' + (it.pick === k ? ' sel' : '') + (par && k === q.answer ? ' right' : '') + '" data-pick="' + k + '"><span class="k">' + keysFor(s.lang)[j] + '</span><span>' + rich(q.choices[k]) + '</span></button>';
       }).join('') + '</div>';
-      spoken = [plain(q.q)].concat(it.order.map(function (k, j) { return (s.lang === 'en' ? '' : 'ข้อ ') + KEYS[j] + ', ' + plain(q.choices[k]); }));
+      spoken = [plain(q.q)].concat(it.order.map(function (k, j) { return (s.lang === 'en' ? '' : 'ข้อ ') + keysFor(s.lang)[j] + ', ' + plain(q.choices[k]); }));
     }
     var peek = par ? '<div class="peek">🔑 เฉลย: <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
     var last = quiz.cur === n - 1;
@@ -812,6 +832,19 @@
       var onSys = function (e) { if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); };
       if (darkMq.addEventListener) darkMq.addEventListener('change', onSys); else if (darkMq.addListener) darkMq.addListener(onSys);
     }
+  })();
+
+  /* ---------- ปุ่มความเร็วเสียง ---------- */
+  (function () {
+    var b = document.getElementById('speedbtn');
+    if (!b) return;
+    function show() { var sp = SPEEDS[speedIdx()]; b.textContent = sp.t; b.title = 'ความเร็วเสียงอ่าน: ' + sp.t + ' (กดเพื่อเปลี่ยน)'; b.setAttribute('aria-label', b.title); }
+    b.onclick = function () {
+      var i = (speedIdx() + 1) % SPEEDS.length;
+      try { localStorage.setItem('speechSpeed', String(i)); } catch (e) {}
+      show();
+    };
+    show();
   })();
 
   window.addEventListener('hashchange', route);

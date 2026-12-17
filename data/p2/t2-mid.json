@@ -10835,7 +10835,8 @@
         "chip": "ครอบครัว คือใคร",
         "text": "คนที่อยู่บ้านเดียวกัน **รักกัน ช่วยกัน**",
         "say": "ครอบครัว คือคนที่อยู่บ้านเดียวกัน รักกัน และช่วยเหลือกัน เช่น พ่อ แม่ ลูก ปู่ ย่า ตา ยาย",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_0"
        },
        {
         "pics": [
@@ -10847,7 +10848,8 @@
         "text": "**พ่อ แม่ ลูก** อยู่ด้วยกัน",
         "say": "ครอบครัวเดี่ยว คือ พ่อ แม่ และลูก อยู่ด้วยกัน",
         "note": "เดี่ยว = พ่อ แม่ ลูก",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_1"
        },
        {
         "pics": [
@@ -10859,7 +10861,8 @@
         "text": "พ่อ แม่ ลูก + **ปู่ ย่า ตา ยาย**",
         "say": "ครอบครัวขยาย คือ พ่อ แม่ ลูก และมีปู่ ย่า ตา ยาย อยู่บ้านเดียวกันด้วย",
         "note": "ขยาย = มีปู่ย่าตายายด้วย",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_2"
        },
        {
         "pics": [],
@@ -10904,7 +10907,8 @@
         "chip": "หน้าที่ของพ่อ",
         "text": "**หัวหน้าครอบครัว** ทำงานหาเงิน",
         "say": "พ่อเป็นหัวหน้าครอบครัว ทำงานหารายได้มาเลี้ยงทุกคนในบ้าน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_4"
        },
        {
         "pics": [
@@ -10914,7 +10918,8 @@
         "chip": "หน้าที่ของพ่อแม่",
         "text": "**เลี้ยงดู อบรมสั่งสอน** ให้ลูกเป็นคนดี",
         "say": "พ่อและแม่ ช่วยกันเลี้ยงดู และอบรมสั่งสอนลูก ให้เป็นคนดี",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_5"
        },
        {
         "pics": [
@@ -10924,7 +10929,8 @@
         "chip": "หน้าที่ของปู่ ย่า ตา ยาย",
         "text": "**ให้คำแนะนำ** เล่าประสบการณ์ให้หลาน",
         "say": "ปู่ ย่า ตา ยาย มีประสบการณ์มาก จึงช่วยให้คำแนะนำ และถ่ายทอดประสบการณ์ให้ลูกหลาน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_6"
        },
        {
         "pics": [
@@ -10935,7 +10941,8 @@
         "text": "**ตั้งใจเรียน เชื่อฟัง ช่วยงานบ้าน**",
         "say": "ลูกมีหน้าที่ ตั้งใจเรียน เชื่อฟังพ่อแม่ และช่วยงานบ้านตามกำลัง",
         "note": "งานบ้าน **ทุกคนช่วยกัน** ไม่ใช่ให้คนเดียวทำ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_7"
        },
        {
         "pics": [],
@@ -10975,7 +10982,8 @@
         "chip": "ข้อตกลงในบ้าน",
         "text": "ทำตามข้อตกลง บ้าน **สงบสุข สามัคคี**",
         "say": "สมาชิกช่วยกันตั้งข้อตกลงในบ้าน เพื่อให้บ้านสงบเรียบร้อยและมีความสุข ไม่ใช่เอาไว้ลงโทษ ถ้าทุกคนทำตาม ครอบครัวจะสามัคคีกัน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_9"
        },
        {
         "pics": [
@@ -10986,7 +10994,8 @@
         "text": "**คุยกันด้วยเหตุผล** ผลัดกันเลือก",
         "say": "ถ้าพี่น้องแย่งกันดูทีวี ให้รับฟังความคิดเห็น คุยกันด้วยเหตุผล และตกลงกัน ผลัดกันเลือก แบบนี้คือหลักประชาธิปไตย",
         "note": "รับฟัง + ใช้เหตุผล = ประชาธิปไตย",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_10"
        },
        {
         "pics": [],
@@ -11053,7 +11062,8 @@
          "potable_water",
          "face_with_thermometer"
         ],
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_12"
        },
        {
         "pics": [
@@ -11063,7 +11073,8 @@
         "chip": "ทำแจกันแตก",
         "text": "**ยอมรับผิด และขอโทษ** ไม่โทษน้อง ไม่ซ่อน",
         "say": "ถ้าเราทำแจกันแตก ต้องยอมรับผิดและขอโทษ ไม่โทษน้อง ไม่เอาไปซ่อน ถ้าทำน้ำหก ให้รีบบอกผู้ใหญ่ และเอาผ้ามาเช็ด",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_13"
        },
        {
         "pics": [],
@@ -11128,7 +11139,8 @@
         "text": "ล้างจาน เก็บที่นอน ใส่ชุดนักเรียน",
         "say": "หน้าที่ คือสิ่งที่เราต้องทำ เช่น ล้างจาน เก็บที่นอน ใส่ชุดนักเรียนไปโรงเรียน",
         "note": "หน้าที่ → **ต้องทำ**",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_15"
        },
        {
         "pics": [
@@ -11139,7 +11151,8 @@
         "text": "ไม่สบาย ได้ไปหาหมอ = **สิทธิได้รับการเลี้ยงดู**",
         "say": "สิทธิ คือสิ่งที่เราควรได้รับ เช่น เวลาไม่สบาย พ่อแม่พาไปหาหมอ นี่คือสิทธิในการได้รับการเลี้ยงดู",
         "note": "สิทธิ → **ควรได้รับ**",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_16"
        },
        {
         "pics": [
@@ -11149,7 +11162,8 @@
         "chip": "สิทธิในความเป็นส่วนตัว",
         "text": "น้องค้นห้องเราโดยไม่ขอ = **ละเมิด**",
         "say": "ห้องและกระเป๋าเป็นของส่วนตัว ถ้าน้องค้นห้องหรือกระเป๋าของเราโดยไม่ขออนุญาต ถือว่าละเมิดสิทธิในความเป็นส่วนตัว",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_17"
        },
        {
         "pics": [
@@ -11159,7 +11173,8 @@
         "chip": "สิทธิอื่น ๆ",
         "text": "เตะบอลสนามหมู่บ้าน = **สิทธิสาธารณะ** • เลือกหัวหน้าห้อง = **สิทธิเลือกตั้ง**",
         "say": "เราใช้ของส่วนรวม เช่น เตะฟุตบอลที่สนามหมู่บ้าน คือสิทธิสาธารณะ ส่วนพ่อแม่ไปเลือกผู้ใหญ่บ้าน หรือนักเรียนเลือกหัวหน้าห้อง คือสิทธิเลือกตั้ง",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_18"
        },
        {
         "pics": [
@@ -11170,7 +11185,8 @@
         "text": "อ่านการ์ตูน วาดรูป บอกความคิดเห็น **แต่ต้องอยู่ในกฎ**",
         "say": "เสรีภาพ คือเราเลือกทำเองได้ เช่น เลือกอ่านการ์ตูน วาดรูป หรือบอกความคิดเห็นอย่างสุภาพ แต่ต้องอยู่ในกฎ และไม่รบกวนคนอื่น",
         "note": "เสรีภาพ → **เลือกเองได้ ในกฎ**",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_19"
        },
        {
         "pics": [
@@ -11180,7 +11196,8 @@
         "chip": "ทริกจำ 3 คำ",
         "text": "**ต้องทำ** = หน้าที่ • **ควรได้รับ** = สิทธิ • **เลือกเองได้** = เสรีภาพ",
         "say": "ทริกจำง่าย ๆ ถ้าต้องทำ คือหน้าที่ ถ้าควรได้รับ คือสิทธิ ถ้าเลือกเองได้ คือเสรีภาพ เก่งมาก",
-        "exam": true
+        "exam": true,
+        "svg": "c2_fam_20"
        },
        {
         "pics": [],
@@ -11781,7 +11798,8 @@
         "chip": "ผู้อำนวยการ (ผอ.)",
         "text": "**บริหาร** ดูแลทั้งโรงเรียน",
         "say": "ผู้อำนวยการ หรือ ผอ. บริหารจัดการ และดูแลความเรียบร้อยของทั้งโรงเรียน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_0"
        },
        {
         "pics": [
@@ -11792,7 +11810,8 @@
         "text": "ดูแลการเรียน **จัดตารางสอน**",
         "say": "รองผู้อำนวยการฝ่ายวิชาการ ดูแลการเรียนการสอน และจัดตารางสอน ไม่ได้เอาเงินของตัวเองมาพัฒนาโรงเรียน ข้อนี้เป็นข้อหลอก",
         "note": "ข้อหลอก: รอง ผอ. **ไม่ได้** ใช้เงินตัวเองพัฒนาโรงเรียน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_1"
        },
        {
         "pics": [
@@ -11802,7 +11821,8 @@
         "chip": "ครู",
         "text": "**สอน** อธิบายเมื่อเราไม่เข้าใจ",
         "say": "ครูสอนหนังสือ อบรมให้ความรู้ และอธิบายเมื่อนักเรียนไม่เข้าใจ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_2"
        },
        {
         "pics": [
@@ -11812,7 +11832,8 @@
         "chip": "นักการภารโรง",
         "text": "ดูแล **ความสะอาด และความปลอดภัย** ของอาคาร",
         "say": "นักการภารโรง ดูแลความสะอาด และความปลอดภัยของอาคารเรียน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_3"
        },
        {
         "pics": [
@@ -11822,7 +11843,8 @@
         "chip": "นักเรียน",
         "text": "ตั้งใจเรียน ทำตามระเบียบ ร่วมกิจกรรม",
         "say": "นักเรียนมีหน้าที่ ตั้งใจเรียน ทำตามระเบียบของโรงเรียน และร่วมกิจกรรม",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_4"
        },
        {
         "pics": [],
@@ -11877,7 +11899,8 @@
         "chip": "ในห้องเรียน",
         "text": "ไม่คุยตอนครูสอน • ไม่ทิ้งขยะใต้โต๊ะ • ไม่ขีดเขียนโต๊ะ",
         "say": "ในห้องเรียน ต้องตั้งใจฟังครู ไม่คุยกันตอนครูสอน ไม่ทิ้งขยะใต้โต๊ะ และไม่ขีดเขียนโต๊ะหรือผนัง",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_7"
        },
        {
         "pics": [
@@ -11888,7 +11911,8 @@
         "text": "**ลาหยุดได้** ไม่ต้องฝืนมา",
         "say": "ถ้าป่วยหนัก ลาหยุดเรียนได้ ไม่ต้องฝืนมาโรงเรียน ข้อที่บอกว่า ห้ามขาดเรียนแม้ป่วยหนัก จึงผิด",
         "note": "\"ห้ามขาดเรียนแม้ป่วยหนัก\" = **ผิด**",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_8"
        },
        {
         "pics": [],
@@ -11955,7 +11979,8 @@
         "chip": "ควรทำ ✅",
         "text": "แบ่งกันเล่น • **ปิดก๊อกให้สนิท** • ไหว้ทักทายครู",
         "say": "สิ่งที่ควรทำ คือ แบ่งกันเล่นเครื่องเล่น ปิดก๊อกน้ำให้สนิท ไหว้ทักทายครู และอาสาช่วยถือของ ถ้าเผลอพูดคำหยาบ ให้ขอโทษอย่างจริงใจ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_10"
        },
        {
         "pics": [
@@ -11966,7 +11991,8 @@
         "text": "แย่งชิงช้า ผลักเพื่อน • **วางของขวางทาง** • หัวเราะเยาะเพื่อน",
         "say": "สิ่งที่ไม่ควรทำ คือ แย่งชิงช้า ผลักเพื่อน วางกระเป๋าขวางทางเดินเพื่อน หักกิ่งไม้ และหัวเราะเยาะเพื่อนที่อ่านผิด",
         "note": "วางของขวางทางเพื่อน = **ละเมิดสิทธิ** เพื่อน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_11"
        },
        {
         "pics": [],
@@ -12036,7 +12062,8 @@
         "text": "= **สิทธิเลือกตั้ง** • ยกมือลงคะแนน = **ประชาธิปไตย**",
         "say": "การเลือกหัวหน้าห้อง คือสิทธิเลือกตั้ง ยกมือลงคะแนนเสียง คือหลักประชาธิปไตย และต้องเลือกคนที่รับผิดชอบ ไม่ใช่เลือกเพราะเป็นเพื่อนสนิท",
         "note": "เลือกคน **รับผิดชอบ** ไม่ใช่คนสนิท",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_13"
        },
        {
         "pics": [
@@ -12046,7 +12073,8 @@
         "chip": "เสรีภาพในห้องเรียน",
         "text": "**ยกมือขออนุญาต** แล้วพูดสุภาพ • วาดรูปตามใจในวิชาศิลปะ",
         "say": "เสรีภาพในห้องเรียน เช่น ยกมือขออนุญาต แล้วบอกความคิดเห็นอย่างสุภาพ หรือวาดรูปตามจินตนาการในวิชาศิลปะ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_14"
        },
        {
         "pics": [
@@ -12057,7 +12085,8 @@
         "text": "ใส่ **เสื้อกันหนาวลายการ์ตูนทับชุดนักเรียน** = เสรีภาพในกฎ",
         "say": "อากาศหนาว ใส่เสื้อกันหนาวลายการ์ตูน ทับชุดนักเรียน ได้ นี่คือเสรีภาพที่ยังอยู่ในกฎ และการใส่ชุดนักเรียน ไม่ใช่การละเมิดเสรีภาพ เพราะเป็นกฎที่ทุกคนทำร่วมกัน",
         "note": "ใส่ชุดนักเรียน **ไม่ละเมิด** เสรีภาพ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_15"
        },
        {
         "pics": [],
@@ -12128,7 +12157,8 @@
         "chip": "ยอมรับความแตกต่าง",
         "text": "**ฟังให้จบ • ยอมรับ • ไม่ล้อเลียน**",
         "say": "เพื่อนแต่ละคนชอบไม่เหมือนกัน เราต้องฟังเหตุผลของเพื่อนให้จบ ยอมรับว่าเพื่อนชอบไม่เหมือนเรา ชื่นชมเพื่อนที่เก่ง และไม่หัวเราะเยาะเพื่อนที่ทำไม่ได้",
-        "exam": true
+        "exam": true,
+        "svg": "c2_school_17"
        },
        {
         "pics": [],
@@ -12653,7 +12683,8 @@
         "chip": "ชุมชน คืออะไร",
         "text": "คนอยู่ **บริเวณเดียวกัน** มีวิถีชีวิตร่วมกัน **พึ่งพากัน**",
         "say": "ชุมชน คือกลุ่มคนที่อาศัยอยู่บริเวณเดียวกัน มีวิถีชีวิตร่วมกัน และพึ่งพาอาศัยกัน",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_0"
        },
        {
         "pics": [
@@ -12668,7 +12699,8 @@
          "shopping_cart",
          "health_worker"
         ],
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_1"
        },
        {
         "pics": [],
@@ -12834,7 +12866,8 @@
         "text": "ดูแล **ตำบล** (หลายหมู่บ้าน) ประสานงานทุกหมู่บ้าน",
         "say": "กำนัน ดูแลตำบล ซึ่งมีหลายหมู่บ้าน กำนันประสานงานทุกหมู่บ้าน เช่น ช่วยเหลือเมื่อน้ำท่วมหลายหมู่บ้าน",
         "note": "ตำบล = **กำนัน**",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_10"
        },
        {
         "pics": [
@@ -12844,7 +12877,8 @@
         "chip": "เลือกผู้ใหญ่บ้าน",
         "text": "ผู้ใหญ่ไปเลือก = ใช้ **สิทธิทางการเมือง** (สิทธิเลือกตั้ง)",
         "say": "ผู้ใหญ่ไปเลือกผู้ใหญ่บ้าน คือการใช้สิทธิทางการเมือง หรือสิทธิเลือกตั้ง",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_11"
        },
        {
         "pics": [],
@@ -12906,7 +12940,8 @@
         "chip": "รักษาความสะอาด",
         "text": "ทิ้งขยะลงถัง • **ไม่ทิ้งลงแม่น้ำลำคลอง**",
         "say": "หน้าที่ของเราในชุมชน คือรักษาความสะอาด ทิ้งขยะลงถัง ไม่ทิ้งขยะลงแม่น้ำลำคลอง เห็นขยะก็ช่วยเก็บ",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_13"
        },
        {
         "pics": [
@@ -12916,7 +12951,8 @@
         "chip": "ไม่ส่งเสียงดัง",
         "text": "ถูกเตือน → **ขอโทษ และลดเสียงทันที**",
         "say": "ไม่เปิดทีวีหรือเพลงดังรบกวนเพื่อนบ้าน ถ้าถูกเตือน ให้ขอโทษและลดเสียงทันที",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_14"
        },
        {
         "pics": [
@@ -12926,7 +12962,8 @@
         "chip": "มีน้ำใจ",
         "text": "ร่วม **จิตอาสา** ทำบุญร่วมกัน = **สามัคคี**",
         "say": "มีน้ำใจ ร่วมกิจกรรมจิตอาสา และทำบุญร่วมกัน ทำให้ชุมชนสามัคคี",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_15"
        },
        {
         "pics": [
@@ -12940,7 +12977,8 @@
          "bridge_at_night",
          "deciduous_tree"
         ],
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_16"
        },
        {
         "pics": [
@@ -12950,7 +12988,8 @@
         "chip": "มีมารยาท",
         "text": "**ไหว้ทักทายผู้ใหญ่** = มารยาทไทย",
         "say": "ไหว้ทักทายผู้ใหญ่ เป็นมารยาทไทย และแสดงว่าเราเคารพผู้อาวุโส",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_17"
        },
        {
         "pics": [],
@@ -13047,7 +13086,8 @@
         "chip": "เห็นคนแปลกหน้าปีนรั้ว",
         "text": "**รีบบอกพ่อแม่หรือผู้ใหญ่** ไม่เข้าไปจับเอง",
         "say": "ถ้าเห็นคนแปลกหน้าปีนรั้วบ้านเพื่อนบ้าน ให้รีบบอกพ่อแม่หรือผู้ใหญ่ ให้ช่วยแจ้งตำรวจหรือผู้ใหญ่บ้าน ไม่เข้าไปจับเอง ถ้าคนแปลกหน้ามาจับแขนเราโดยไม่ยินยอม คือละเมิดสิทธิในชีวิตและร่างกาย",
-        "exam": true
+        "exam": true,
+        "svg": "c2_comm_20"
        },
        {
         "pics": [],
@@ -13831,7 +13871,8 @@
         "text": "I **get up** at six o'clock every day.",
         "th": "Present Simple ใช้กับสิ่งที่ **ทำเป็นประจำ** ทุกวัน (every day, every morning, after school)",
         "say": "I get up at six o'clock every day.",
-        "exam": true
+        "exam": true,
+        "svg": "c2_present_0"
        },
        {
         "pics": [
@@ -13842,7 +13883,8 @@
         "text": "I **play** football. We **study** English. They **swim**.",
         "th": "**I You We They** ใช้กริยาธรรมดา **ไม่เติม s**",
         "exam": true,
-        "say": "I **play** football. We **study** English. They **swim**."
+        "say": "I **play** football. We **study** English. They **swim**.",
+        "svg": "c2_present_1"
        },
        {
         "pics": [
@@ -13853,7 +13895,8 @@
         "text": "He **watches** TV. She **goes** to school. It **sleeps**.",
         "th": "**He She It** (คนเดียว สัตว์ตัวเดียว) **เติม s หรือ es** ที่กริยา",
         "exam": true,
-        "say": "He **watches** TV. She **goes** to school. It **sleeps**."
+        "say": "He **watches** TV. She **goes** to school. It **sleeps**.",
+        "svg": "c2_present_2"
        },
        {
         "pics": [],
@@ -13923,7 +13966,8 @@
         "text": "play→plays • watch→**watches** • brush→**brushes** • go→**goes** • study→**studies**",
         "th": "ส่วนใหญ่เติม **s** • ลงท้าย **ch sh o** เติม **es** • พยัญชนะ + y เปลี่ยนเป็น **ies** (study→studies) • แต่ play→plays",
         "exam": true,
-        "say": "play→plays • watch→**watches** • brush→**brushes** • go→**goes** • study→**studies**"
+        "say": "play→plays • watch→**watches** • brush→**brushes** • go→**goes** • study→**studies**",
+        "svg": "c2_present_4"
        },
        {
         "pics": [],
@@ -13989,7 +14033,8 @@
         "th": "ประโยคปฏิเสธ: I You We They + **don't** • He She It + **doesn't** แล้วกริยา **ไม่มี s** อีก",
         "note": "She doesn't **watch** ✓ (not watches)",
         "exam": true,
-        "say": "I **don't** play. He **doesn't** watch TV."
+        "say": "I **don't** play. He **doesn't** watch TV.",
+        "svg": "c2_present_6"
        },
        {
         "pics": [],
@@ -14062,7 +14107,8 @@
         "text": "**Do** you play football? Yes, I **do**. • **Does** Peter play? No, he **doesn't**.",
         "th": "คำถาม: **Do** + I You We They • **Does** + He She It • ตอบสั้น Yes, I do. / No, he doesn't.",
         "exam": true,
-        "say": "**Do** you play football? Yes, I **do**. • **Does** Peter play? No, he **doesn't**."
+        "say": "**Do** you play football? Yes, I **do**. • **Does** Peter play? No, he **doesn't**.",
+        "svg": "c2_present_8"
        },
        {
         "pics": [],
@@ -14119,7 +14165,8 @@
         "text": "always 100% • usually • often • sometimes • never 0%",
         "th": "always = **เสมอ** • usually = **มักจะ** • often = **บ่อย** • sometimes = **บางครั้ง** • never = **ไม่เคยเลย**",
         "exam": true,
-        "say": "always 100% • usually • often • sometimes • never 0%"
+        "say": "always 100% • usually • often • sometimes • never 0%",
+        "svg": "c2_present_10"
        },
        {
         "pics": [],
@@ -14671,7 +14718,8 @@
         "text": "A: I like cows. B: **So do I!** • C: **I don't.**",
         "th": "**So do I** = ฉันก็ชอบเหมือนกัน • **I don't** = ฉันไม่ชอบ",
         "exam": true,
-        "say": "A: I like cows. B: **So do I!** • C: **I don't.**"
+        "say": "A: I like cows. B: **So do I!** • C: **I don't.**",
+        "svg": "c2_farm_0"
        },
        {
         "pics": [],
@@ -14756,7 +14804,8 @@
         "text": "There **is** a chicken. There **are** three sheep.",
         "th": "**There is** + 1 ตัว • **There are** + 2 ตัวขึ้นไป • How many ducks are there? → There are ten ducks.",
         "exam": true,
-        "say": "There **is** a chicken. There **are** three sheep."
+        "say": "There **is** a chicken. There **are** three sheep.",
+        "svg": "c2_farm_2"
        },
        {
         "pics": [],
@@ -14811,7 +14860,8 @@
         "text": "A horse **can** run fast. A fish **can't** walk.",
         "th": "**can** = ทำได้ • **can't** = ทำไม่ได้ แล้วกริยา **ไม่เติม s** • Can a duck swim? **Yes, it can.**",
         "exam": true,
-        "say": "A horse **can** run fast. A fish **can't** walk."
+        "say": "A horse **can** run fast. A fish **can't** walk.",
+        "svg": "c2_farm_4"
        },
        {
         "pics": [],
@@ -14866,7 +14916,8 @@
         "text": "Where **is** the cat? **It's** on the chair. • Where **are** the ducks? **They are** in the pond.",
         "th": "**Where is** + 1 → It's ... • **Where are** + หลายตัว → They are ...",
         "exam": true,
-        "say": "Where **is** the cat? **It's** on the chair. • Where **are** the ducks? **They are** in the pond."
+        "say": "Where **is** the cat? **It's** on the chair. • Where **are** the ducks? **They are** in the pond.",
+        "svg": "c2_farm_6"
        },
        {
         "pics": [
@@ -14877,7 +14928,8 @@
         "text": "Cows **have got** four legs. A spider **has got** eight legs.",
         "th": "หลายตัว **have got** • ตัวเดียว **has got** • แมงมุม 8 ขา ไก่ 2 ขา วัว 4 ขา",
         "exam": true,
-        "say": "Cows **have got** four legs. A spider **has got** eight legs."
+        "say": "Cows **have got** four legs. A spider **has got** eight legs.",
+        "svg": "c2_farm_7"
        },
        {
         "pics": [],
@@ -15329,7 +15381,8 @@
         "text": "The toy is **in** the box. • **on** the table • **under** the bed",
         "th": "**in** = ข้างใน • **on** = บน (แตะผิว) • **under** = ใต้",
         "exam": true,
-        "say": "The toy is **in** the box. • **on** the table • **under** the bed"
+        "say": "The toy is **in** the box. • **on** the table • **under** the bed",
+        "svg": "c2_town_0"
        },
        {
         "pics": [
@@ -15340,7 +15393,8 @@
         "text": "The bank is **next to** the post office. • The bed is **between** the table **and** the toy box.",
         "th": "**next to** = ข้าง ๆ • **between ... and ...** = ระหว่าง (ต้องมี **and**)",
         "exam": true,
-        "say": "The bank is **next to** the post office. • The bed is **between** the table **and** the toy box."
+        "say": "The bank is **next to** the post office. • The bed is **between** the table **and** the toy box.",
+        "svg": "c2_town_1"
        },
        {
         "pics": [
@@ -15351,7 +15405,8 @@
         "text": "The teacher is **in front of** the board. The coat is **behind** the door.",
         "th": "**in front of** = ข้างหน้า • **behind** = ข้างหลัง • **at the corner** = ตรงหัวมุม",
         "exam": true,
-        "say": "The teacher is **in front of** the board. The coat is **behind** the door."
+        "say": "The teacher is **in front of** the board. The coat is **behind** the door.",
+        "svg": "c2_town_2"
        },
        {
         "pics": [],
@@ -15425,7 +15480,8 @@
         "text": "school • hospital • bank • post office • park • supermarket • library • bakery",
         "th": "สถานที่: โรงเรียน • โรงพยาบาล • ธนาคาร • ไปรษณีย์ • สวน • ซูเปอร์มาร์เก็ต • ห้องสมุด • ร้านเบเกอรี่",
         "exam": true,
-        "say": "school • hospital • bank • post office • park • supermarket • library • bakery"
+        "say": "school • hospital • bank • post office • park • supermarket • library • bakery",
+        "svg": "c2_town_4"
        },
        {
         "pics": [],
@@ -15496,7 +15552,8 @@
         "text": "**Where** is the post office? It's next to the bank. • **How many** hospitals are there? There is one.",
         "th": "**Where** = ที่ไหน (ตอบสถานที่) • **How many** = กี่ (ตอบจำนวน)",
         "exam": true,
-        "say": "**Where** is the post office? It's next to the bank. • **How many** hospitals are there? There is one."
+        "say": "**Where** is the post office? It's next to the bank. • **How many** hospitals are there? There is one.",
+        "svg": "c2_town_6"
        },
        {
         "pics": [],
@@ -15915,7 +15972,8 @@
         "text": "T-shirt • dress • jeans • cap • hat • coat • gloves • socks • shoes",
         "th": "เสื้อยืด • ชุดกระโปรง • กางเกงยีนส์ • หมวกแก๊ป • หมวก • เสื้อโค้ท • ถุงมือ • ถุงเท้า • รองเท้า",
         "exam": true,
-        "say": "T-shirt • dress • jeans • cap • hat • coat • gloves • socks • shoes"
+        "say": "T-shirt • dress • jeans • cap • hat • coat • gloves • socks • shoes",
+        "svg": "c2_clothes_0"
        },
        {
         "pics": [],
@@ -15986,7 +16044,8 @@
         "text": "I **have got** a blue T-shirt. She **has got** a red dress.",
         "th": "I You We They + **have got** • He She It (คนเดียว) + **has got** • Anna has got... • The boys have got...",
         "exam": true,
-        "say": "I **have got** a blue T-shirt. She **has got** a red dress."
+        "say": "I **have got** a blue T-shirt. She **has got** a red dress.",
+        "svg": "c2_clothes_2"
        },
        {
         "pics": [
@@ -15997,7 +16056,8 @@
         "text": "I **haven't got** gloves. He **hasn't got** a hat.",
         "th": "ปฏิเสธ: **haven't got** / **hasn't got** = ไม่มี",
         "exam": true,
-        "say": "I **haven't got** gloves. He **hasn't got** a hat."
+        "say": "I **haven't got** gloves. He **hasn't got** a hat.",
+        "svg": "c2_clothes_3"
        },
        {
         "pics": [],
@@ -16086,7 +16146,8 @@
         "text": "a hat **and** a coat • I have got a T-shirt, **but** I haven't got a hat.",
         "th": "**and** = และ (เหมือนกัน) • **but** = แต่ (มี แต่ ไม่มี)",
         "exam": true,
-        "say": "a hat **and** a coat • I have got a T-shirt, **but** I haven't got a hat."
+        "say": "a hat **and** a coat • I have got a T-shirt, **but** I haven't got a hat.",
+        "svg": "c2_clothes_5"
        },
        {
         "pics": [],
@@ -16660,7 +16721,8 @@
         "text": "1. Read the **questions** • 2. Find the **key words** • 3. Find them **in the story**",
         "th": "อ่าน **คำถามก่อน** • หา **คำสำคัญ** • หาคำนั้นในเรื่อง แล้วอ่านประโยคนั้นดี ๆ",
         "exam": true,
-        "say": "1. Read the **questions** • 2. Find the **key words** • 3. Find them **in the story**"
+        "say": "1. Read the **questions** • 2. Find the **key words** • 3. Find them **in the story**",
+        "svg": "c2_reading_0"
        },
        {
         "pics": [
@@ -16671,7 +16733,8 @@
         "text": "When → a time • Where → a place • What colour → a colour • How many → a number • Why → because",
         "th": "When = เมื่อไร • Where = ที่ไหน • What colour = สีอะไร • How many = กี่ • Why = ทำไม (ตอบ because)",
         "exam": true,
-        "say": "When → a time • Where → a place • What colour → a colour • How many → a number • Why → because"
+        "say": "When → a time • Where → a place • What colour → a colour • How many → a number • Why → because",
+        "svg": "c2_reading_1"
        },
        {
         "pics": [],
@@ -16727,7 +16790,8 @@
         "text": "Ben lives on a farm. He gets up at **six o'clock**. He feeds the cows and the chickens. He has got a big **brown** dog. The dog **can run** fast, but it **can't swim**.",
         "th": "เบ็นอยู่ในฟาร์ม ตื่นตอนหกโมง ให้อาหารวัวและไก่ มีหมาตัวใหญ่สีน้ำตาล หมาวิ่งเร็วได้ แต่ว่ายน้ำไม่ได้",
         "exam": true,
-        "say": "Ben lives on a farm. He gets up at **six o'clock**. He feeds the cows and the chickens. He has got a big **brown** dog. The dog **can run** fast, but it **can't swim**."
+        "say": "Ben lives on a farm. He gets up at **six o'clock**. He feeds the cows and the chickens. He has got a big **brown** dog. The dog **can run** fast, but it **can't swim**.",
+        "svg": "c2_reading_3"
        },
        {
         "pics": [
@@ -16738,7 +16802,8 @@
         "text": "Check each word with the story.",
         "th": "True = **จริง** • False = **ไม่จริง** • ตรวจกับเรื่องทีละคำ",
         "exam": true,
-        "say": "Check each word with the story."
+        "say": "Check each word with the story.",
+        "svg": "c2_reading_4"
        },
        {
         "pics": [],
@@ -17304,7 +17369,8 @@
         "text": "swimming • reading • riding a bike • playing football • painting • singing • cooking",
         "th": "งานอดิเรก: ว่ายน้ำ • อ่านหนังสือ • ขี่จักรยาน • เล่นฟุตบอล • วาดรูป • ร้องเพลง • ทำอาหาร",
         "exam": true,
-        "say": "swimming • reading • riding a bike • playing football • painting • singing • cooking"
+        "say": "swimming • reading • riding a bike • playing football • painting • singing • cooking",
+        "svg": "c2_hobby_0"
        },
        {
         "pics": [],
@@ -17364,7 +17430,8 @@
         "th": "หลัง **like / likes / enjoy** กริยาต้อง **เติม ing**",
         "note": "I like **play** ✗ → I like **playing** ✓",
         "exam": true,
-        "say": "I like **playing** football. She likes **swimming**. I enjoy **reading**."
+        "say": "I like **playing** football. She likes **swimming**. I enjoy **reading**.",
+        "svg": "c2_hobby_2"
        },
        {
         "pics": [
@@ -17375,7 +17442,8 @@
         "text": "read→reading • ride→**riding** (drop e) • swim→**swimming** (double m)",
         "th": "ส่วนใหญ่ + ing • ลงท้าย **e ตัด e** (ride→riding) • คำสั้น สระ 1 ตัว **ซ้ำตัวท้าย** (swim→swimming, run→running)",
         "exam": true,
-        "say": "read→reading • ride→**riding** (drop e) • swim→**swimming** (double m)"
+        "say": "read→reading • ride→**riding** (drop e) • swim→**swimming** (double m)",
+        "svg": "c2_hobby_3"
        },
        {
         "pics": [],

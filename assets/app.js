@@ -413,6 +413,89 @@
   function storyPics(names, cls) {
     return (names || []).map(function (n) { return '<img class="' + cls + '" src="assets/story/' + esc(n) + '.png" alt="" loading="lazy" width="144" height="144">'; }).join('');
   }
+  /* กิจกรรมในหน้านิทาน: เลือกคำเติมช่องว่าง (แตะ ไม่ต้องพิมพ์) และจับคู่ */
+  function actsHtml(acts) {
+    return '<div class="acts">' + acts.map(function (a) {
+      if (a.type === 'match') {
+        var n = a.pairs.length, order = a.pairs.map(function (_, i) { return (i * 2 + 1) % n; });
+        if (order.some(function (v, i) { return order.indexOf(v) !== i; })) order = a.pairs.map(function (_, i) { return (i + 1) % n; });
+        return '<div class="act match">' + (a.q ? '<div class="aq">' + rich(a.q) + '</div>' : '<div class="aq">🔗 แตะซ้าย แล้วแตะขวาที่คู่กัน</div>') +
+          '<div class="mcols"><div class="mcol">' + a.pairs.map(function (pr, i) { return '<button class="mb l" data-k="' + i + '">' + rich(pr[0]) + '</button>'; }).join('') + '</div>' +
+          '<div class="mcol">' + order.map(function (i) { return '<button class="mb r" data-k="' + i + '" data-say-en="' + esc(plain(/[\u0E00-\u0E7F]/.test(a.pairs[i][1]) && !/[\u0E00-\u0E7F]/.test(a.pairs[i][0]) ? a.pairs[i][0] : a.pairs[i][0] + ' ' + a.pairs[i][1])) + '">' + rich(a.pairs[i][1]) + '</button>'; }).join('') + '</div></div></div>';
+      }
+      if (a.type === 'order') {
+        var ix = a.items.map(function (_, i) { return i; }), sh = shuffle(ix), tries = 0;
+        while (ix.length > 1 && sh.join() === ix.join() && tries++ < 5) sh = shuffle(ix);
+        return '<div class="act order" data-next="0" data-n="' + a.items.length + '">' +
+          '<div class="aq">' + rich(a.q || 'แตะเรียงลำดับ 1, 2, 3 …') + '</div>' + (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+          '<ol class="oslots">' + a.items.map(function () { return '<li>…</li>'; }).join('') + '</ol>' +
+          '<div class="pch">' + sh.map(function (i) { return '<button class="ob" data-k="' + i + '">' + rich(a.items[i]) + '</button>'; }).join('') + '</div></div>';
+      }
+      if (a.type === 'sort') {
+        return '<div class="act sort">' + '<div class="aq">' + rich(a.q || 'แตะว่าอยู่กลุ่มไหน') + '</div>' + (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+          a.items.map(function (it) {
+            return '<div class="srow" data-g="' + it[1] + '"><span class="sit">' + rich(it[0]) + '</span><span class="sbs">' +
+              a.groups.map(function (g, gi) { return '<button class="sb" data-g="' + gi + '">' + rich(g) + '</button>'; }).join('') + '</span></div>';
+          }).join('') + '</div>';
+      }
+      var parts = String(a.q).split('___');
+      return '<div class="act pick" data-ans="' + a.answer + '" data-full="' + esc(plain(parts.join(a.choices[a.answer]))) + '">' +
+        '<div class="aq">' + rich(parts[0]) + '<span class="blank">?</span>' + rich(parts[1] || '') + '</div>' +
+        (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+        '<div class="pch">' + a.choices.map(function (c, i) { return '<button class="pc" data-i="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var j = e.target.closest && e.target.closest('[data-jump]');
+    if (!j) return;
+    var el = document.getElementById(j.getAttribute('data-jump'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  function actSay(t) {
+    try { if (!window.speechSynthesis || !t) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); var th = /[\u0E00-\u0E7F]/.test(t); if (th) t = sayFix(t, 'th-TH'); u.text = t; u.lang = th ? 'th-TH' : 'en-US'; u.rate = rateOf(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.act .pc, .act .mb, .act .ob, .act .sb');
+    if (!b) return;
+    var act = b.closest('.act');
+    function nope() { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+    if (act.classList.contains('order')) {
+      if (b.classList.contains('done')) return;
+      var nx = +act.getAttribute('data-next');
+      if (+b.getAttribute('data-k') === nx) {
+        b.classList.add('done'); act.querySelectorAll('.oslots li')[nx].innerHTML = b.innerHTML; act.querySelectorAll('.oslots li')[nx].className = 'ok';
+        act.setAttribute('data-next', nx + 1); actSay(plain(b.textContent));
+        if (nx + 1 >= +act.getAttribute('data-n')) act.classList.add('alldone');
+      } else nope();
+      return;
+    }
+    if (act.classList.contains('sort')) {
+      var row = b.closest('.srow');
+      if (row.classList.contains('done')) return;
+      if (b.getAttribute('data-g') === row.getAttribute('data-g')) {
+        row.classList.add('done'); b.classList.add('ok'); actSay(plain(row.querySelector('.sit').textContent + ' ' + b.textContent));
+        if (!act.querySelector('.srow:not(.done)')) act.classList.add('alldone');
+      } else nope();
+      return;
+    }
+    if (act.classList.contains('pick')) {
+      if (act.classList.contains('done')) return;
+      if (b.getAttribute('data-i') === act.getAttribute('data-ans')) {
+        act.classList.add('done'); b.classList.add('ok');
+        act.querySelector('.blank').textContent = b.textContent;
+        actSay(act.getAttribute('data-full'));
+      } else { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+      return;
+    }
+    if (b.classList.contains('done')) return;
+    if (b.classList.contains('l')) { act.querySelectorAll('.mb.l').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); return; }
+    var sel = act.querySelector('.mb.l.sel');
+    if (!sel) { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 500); return; }
+    if (sel.getAttribute('data-k') === b.getAttribute('data-k')) {
+      sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); actSay(b.getAttribute('data-say-en'));
+      if (!act.querySelector('.mb:not(.done)')) act.classList.add('alldone');
+    } else { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+  });
   function storyHtml(st, s, num) {
     var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = st.panels.length;
     var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
@@ -431,7 +514,12 @@
         cls += ' gal g' + Math.min(keys.length, 4);
         art = '<div class="' + cls + '">' + art + '</div><div class="credit">' + esc(credits.join(' · ')) + '</div>';
       } else if (p.svg && S.svg[p.svg]) art = '<div class="art"><div class="psvg">' + S.svg[p.svg] + '</div></div>';
-      else art = '<div class="art">' + storyPics(p.pics, 'pic') + '</div>';
+      else if (p.fig) {
+        var fg = (window.FIGS && window.FIGS[p.fig]) || (window.FIGFN && window.FIGFN(p.fig)) || '';
+        art = '<div class="art">' + (p.pics && p.pics.length ? storyPics(p.pics.slice(0, 1), 'pic sm') : '') + '<div class="psvg fig">' + fg + '</div></div>';
+      }
+      else if (p.acts && !(p.pics && p.pics.length)) art = '';
+      else art = '<div class="art' + (p.acts ? ' small' : '') + '">' + storyPics(p.pics, 'pic') + '</div>';
       var say = p.say || plain(p.text);
       h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(say)) + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
         '<div class="pnum">หน้า ' + (i + 1) + '</div>' +
@@ -440,8 +528,11 @@
         '<div class="ptext"><div class="chip">' + rich(p.chip) + '</div>' +
         (p.ex && p.ex.length ? '<div class="exrow">' + storyPics(p.ex, 'mini') + '</div>' : '') +
         '<figcaption>' + rich(p.text) + '</figcaption>' +
+        (p.th ? '<div class="pth">🇹🇭 ' + rich(p.th) + '</div>' : '') +
         (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
-        '<div class="psay"><button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button></div></div>' +
+        (p.acts ? actsHtml(p.acts) : '') +
+        '<div class="psay"><button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button>' +
+        (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', '🔊 ฟังภาษาไทย') : '') + '</div></div>' +
         (i === n - 1 ? '<div class="theend" aria-hidden="true">🎉 จบเรื่องแล้ว เก่งมาก! 🎉</div>' : '') +
         '</figure>';
     });
@@ -608,6 +699,8 @@
       body = c.story
         ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)</summary>' + detail + '</details>' : '')
         : (detail || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>');
+      if (c.games && c.games.length) body = '<p><button class="btn jumpg" data-jump="games">🎮 ไปเล่นเกมในบท (' + c.games.length + ' ด่าน)</button></p>' + body + '<section class="topic chgames" id="games" style="--c:' + (s.color || '#4C6EF5') + '"><h3>🎮 เกมในบท</h3><p class="sub">แตะคำตอบได้เลย ไม่ต้องพิมพ์</p>' +
+        c.games.map(function (g) { return (g.title ? '<h4>' + rich(g.title) + '</h4>' : '') + actsHtml(g.acts); }).join('') + '</section>';
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
     } else if (tab === 'summary') {

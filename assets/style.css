@@ -394,3 +394,41 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .table.board tr.me td{background:#FFF3C4}
 :root[data-theme=dark] .table.board tr.me td{background:#4A3F1E}
 .muted{color:var(--muted);font-size:.85rem}
+
+/* นิทานภาพ: รูปวาดคณิต และคำอธิบายภาษาไทยในหน้าอังกฤษ */
+.page .psvg.fig{max-width:min(94%,560px);background:#fff;border-radius:14px;padding:6px;color:#212529}
+.page .psvg.fig svg{width:100%;height:auto;max-height:46vh}
+.page .pic.sm{width:clamp(48px,10vmin,90px);height:auto}
+.page .pth{font-size:clamp(.95rem,2.7vmin,1.55rem);line-height:1.5;background:rgba(116,192,252,.22);border-radius:10px;padding:4px 12px;max-width:95%}
+
+.page .art.small{flex:0 1 auto;max-height:22vh}
+.page .art.small .pic{width:clamp(56px,12vmin,110px);height:auto}
+.acts{display:flex;flex-direction:column;gap:clamp(6px,1.2vmin,12px);width:min(100%,640px)}
+.act{background:#F8F9FA;border:2px solid #DEE2E6;border-radius:14px;padding:clamp(6px,1.2vmin,12px);color:#212529}
+.act .aq{font-size:clamp(1rem,3vmin,1.6rem);font-weight:600;margin-bottom:6px}
+.act .ath{font-size:clamp(.85rem,2.2vmin,1.15rem);color:#495057;margin-bottom:6px}
+.act .blank{display:inline-block;min-width:3.2em;border-bottom:3px dashed #F08C00;color:#F08C00;text-align:center;margin:0 .25em}
+.act.done .blank{color:#2B8A3E;border-bottom-color:#2B8A3E}
+.act .pch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.act .pc,.act .mb{font:inherit;font-size:clamp(1rem,2.8vmin,1.45rem);padding:8px 16px;border-radius:12px;border:2px solid #4C6EF5;background:#fff;color:#1c3faa;cursor:pointer;min-height:44px}
+.act .pc.ok,.act .mb.done{background:#D3F9D8;border-color:#2B8A3E;color:#2B8A3E}
+.act .pc.no,.act .mb.no{background:#FFE3E3;border-color:#E03131;color:#E03131;animation:shake .4s}
+.act .mb.sel{background:#FFF3BF;border-color:#F08C00;color:#212529}
+.act .mcols{display:flex;gap:12px;justify-content:center}
+.act .mcol{display:flex;flex-direction:column;gap:8px;flex:1 1 0}
+.act.alldone{border-color:#2B8A3E}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.page .acts{flex:1 1 auto;min-height:0;overflow-y:auto;align-self:center;touch-action:pan-y;padding-bottom:6px}
+.act .ob,.act .sb{font:inherit;font-size:clamp(1rem,2.8vmin,1.45rem);padding:8px 14px;border-radius:12px;border:2px solid #4C6EF5;background:#fff;color:#1c3faa;cursor:pointer;min-height:44px}
+.act .ob.done{visibility:hidden}
+.act .ob.no,.act .sb.no{background:#FFE3E3;border-color:#E03131;color:#E03131;animation:shake .4s}
+.act .oslots{margin:0 0 8px 1.6em;padding:0;display:flex;flex-direction:column;gap:4px;font-size:clamp(1rem,2.8vmin,1.45rem)}
+.act .oslots li{color:#ADB5BD}
+.act .oslots li.ok{color:#2B8A3E;font-weight:600}
+.act .srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px dashed #DEE2E6}
+.act .srow:last-child{border-bottom:0}
+.act .sit{font-size:clamp(1rem,2.8vmin,1.45rem);flex:1 1 12em}
+.act .sbs{display:flex;gap:6px;flex-wrap:wrap}
+.act .srow.done .sb:not(.ok){opacity:.3}
+.act .sb.ok{background:#D3F9D8;border-color:#2B8A3E;color:#2B8A3E}
+.chgames .acts{width:100%;margin:0 auto}

@@ -119,8 +119,38 @@
 
   function kid() { return lsGet('kid', null); }
   function kids() {
-    var extra = lsGet('kidsExtra', []);
-    return (CFG.defaultKids || []).concat(extra);
+    var out = [], seen = {};
+    (CFG.defaultKids || []).concat(lsGet('kidsExtra', [])).forEach(function (k) {
+      if (k && k.en && !seen[k.en.toLowerCase()]) { seen[k.en.toLowerCase()] = 1; out.push(k); }
+    });
+    return out;
+  }
+  /* รายชื่อลูกเก็บใน Google Sheet "Kids List" ด้วย: เพิ่มชื่อในเครื่องไหน เครื่องอื่นก็เห็น */
+  function postSheet(obj) {
+    if (!CFG.sheetUrl) return;
+    try { fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).catch(function () {}); } catch (e) {}
+  }
+  var kidsSynced = false;
+  function syncKids(onChange) {
+    if (kidsSynced || !CFG.sheetUrl || !window.fetch) return;
+    kidsSynced = true;
+    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=kids')
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        var before = JSON.stringify(kids());
+        var remote = {}, ex = [];
+        list.forEach(function (k) {
+          if (!k || !k.en) return;
+          var en = String(k.en).trim().slice(0, 20), th = String(k.th || k.en).trim().slice(0, 20);
+          remote[en.toLowerCase()] = 1; ex.push({ en: en, th: th });
+        });
+        lsGet('kidsExtra', []).forEach(function (k) { // ชื่อที่เพิ่มในเครื่องนี้แต่ยังไม่อยู่ในชีต: ส่งขึ้นไปด้วย
+          if (k && k.en && !remote[k.en.toLowerCase()]) { ex.push(k); postSheet({ type: 'addKid', en: k.en, th: k.th }); }
+        });
+        lsSet('kidsExtra', ex);
+        if (JSON.stringify(kids()) !== before && onChange) onChange();
+      }).catch(function () {}); // ออฟไลน์หรือสคริปต์รุ่นเก่า: ใช้รายชื่อในเครื่องต่อไป
   }
   function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : en; }
   function kidBar() {
@@ -141,17 +171,17 @@
       if (!th) return;
       var en = (prompt('ชื่อเล่นภาษาอังกฤษ (ใช้ในตารางคะแนน)') || th).trim().slice(0, 20);
       var ex = lsGet('kidsExtra', []);
-      if (!kids().some(function (x) { return x.en === en; })) ex.push({ en: en, th: th });
+      var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
+      if (found) en = found.en;
+      else { ex.push({ en: en, th: th }); postSheet({ type: 'addKid', en: en, th: th }); }
       lsSet('kidsExtra', ex); lsSet('kid', en); kidBar(); route();
     };
+    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
   }
   function logResult(rec) {
     if (isParent()) return; // โหมดผู้ปกครองไม่บันทึกคะแนน
     var h = lsGet('history', []); h.push(rec); if (h.length > 500) h = h.slice(-500); lsSet('history', h);
-    if (!CFG.sheetUrl) return;
-    try {
-      fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(rec) }).catch(function () {});
-    } catch (e) {}
+    postSheet(rec);
   }
   window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
 

@@ -1,23 +1,27 @@
 /* หนังสือภาพ: เปิดนิทานทีละหน้า (ปุ่ม ◀ ▶ ปัดซ้ายขวา หรือลูกศรบนคีย์บอร์ด/รีโมททีวี)
-   และเสียงอ่านแบบเว้นจังหวะ: ตัดคำตามช่องว่างและจบประโยค แล้วหยุดสั้น ๆ ระหว่างช่วง
+   และเสียงอ่านทีละประโยค เว้นจังหวะสั้น ๆ ระหว่างประโยค
    กดปุ่มฟังซ้ำ = หยุดทันที, เปลี่ยนหน้าหรือเปลี่ยนเรื่อง = หยุดเสียง */
 (function () {
-  var RATE = 0.85, GAP = 400, END = 700, AUTO_WAIT = 900, TURN_MS = 650;
+  var RATE = 0.85, GAP = 120, END = 300, AUTO_WAIT = 900, TURN_MS = 650, MAXC = 160;
 
   /* ---------- เสียงอ่าน ---------- */
   var S = { gen: 0, timer: null, btn: null, auto: null };
+  /* ตัดเป็นช่วงยาวระดับประโยค (ขึ้นบรรทัดใหม่ หรือ . ! ? …) ให้เสียงไหลต่อเนื่อง
+     ช่องว่างในประโยคปล่อยให้เครื่องอ่านเว้นจังหวะเอง ประโยคยาวเกิน MAXC ตัวค่อยแบ่งที่ช่องว่าง */
   function chunks(text) {
     var out = [];
     String(text || '').split(/\n+/).forEach(function (line) {
-      var bits = [];
-      line.split(/[\s,，]+/).forEach(function (w) {
-        if (!w) return;
-        var prev = bits[bits.length - 1];
-        // "ค่อย ๆ" อ่านติดกัน, ตัวเลขอ่านติดคำข้างหน้า (วันที่ 5, พ.ศ. 2470)
-        if (prev && (/^ๆ/.test(w) || /^[\d.,:]+$/.test(w))) bits[bits.length - 1] = prev + ' ' + w;
-        else bits.push(w);
+      var sents = line.replace(/\s+/g, ' ').trim().split(/(?<=[!?…]|[A-Za-z0-9)]\.)\s+(?!\d)/);
+      sents.forEach(function (snt, si) {
+        if (!snt) return;
+        var parts = [], cur = '';
+        snt.split(' ').forEach(function (w) {
+          if (cur && cur.length + w.length + 1 > MAXC && !/^ๆ/.test(w) && !/^[\d.,:]+$/.test(w)) { parts.push(cur); cur = w; }
+          else cur = cur ? cur + ' ' + w : w;
+        });
+        if (cur) parts.push(cur);
+        parts.forEach(function (t, i) { out.push({ t: t, p: (i === parts.length - 1 && si === sents.length - 1) ? END : GAP }); });
       });
-      bits.forEach(function (b, i) { out.push({ t: b, p: (i === bits.length - 1 || /[!?…]$/.test(b)) ? END : GAP }); });
     });
     return out;
   }

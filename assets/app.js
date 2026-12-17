@@ -32,7 +32,20 @@
   }
   // allow **bold** in content
   function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
-  function figHtml(o) { var f = o && o.fig && window.FIGS && window.FIGS[o.fig]; return f ? '<div class="fig">' + f + '</div>' : ''; }
+  /* รูปประกอบโจทย์: fig = รูปวาด SVG ใน figs.js, img = รูปถ่าย/ไอคอน ใน assets/story (ใส่ได้หลายรูป พร้อมคำบรรยาย) */
+  function figHtml(o) {
+    if (!o) return '';
+    var h = '', f = o.fig && ((window.FIGS && window.FIGS[o.fig]) || (window.FIGFN && window.FIGFN(o.fig)));
+    if (f) h += '<div class="fig">' + f + '</div>';
+    if (o.img) {
+      h += '<div class="fig pics">' + [].concat(o.img).map(function (p) {
+        if (typeof p === 'string') p = { src: p };
+        var src = /^(assets|https?:)\//.test(p.src) ? p.src : 'assets/story/' + p.src;
+        return '<figure><img src="' + esc(src) + '" alt="' + esc(p.cap || '') + '" loading="lazy">' + (p.cap ? '<figcaption>' + esc(p.cap) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
   function plain(s) { return String(s == null ? '' : s).replace(/\*\*/g, ''); }
 
   function load(path) {

@@ -864,7 +864,8 @@
         "วินาที"
        ],
        "answer": 1,
-       "explain": "เข็มสั้นบอกชั่วโมง เข็มยาวบอกนาที"
+       "explain": "เข็มสั้นบอกชั่วโมง เข็มยาวบอกนาที",
+       "fig": "clock-hands"
       },
       {
        "q": "เข็มยาวชี้ที่เลข **4** คือกี่นาที",
@@ -973,7 +974,8 @@
         "08.00 น. เท่านั้น"
        ],
        "answer": 1,
-       "explain": "เวลาหลังเที่ยงบวก 12: 8 + 12 = 20"
+       "explain": "เวลาหลังเที่ยงบวก 12: 8 + 12 = 20",
+       "fig": "clock-8-00"
       },
       {
        "q": "**บ่ายโมง** ตรงกับเวลาใด",
@@ -995,14 +997,16 @@
         "18.05 น."
        ],
        "answer": 3,
-       "explain": "20 + 45 = 65 นาที = 1 ชั่วโมง 5 นาที จึงเป็น 18.05 น."
+       "explain": "20 + 45 = 65 นาที = 1 ชั่วโมง 5 นาที จึงเป็น 18.05 น.",
+       "fig": "clock-5-20"
       },
       {
        "q": "โต้งเริ่มอ่านหนังสือ **09.10 น.** อ่านจบ **09.55 น.** ใช้เวลากี่นาที",
        "type": "number",
        "answer": 45,
        "unit": "นาที",
-       "explain": "55 − 10 = 45"
+       "explain": "55 − 10 = 45",
+       "fig": "clock-0910-0955"
       },
       {
        "q": "ขณะนี้เวลา **22.00 น.** อีก **4 ชั่วโมง** จะเป็นเวลาใด",
@@ -1013,7 +1017,8 @@
         "26.00 น."
        ],
        "answer": 0,
-       "explain": "นับต่อ 23, 24, 1, 2 → 02.00 น. (ข้ามเที่ยงคืนแล้ว)"
+       "explain": "นับต่อ 23, 24, 1, 2 → 02.00 น. (ข้ามเที่ยงคืนแล้ว)",
+       "fig": "clock-10-00-night"
       },
       {
        "q": "**1 ปี** มีกี่เดือน",
@@ -1100,7 +1105,8 @@
         "วันอังคารที่ 1 สิงหาคม"
        ],
        "answer": 1,
-       "explain": "สิงหาคมมี 31 วัน วันถัดไปจึงขึ้นเดือนใหม่"
+       "explain": "สิงหาคมมี 31 วัน วันถัดไปจึงขึ้นเดือนใหม่",
+       "fig": "cal-aug"
       },
       {
        "q": "กล่องนมเขียนวันหมดอายุ **14/08/70** หมายความว่าอะไร",
@@ -1111,7 +1117,8 @@
         "วันที่ 70 สิงหาคม พ.ศ. 2514"
        ],
        "answer": 0,
-       "explain": "อ่านแบบ วัน/เดือน/ปี เดือนที่ 8 คือสิงหาคม"
+       "explain": "อ่านแบบ วัน/เดือน/ปี เดือนที่ 8 คือสิงหาคม",
+       "fig": "milk-exp"
       },
       {
        "q": "ซื้อขนมวันที่ **28 กันยายน** อีก **4 วัน** ขนมจะหมดอายุ วันที่เท่าไร",
@@ -1122,14 +1129,16 @@
         "2 ตุลาคม"
        ],
        "answer": 3,
-       "explain": "นับ 29, 30 (กันยายนมี 30 วัน) แล้ว 1, 2 ตุลาคม"
+       "explain": "นับ 29, 30 (กันยายนมี 30 วัน) แล้ว 1, 2 ตุลาคม",
+       "fig": "cal-sep"
       },
       {
        "q": "เดือนนี้มี **31 วัน** มีวันเสาร์ 5 วัน วันอาทิตย์ 5 วัน และวันหยุดอีก 1 วัน นักเรียนมาเรียนกี่วัน",
        "type": "number",
        "answer": 20,
        "unit": "วัน",
-       "explain": "31 − 5 − 5 − 1 = 20"
+       "explain": "31 − 5 − 5 − 1 = 20",
+       "fig": "cal-31-sat"
       }
      ]
     },
@@ -1353,20 +1362,23 @@
        "q": "รูป **สามเหลี่ยม** มีกี่มุม",
        "type": "number",
        "answer": 3,
-       "unit": "มุม"
+       "unit": "มุม",
+       "fig": "shape-tri"
       },
       {
        "q": "รูป **หกเหลี่ยม** มีกี่ด้าน",
        "type": "number",
        "answer": 6,
        "unit": "ด้าน",
-       "explain": "เหมือนช่องรังผึ้ง"
+       "explain": "เหมือนช่องรังผึ้ง",
+       "fig": "shape-hex"
       },
       {
        "q": "รูป **ห้าเหลี่ยม** มีกี่มุม",
        "type": "number",
        "answer": 5,
-       "unit": "มุม"
+       "unit": "มุม",
+       "fig": "shape-pent"
       },
       {
        "q": "รูปใด **ไม่มีมุม**",
@@ -1377,7 +1389,8 @@
         "สามเหลี่ยม"
        ],
        "answer": 0,
-       "explain": "วงกลมมีขอบโค้ง ไม่มีด้านตรงและไม่มีมุม"
+       "explain": "วงกลมมีขอบโค้ง ไม่มีด้านตรงและไม่มีมุม",
+       "fig": "shapes-th-4"
       },
       {
        "q": "รูปที่มี **4 ด้าน 4 มุม** คือรูปใด",
@@ -1394,28 +1407,32 @@
        "type": "number",
        "answer": 24,
        "unit": "มุม",
-       "explain": "(6 × 2) + (4 × 3) = 12 + 12 = 24"
+       "explain": "(6 × 2) + (4 × 3) = 12 + 12 = 24",
+       "fig": "angles-2hex-3sq"
       },
       {
        "q": "รูป **สามเหลี่ยม 2 รูป** กับรูป **ห้าเหลี่ยม 1 รูป** มีมุมรวมกี่มุม",
        "type": "number",
        "answer": 11,
        "unit": "มุม",
-       "explain": "(3 × 2) + 5 = 11"
+       "explain": "(3 × 2) + 5 = 11",
+       "fig": "angles-2tri-1pent"
       },
       {
        "q": "รูปที่มี 6 มุม + รูปที่มี 5 มุม + รูปที่มี 7 มุม รวมกันกี่มุม",
        "type": "number",
        "answer": 18,
        "unit": "มุม",
-       "explain": "6 + 5 + 7 = 18"
+       "explain": "6 + 5 + 7 = 18",
+       "fig": "angles-6-5-7"
       },
       {
        "q": "รูป **สี่เหลี่ยม 5 รูป** มีมุมรวมกันกี่มุม",
        "type": "number",
        "answer": 20,
        "unit": "มุม",
-       "explain": "4 × 5 = 20"
+       "explain": "4 × 5 = 20",
+       "fig": "angles-5sq"
       },
       {
        "q": "ข้อใดเป็นรูปเรขาคณิต **2 มิติ**",
@@ -1437,7 +1454,8 @@
         "สี่เหลี่ยมผืนผ้า"
        ],
        "answer": 0,
-       "explain": "3 มิติมีความหนา ชื่อมักมีคำว่า \"ทรง\""
+       "explain": "3 มิติมีความหนา ชื่อมักมีคำว่า \"ทรง\"",
+       "fig": "solids-th"
       },
       {
        "q": "รูป 2 มิติ กับ 3 มิติ ต่างกันอย่างไร",
@@ -1458,7 +1476,8 @@
         "ลูกขนไก่"
        ],
        "answer": 2,
-       "explain": "ลูกแก้วกลมทุกด้าน กลิ้งได้ทุกทิศ"
+       "explain": "ลูกแก้วกลมทุกด้าน กลิ้งได้ทุกทิศ",
+       "fig": "solids-th"
       },
       {
        "q": "สิ่งของใดเป็น **ทรงกระบอก**",
@@ -1469,7 +1488,8 @@
         "ลูกฟุตบอล"
        ],
        "answer": 1,
-       "explain": "ทรงกระบอกมีหน้าวงกลมด้านบนและด้านล่าง"
+       "explain": "ทรงกระบอกมีหน้าวงกลมด้านบนและด้านล่าง",
+       "fig": "solids-th"
       },
       {
        "q": "ข้อใดเป็น **ทรงกระบอกทั้งสองอย่าง**",
@@ -1479,7 +1499,8 @@
         "ลูกแก้ว และ ถ่านไฟฉาย",
         "กระป๋องโค้ก และ หลอดไฟนีออน"
        ],
-       "answer": 3
+       "answer": 3,
+       "fig": "solids-th"
       },
       {
        "q": "**ไอแพด** และ **ไมโครเวฟ** มีลักษณะคล้ายรูปทรงใด",
@@ -1489,7 +1510,8 @@
         "ทรงกลม",
         "กรวย"
        ],
-       "answer": 1
+       "answer": 1,
+       "fig": "solids-th"
       },
       {
        "q": "**กรวยจราจร** มีลักษณะเป็นรูปทรงใด",
@@ -1499,14 +1521,16 @@
         "กรวย",
         "พีระมิด"
        ],
-       "answer": 2
+       "answer": 2,
+       "fig": "solids-th"
       },
       {
        "q": "**ทรงสี่เหลี่ยมมุมฉาก** (เช่น กล่องนม) มีหน้าเป็นรูปสี่เหลี่ยมกี่หน้า",
        "type": "number",
        "answer": 6,
        "unit": "หน้า",
-       "explain": "บน ล่าง หน้า หลัง ซ้าย ขวา = 6 หน้า"
+       "explain": "บน ล่าง หน้า หลัง ซ้าย ขวา = 6 หน้า",
+       "fig": "solid-cuboid"
       },
       {
        "q": "**พีระมิดฐานสี่เหลี่ยม** ประกอบด้วยรูปอะไรบ้าง",
@@ -1517,21 +1541,24 @@
         "สี่เหลี่ยม 6 รูป"
        ],
        "answer": 1,
-       "explain": "ด้านข้างเป็นสามเหลี่ยม 4 รูป ฐานเป็นสี่เหลี่ยม 1 รูป"
+       "explain": "ด้านข้างเป็นสามเหลี่ยม 4 รูป ฐานเป็นสี่เหลี่ยม 1 รูป",
+       "fig": "solid-pyramid"
       },
       {
        "q": "**ทรงกระบอก** มีหน้าที่เป็นรูปวงกลมกี่หน้า",
        "type": "number",
        "answer": 2,
        "unit": "หน้า",
-       "explain": "ด้านบน 1 หน้า ด้านล่าง 1 หน้า"
+       "explain": "ด้านบน 1 หน้า ด้านล่าง 1 หน้า",
+       "fig": "solid-cylinder"
       },
       {
        "q": "**กรวย** มีหน้าที่เป็นรูปวงกลมกี่หน้า",
        "type": "number",
        "answer": 1,
        "unit": "หน้า",
-       "explain": "กรวยมีฐานวงกลม 1 หน้า และมียอดแหลม"
+       "explain": "กรวยมีฐานวงกลม 1 หน้า และมียอดแหลม",
+       "fig": "solid-cone"
       },
       {
        "q": "รูปทรงใด **ไม่มีหน้าเรียบเลย** กลิ้งได้ทุกทิศทาง",
@@ -1541,7 +1568,8 @@
         "ทรงกลม",
         "ทรงสี่เหลี่ยมมุมฉาก"
        ],
-       "answer": 2
+       "answer": 2,
+       "fig": "solids-th"
       },
       {
        "q": "**ลูกเต๋า** มีลักษณะเป็นรูปทรงใด",
@@ -1552,7 +1580,8 @@
         "ลูกบาศก์"
        ],
        "answer": 3,
-       "explain": "ลูกบาศก์มีหน้าเป็นสี่เหลี่ยมจัตุรัสเท่ากัน 6 หน้า"
+       "explain": "ลูกบาศก์มีหน้าเป็นสี่เหลี่ยมจัตุรัสเท่ากัน 6 หน้า",
+       "fig": "solids-th"
       },
       {
        "q": "หน้าด้านบนของกระป๋องน้ำอัดลมเป็นรูป 2 มิติแบบใด",
@@ -1562,7 +1591,8 @@
         "หกเหลี่ยม",
         "สี่เหลี่ยม"
        ],
-       "answer": 1
+       "answer": 1,
+       "fig": "solid-cylinder"
       },
       {
        "q": "ช่องของ **รังผึ้ง** มีลักษณะเป็นรูปใด",
@@ -1819,7 +1849,13 @@
        "q": "ในหลวงพระองค์นี้ ทรงเป็นรัชกาลที่เท่าไรแห่งราชวงศ์จักรี",
        "type": "number",
        "answer": 9,
-       "explain": "รัชกาลที่ 9"
+       "explain": "รัชกาลที่ 9",
+       "img": [
+        {
+         "src": "king_r9.jpg",
+         "cap": "ในหลวงพระองค์นี้"
+        }
+       ]
       },
       {
        "q": "สีประจำพระองค์ของในหลวงรัชกาลที่ 9 คือสีใด",
@@ -6601,7 +6637,8 @@
         "curved lines"
        ],
        "answer": 1,
-       "explain": "straight lines"
+       "explain": "straight lines",
+       "fig": "sunbeams"
       },
       {
        "q": "Which is NOT true about light?",
@@ -6623,7 +6660,8 @@
         "shadows"
        ],
        "answer": 0,
-       "explain": "sunbeams"
+       "explain": "sunbeams",
+       "fig": "sunbeams"
       },
       {
        "q": "We can see an object only when ___ falls on it and enters our eyes.",
@@ -6667,7 +6705,8 @@
         "The toy is too small."
        ],
        "answer": 2,
-       "explain": "No light = we cannot see"
+       "explain": "No light = we cannot see",
+       "fig": "closed-box"
       },
       {
        "q": "We cannot ___ anything inside a dark cave without a torch.",
@@ -6689,7 +6728,8 @@
         "It goes through the glass plate."
        ],
        "answer": 3,
-       "explain": "Light passes through clear glass."
+       "explain": "Light passes through clear glass.",
+       "fig": "glass-vs-wood"
       },
       {
        "q": "Through which material can we see clearly?",
@@ -6700,7 +6740,8 @@
         "A brick wall"
        ],
        "answer": 1,
-       "explain": "clear glass"
+       "explain": "clear glass",
+       "fig": "glass-vs-wood"
       },
       {
        "q": "What happens when light falls on a mirror?",
@@ -6711,7 +6752,8 @@
         "It disappears."
        ],
        "answer": 0,
-       "explain": "A mirror reflects light."
+       "explain": "A mirror reflects light.",
+       "fig": "mirror-bounce"
       },
       {
        "q": "Which object can make a dark shadow?",
@@ -6722,7 +6764,8 @@
         "A wooden ruler"
        ],
        "answer": 3,
-       "explain": "Wood blocks light."
+       "explain": "Wood blocks light.",
+       "fig": "glass-vs-wood"
       },
       {
        "q": "Why should you never look directly at the Sun?",
@@ -6773,7 +6816,8 @@
         "True"
        ],
        "answer": 0,
-       "explain": "Wood blocks light."
+       "explain": "Wood blocks light.",
+       "fig": "glass-vs-wood"
       },
       {
        "q": "Light helps us ___ things around us.",
@@ -6904,6 +6948,38 @@
         "Without sunlight, plants cannot make food, and plants and animals would **die from hunger**.",
         "The Sun is important because it **helps plants make food** AND **gives us light and warmth**."
        ]
+      },
+      {
+       "title": "Star or planet? ดาวฤกษ์ กับ ดาวเคราะห์",
+       "listen": true,
+       "fig": "star-planet",
+       "text": "A star is a huge ball of very hot gas. A star makes its own light and heat. The Sun is a star. It is the closest star to Earth, so it looks big and bright. Other stars are very, very far away, so they look like tiny dots at night. A planet does not make its own light. A planet goes around the Sun. We can see some planets because they reflect light from the Sun. Earth is a planet. We live on planet Earth. The Moon is not a star and not a planet. It goes around Earth and reflects sunlight.",
+       "th": "ดาวฤกษ์ (star) คือก้อนแก๊สร้อนจัดขนาดใหญ่มาก ดาวฤกษ์มีแสงและความร้อนในตัวเอง ดวงอาทิตย์ก็เป็นดาวฤกษ์ เป็นดาวฤกษ์ที่อยู่ใกล้โลกที่สุด เราจึงเห็นใหญ่และสว่างมาก ดาวฤกษ์ดวงอื่นอยู่ไกลมาก ๆ ตอนกลางคืนจึงเห็นเป็นจุดเล็ก ๆ ดาวเคราะห์ (planet) ไม่มีแสงในตัวเอง ดาวเคราะห์โคจรรอบดวงอาทิตย์ เรามองเห็นดาวเคราะห์บางดวงได้เพราะมันสะท้อนแสงจากดวงอาทิตย์ โลกเป็นดาวเคราะห์ เราอาศัยอยู่บนดาวเคราะห์ชื่อโลก ส่วนดวงจันทร์ไม่ใช่ดาวฤกษ์และไม่ใช่ดาวเคราะห์ ดวงจันทร์โคจรรอบโลกและสะท้อนแสงอาทิตย์",
+       "table": {
+        "head": [
+         "",
+         "Star ดาวฤกษ์",
+         "Planet ดาวเคราะห์"
+        ],
+        "rows": [
+         [
+          "Own light? มีแสงเอง?",
+          "Yes ✓ มี",
+          "No ✗ ไม่มี"
+         ],
+         [
+          "Example ตัวอย่าง",
+          "the Sun ดวงอาทิตย์",
+          "Earth โลก, Mars ดาวอังคาร"
+         ],
+         [
+          "Light source? แหล่งกำเนิดแสง?",
+          "Yes, natural ใช่ (ธรรมชาติ)",
+          "No, it reflects light ไม่ใช่ (สะท้อนแสง)"
+         ]
+        ]
+       },
+       "tip": "Star = makes light ✨ • Planet = reflects light 🪞"
       }
      ],
      "mindmap": {
@@ -6964,7 +7040,8 @@
         "Sun, moon, candle"
        ],
        "answer": 1,
-       "explain": "Moon is not a source; candle, lamp, torch are artificial."
+       "explain": "Moon is not a source; candle, lamp, torch are artificial.",
+       "fig": "ic-sun,star,lightning,candle,bulb,tv"
       },
       {
        "q": "Candles, torches and electric bulbs are ___ sources of light.",
@@ -6986,7 +7063,8 @@
         "Firefly"
        ],
        "answer": 3,
-       "explain": "A firefly makes its own light."
+       "explain": "A firefly makes its own light.",
+       "fig": "ic-torch,candle,lamp,firefly"
       },
       {
        "q": "Which is an artificial source of light?",
@@ -6997,7 +7075,8 @@
         "Star"
        ],
        "answer": 1,
-       "explain": "made by people"
+       "explain": "made by people",
+       "fig": "ic-lightning,bulb,sun,star"
       },
       {
        "q": "Which of these is NOT a source of light?",
@@ -7019,7 +7098,8 @@
         "It is only out at night."
        ],
        "answer": 0,
-       "explain": "reflects Sun light"
+       "explain": "reflects Sun light",
+       "fig": "moon-reflect"
       },
       {
        "q": "The ___ is the brightest and most powerful natural source of light.",
@@ -7041,7 +7121,8 @@
         "closest"
        ],
        "answer": 3,
-       "explain": "closest star"
+       "explain": "closest star",
+       "fig": "sun-stars"
       },
       {
        "q": "Stars do not look as bright as the Sun because they are ___ Earth.",
@@ -7052,7 +7133,8 @@
         "closer to"
        ],
        "answer": 1,
-       "explain": "very far away"
+       "explain": "very far away",
+       "fig": "sun-stars"
       },
       {
        "q": "Which source of light works on electricity?",
@@ -7072,7 +7154,8 @@
         "False"
        ],
        "answer": 0,
-       "explain": "They make their own light in nature."
+       "explain": "They make their own light in nature.",
+       "fig": "ic-firefly,anglerfish"
       },
       {
        "q": "True or False: A mirror is a source of light.",
@@ -7081,7 +7164,8 @@
         "False"
        ],
        "answer": 1,
-       "explain": "A mirror only reflects light."
+       "explain": "A mirror only reflects light.",
+       "fig": "mirror-bounce"
       },
       {
        "q": "Green plants need ___ to make food.",
@@ -7125,7 +7209,8 @@
         "A dark bedroom"
        ],
        "answer": 1,
-       "explain": "safety"
+       "explain": "safety",
+       "fig": "ic-traffic"
       },
       {
        "q": "What do traffic lights do?",
@@ -7158,7 +7243,8 @@
         "Candle"
        ],
        "answer": 2,
-       "explain": "lightning"
+       "explain": "lightning",
+       "fig": "ic-torch,tv,lightning,candle"
       },
       {
        "q": "Sort it: \"candle\" is ___.",
@@ -7168,7 +7254,8 @@
         "artificial"
        ],
        "answer": 2,
-       "explain": "made by people"
+       "explain": "made by people",
+       "fig": "ic-candle"
       },
       {
        "q": "Sort it: \"star\" is ___.",
@@ -7178,7 +7265,8 @@
         "natural"
        ],
        "answer": 2,
-       "explain": "from nature"
+       "explain": "from nature",
+       "fig": "ic-star"
       },
       {
        "q": "Fireflies, jellyfish and glow worms: which of them can make their own light?",
@@ -7189,7 +7277,8 @@
         "None of them"
        ],
        "answer": 2,
-       "explain": "Some animals glow by themselves. They are natural sources of light."
+       "explain": "Some animals glow by themselves. They are natural sources of light.",
+       "fig": "ic-firefly,jellyfish"
       },
       {
        "q": "Sort it: \"fire\" is ___.",
@@ -7199,7 +7288,8 @@
         "not a light source"
        ],
        "answer": 0,
-       "explain": "On the school worksheet, fire that people make (campfire, candle flame) is an artificial source of light."
+       "explain": "On the school worksheet, fire that people make (campfire, candle flame) is an artificial source of light.",
+       "fig": "ic-fire"
       },
       {
        "q": "Sort it: \"light bulb\" is ___.",
@@ -7209,7 +7299,8 @@
         "not a light source"
        ],
        "answer": 1,
-       "explain": "made by people, uses electricity"
+       "explain": "made by people, uses electricity",
+       "fig": "ic-bulb"
       },
       {
        "q": "Sort it: \"sunflower\" is ___.",
@@ -7219,7 +7310,8 @@
         "natural"
        ],
        "answer": 0,
-       "explain": "A sunflower needs light but does not give light."
+       "explain": "A sunflower needs light but does not give light.",
+       "fig": "ic-sunflower"
       },
       {
        "q": "Sort it: \"anglerfish\" is ___.",
@@ -7229,7 +7321,8 @@
         "natural"
        ],
        "answer": 2,
-       "explain": "This deep-sea fish makes its own light."
+       "explain": "This deep-sea fish makes its own light.",
+       "fig": "ic-anglerfish"
       },
       {
        "q": "Sort it: \"book\" is ___.",
@@ -7239,7 +7332,8 @@
         "artificial"
        ],
        "answer": 0,
-       "explain": "A book does not give light."
+       "explain": "A book does not give light.",
+       "fig": "ic-book"
       }
      ]
     },
@@ -7433,7 +7527,8 @@
        "type": "number",
        "answer": 7,
        "unit": "colours",
-       "explain": "ROYGBIV = 7 colours"
+       "explain": "ROYGBIV = 7 colours",
+       "fig": "prism"
       },
       {
        "q": "White sunlight is made up of ___ rainbow colours.",
@@ -7444,7 +7539,8 @@
         "five"
        ],
        "answer": 0,
-       "explain": "7 colours"
+       "explain": "7 colours",
+       "fig": "prism"
       },
       {
        "q": "What can split white light into seven colours?",
@@ -7466,7 +7562,8 @@
         "Sunlight shines through raindrops in the sky."
        ],
        "answer": 3,
-       "explain": "sun + raindrops"
+       "explain": "sun + raindrops",
+       "fig": "rainbow"
       },
       {
        "q": "Which is NOT one of the 7 rainbow colours?",
@@ -7609,7 +7706,8 @@
         "At 7:00 am"
        ],
        "answer": 0,
-       "explain": "Sun above your head"
+       "explain": "Sun above your head",
+       "fig": "shadow-day"
       },
       {
        "q": "If the Sun is high directly above your head, where is your shadow?",
@@ -7620,7 +7718,8 @@
         "High up in the sky"
        ],
        "answer": 1,
-       "explain": "noon: short, below"
+       "explain": "noon: short, below",
+       "fig": "shadow-day"
       },
       {
        "q": "True or False: Shadows are very short in the early morning.",
@@ -7629,7 +7728,8 @@
         "False"
        ],
        "answer": 1,
-       "explain": "Morning shadows are long."
+       "explain": "Morning shadows are long.",
+       "fig": "shadow-day"
       },
       {
        "q": "Why do shadows change position and length during the day?",
@@ -7640,7 +7740,8 @@
         "Because of the wind."
        ],
        "answer": 0,
-       "explain": "the Sun moves across the sky"
+       "explain": "the Sun moves across the sky",
+       "fig": "shadow-day"
       },
       {
        "q": "When the Sun is on the right, the flagpole's shadow forms on the ___.",
@@ -7691,7 +7792,8 @@
         "False"
        ],
        "answer": 1,
-       "explain": "Clear glass lets light through, so no dark shadow."
+       "explain": "Clear glass lets light through, so no dark shadow.",
+       "fig": "glass-vs-wood"
       },
       {
        "q": "What is a shadow?",
@@ -7713,7 +7815,8 @@
         "The same shape as the airplane"
        ],
        "answer": 3,
-       "explain": "A shadow has the same outline as the object."
+       "explain": "A shadow has the same outline as the object.",
+       "fig": "plane-shadow"
       },
       {
        "q": "What happens when something blocks sunlight?",
@@ -7724,7 +7827,8 @@
         "The sky becomes dark."
        ],
        "answer": 1,
-       "explain": "Blocked light → shadow."
+       "explain": "Blocked light → shadow.",
+       "fig": "sun-tree-shadow"
       },
       {
        "q": "A tree stands in the sunshine and has a shadow. What is the source of light?",
@@ -7735,7 +7839,8 @@
         "The Sun"
        ],
        "answer": 3,
-       "explain": "The Sun gives the light. The tree blocks it."
+       "explain": "The Sun gives the light. The tree blocks it.",
+       "fig": "sun-tree-shadow"
       },
       {
        "q": "A tree stands in the sunshine and has a shadow. What blocks the light between the Sun and the ground?",
@@ -7746,7 +7851,8 @@
         "The ground"
        ],
        "answer": 0,
-       "explain": "The tree is in the way of the light, so its shadow is on the ground."
+       "explain": "The tree is in the way of the light, so its shadow is on the ground.",
+       "fig": "sun-tree-shadow"
       },
       {
        "q": "A torch shines on a **square cardboard**. A **ball** is behind the cardboard. What shadow appears on the wall?",
@@ -7865,6 +7971,17 @@
          ]
         ]
        }
+      },
+      {
+       "title": "ดาวฤกษ์ กับ ดาวเคราะห์ ต่างกันอย่างไร",
+       "listen": true,
+       "fig": "star-planet",
+       "text": "ดาวฤกษ์ มีแสงสว่างในตัวเอง จึงเป็นแหล่งกำเนิดแสงตามธรรมชาติ ดวงอาทิตย์ก็เป็นดาวฤกษ์ที่อยู่ใกล้โลกที่สุด ส่วนดาวเคราะห์ ไม่มีแสงในตัวเอง แต่โคจรรอบดวงอาทิตย์ และสะท้อนแสงจากดวงอาทิตย์ โลกของเราก็เป็นดาวเคราะห์ ดวงจันทร์ก็ไม่มีแสงในตัวเองเหมือนกัน เราเห็นดวงจันทร์สว่างเพราะมันสะท้อนแสงอาทิตย์",
+       "points": [
+        "**ดาวฤกษ์** = มีแสงในตัวเอง ✓ เป็นแหล่งกำเนิดแสง (เช่น ดวงอาทิตย์)",
+        "**ดาวเคราะห์** = ไม่มีแสงในตัวเอง ✗ สะท้อนแสงอาทิตย์ (เช่น โลก ดาวอังคาร)",
+        "**ดวงจันทร์** = ไม่มีแสงในตัวเอง ✗ สะท้อนแสงอาทิตย์"
+       ]
       }
      ],
      "mindmap": {
@@ -7987,7 +8104,8 @@
         "ดวงจันทร์เป็นดาวฤกษ์"
        ],
        "answer": 0,
-       "explain": "ดวงจันทร์ไม่มีแสงในตัวเอง"
+       "explain": "ดวงจันทร์ไม่มีแสงในตัวเอง",
+       "fig": "moon-reflect"
       },
       {
        "q": "ข้อใด \"ไม่ใช่\" แหล่งกำเนิดแสง",
@@ -7998,7 +8116,8 @@
         "กระจกเงา"
        ],
        "answer": 3,
-       "explain": "กระจกเงาแค่สะท้อนแสง"
+       "explain": "กระจกเงาแค่สะท้อนแสง",
+       "fig": "ict-bulb,sun,candle,mirror"
       },
       {
        "q": "ข้อใดเป็นแหล่งกำเนิดแสง",
@@ -8009,7 +8128,8 @@
         "ดวงจันทร์"
        ],
        "answer": 0,
-       "explain": "หิ่งห้อยมีแสงในตัวเอง"
+       "explain": "หิ่งห้อยมีแสงในตัวเอง",
+       "fig": "ict-firefly,book,mirror,moon"
       },
       {
        "q": "ดาวฤกษ์ จัดเป็นแหล่งกำเนิดแสงประเภทใด",
@@ -8020,7 +8140,8 @@
         "สะท้อนแสง"
        ],
        "answer": 1,
-       "explain": "ดาวฤกษ์มีแสงในตัวเองตามธรรมชาติ"
+       "explain": "ดาวฤกษ์มีแสงในตัวเองตามธรรมชาติ",
+       "fig": "ict-star"
       },
       {
        "q": "จอโทรทัศน์ที่เปิดอยู่ จัดเป็นแหล่งกำเนิดแสงประเภทใด",
@@ -8031,7 +8152,8 @@
         "สะท้อนแสงจากดวงอาทิตย์"
        ],
        "answer": 1,
-       "explain": "จอทีวีมนุษย์สร้างขึ้น"
+       "explain": "จอทีวีมนุษย์สร้างขึ้น",
+       "fig": "ict-tv"
       },
       {
        "q": "ฟ้าผ่า จัดเป็นแหล่งกำเนิดแสงประเภทใด",
@@ -8042,7 +8164,8 @@
         "สะท้อนแสง"
        ],
        "answer": 1,
-       "explain": "ฟ้าผ่าเกิดเองตามธรรมชาติ"
+       "explain": "ฟ้าผ่าเกิดเองตามธรรมชาติ",
+       "fig": "ict-lightning"
       },
       {
        "q": "ไฟฉาย จัดเป็นแหล่งกำเนิดแสงประเภทใด",
@@ -8053,7 +8176,8 @@
         "ตามธรรมชาติ"
        ],
        "answer": 1,
-       "explain": "ไฟฉายมนุษย์ประดิษฐ์ขึ้น"
+       "explain": "ไฟฉายมนุษย์ประดิษฐ์ขึ้น",
+       "fig": "ict-torch"
       },
       {
        "q": "ข้อใดจับคู่ถูกต้อง",
@@ -8073,7 +8197,8 @@
         "ไม่ใช่"
        ],
        "answer": 0,
-       "explain": "กองไฟมีแสงในตัวเอง"
+       "explain": "กองไฟมีแสงในตัวเอง",
+       "fig": "ict-fire"
       },
       {
        "q": "ดวงจันทร์ เป็นแหล่งกำเนิดแสงหรือไม่",
@@ -8082,7 +8207,8 @@
         "ใช่"
        ],
        "answer": 0,
-       "explain": "ดวงจันทร์แค่สะท้อนแสง"
+       "explain": "ดวงจันทร์แค่สะท้อนแสง",
+       "fig": "ict-moon"
       },
       {
        "q": "จอโทรศัพท์ที่เปิดอยู่ เป็นแหล่งกำเนิดแสงหรือไม่",
@@ -8091,7 +8217,8 @@
         "ไม่ใช่"
        ],
        "answer": 0,
-       "explain": "จอโทรศัพท์ให้แสงได้เอง"
+       "explain": "จอโทรศัพท์ให้แสงได้เอง",
+       "fig": "ict-phone"
       },
       {
        "q": "หนังสือ เป็นแหล่งกำเนิดแสงหรือไม่",
@@ -8100,7 +8227,8 @@
         "ไม่ใช่"
        ],
        "answer": 1,
-       "explain": "หนังสือไม่มีแสงในตัวเอง"
+       "explain": "หนังสือไม่มีแสงในตัวเอง",
+       "fig": "ict-book"
       },
       {
        "q": "แหล่งกำเนิดแสงแบ่งได้กี่ประเภท (ตอบเป็นตัวเลข)",
@@ -8352,7 +8480,8 @@
         "เพราะลมพัดแสง"
        ],
        "answer": 1,
-       "explain": "แสงเดินทางเป็นเส้นตรง"
+       "explain": "แสงเดินทางเป็นเส้นตรง",
+       "fig": "sunbeams"
       },
       {
        "q": "แสงเลี้ยวอ้อมสิ่งกีดขวางได้ ใช่หรือไม่",
@@ -8820,7 +8949,8 @@
         "กล่องดูดกลืนดินสอหายไป"
        ],
        "answer": 2,
-       "explain": "ไม่มีแสง = มองไม่เห็น"
+       "explain": "ไม่มีแสง = มองไม่เห็น",
+       "fig": "closed-box"
       },
       {
        "q": "เปิดไฟฉายส่องเข้าไปในกล่องทึบแสงที่มีลูกแก้ว ผลเป็นอย่างไร",
@@ -8842,7 +8972,8 @@
         "เห็น เพราะลูกบอลมีสี"
        ],
        "answer": 1,
-       "explain": "ไม่มีแสง มองไม่เห็น"
+       "explain": "ไม่มีแสง มองไม่เห็น",
+       "fig": "closed-box"
       },
       {
        "q": "ข้อใดสรุปสิ่งที่ต้องมีในการมองเห็นวัตถุได้ครบถ้วนที่สุด",
@@ -8919,7 +9050,8 @@
         "วัตถุที่เป็นแหล่งกำเนิดแสง"
        ],
        "answer": 2,
-       "explain": "ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์"
+       "explain": "ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์",
+       "fig": "moon-reflect"
       },
       {
        "q": "ข้อใดผิด (เรื่องการมองเห็น)",
@@ -8961,7 +9093,8 @@
         "ไม่ใช่"
        ],
        "answer": 1,
-       "explain": "ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์"
+       "explain": "ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์",
+       "fig": "moon-reflect"
       },
       {
        "q": "การมองเห็นวัตถุ ต้องมีสิ่งสำคัญครบกี่อย่าง (ตอบเป็นตัวเลข)",
@@ -12225,7 +12358,8 @@
         "under"
        ],
        "answer": 0,
-       "explain": "on = บน"
+       "explain": "on = บน",
+       "fig": "prep-lamp-on"
       },
       {
        "q": "There is a box ___ the bed. (ใต้เตียง)",
@@ -12269,7 +12403,8 @@
         "on"
        ],
        "answer": 3,
-       "explain": "on the wall"
+       "explain": "on the wall",
+       "fig": "prep-picture-wall"
       },
       {
        "q": "The cat is below the table. Where is the cat?",
@@ -12280,7 +12415,8 @@
         "It's on the table."
        ],
        "answer": 1,
-       "explain": "below = under"
+       "explain": "below = under",
+       "fig": "prep-cat-under"
       },
       {
        "q": "Where is the post office?",
@@ -13886,7 +14022,8 @@
         "3/8"
        ],
        "answer": 3,
-       "explain": "3 of 8 equal parts"
+       "explain": "3 of 8 equal parts",
+       "fig": "pie-8-3-eaten"
       },
       {
        "q": "Which fraction is equal to **1 whole**?",
@@ -13907,43 +14044,50 @@
         "1/12",
         "6/12"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "fcmp-12/12"
       },
       {
        "q": "8/14 + 5/14 = ?  (write like 3/4)",
        "type": "number",
        "answer": "13/14",
-       "explain": "8 + 5 = 13, keep 14 → 13/14"
+       "explain": "8 + 5 = 13, keep 14 → 13/14",
+       "fig": "fadd-14-8-5"
       },
       {
        "q": "6/15 + 7/15 = ?  (write like 3/4)",
        "type": "number",
        "answer": "13/15",
-       "explain": "6 + 7 = 13 → 13/15"
+       "explain": "6 + 7 = 13 → 13/15",
+       "fig": "fadd-15-6-7"
       },
       {
        "q": "2/8 + 5/8 = ?  (write like 3/4)",
        "type": "number",
        "answer": "7/8",
-       "explain": "2 + 5 = 7 → 7/8"
+       "explain": "2 + 5 = 7 → 7/8",
+       "fig": "fadd-8-2-5"
       },
       {
        "q": "14/16 − 9/16 = ?  (write like 3/4)",
        "type": "number",
        "answer": "5/16",
-       "explain": "14 − 9 = 5 → 5/16"
+       "explain": "14 − 9 = 5 → 5/16",
+       "fig": "fsub-16-14-9"
       },
       {
        "q": "7/10 − 3/10 = ?  (write like 3/4)",
        "type": "number",
        "answer": "4/10",
-       "explain": "7 − 3 = 4 → 4/10"
+       "explain": "7 − 3 = 4 → 4/10",
+       "fig": "fsub-10-7-3"
       },
       {
        "q": "17/20 − 9/20 = ?  (write like 3/4)",
        "type": "number",
        "answer": "8/20",
-       "explain": "17 − 9 = 8 → 8/20"
+       "explain": "17 − 9 = 8 → 8/20",
+       "fig": "fsub-20-17-9"
       },
       {
        "q": "What is the sum of **3/11 + 4/11 + 2/11**?",
@@ -13965,7 +14109,8 @@
         "29/20"
        ],
        "answer": 0,
-       "explain": "18 − 11 = 7"
+       "explain": "18 − 11 = 7",
+       "fig": "fsub-20-18-11"
       },
       {
        "q": "Why is **8/14 + 5/14 = 13/28** wrong?",
@@ -13976,7 +14121,8 @@
         "Fractions cannot be added"
        ],
        "answer": 1,
-       "explain": "Keep the bottom number 14 → 13/14"
+       "explain": "Keep the bottom number 14 → 13/14",
+       "fig": "fadd-14-8-5"
       },
       {
        "q": "Which fraction is the **GREATEST** (มากที่สุด)?",
@@ -13987,7 +14133,8 @@
         "2/9"
        ],
        "answer": 1,
-       "explain": "Same bottom: biggest top is greatest"
+       "explain": "Same bottom: biggest top is greatest",
+       "fig": "fcmp-5/9,7/9,3/9,2/9"
       },
       {
        "q": "Which fraction is the **SMALLEST** (น้อยที่สุด)?",
@@ -13998,7 +14145,8 @@
         "8/11"
        ],
        "answer": 1,
-       "explain": "Same bottom: smallest top is smallest"
+       "explain": "Same bottom: smallest top is smallest",
+       "fig": "fcmp-6/11,4/11,9/11,8/11"
       },
       {
        "q": "Arrange from **smallest to greatest**: 7/10, 2/10, 9/10",
@@ -14008,7 +14156,8 @@
         "7/10, 2/10, 9/10",
         "9/10, 7/10, 2/10"
        ],
-       "answer": 1
+       "answer": 1,
+       "fig": "fcmp-7/10,2/10,9/10"
       },
       {
        "q": "Which sentence is **CORRECT**?",
@@ -14069,13 +14218,15 @@
        "q": "3/9 + 4/9 = ?  (write like 3/4)",
        "type": "number",
        "answer": "7/9",
-       "explain": "3 + 4 = 7"
+       "explain": "3 + 4 = 7",
+       "fig": "fadd-9-3-4"
       },
       {
        "q": "5/6 − 2/6 = ?  (write like 3/4)",
        "type": "number",
        "answer": "3/6",
-       "explain": "5 − 2 = 3"
+       "explain": "5 − 2 = 3",
+       "fig": "fsub-6-5-2"
       },
       {
        "q": "Which is the **greatest** fraction: 1/4, 1/3, 1/5?",
@@ -14086,7 +14237,8 @@
         "1/3"
        ],
        "answer": 3,
-       "explain": "Top numbers are all 1. The smallest bottom number (3) gives the biggest piece."
+       "explain": "Top numbers are all 1. The smallest bottom number (3) gives the biggest piece.",
+       "fig": "funit-4,3,5"
       },
       {
        "q": "Which is the **smallest** fraction: 1/4, 1/3, 1/5?",
@@ -14097,7 +14249,8 @@
         "1/3"
        ],
        "answer": 1,
-       "explain": "Top numbers are all 1. The biggest bottom number (5) gives the smallest piece."
+       "explain": "Top numbers are all 1. The biggest bottom number (5) gives the smallest piece.",
+       "fig": "funit-4,3,5"
       },
       {
        "q": "Which is the **greatest** fraction: 1/7, 1/2, 1/6?",
@@ -14108,7 +14261,8 @@
         "1/6"
        ],
        "answer": 1,
-       "explain": "Cut into 2 pieces → each piece is the biggest."
+       "explain": "Cut into 2 pieces → each piece is the biggest.",
+       "fig": "funit-7,2,6"
       },
       {
        "q": "Which is the **smallest** fraction: 1/7, 1/2, 1/6?",
@@ -14119,7 +14273,8 @@
         "1/2"
        ],
        "answer": 1,
-       "explain": "Cut into 7 pieces → each piece is the smallest."
+       "explain": "Cut into 7 pieces → each piece is the smallest.",
+       "fig": "funit-7,2,6"
       },
       {
        "q": "Which is **smaller**: 1/2 or 10/10?",
@@ -14129,7 +14284,8 @@
         "They are the same"
        ],
        "answer": 0,
-       "explain": "10/10 = 1 whole. Half is smaller than a whole."
+       "explain": "10/10 = 1 whole. Half is smaller than a whole.",
+       "fig": "fcmp-1/2,10/10"
       },
       {
        "q": "Which is **smaller**: 9/12 or 12/12?",
@@ -14139,7 +14295,8 @@
         "12/12"
        ],
        "answer": 1,
-       "explain": "Same bottom number: 9 is smaller than 12. 12/12 is 1 whole."
+       "explain": "Same bottom number: 9 is smaller than 12. 12/12 is 1 whole.",
+       "fig": "fcmp-9/12,12/12"
       },
       {
        "q": "Fractions with top number 1: which bottom number gives the **biggest** piece?",
@@ -14150,7 +14307,8 @@
         "the biggest bottom number"
        ],
        "answer": 2,
-       "explain": "Fewer pieces → each piece is bigger. 1/2 is bigger than 1/8."
+       "explain": "Fewer pieces → each piece is bigger. 1/2 is bigger than 1/8.",
+       "fig": "funit-2,4,10"
       },
       {
        "q": "Arrange from **greatest to smallest**: 1/6, 1/2, 1/4",
@@ -14161,7 +14319,8 @@
         "1/6, 1/4, 1/2"
        ],
        "answer": 2,
-       "explain": "Top is 1, so the smallest bottom number comes first: 2, 4, 6."
+       "explain": "Top is 1, so the smallest bottom number comes first: 2, 4, 6.",
+       "fig": "funit-6,2,4"
       },
       {
        "q": "Two pizzas are the same size. Pizza A is cut into **3** equal pieces. Pizza B is cut into **8** equal pieces. Which piece is bigger?",
@@ -14171,7 +14330,8 @@
         "one piece of Pizza A (1/3)"
        ],
        "answer": 2,
-       "explain": "Fewer pieces → bigger pieces. 1/3 > 1/8."
+       "explain": "Fewer pieces → bigger pieces. 1/3 > 1/8.",
+       "fig": "pies-3,8"
       },
       {
        "q": "Which sign makes it true? **1/5 ___ 1/3**",
@@ -14181,7 +14341,8 @@
         "="
        ],
        "answer": 0,
-       "explain": "1/5 is smaller than 1/3, so 1/5 < 1/3."
+       "explain": "1/5 is smaller than 1/3, so 1/5 < 1/3.",
+       "fig": "funit-5,3"
       }
      ]
     },
@@ -14423,37 +14584,43 @@
         "8/3 + 8/2 = □"
        ],
        "answer": 0,
-       "explain": "\"in all\" → add"
+       "explain": "\"in all\" → add",
+       "fig": "pie-8-3-2"
       },
       {
        "q": "Praphakorn ate **3/8** of a pizza for lunch and **2/8** for dinner. What fraction did he eat **in all**? (write like 3/4)",
        "type": "number",
        "answer": "5/8",
-       "explain": "3/8 + 2/8 = 5/8"
+       "explain": "3/8 + 2/8 = 5/8",
+       "fig": "pie-8-3-2"
       },
       {
        "q": "A cake has 10 equal slices (**10/10**). The children ate **6/10**. What fraction was **left**? (write like 3/4)",
        "type": "number",
        "answer": "4/10",
-       "explain": "10/10 − 6/10 = 4/10"
+       "explain": "10/10 − 6/10 = 4/10",
+       "fig": "pie-10-6-eaten"
       },
       {
        "q": "A farmer planted corn on **4/12** of his field and carrots on **5/12**. What fraction did he plant **in total**? (write like 3/4)",
        "type": "number",
        "answer": "9/12",
-       "explain": "4/12 + 5/12 = 9/12"
+       "explain": "4/12 + 5/12 = 9/12",
+       "fig": "fadd-12-4-5"
       },
       {
        "q": "Lily's bottle was **9/10** full of juice. She drank **4/10**. What fraction was **left**? (write like 3/4)",
        "type": "number",
        "answer": "5/10",
-       "explain": "9/10 − 4/10 = 5/10"
+       "explain": "9/10 − 4/10 = 5/10",
+       "fig": "fsub-10-9-4"
       },
       {
        "q": "Mom ate **2/6** of a pie and Dad ate **3/6**. How much did they eat **altogether**? (write like 3/4)",
        "type": "number",
        "answer": "5/6",
-       "explain": "2/6 + 3/6 = 5/6"
+       "explain": "2/6 + 3/6 = 5/6",
+       "fig": "pie-6-2-3"
       },
       {
        "q": "A baker baked **85** cupcakes in the morning and **65** in the afternoon. How many did he bake **in all**?",
@@ -14499,7 +14666,8 @@
        "type": "number",
        "answer": 48,
        "unit": "crayons",
-       "explain": "6 × 8 = 48"
+       "explain": "6 × 8 = 48",
+       "fig": "groups-6-8-box"
       },
       {
        "q": "She shares **48** crayons **equally** among **4** students. How many does **each** student get?",
@@ -14527,7 +14695,8 @@
        "type": "number",
        "answer": 20,
        "unit": "cookies",
-       "explain": "5 × 4 = 20"
+       "explain": "5 × 4 = 20",
+       "fig": "groups-5-4-plate"
       },
       {
        "q": "**30** apples are shared **equally** into **5** bags. How many apples are in **each** bag?",
@@ -14794,7 +14963,8 @@
         "square",
         "circle"
        ],
-       "answer": 3
+       "answer": 3,
+       "fig": "shapes2d-en"
       },
       {
        "q": "Which 2D shape has **3 straight sides** and **3 corners**?",
@@ -14804,7 +14974,8 @@
         "circle",
         "square"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "shapes2d-en"
       },
       {
        "q": "Which shape has **4 equal straight sides** and 4 corners?",
@@ -14814,7 +14985,8 @@
         "rectangle",
         "oval"
        ],
-       "answer": 1
+       "answer": 1,
+       "fig": "shapes2d-en"
       },
       {
        "q": "What shape do you get when you divide a circle into **2 equal parts**?",
@@ -14825,7 +14997,8 @@
         "quarter circle"
        ],
        "answer": 1,
-       "explain": "semi = half"
+       "explain": "semi = half",
+       "fig": "shapes2d-en"
       },
       {
        "q": "What shape do you get when you divide a circle into **4 equal parts**?",
@@ -14836,7 +15009,8 @@
         "rectangle"
        ],
        "answer": 1,
-       "explain": "quarter = 1 of 4"
+       "explain": "quarter = 1 of 4",
+       "fig": "shapes2d-en"
       },
       {
        "q": "Which solid figure looks like a **tissue box** or a **brick**?",
@@ -14846,7 +15020,8 @@
         "cuboid",
         "sphere"
        ],
-       "answer": 2
+       "answer": 2,
+       "fig": "solids-en"
       },
       {
        "q": "Which 3D shape has **6 equal square faces**?",
@@ -14857,7 +15032,8 @@
         "cone"
        ],
        "answer": 1,
-       "explain": "like a dice"
+       "explain": "like a dice",
+       "fig": "solids-en"
       },
       {
        "q": "Which 3D shape looks like a **dice** or a **Rubik's cube**?",
@@ -14867,7 +15043,8 @@
         "cuboid",
         "sphere"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "solids-en"
       },
       {
        "q": "A **soda can** and a **battery** have the shape of a ____.",
@@ -14877,7 +15054,8 @@
         "cube",
         "cylinder"
        ],
-       "answer": 3
+       "answer": 3,
+       "fig": "solids-en"
       },
       {
        "q": "Which solid figure looks like a **party hat** or an **ice cream cone**?",
@@ -14887,7 +15065,8 @@
         "cube",
         "sphere"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "solids-en"
       },
       {
        "q": "Which solid figure can **roll in all directions** and has **no flat faces**?",
@@ -14897,7 +15076,8 @@
         "cuboid",
         "sphere"
        ],
-       "answer": 3
+       "answer": 3,
+       "fig": "solids-en"
       },
       {
        "q": "Which 3D shape looks like a **basketball** or a **globe**?",
@@ -14907,7 +15087,8 @@
         "cone",
         "cube"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "solids-en"
       },
       {
        "q": "A **refrigerator** and a **shoe box** have the shape of a ____.",
@@ -14917,7 +15098,8 @@
         "cone",
         "cylinder"
        ],
-       "answer": 0
+       "answer": 0,
+       "fig": "solids-en"
       },
       {
        "q": "What shape is the **top and bottom face** of a cylinder?",
@@ -14927,24 +15109,28 @@
         "circle",
         "rectangle"
        ],
-       "answer": 2
+       "answer": 2,
+       "fig": "solids-en"
       },
       {
        "q": "How many **flat circle faces** does a **cylinder** have?",
        "type": "number",
        "answer": 2,
-       "explain": "top and bottom"
+       "explain": "top and bottom",
+       "fig": "solids-en"
       },
       {
        "q": "How many **flat circle faces** does a **cone** have?",
        "type": "number",
        "answer": 1,
-       "explain": "one circle at the bottom and a point at the top"
+       "explain": "one circle at the bottom and a point at the top",
+       "fig": "solids-en"
       },
       {
        "q": "How many faces does a **cube** have?",
        "type": "number",
-       "answer": 6
+       "answer": 6,
+       "fig": "solids-en"
       },
       {
        "q": "Complete the pattern: ▲ , ▲ , ■ , ▲ , ▲ , ■ , ▲ , **?**",
@@ -15028,7 +15214,8 @@
         "Quarter circle"
        ],
        "answer": 2,
-       "explain": "Half a circle: the flat edge is straight, the round edge is curved."
+       "explain": "Half a circle: the flat edge is straight, the round edge is curved.",
+       "fig": "shapes2d-en"
       },
       {
        "q": "What do we call **one-fourth** of a circle?",
@@ -15039,7 +15226,8 @@
         "Rectangle"
        ],
        "answer": 2,
-       "explain": "Quarter = 1 of 4 equal parts."
+       "explain": "Quarter = 1 of 4 equal parts.",
+       "fig": "shapes2d-en"
       },
       {
        "q": "How many **straight lines** does a quarter circle have?",
@@ -15050,7 +15238,8 @@
         "0"
        ],
        "answer": 0,
-       "explain": "A quarter circle has 2 straight lines and 1 curved line."
+       "explain": "A quarter circle has 2 straight lines and 1 curved line.",
+       "fig": "shapes2d-en"
       },
       {
        "q": "Which object is shaped like a **cuboid**?",
@@ -15061,7 +15250,8 @@
         "an ice cube"
        ],
        "answer": 2,
-       "explain": "Tin can = cylinder • ice cube = cube • ball = sphere."
+       "explain": "Tin can = cylinder • ice cube = cube • ball = sphere.",
+       "fig": "solids-en"
       },
       {
        "q": "Which object is shaped like a **cylinder**?",
@@ -15072,7 +15262,8 @@
         "a tin can"
        ],
        "answer": 3,
-       "explain": "A cylinder has 2 flat circle faces, like a can."
+       "explain": "A cylinder has 2 flat circle faces, like a can.",
+       "fig": "solids-en"
       },
       {
        "q": "Which object is shaped like a **sphere**?",
@@ -15083,7 +15274,8 @@
         "an orange"
        ],
        "answer": 3,
-       "explain": "A sphere is round all over, like an orange or a ball."
+       "explain": "A sphere is round all over, like an orange or a ball.",
+       "fig": "solids-en"
       },
       {
        "q": "A shape has **1 flat circle face** and **1 pointed tip**. What is it?",
@@ -15094,7 +15286,8 @@
         "Cone"
        ],
        "answer": 3,
-       "explain": "Like an ice cream cone or a party hat."
+       "explain": "Like an ice cream cone or a party hat.",
+       "fig": "solids-en"
       },
       {
        "q": "A shape has **2 flat circle faces** and **1 curved face**. What is it?",
@@ -15105,7 +15298,8 @@
         "Cylinder"
        ],
        "answer": 3,
-       "explain": "Like a soda can."
+       "explain": "Like a soda can.",
+       "fig": "solids-en"
       }
      ]
     }

@@ -383,3 +383,8 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 @media (prefers-reduced-motion:reduce){.page,.page *,.theend{animation:none!important}}
 
 .speedbtn{font-size:1rem;padding:0 .7rem;white-space:nowrap}
+.fig.pics{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:flex-end}
+.fig.pics figure{margin:0;flex:0 1 auto;text-align:center}
+.fig.pics img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin:0 auto}
+.fig.pics img[src$=".png"]{width:72px;height:72px;object-fit:contain}
+.fig.pics figcaption{font-size:14px;margin-top:4px;color:#495057}

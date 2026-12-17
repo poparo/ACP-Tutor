@@ -573,7 +573,9 @@
         }).join('');
         cls += ' gal g' + Math.min(keys.length, 4);
         art = '<div class="' + cls + '">' + art + '</div><div class="credit">' + esc(credits.join(' · ')) + '</div>';
-      } else if (p.svg && S.svg[p.svg]) art = '<div class="art"><div class="psvg">' + S.svg[p.svg] + '</div></div>';
+      } else if (p.svg && S.svg[p.svg]) art = '<div class="art' + (p.pics && p.pics.length ? ' withpics' : '') + '">' +
+        (p.pics && p.pics.length ? '<div class="pcol">' + storyPics(p.pics.slice(0, 3), 'pic sm') + '</div>' : '') +
+        '<div class="psvg">' + S.svg[p.svg] + '</div></div>';
       else if (p.fig) {
         var fg = (window.FIGS && window.FIGS[p.fig]) || (window.FIGFN && window.FIGFN(p.fig)) || '';
         art = '<div class="art">' + (p.pics && p.pics.length ? storyPics(p.pics.slice(0, 1), 'pic sm') : '') + '<div class="psvg fig">' + fg + '</div></div>';

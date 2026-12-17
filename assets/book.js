@@ -2,7 +2,7 @@
    และเสียงอ่านทีละประโยค เว้นจังหวะสั้น ๆ ระหว่างประโยค
    กดปุ่มฟังซ้ำ = หยุดทันที, เปลี่ยนหน้าหรือเปลี่ยนเรื่อง = หยุดเสียง */
 (function () {
-  var RATE = 0.85, GAP = 120, END = 300, AUTO_WAIT = 900, TURN_MS = 650, MAXC = 160;
+  var RATE = 0.85, GAP = 120, END = 300, THINK = 1600, AUTO_WAIT = 900, TURN_MS = 650, MAXC = 160;
 
   /* ---------- เสียงอ่าน ---------- */
   var S = { gen: 0, timer: null, btn: null, auto: null };
@@ -25,6 +25,22 @@
     });
     return out;
   }
+  /* บทครูสอน: ข้อความไทยเป็นหลัก {…} อ่านเป็นภาษาอังกฤษ ⏸ หยุดให้เด็กคิดสักครู่
+     แต่ละชิ้นมีภาษาของตัวเอง (l) ข้อความที่ไม่มี { หรือ ⏸ ก็ได้ผลเหมือน chunks เดิม */
+  function queue(text, lang) {
+    var T = window.SayTools, out = [];
+    String(text || '').split(/(\{[^}]*\}|⏸)/).forEach(function (seg) {
+      if (!seg) return;
+      if (seg === '⏸') { if (out.length) out[out.length - 1].p = THINK; return; }
+      var en = seg.charAt(0) === '{', l = en ? 'en-US' : lang, t = en ? seg.slice(1, -1) : seg;
+      if (!t.trim()) return;
+      var cs = chunks(T ? T.fix(t, l) : t);
+      cs.forEach(function (c) { c.l = l; out.push(c); });
+    });
+    // เปลี่ยนภาษากลางประโยค เว้นแค่สั้น ๆ ให้ฟังต่อเนื่อง
+    for (var i = 0; i + 1 < out.length; i++) if (out[i].l !== out[i + 1].l && out[i].p === END) out[i].p = GAP;
+    return out;
+  }
   function setBtn(b) {
     if (S.btn && S.btn !== b) { S.btn.textContent = S.btn.getAttribute('data-label'); S.btn.classList.remove('on'); }
     S.btn = b || null;
@@ -40,14 +56,14 @@
     var other = document.getElementById('stopSay'); if (other && !other.hidden) other.click();
     var keepAuto = S.auto; stop(); S.auto = keepAuto;
     var T = window.SayTools;
-    var g = S.gen, q = chunks(T ? T.fix(String(text || ''), lang || 'th-TH') : text), i = 0;
+    var g = S.gen, q = queue(text, lang || 'th-TH'), i = 0;
     setBtn(btn);
     function next() {
       if (g !== S.gen) return;
       if (btn && !document.documentElement.contains(btn)) { stop(); return; }
       if (i >= q.length) { if (done) done(); else setBtn(null); return; }
       var c = q[i++], fin = false, u = new SpeechSynthesisUtterance(c.t);
-      u.lang = lang || 'th-TH'; u.rate = T ? T.rate(RATE) : RATE;
+      u.lang = c.l || lang || 'th-TH'; u.rate = T ? T.rate(RATE) : RATE;
       u.onend = function () { if (fin) return; fin = true; if (g === S.gen) S.timer = setTimeout(next, c.p); };
       u.onerror = function (e) {
         if (fin) return; fin = true; if (g !== S.gen) return;
@@ -58,7 +74,7 @@
     }
     next();
   }
-  window.BookSay = { stop: stop, speak: speak, chunks: chunks };
+  window.BookSay = { stop: stop, speak: speak, chunks: chunks, queue: queue };
 
   /* ---------- เปิดทีละหน้า ---------- */
   function pagesOf(book) { return book.querySelectorAll('.page'); }
@@ -93,13 +109,14 @@
   }
   function langOf(book) { return book.getAttribute('data-lang') || 'th-TH'; }
   function pageText(book, n) { var p = pagesOf(book)[n]; return p ? p.getAttribute('data-text') : ''; }
+  function pageLang(book, n) { var p = pagesOf(book)[n]; return p && p.hasAttribute('data-teach') ? 'th-TH' : langOf(book); }
 
   // ฟังทั้งเรื่อง: อ่านหน้านี้ จบแล้วพลิกหน้าเอง ไปจนหน้าสุดท้าย
   function autoRead(book, btn) {
     var token = {}; stop(); S.auto = token;
     function go(n) {
       if (S.auto !== token) return;
-      speak(pageText(book, n), langOf(book), btn, function () {
+      speak(pageText(book, n), pageLang(book, n), btn, function () {
         if (S.auto !== token) return;
         if (n >= pagesOf(book).length - 1) { stop(); return; }
         show(book, n + 1, 'fwd', true);
@@ -119,7 +136,7 @@
     else if (t.classList.contains('bnext')) step(book, 1);
     else if (t.classList.contains('bfull')) full(t.closest('.story'));
     else if (t.hasAttribute('data-bookplay')) { if (S.btn === t) stop(); else autoRead(book, t); }
-    else { if (S.btn === t) stop(); else { stop(); speak(t.closest('.page').getAttribute('data-text'), langOf(book), t); } }
+    else { if (S.btn === t) stop(); else { stop(); var pg = t.closest('.page'); speak(pg.getAttribute('data-text'), pg.hasAttribute('data-teach') ? 'th-TH' : langOf(book), t); } }
   }, true);
 
   // ปัดซ้าย/ขวา

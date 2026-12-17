@@ -583,7 +583,8 @@
       else if (p.acts && !(p.pics && p.pics.length)) art = '';
       else art = '<div class="art' + (p.acts ? ' small' : '') + '">' + storyPics(p.pics, 'pic') + '</div>';
       var say = p.say || plain(p.text);
-      h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(say)) + '"' + (i ? ' aria-hidden="true"' : '') + '>' +
+      // บทครูสอน (teach): ปุ่มฟังอ่านบทนี้แทนข้อความบนหน้า {…} = อ่านเป็นภาษาอังกฤษ ⏸ = หยุดให้คิด
+      h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(p.teach || say)) + '"' + (p.teach ? ' data-teach' : '') + (i ? ' aria-hidden="true"' : '') + '>' +
         '<div class="pnum">หน้า ' + (i + 1) + '</div>' +
         (p.exam === false ? '<div class="ptag extra">⭐ เสริม</div>' : '<div class="ptag">📝 ออกสอบ</div>') +
         art +
@@ -593,8 +594,9 @@
         (p.th ? '<div class="pth">🇹🇭 ' + rich(p.th) + '</div>' : '') +
         (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
         (p.acts ? actsHtml(p.acts) : '') +
-        '<div class="psay"><button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button>' +
-        (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', '🔊 ฟังภาษาไทย') : '') + '</div></div>' +
+        '<div class="psay">' + (p.teach ? '<button class="speak say" data-psay data-label="🧑‍🏫 ฟังครูสอน">🧑‍🏫 ฟังครูสอน</button> ' + sayButton(say, lang, '🔤 อ่านข้อความ') :
+          '<button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button>' +
+          (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', '🔊 ฟังภาษาไทย') : '')) + '</div></div>' +
         (i === n - 1 ? '<div class="theend" aria-hidden="true">🎉 จบเรื่องแล้ว เก่งมาก! 🎉</div>' : '') +
         '</figure>';
     });

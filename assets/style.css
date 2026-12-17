@@ -388,3 +388,9 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .fig.pics img{display:block;max-width:100%;max-height:260px;border-radius:10px;margin:0 auto}
 .fig.pics img[src$=".png"]{width:72px;height:72px;object-fit:contain}
 .fig.pics figcaption{font-size:14px;margin-top:4px;color:#495057}
+
+/* กระดานคะแนน */
+.table.board td{vertical-align:middle;font-size:1.05rem}
+.table.board tr.me td{background:#FFF3C4}
+:root[data-theme=dark] .table.board tr.me td{background:#4A3F1E}
+.muted{color:var(--muted);font-size:.85rem}

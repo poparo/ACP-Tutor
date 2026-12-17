@@ -320,7 +320,8 @@
         '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
     }).join('');
     var games = '<h2>🎮 เกมฝึก</h2><div class="grid"><a class="tile" href="#/game/hanyao" style="border-color:#2A9D8F"><span class="big">➗</span><span class="name">ฝึกหารยาว</span><span class="meta">ทำทีละขั้น ผลหารอยู่ด้านบน</span></a></div>';
-    render('<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>' + games);
+    var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ใครได้ % สูงสุด</span></a></div>';
+    render('<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>' + games + board);
   }
 
   function gradePage(cat, gid) {
@@ -820,12 +821,71 @@
     render('<h1>ไม่พบหน้านี้</h1><div class="actions"><a class="btn" href="#/">กลับหน้าแรก</a></div>');
   }
 
+  /* ---------- กระดานคะแนน ----------
+     เรียงตาม % เฉลี่ยของคะแนนดีที่สุดแต่ละบท (ไป๊เลือก) แยกคน + ชั้น ไว้เทียบกันได้ เช่น ปุญญ์ ป.2 กับปริญ ป.2 ในอนาคต
+     ไม่นับรอบทำข้อที่ผิดซ้ำและเกม */
+  function rankScores(rows, since, grade) {
+    var by = {};
+    rows.forEach(function (r) {
+      if (!r || !r.kid || !(r.total > 0)) return;
+      if (grade && r.grade !== grade) return;
+      var t = typeof r.t === 'number' ? r.t : Date.parse(r.t);
+      if (since && !(t >= since)) return;
+      var id = r.kid + '|' + r.grade;
+      var k = by[id] || (by[id] = { kid: r.kid, grade: r.grade, best: {}, tries: 0 });
+      var key = r.period + '|' + r.subject, pct = Math.min(1, r.score / r.total);
+      if (!(key in k.best) || pct > k.best[key]) k.best[key] = pct;
+      k.tries++;
+    });
+    return Object.keys(by).map(function (id) {
+      var k = by[id], keys = Object.keys(k.best), sum = 0;
+      keys.forEach(function (x) { sum += k.best[x]; });
+      return { kid: k.kid, grade: k.grade, chapters: keys.length, avg: keys.length ? sum / keys.length : 0, tries: k.tries };
+    }).sort(function (a, b) { return b.avg - a.avg || b.chapters - a.chapters; });
+  }
+  var scoreRange = 'week', scoreGrade = '';
+  function scoreBoard() {
+    setCrumbs([{ label: 'กระดานคะแนน' }]);
+    function btn(attr, val, cur, label) { return '<button class="btn small' + (val === cur ? '' : ' alt') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
+    function head(grades) {
+      return '<h1>🏆 กระดานคะแนน</h1><div class="actions small">' + btn('data-range', 'week', scoreRange, '7 วันล่าสุด') + btn('data-range', 'all', scoreRange, 'ทั้งหมด') + '</div>' +
+        (grades && grades.length > 1 ? '<div class="actions small">' + btn('data-grade', '', scoreGrade, 'ทุกชั้น') + grades.map(function (g) { return btn('data-grade', g, scoreGrade, g); }).join('') + '</div>' : '');
+    }
+    var rule = '<p class="sub">เรียงตาม % เฉลี่ย โดยใช้คะแนนดีที่สุดของแต่ละบท ไม่นับรอบทำข้อที่ผิดซ้ำ</p>';
+    function wire() {
+      app.querySelectorAll('[data-range]').forEach(function (b) { b.onclick = function () { scoreRange = b.getAttribute('data-range'); scoreBoard(); }; });
+      app.querySelectorAll('[data-grade]').forEach(function (b) { b.onclick = function () { scoreGrade = b.getAttribute('data-grade'); scoreBoard(); }; });
+    }
+    if (!CFG.sheetUrl || !window.fetch) { render(head() + '<p class="sub">ยังไม่ได้เชื่อมตารางคะแนน</p>'); return wire(); }
+    render(head() + '<p class="sub">กำลังโหลดคะแนน…</p>'); wire();
+    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=scores')
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error('bad');
+        if (location.hash.replace(/^#\/?/, '') !== 'scores') return;
+        var grades = []; rows.forEach(function (r) { if (r && r.grade && r.grade !== '-' && grades.indexOf(r.grade) < 0) grades.push(r.grade); });
+        grades.sort();
+        if (grades.indexOf(scoreGrade) < 0) scoreGrade = '';
+        var list = rankScores(rows, scoreRange === 'week' ? Date.now() - 7 * 864e5 : 0, scoreGrade);
+        var medal = ['🥇', '🥈', '🥉'], me = kid();
+        var body = list.length ? '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>เฉลี่ย</th><th>บทที่ทำ</th></tr>' +
+          list.map(function (k, i) {
+            return '<tr' + (k.kid === me ? ' class="me"' : '') + '><td>' + (medal[i] || (i + 1)) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b> <span class="muted">' + esc(k.grade) + '</span></td>' +
+              '<td><b>' + Math.round(k.avg * 100) + '%</b></td><td>' + k.chapters + '</td></tr>';
+          }).join('') + '</table></div>' : '<p class="sub">' + (scoreRange === 'week' ? 'ยังไม่มีใครทำแบบฝึกหัดใน 7 วันนี้' : 'ยังไม่มีคะแนน') + '</p>';
+        render(head(grades) + body + rule); wire();
+      })
+      .catch(function () { render(head() + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>' + rule); wire(); });
+  }
+  window.SiteRankScores = rankScores;
+
   function route() {
     stopSpeech();
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
     if (!inQuiz) quiz = null;
     kidBar(); parentToggle();
+    if (parts[0] === 'scores') return scoreBoard();
     if (!kid()) return kidPicker();
     if (parts[0] === 'game') {
       var gm = window.Games && window.Games[parts[1]];

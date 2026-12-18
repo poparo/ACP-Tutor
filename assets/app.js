@@ -1,0 +1,1118 @@
+/* เว็บทบทวนบทเรียน — static SPA. เนื้อหาอยู่ใน data/*.json แก้ไฟล์ JSON ได้เลยโดยไม่ต้องแตะโค้ด
+   (แก้ JSON แล้วรัน python _tools/build_data.py เพื่อให้เปิดแบบดับเบิลคลิกได้ด้วย)
+
+   โครงข้อมูลวิชาแบบรายบท:
+   subject.chapters[] = { id, title, icon, explain:[หัวข้อ], mindmap:{label, children:[...]},
+                          summary:[ข้อความ], quiz:[ข้อ], links:[{label, href}] }
+   ข้อปรนัย  = { q, choices:[...], answer: index, explain }
+   ข้อเติมเลข = { q, type:'number', answer: 12 | '8.30' | [ค่าที่รับได้...], unit, explain }
+   subject.exam = { title, size }  → สอบรวมทุกบท สุ่ม size ข้อ
+   วิชาแบบเก่า (topics + quiz) ยังใช้ได้ตามเดิม */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var crumbs = document.getElementById('crumbs');
+  var cache = {};
+  var KEYS_TH = ['ก', 'ข', 'ค', 'ง', 'จ'], KEYS_EN = ['a', 'b', 'c', 'd', 'e'];
+  function keysFor(lang) { return lang === 'en' ? KEYS_EN : KEYS_TH; }
+  var TABS = [
+    { id: 'slides', label: '🎞️ สไลด์', need: 'slides' },
+    { id: 'explain', label: '📖 อธิบาย' },
+    { id: 'games', label: '🎮 เกม', chap: 'games' },
+    { id: 'mindmap', label: '🧠 Mindmap' },
+    { id: 'summary', label: '📝 สรุป' },
+    { id: 'quiz', label: '✏️ แบบฝึกหัด' },
+    { id: 'answers', label: '🔑 เฉลย' }
+  ];
+  var quiz = null; // current quiz state
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  // allow **bold** in content
+  function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  /* รูปประกอบโจทย์: fig = รูปวาด SVG ใน figs.js, img = รูปถ่าย/ไอคอน ใน assets/story (ใส่ได้หลายรูป พร้อมคำบรรยาย) */
+  function figHtml(o) {
+    if (!o) return '';
+    var h = '', f = o.fig && ((window.FIGS && window.FIGS[o.fig]) || (window.FIGFN && window.FIGFN(o.fig)));
+    if (f) h += '<div class="fig">' + f + '</div>';
+    if (o.img) {
+      h += '<div class="fig pics">' + [].concat(o.img).map(function (p) {
+        if (typeof p === 'string') p = { src: p };
+        var src = /^(assets|https?:)\//.test(p.src) ? p.src : 'assets/story/' + p.src;
+        return '<figure><img src="' + esc(src) + '" alt="' + esc(p.cap || '') + '" loading="lazy">' + (p.cap ? '<figcaption>' + esc(p.cap) + '</figcaption>' : '') + '</figure>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function plain(s) { return String(s == null ? '' : s).replace(/\*\*/g, ''); }
+
+  function load(path) {
+    if (cache[path]) return Promise.resolve(cache[path]);
+    // opened by double-click (file://): use the bundled copy in assets/data.js
+    if (location.protocol === 'file:' && window.SITE_DATA && window.SITE_DATA[path]) {
+      cache[path] = window.SITE_DATA[path];
+      return Promise.resolve(cache[path]);
+    }
+    return fetch(path, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(path + ' ' + r.status);
+      return r.json();
+    }).then(function (j) { cache[path] = j; return j; });
+  }
+
+  function setCrumbs(list) {
+    crumbs.innerHTML = list.map(function (c, i) {
+      return (i ? '<span class="sep">›</span>' : '') + (c.href ? '<a href="' + c.href + '">' + esc(c.label) + '</a>' : '<span>' + esc(c.label) + '</span>');
+    }).join('');
+  }
+
+  // Make each story book exactly one screen tall (below the sticky tabs) and shrink a page's text until it fits.
+  function fitPage(pg, maxZ) {
+    var tx = pg.querySelector('.ptext'); if (!tx) return;
+    var was = pg.style.display, vis = pg.style.visibility;
+    if (!pg.classList.contains('on')) { pg.style.display = 'flex'; pg.style.visibility = 'hidden'; }
+    pg.style.overflowY = ''; tx.style.zoom = '';
+    var art = pg.querySelector('.art'), cs = getComputedStyle(pg);
+    var inner = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var room = art ? inner * 0.66 : inner, z = 1;
+    while (z > 0.5 && (tx.getBoundingClientRect().height > room || pg.scrollHeight > pg.clientHeight + 1)) { z -= 0.06; tx.style.zoom = z.toFixed(2); }
+    if (pg.scrollHeight > pg.clientHeight + 1) pg.style.overflowY = 'auto';
+    pg.style.display = was; pg.style.visibility = vis;
+  }
+  function fitBooks() {
+    var books = document.querySelectorAll('.book'); if (!books.length) return;
+    var tabs = document.querySelector('.ctabs'), top = 0;
+    if (tabs && getComputedStyle(tabs).position === 'sticky') top = tabs.offsetHeight + (parseFloat(getComputedStyle(tabs).top) || 0);
+    [].forEach.call(books, function (bk) {
+      var full = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!full) { bk.style.height = Math.max(340, Math.round(window.innerHeight - top - 14)) + 'px'; bk.style.maxHeight = 'none'; bk.style.minHeight = '0'; }
+      else { bk.style.height = ''; bk.style.maxHeight = ''; bk.style.minHeight = ''; }
+      [].forEach.call(bk.querySelectorAll('.page'), function (pg) { fitPage(pg); });
+    });
+  }
+  var fitT; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitBooks, 150); }
+  window.addEventListener('resize', fitSoon);
+  document.addEventListener('fullscreenchange', fitSoon);
+  document.addEventListener('webkitfullscreenchange', fitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+  // Turning a page brings the whole book into view, just under the sticky tabs.
+  document.addEventListener('click', function (e) {
+    var bb = e.target.closest && e.target.closest('.book .bprev, .book .bnext'); if (!bb) return;
+    var bk = bb.closest('.book'), tabs = document.querySelector('.ctabs'), top = tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.getBoundingClientRect().bottom : 0, r = bk.getBoundingClientRect();
+    if (r.top < top - 2 || r.bottom > window.innerHeight + 2) window.scrollBy({ top: r.top - top - 6, behavior: 'smooth' });
+  });
+
+  function render(html) {
+    app.innerHTML = parentBanner() + html;
+    window.scrollTo(0, 0);
+    fitBooks();
+    var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
+    if (first && matchMedia('(min-width:1600px)').matches) first.focus();
+  }
+
+  function badge(status) {
+    if (status === 'school') return '<span class="badge b-school">ตามโรงเรียน</span>';
+    if (status === 'starter') return '<span class="badge b-starter">เนื้อหาตั้งต้น</span>';
+    if (status === 'outline') return '<span class="badge b-empty">มีแค่หัวข้อ รอเนื้อหา</span>';
+    return '<span class="badge b-empty">ยังไม่มีเนื้อหา</span>';
+  }
+
+  var CFG = window.SITE_CONFIG || { sheetUrl: '', defaultKids: [] };
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- โหมดผู้ปกครอง (เห็นเฉลยทุกที่ และไม่ส่งคะแนน) ---------- */
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function isParent() { return ssGet('parentMode') === '1'; }
+  function parentBanner() {
+    return isParent() ? '<div class="parentbar">👀 โหมดผู้ปกครอง: เห็นเฉลยทุกข้อ และไม่บันทึกคะแนน</div>' : '';
+  }
+  function parentToggle() {
+    var el = document.getElementById('parentbox');
+    if (!el) {
+      el = document.createElement('label');
+      el.id = 'parentbox'; el.className = 'parentbox';
+      el.innerHTML = '<input type="checkbox" id="parentchk"> <span>แสดงเฉลย (ผู้ปกครอง)</span>';
+      var bar = document.querySelector('.topbar');
+      if (bar) bar.appendChild(el);
+      var chk = el.querySelector('input');
+      chk.onchange = function () {
+        if (chk.checked) {
+          var pin = prompt('ใส่รหัสผู้ปกครอง 4 หลัก');
+          if (pin === null || String(pin).trim() !== String(CFG.parentPin == null ? '0000' : CFG.parentPin)) {
+            chk.checked = false;
+            if (pin !== null) alert('รหัสไม่ถูกต้อง');
+            return;
+          }
+          ssSet('parentMode', '1');
+        } else ssSet('parentMode', null);
+        if (quiz && app.querySelector('.qcard')) drawQuestion(); else route();
+      };
+    }
+    el.querySelector('input').checked = isParent();
+  }
+
+  function kid() { return lsGet('kid', null); }
+  function kids() {
+    var out = [], seen = {};
+    (CFG.defaultKids || []).concat(lsGet('kidsExtra', [])).forEach(function (k) {
+      if (k && k.en && !seen[k.en.toLowerCase()]) { seen[k.en.toLowerCase()] = 1; out.push(k); }
+    });
+    return out;
+  }
+  /* รายชื่อลูกเก็บใน Google Sheet "Kids List" ด้วย: เพิ่มชื่อในเครื่องไหน เครื่องอื่นก็เห็น */
+  function postSheet(obj) {
+    if (!CFG.sheetUrl) return;
+    try { fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).catch(function () {}); } catch (e) {}
+  }
+  var kidsSynced = false, kidsSheetOk = false; // kidsSheetOk: สคริปต์ในชีตเป็นรุ่นใหม่ที่รับรายชื่อได้
+  function syncKids(onChange) {
+    if (kidsSynced || !CFG.sheetUrl || !window.fetch) return;
+    kidsSynced = true;
+    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=kids')
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list)) return;
+        kidsSheetOk = true;
+        var before = JSON.stringify(kids());
+        var remote = {}, ex = [];
+        list.forEach(function (k) {
+          if (!k || !k.en) return;
+          var en = String(k.en).trim().slice(0, 20), th = String(k.th || k.en).trim().slice(0, 20);
+          remote[en.toLowerCase()] = 1; ex.push({ en: en, th: th });
+        });
+        var seen = lsGet('kidsSeen', null); // ชื่อที่เคยเห็นในชีต: ถ้าหายจากชีต แปลว่าถูกลบ ไม่ต้องส่งกลับขึ้นไป
+        lsGet('kidsExtra', []).forEach(function (k) { // ชื่อที่เพิ่มในเครื่องนี้แต่ยังไม่อยู่ในชีต: ส่งขึ้นไปด้วย (ครั้งแรกที่ยังไม่มี kidsSeen ใช้รายชื่อในชีตอย่างเดียว)
+          if (seen && k && k.en && !remote[k.en.toLowerCase()] && !seen[k.en.toLowerCase()]) { ex.push(k); postSheet({ type: 'addKid', en: k.en, th: k.th }); }
+        });
+        lsSet('kidsSeen', remote);
+        lsSet('kidsExtra', ex);
+        if (kid() && !kids().some(function (x) { return x.en === kid(); })) lsSet('kid', null);
+        if (JSON.stringify(kids()) !== before && onChange) onChange();
+      }).catch(function () {}); // ออฟไลน์หรือสคริปต์รุ่นเก่า: ใช้รายชื่อในเครื่องต่อไป
+  }
+  function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : en; }
+  function kidBar() {
+    var el = document.getElementById('kidbar'); if (!el) return;
+    var k = kid();
+    el.innerHTML = k ? '<span>👦 ' + esc(kidTh(k)) + '</span> <button class="btn alt small" id="chgkid">เปลี่ยนคน</button>' : '';
+    var b = document.getElementById('chgkid');
+    if (b) b.onclick = function () { lsSet('kid', null); location.hash = '#/'; route(); };
+  }
+  function kidPicker() {
+    setCrumbs([]);
+    var list = kids().map(function (n) { return '<button class="tile" data-kid="' + esc(n.en) + '"><span class="big">🙂</span><span class="name">' + esc(n.th) + '</span><span class="meta">' + esc(n.en) + '</span></button>'; }).join('');
+    render('<h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p><div class="grid">' + list +
+      '<button class="tile" data-addkid><span class="big">➕</span><span class="name">เพิ่มชื่อ</span></button></div>');
+    app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { lsSet('kid', b.getAttribute('data-kid')); kidBar(); route(); }; });
+    app.querySelector('[data-addkid]').onclick = function () {
+      var th = (prompt('ชื่อเล่นภาษาไทย') || '').trim().slice(0, 20);
+      if (!th) return;
+      var en = (prompt('ชื่อเล่นภาษาอังกฤษ (ใช้ในตารางคะแนน)') || th).trim().slice(0, 20);
+      var ex = lsGet('kidsExtra', []);
+      var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
+      if (found) en = found.en;
+      else { ex.push({ en: en, th: th }); if (kidsSheetOk) postSheet({ type: 'addKid', en: en, th: th }); } // สคริปต์รุ่นเก่า: เก็บไว้ในเครื่องก่อน ส่งขึ้นชีตตอนเปิดครั้งหน้าที่สคริปต์อัปเดตแล้ว
+      lsSet('kidsExtra', ex); lsSet('kid', en); kidBar(); route();
+    };
+    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
+  }
+  function logResult(rec) {
+    if (isParent()) return; // โหมดผู้ปกครองไม่บันทึกคะแนน
+    var h = lsGet('history', []); h.push(rec); if (h.length > 500) h = h.slice(-500); lsSet('history', h);
+    postSheet(rec);
+  }
+  window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
+
+  function scoreKey(g, p, s) { return 'score:' + (kid() || '') + ':' + g + ':' + p + ':' + s; }
+  function getScore(g, p, s) { try { return JSON.parse(localStorage.getItem(scoreKey(g, p, s))); } catch (e) { return null; } }
+  function saveScore(g, p, s, right, total) {
+    try {
+      var old = getScore(g, p, s);
+      var best = old && old.best > right ? old.best : right;
+      localStorage.setItem(scoreKey(g, p, s), JSON.stringify({ last: right, best: best, total: total, at: Date.now() }));
+    } catch (e) {}
+  }
+  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
+
+  var SPEECH_RATE = 0.9;
+  /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
+  var SPEEDS = [{ f: 0.75, t: '🐢 ช้า' }, { f: 1, t: '🔈 ปกติ' }, { f: 1.25, t: '🐇 เร็ว' }, { f: 1.5, t: '🚀 เร็วมาก' }];
+  function speedIdx() { var i = 1; try { i = parseInt(localStorage.getItem('speechSpeed'), 10); } catch (e) {} return (i >= 0 && i < SPEEDS.length) ? i : 1; }
+  /* คำย่อภาษาไทยที่เสียงอ่านเครื่องอ่านผิด (เช่น พ.ศ. อ่านเป็น "พอ-พาน สอ-สา-ลา") เปลี่ยนเป็นคำอ่านก่อนพูด */
+  var TH_ABBR = [
+    [/พ\.\s?ศ\./g, 'พอศอ'], [/ค\.\s?ศ\./g, 'คอศอ'], [/ร\.\s?(\d+)/g, 'รัชกาลที่ $1'],
+    [/ม\.ค\./g, 'มกราคม'], [/ก\.พ\./g, 'กุมภาพันธ์'], [/มี\.ค\./g, 'มีนาคม'], [/เม\.ย\./g, 'เมษายน'],
+    [/พ\.ค\./g, 'พฤษภาคม'], [/มิ\.ย\./g, 'มิถุนายน'], [/ก\.ค\./g, 'กรกฎาคม'], [/ส\.ค\./g, 'สิงหาคม'],
+    [/ก\.ย\./g, 'กันยายน'], [/ต\.ค\./g, 'ตุลาคม'], [/พ\.ย\./g, 'พฤศจิกายน'], [/ธ\.ค\./g, 'ธันวาคม'],
+    [/ป\.\s?(\d)/g, 'ประถม $1']
+  ];
+  function sayFix(text, lang) {
+    if (lang && lang.indexOf('th') !== 0) return text;
+    TH_ABBR.forEach(function (r) { text = text.replace(r[0], r[1]); });
+    return text;
+  }
+  function rateOf(base) { return Math.min(2, (base || SPEECH_RATE) * SPEEDS[speedIdx()].f); }
+  window.SayTools = { fix: sayFix, rate: rateOf }; // ให้ book.js (นิทานภาพ) ใช้ความเร็วและคำอ่านเดียวกัน
+  // text may be an array: each part is spoken as its own sentence, so there is a pause between them
+  function speak(text, lang, rate) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel(); sayReset();
+    var parts = [].concat(text).filter(Boolean), gen = stopShow(parts.length);
+    parts.forEach(function (part) {
+      var u = new SpeechSynthesisUtterance(sayFix(part, lang || 'th-TH'));
+      u.lang = lang || 'th-TH';
+      u.rate = rateOf(rate);
+      u.onend = u.onerror = function () { stopDone(gen); };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  /* ปุ่มหยุดเสียงลอยมุมจอ โผล่เฉพาะตอนกำลังอ่าน ใช้ได้ทุกหน้า */
+  var stopGen = 0, stopLeft = 0, stopEl = null;
+  function stopBtn() {
+    if (!stopEl) {
+      stopEl = document.createElement('button');
+      stopEl.id = 'stopSay'; stopEl.className = 'stopsay'; stopEl.hidden = true;
+      stopEl.textContent = '⏹ หยุดเสียง';
+      stopEl.addEventListener('click', stopSpeech);
+      document.body.appendChild(stopEl);
+    }
+    return stopEl;
+  }
+  function stopShow(n) { stopGen++; stopLeft = n; stopBtn().hidden = !n; return stopGen; }
+  function stopDone(gen) { if (gen !== stopGen) return; if (--stopLeft <= 0) stopBtn().hidden = true; }
+  function stopSpeech() {
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    sayReset(); stopGen++; stopLeft = 0; stopBtn().hidden = true;
+  }
+
+  /* ปุ่มฟังเนื้อเรื่อง: กดอีกครั้งเพื่อหยุด */
+  var sayBtn = null;
+  function sayReset() {
+    if (sayBtn) { sayBtn.textContent = sayBtn.getAttribute('data-label') || '🔊 ฟัง'; sayBtn.classList.remove('on'); }
+    sayBtn = null;
+  }
+  function sayToggle(btn, text, lang) {
+    if (!('speechSynthesis' in window)) { alert('เครื่องนี้อ่านออกเสียงไม่ได้'); return; }
+    var again = sayBtn === btn;
+    speechSynthesis.cancel(); sayReset();
+    if (again) { stopShow(0); return; }
+    var u = new SpeechSynthesisUtterance(sayFix(text, lang || 'en-US'));
+    u.lang = lang || 'en-US'; u.rate = rateOf();
+    var gen = stopShow(1);
+    u.onend = u.onerror = function () { stopDone(gen); if (sayBtn === btn) sayReset(); };
+    sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
+    speechSynthesis.speak(u);
+  }
+  function storyText(s) { return plain(s).replace(/^\s*📖\s*/, ''); }
+  function sayButton(text, lang, label) {
+    label = label || '🔊 ฟัง';
+    return '<button class="speak say" data-say="' + esc(storyText(text)) + '" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" data-label="' + esc(label) + '">' + esc(label) + '</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-say]');
+    if (b) sayToggle(b, b.getAttribute('data-say'), b.getAttribute('data-lang'));
+  });
+
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  /* ---------- คำถามและการตรวจ ---------- */
+  function isNum(q) { return q.type === 'number'; }
+  function norm(v) { return String(v == null ? '' : v).replace(/[\s,]/g, '').replace(/[๐-๙]/g, function (d) { return '๐๑๒๓๔๕๖๗๘๙'.indexOf(d); }).replace(/:/g, '.'); }
+  function isRight(q, pick) {
+    if (pick === null || pick === undefined || pick === '') return false;
+    if (!isNum(q)) return pick === q.answer;
+    var p = norm(pick), list = [].concat(q.answer);
+    return list.some(function (a) {
+      var t = norm(a);
+      if (t === p) return true;
+      var x = Number(t), y = Number(p);
+      return t !== '' && p !== '' && isFinite(x) && isFinite(y) && x === y;
+    });
+  }
+  function answerText(q) {
+    if (isNum(q)) return esc([].concat(q.answer)[0]) + (q.unit ? ' ' + esc(q.unit) : '');
+    return rich(q.choices[q.answer]);
+  }
+  function pickText(q, pick) {
+    if (pick === null || pick === undefined || pick === '') return 'ไม่ได้ตอบ';
+    if (isNum(q)) return esc(pick) + (q.unit ? ' ' + esc(q.unit) : '');
+    return rich(q.choices[pick]);
+  }
+
+  /* ---------- pages ---------- */
+  function home(cat) {
+    setCrumbs([]);
+    var tiles = cat.grades.map(function (g) {
+      var n = g.periods.filter(function (p) { return p.status === 'school' || p.status === 'starter'; }).length;
+      return '<a class="tile" href="#/' + g.id + '" style="border-color:' + g.color + '">' +
+        '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
+        '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
+    }).join('');
+    var games = '<h2>🎮 เกมฝึก</h2><div class="grid"><a class="tile" href="#/game/hanyao" style="border-color:#2A9D8F"><span class="big">➗</span><span class="name">ฝึกหารยาว</span><span class="meta">ทำทีละขั้น ผลหารอยู่ด้านบน</span></a><a class="tile" href="#/game/fraction" style="border-color:#F08C00"><span class="big">🍕</span><span class="name">แบ่งเศษส่วน</span><span class="meta">แตะแบ่ง ระบายสี มีภารกิจ</span></a></div>';
+    var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ใครได้ % สูงสุด</span></a></div>';
+    render('<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>' + games + board);
+  }
+
+  function gradePage(cat, gid) {
+    var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
+    if (!g) return notFound();
+    setCrumbs([{ label: g.name }]);
+    /* จัดกลุ่มตามเทอม: t1-mid → เทอม 1 / Midterm */
+    var terms = [];
+    g.periods.forEach(function (p) {
+      var m = /^t(\d+)-(mid|final)$/.exec(p.id);
+      var key = m ? m[1] : p.id, t = terms.filter(function (x) { return x.key === key; })[0];
+      if (!t) { t = { key: key, name: m ? 'เทอม ' + m[1] : p.name, items: [] }; terms.push(t); }
+      t.items.push({ p: p, label: m ? (m[2] === 'mid' ? 'Midterm' : 'Final') : p.name });
+    });
+    var groups = terms.map(function (t) {
+      return '<section class="term"><h2>📘 ' + esc(t.name) + '</h2><div class="grid termgrid">' + t.items.map(function (it) {
+        var p = it.p, dis = p.status === 'empty';
+        return '<' + (dis ? 'div' : 'a href="#/' + g.id + '/' + p.id + '"') + ' class="tile' + (dis ? ' disabled' : '') + '" title="' + esc(p.name) + '">' +
+          '<span class="big">' + p.icon + '</span><span class="name">' + esc(it.label) + '</span>' +
+          '<span class="meta">' + badge(p.status) + esc(p.note || '') + '</span></' + (dis ? 'div' : 'a') + '>';
+      }).join('') + '</div></section>';
+    }).join('');
+    render('<h1>' + g.icon + ' ' + esc(g.name) + '</h1><p class="sub">เลือกเทอมและช่วงสอบ</p><div class="terms">' + groups + '</div>');
+  }
+
+  function periodData(cat, gid, pid) {
+    var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
+    var p = g && g.periods.filter(function (x) { return x.id === pid; })[0];
+    if (!p || p.status === 'empty') return Promise.resolve(null);
+    return load('data/' + gid + '/' + pid + '.json').then(function (d) { return { g: g, p: p, d: d }; });
+  }
+
+  function chapterQCount(s) { return (s.chapters || []).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
+
+  function periodPage(ctx) {
+    var g = ctx.g, p = ctx.p, d = ctx.d;
+    setCrumbs([{ label: g.name, href: '#/' + g.id }, { label: p.name }]);
+    var tiles = d.subjects.map(function (s) {
+      var meta;
+      if (s.chapters && s.chapters.length) {
+        meta = s.chapters.length + ' บท • แบบฝึกหัด ' + chapterQCount(s) + ' ข้อ';
+      } else {
+        var sc = getScore(g.id, p.id, s.id);
+        meta = s.quiz && s.quiz.length ? 'แบบฝึกหัด ' + s.quiz.length + ' ข้อ' : (p.status === 'outline' ? 'หัวข้อ ' + (s.topics || []).length + ' เรื่อง' : 'มีแต่สรุป');
+        if (sc) meta += ' • ' + scoreText(sc);
+      }
+      if (s.examDay) meta = s.examDay + ' • ' + meta;
+      return '<a class="tile" href="#/' + g.id + '/' + p.id + '/' + s.id + '" style="border-color:' + (s.color || '#ddd') + '">' +
+        '<span class="big">' + s.icon + '</span><span class="name">' + esc(s.name) + '</span>' +
+        '<span class="meta">' + (s.status ? badge(s.status) : '') + esc(meta) + '</span></a>';
+    }).join('');
+    var note = d.notice ? '<div class="notice">' + rich(d.notice) + '</div>' : '';
+    render('<h1>' + esc(g.name) + ' ' + esc(p.name) + '</h1>' + note + '<p class="sub">เลือกวิชา</p><div class="grid">' + tiles + '</div>');
+  }
+
+  function subjectOf(ctx, sid) { return ctx.d.subjects.filter(function (s) { return s.id === sid; })[0]; }
+  function chapterOf(s, cid) { return (s.chapters || []).filter(function (c) { return c.id === cid; })[0]; }
+
+  function topicHtml(t, color, lang) {
+    var listen = t.listen && t.text;
+    var h = '<section class="topic" style="--c:' + (color || '#4C6EF5') + '">' +
+      (listen ? '<div class="topichead"><h3>' + rich(t.title) + '</h3>' + sayButton(t.text, lang) + '</div>' : '<h3>' + rich(t.title) + '</h3>');
+    h += figHtml(t);
+    if (t.link) h += '<div class="actions"><a class="btn" href="' + esc(t.link.href) + '">' + esc(t.link.label) + '</a></div>';
+    if (t.text) h += '<p>' + rich(t.text) + '</p>';
+    if (t.th) h += '<details class="trans"><summary>🇹🇭 ดูคำแปล</summary><p>' + rich(t.th) + '</p></details>';
+    if (t.points && t.points.length) h += '<ul>' + t.points.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
+    if (t.steps && t.steps.length) h += '<ol class="steps">' + t.steps.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ol>';
+    if (t.table) {
+      h += '<div class="tablewrap"><table class="table"><tr>' + t.table.head.map(function (x) { return '<th>' + rich(x) + '</th>'; }).join('') + '</tr>' +
+        t.table.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + rich(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+    }
+    if (t.examples && t.examples.length) {
+      h += t.examples.map(function (ex) {
+        var lines = [].concat(ex.lines || ex);
+        return '<div class="example"><b>' + rich(ex.title || 'ตัวอย่าง') + '</b><div class="exlines">' + lines.map(function (l) { return '<div>' + rich(l) + '</div>'; }).join('') + '</div></div>';
+      }).join('');
+    }
+    if (t.tip) h += '<div class="tip">💡 ' + rich(t.tip) + '</div>';
+    return h + '</section>';
+  }
+
+  /* นิทานภาพ: ภาพเยอะ ตัวหนังสือน้อย กด 🔊 ฟังทีละภาพ */
+  // พระบรมฉายาลักษณ์โหลดไม่ได้ (ออฟไลน์) ให้แสดงรูปมงกุฎแทน
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('photo') && !t.dataset.fb) { t.dataset.fb = '1'; t.className = 'pic'; t.src = 'assets/story/crown.png'; }
+  }, true);
+  function storyPics(names, cls) {
+    return (names || []).map(function (n) { return '<img class="' + cls + '" src="assets/story/' + esc(n) + '.png" alt="" loading="lazy" width="144" height="144">'; }).join('');
+  }
+  /* กิจกรรมในหน้านิทาน: เลือกคำเติมช่องว่าง (แตะ ไม่ต้องพิมพ์) และจับคู่ */
+  function actsHtml(acts) {
+    return '<div class="acts">' + acts.map(function (a) {
+      if (a.type === 'match') {
+        var n = a.pairs.length, order = a.pairs.map(function (_, i) { return (i * 2 + 1) % n; });
+        if (order.some(function (v, i) { return order.indexOf(v) !== i; })) order = a.pairs.map(function (_, i) { return (i + 1) % n; });
+        return '<div class="act match">' + (a.q ? '<div class="aq">' + rich(a.q) + '</div>' : '<div class="aq">🔗 แตะซ้าย แล้วแตะขวาที่คู่กัน</div>') +
+          '<div class="mcols"><div class="mcol">' + a.pairs.map(function (pr, i) { return '<button class="mb l" data-k="' + i + '">' + rich(pr[0]) + '</button>'; }).join('') + '</div>' +
+          '<div class="mcol">' + order.map(function (i) { return '<button class="mb r" data-k="' + i + '" data-say-en="' + esc(plain(/[\u0E00-\u0E7F]/.test(a.pairs[i][1]) && !/[\u0E00-\u0E7F]/.test(a.pairs[i][0]) ? a.pairs[i][0] : a.pairs[i][0] + ' ' + a.pairs[i][1])) + '">' + rich(a.pairs[i][1]) + '</button>'; }).join('') + '</div></div></div>';
+      }
+      if (a.type === 'order') {
+        var ix = a.items.map(function (_, i) { return i; }), sh = shuffle(ix), tries = 0;
+        while (ix.length > 1 && sh.join() === ix.join() && tries++ < 5) sh = shuffle(ix);
+        return '<div class="act order" data-next="0" data-n="' + a.items.length + '">' +
+          '<div class="aq">' + rich(a.q || 'แตะเรียงลำดับ 1, 2, 3 …') + '</div>' + (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+          '<ol class="oslots">' + a.items.map(function () { return '<li>…</li>'; }).join('') + '</ol>' +
+          '<div class="pch">' + sh.map(function (i) { return '<button class="ob" data-k="' + i + '">' + rich(a.items[i]) + '</button>'; }).join('') + '</div></div>';
+      }
+      if (a.type === 'sort') {
+        return '<div class="act sort">' + '<div class="aq">' + rich(a.q || 'แตะว่าอยู่กลุ่มไหน') + '</div>' + (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+          a.items.map(function (it) {
+            return '<div class="srow" data-g="' + it[1] + '"><span class="sit">' + rich(it[0]) + '</span><span class="sbs">' +
+              a.groups.map(function (g, gi) { return '<button class="sb" data-g="' + gi + '">' + rich(g) + '</button>'; }).join('') + '</span></div>';
+          }).join('') + '</div>';
+      }
+      var parts = String(a.q).split('___');
+      return '<div class="act pick" data-ans="' + a.answer + '" data-full="' + esc(plain(parts.join(a.choices[a.answer]))) + '">' +
+        '<div class="aq">' + rich(parts[0]) + '<span class="blank">?</span>' + rich(parts[1] || '') + '</div>' +
+        (a.th ? '<div class="ath">' + rich(a.th) + '</div>' : '') +
+        '<div class="pch">' + a.choices.map(function (c, i) { return '<button class="pc" data-i="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var j = e.target.closest && e.target.closest('[data-jump]');
+    if (!j) return;
+    var el = document.getElementById(j.getAttribute('data-jump'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  function actSay(t) {
+    try { if (!window.speechSynthesis || !t) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); var th = /[\u0E00-\u0E7F]/.test(t); if (th) t = sayFix(t, 'th-TH'); u.text = t; u.lang = th ? 'th-TH' : 'en-US'; u.rate = rateOf(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.act .pc, .act .mb, .act .ob, .act .sb');
+    if (!b) return;
+    var act = b.closest('.act');
+    function nope() { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+    if (act.classList.contains('order')) {
+      if (b.classList.contains('done')) return;
+      var nx = +act.getAttribute('data-next');
+      if (+b.getAttribute('data-k') === nx) {
+        b.classList.add('done'); act.querySelectorAll('.oslots li')[nx].innerHTML = b.innerHTML; act.querySelectorAll('.oslots li')[nx].className = 'ok';
+        act.setAttribute('data-next', nx + 1); actSay(plain(b.textContent));
+        if (nx + 1 >= +act.getAttribute('data-n')) act.classList.add('alldone');
+      } else nope();
+      return;
+    }
+    if (act.classList.contains('sort')) {
+      var row = b.closest('.srow');
+      if (row.classList.contains('done')) return;
+      if (b.getAttribute('data-g') === row.getAttribute('data-g')) {
+        row.classList.add('done'); b.classList.add('ok'); actSay(plain(row.querySelector('.sit').textContent + ' ' + b.textContent));
+        if (!act.querySelector('.srow:not(.done)')) act.classList.add('alldone');
+      } else nope();
+      return;
+    }
+    if (act.classList.contains('pick')) {
+      if (act.classList.contains('done')) return;
+      if (b.getAttribute('data-i') === act.getAttribute('data-ans')) {
+        act.classList.add('done'); b.classList.add('ok');
+        act.querySelector('.blank').textContent = b.textContent;
+        actSay(act.getAttribute('data-full'));
+      } else { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+      return;
+    }
+    if (b.classList.contains('done')) return;
+    if (b.classList.contains('l')) { act.querySelectorAll('.mb.l').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); return; }
+    var sel = act.querySelector('.mb.l.sel');
+    if (!sel) { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 500); return; }
+    if (sel.getAttribute('data-k') === b.getAttribute('data-k')) {
+      sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); actSay(b.getAttribute('data-say-en'));
+      if (!act.querySelector('.mb:not(.done)')) act.classList.add('alldone');
+    } else { b.classList.add('no'); setTimeout(function () { b.classList.remove('no'); }, 600); }
+  });
+  function isGamePanel(p) { return /^🎮/.test(p.chip || ''); }
+  function gamesOf(c) {
+    var out = (c.games || []).map(function (g) { return { title: g.title, acts: g.acts }; });
+    if (c.story) c.story.panels.forEach(function (p) {
+      if (isGamePanel(p) && p.acts) out.push({ title: p.chip, text: /^tap the answer\.?$/i.test(plain(p.text || '')) ? '' : p.text, th: p.th, acts: p.acts });
+    });
+    return out;
+  }
+  function gamesHtml(c, s) {
+    var gs = gamesOf(c);
+    return '<section class="games" style="--c:' + (s.color || '#4C6EF5') + '"><h2>🎮 เกมในบท (' + gs.length + ' ด่าน)</h2><p class="sub">แตะชื่อด่านเพื่อเปิดเกม แตะคำตอบได้เลย ไม่ต้องพิมพ์</p>' +
+      gs.map(function (g, i) {
+        var t = String(g.title || '').replace(/^🎮\s*(เกม|Game)\s*\d+\s*:\s*/i, '').replace(/^ด่าน\s*\d+\s*:\s*/, '');
+        return '<details class="game"' + (i ? '' : ' open') + '><summary>🎮 ด่าน ' + (i + 1) + ': ' + rich(t) + '</summary><div class="gbody">' +
+          (g.text ? '<p>' + rich(g.text) + '</p>' : '') + (g.th ? '<p class="gth">🇹🇭 ' + rich(g.th) + '</p>' : '') + actsHtml(g.acts) + '</div></details>';
+      }).join('') + '</section>';
+  }
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.classList || !d.classList.contains('game') || !d.open) return;
+    [].forEach.call(document.querySelectorAll('details.game[open]'), function (o) { if (o !== d) o.open = false; });
+  }, true);
+  function storyHtml(st, s, num) {
+    var panels = st.panels.filter(function (p) { return !isGamePanel(p); });
+    var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = panels.length;
+    var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
+      '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' +
+      '<button class="speak bookplay" data-bookplay data-label="🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)">🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)</button></div>' +
+      (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') +
+      '<div class="book" data-page="0" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" aria-roledescription="หนังสือภาพ"><div class="bpages">';
+    panels.forEach(function (p, i) {
+      var art = '', cls = 'art', keys = [].concat(p.photo || []).filter(function (k) { return S.photos[k]; });
+      if (keys.length) {
+        var credits = [];
+        art = keys.map(function (k) {
+          var ph = S.photos[k]; if (credits.indexOf(ph.credit) < 0) credits.push(ph.credit);
+          return '<div class="ph"><img class="photo" src="' + esc(ph.src) + '" alt="' + esc(ph.alt) + '" loading="lazy" referrerpolicy="no-referrer"></div>';
+        }).join('');
+        cls += ' gal g' + Math.min(keys.length, 4);
+        art = '<div class="' + cls + '">' + art + '</div><div class="credit">' + esc(credits.join(' · ')) + '</div>';
+      } else if (p.svg && S.svg[p.svg]) art = '<div class="art' + (p.pics && p.pics.length ? ' withpics' : '') + '">' +
+        (p.pics && p.pics.length ? '<div class="pcol">' + storyPics(p.pics.slice(0, 3), 'pic sm') + '</div>' : '') +
+        '<div class="psvg">' + S.svg[p.svg] + '</div></div>';
+      else if (p.fig) {
+        var fg = (window.FIGS && window.FIGS[p.fig]) || (window.FIGFN && window.FIGFN(p.fig)) || '';
+        art = '<div class="art">' + (p.pics && p.pics.length ? storyPics(p.pics.slice(0, 1), 'pic sm') : '') + '<div class="psvg fig">' + fg + '</div></div>';
+      }
+      else if (p.acts && !(p.pics && p.pics.length)) art = '';
+      else art = '<div class="art' + (p.acts ? ' small' : '') + '">' + storyPics(p.pics, 'pic') + '</div>';
+      var say = p.say || plain(p.text);
+      // บทครูสอน (teach): ปุ่มฟังอ่านบทนี้แทนข้อความบนหน้า {…} = อ่านเป็นภาษาอังกฤษ ⏸ = หยุดให้คิด
+      h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(p.teach || say)) + '"' + (p.teach ? ' data-teach' : '') + (i ? ' aria-hidden="true"' : '') + '>' +
+        '<div class="pnum">หน้า ' + (i + 1) + '</div>' +
+        (p.exam === false ? '<div class="ptag extra">⭐ เสริม</div>' : '<div class="ptag">📝 ออกสอบ</div>') +
+        art +
+        '<div class="ptext"><div class="chip">' + rich(p.chip) + '</div>' +
+        (p.ex && p.ex.length ? '<div class="exrow">' + storyPics(p.ex, 'mini') + '</div>' : '') +
+        '<figcaption>' + rich(p.text) + '</figcaption>' +
+        (p.th ? '<div class="pth">🇹🇭 ' + rich(p.th) + '</div>' : '') +
+        (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
+        (p.acts ? actsHtml(p.acts) : '') +
+        '<div class="psay">' + (p.teach ? '<button class="speak say" data-psay data-label="🧑‍🏫 ฟังครูสอน">🧑‍🏫 ฟังครูสอน</button> ' + sayButton(say, lang, '🔤 อ่านข้อความ') :
+          '<button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button>' +
+          (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', '🔊 ฟังภาษาไทย') : '')) + '</div></div>' +
+        (i === n - 1 ? '<div class="theend" aria-hidden="true">🎉 จบเรื่องแล้ว เก่งมาก! 🎉</div>' : '') +
+        '</figure>';
+    });
+    return h + '</div><div class="bnav">' +
+      '<button class="bbtn bprev" aria-label="หน้าก่อน" disabled>◀</button>' +
+      '<div class="bcount"><b>1</b> / ' + n + '</div>' +
+      '<button class="bbtn bnext" aria-label="หน้าถัดไป">▶</button>' +
+      '<button class="bbtn bfull" aria-label="เต็มจอ" title="เต็มจอ">⛶</button>' +
+      '</div><div class="bbar"><i style="width:' + (100 / n) + '%"></i></div></div></section>';
+  }
+  // ค่อย ๆ โผล่ทีละภาพตอนเลื่อนลงมา
+  function storyReveal() {
+    var ps = document.querySelectorAll('.panel:not(.seen)');
+    if (!ps.length) return;
+    if (!('IntersectionObserver' in window)) { ps.forEach(function (p) { p.classList.add('seen'); }); return; }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    ps.forEach(function (p) { p.classList.add('hid'); io.observe(p); });
+  }
+
+  function crumbsFor(ctx, s, extra) {
+    var g = ctx.g, p = ctx.p;
+    var list = [{ label: g.name, href: '#/' + g.id }, { label: p.name, href: '#/' + g.id + '/' + p.id }];
+    if (s) list.push(extra ? { label: s.name, href: '#/' + g.id + '/' + p.id + '/' + s.id } : { label: s.name });
+    return list.concat(extra || []);
+  }
+
+  function subjectPage(ctx, sid) {
+    var s = subjectOf(ctx, sid); if (!s) return notFound();
+    if (s.chapters && s.chapters.length) return chapterListPage(ctx, s);
+    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
+    setCrumbs(crumbsFor(ctx, s));
+    var warn = (s.status === 'starter' || (!s.status && p.status === 'starter'))
+      ? '<div class="notice">เนื้อหาตั้งต้นจากหลักสูตรแกนกลาง ยังไม่ใช่เนื้อหาสอบของโรงเรียน ควรเทียบกับหนังสือเรียนก่อนใช้</div>' : '';
+    if (p.status === 'outline') warn = '<div class="notice">ตอนนี้มีแค่หัวข้อตามหลักสูตรแกนกลาง รอใส่เนื้อหาและแบบฝึกหัดเมื่อถึงชั้นนี้</div>';
+    var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
+    var quizBtn = s.quiz && s.quiz.length ? '<a class="btn green" href="' + base + '/quiz" data-autofocus>✏️ ทำแบบฝึกหัด ' + s.quiz.length + ' ข้อ</a>' : '';
+    render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') + warn +
+      '<div class="actions">' + quizBtn + links + '</div>' +
+      (s.topics || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') +
+      '<div class="actions">' + quizBtn + '<a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
+  }
+
+  /* สไลด์: ฝัง Google Slides ของวิชา (s.slides = [{title, id}]) */
+  function slideSrc(id) { return 'https://docs.google.com/presentation/d/' + encodeURIComponent(id) + '/embed?start=false&loop=false&delayms=60000'; }
+  function slidesHtml(s) {
+    var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
+    if (!decks.length) return '<p class="sub">วิชานี้ยังไม่มีสไลด์</p>';
+    var pick = decks.length > 1 ? '<div class="actions deckpick">' + decks.map(function (d, i) {
+      return '<button class="btn' + (i ? ' alt' : '') + '" data-deck="' + i + '">🎞️ ' + esc(d.title) + '</button>';
+    }).join('') + '</div>' : '<p class="sub">🎞️ ' + esc(decks[0].title) + '</p>';
+    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="สไลด์" src="' + slideSrc(decks[0].id) + '" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
+      '<div class="actions"><button class="btn" data-slidefull>⛶ เต็มจอ</button>' +
+      '<a class="btn alt" id="slideopen" href="https://docs.google.com/presentation/d/' + encodeURIComponent(decks[0].id) + '/present" target="_blank" rel="noopener">เปิดใน Google Slides ↗</a></div>' +
+      '<p class="sub slidehint">ถ้าสไลด์ไม่ขึ้น ให้เข้าสู่ระบบ Google ด้วยบัญชีที่ดูไฟล์นี้ได้ หรือให้ผู้ปกครองเปิดสิทธิ์ดูไฟล์</p>';
+  }
+  function bindSlides(s) {
+    var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
+    var fr = app.querySelector('#slideframe'); if (!fr) return;
+    app.querySelectorAll('[data-deck]').forEach(function (b) {
+      b.onclick = function () {
+        var d = decks[+b.getAttribute('data-deck')];
+        fr.src = slideSrc(d.id);
+        app.querySelector('#slideopen').href = 'https://docs.google.com/presentation/d/' + encodeURIComponent(d.id) + '/present';
+        app.querySelectorAll('[data-deck]').forEach(function (x) { x.classList.toggle('alt', x !== b); });
+      };
+    });
+    var full = app.querySelector('[data-slidefull]');
+    if (full) full.onclick = function () {
+      var w = app.querySelector('#slidewrap');
+      var fn = w.requestFullscreen || w.webkitRequestFullscreen;
+      if (fn) fn.call(w);
+    };
+  }
+  function subjectSlidesPage(ctx, s) {
+    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
+    setCrumbs(crumbsFor(ctx, s, [{ label: 'สไลด์' }]));
+    render('<h1>🎞️ สไลด์ ' + esc(s.name) + '</h1>' + slidesHtml(s) +
+      '<div class="actions"><a class="btn alt" href="' + base + '">📚 รายชื่อบท</a></div>');
+    bindSlides(s);
+  }
+
+  function chapterListPage(ctx, s) {
+    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
+    setCrumbs(crumbsFor(ctx, s));
+    var tiles = s.chapters.map(function (c, i) {
+      var sc = getScore(g.id, p.id, s.id + '/' + c.id);
+      var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
+      return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span><span class="meta">' + esc(meta) + '</span></a>';
+    }).join('');
+    var exam = '';
+    if (s.exam) {
+      var total = chapterQCount(s), size = Math.min(s.exam.size || total, total);
+      var esc2 = getScore(g.id, p.id, s.id + '/exam');
+      exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
+        '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
+        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a></div>';
+    }
+    var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
+    render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
+      (s.notice ? '<div class="notice">' + rich(s.notice) + '</div>' : '') +
+      (s.slides && s.slides.length || s.tools ? '<div class="grid">' + (s.slides && s.slides.length ? '<a class="tile" href="' + base + '/slides" style="border-color:#7048E8"><span class="big">🎞️</span><span class="name">สไลด์สอน</span><span class="meta">' + s.slides.length + ' ชุด • เปิดบน TV ได้</span></a>' : '') +
+        (s.tools || []).map(function (t) { return '<a class="tile" href="' + esc(t.href) + '" style="border-color:#F08C00"><span class="big">' + esc(t.icon || '🧩') + '</span><span class="name">' + esc(t.name) + '</span><span class="meta">' + esc(t.meta || '') + '</span></a>'; }).join('') + '</div>' : '') +
+      '<p class="sub">เลือกบทที่จะทบทวน</p><div class="grid">' + tiles + '</div>' + exam +
+      (links ? '<div class="actions">' + links + '</div>' : '') +
+      '<div class="actions"><a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
+  }
+
+  function doneKey(ctx, s, c) { return 'done:' + (kid() || '') + ':' + ctx.g.id + ':' + ctx.p.id + ':' + s.id + '/' + c.id; }
+  function answersOpen(ctx, s, c) { return isParent() || !!lsGet(doneKey(ctx, s, c), false); }
+
+  /* ----- mindmap จาก JSON: กิ่งพับ/กางได้ ----- */
+  function mmNode(n, depth) {
+    var kids = n.children || [];
+    var label = '<span class="mm-label">' + rich(n.label || n) + '</span>';
+    if (!kids.length) return '<li class="mm-leaf">' + label + '</li>';
+    return '<li><details' + (depth < 2 ? ' open' : '') + '><summary>' + label + '</summary><ul>' +
+      kids.map(function (k) { return mmNode(typeof k === 'string' ? { label: k } : k, depth + 1); }).join('') + '</ul></details></li>';
+  }
+  var MM_COLORS = ['#E76F51', '#2A9D8F', '#4C6EF5', '#F4A261', '#9B5DE5', '#2F9E44', '#E64980', '#1098AD'];
+  function mindmapHtml(m) {
+    if (!m) return '<p class="sub">บทนี้ยังไม่มี mindmap</p>';
+    var branches = (m.children || []).map(function (b, i) {
+      b = typeof b === 'string' ? { label: b } : b;
+      return '<div class="mm-branch" style="--c:' + (b.color || MM_COLORS[i % MM_COLORS.length]) + '"><details open><summary class="mm-head">' + rich(b.label) + '</summary>' +
+        ((b.children || []).length ? '<ul class="mm-tree">' + b.children.map(function (k) { return mmNode(typeof k === 'string' ? { label: k } : k, 1); }).join('') + '</ul>' : '') +
+        '</details></div>';
+    }).join('');
+    return '<div class="actions small"><button class="btn alt small" data-mm="open">กางทั้งหมด</button><button class="btn alt small" data-mm="close">พับทั้งหมด</button></div>' +
+      '<div class="mindmap"><div class="mm-root">' + rich(m.label) + '</div><div class="mm-branches">' + branches + '</div></div>';
+  }
+
+  function answerListHtml(c, lang) {
+    var KEYS = keysFor(lang);
+    return (c.quiz || []).map(function (q, i) {
+      var ch = isNum(q) ? '' : '<ol class="ans-choices">' + q.choices.map(function (x, k) {
+        return '<li class="' + (k === q.answer ? 'ok' : '') + '"><span class="k">' + KEYS[k] + '</span> ' + rich(x) + (k === q.answer ? ' ✅' : '') + '</li>';
+      }).join('') + '</ol>';
+      return '<div class="rev"><div class="q">ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) + ch +
+        '<div class="line">คำตอบ: <span class="ok">' + answerText(q) + '</span></div>' +
+        (q.explain ? '<div class="why">💡 ' + rich(q.explain) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+
+  function chapterPage(ctx, sid, cid, tab) {
+    var s = subjectOf(ctx, sid); if (!s) return notFound();
+    var c = chapterOf(s, cid); if (!c) return notFound();
+    tab = tab || 'explain';
+    var g = ctx.g, p = ctx.p, sbase = '#/' + g.id + '/' + p.id + '/' + s.id, base = sbase + '/c/' + c.id;
+    setCrumbs(crumbsFor(ctx, s, [{ label: c.title }]));
+    var idx = s.chapters.indexOf(c), prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
+    var open = answersOpen(ctx, s, c);
+    var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return (!t.need || (s[t.need] && s[t.need].length)) && (!t.chap || gamesOf(c).length); }).map(function (t) {
+      var lock = t.id === 'answers' && !open ? ' 🔒' : '';
+      return '<a role="tab" class="ctab' + (t.id === tab ? ' on' : '') + '" href="' + base + '/' + t.id + '"' + (t.id === tab ? ' aria-selected="true" data-autofocus' : '') + '>' + t.label + lock + '</a>';
+    }).join('') + '</div>';
+    var body = '';
+    if (tab === 'slides' && s.slides && s.slides.length) {
+      body = slidesHtml(s);
+    } else if (tab === 'explain') {
+      var detail = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('');
+      body = c.story
+        ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)</summary>' + detail + '</details>' : '')
+        : (detail || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>');
+      var ng = gamesOf(c).length;
+      if (ng) body = '<p><a class="btn green jumpg" href="' + base + '/games">🎮 เล่นเกมในบท (' + ng + ' ด่าน)</a></p>' + body;
+    } else if (tab === 'games' && gamesOf(c).length) {
+      body = gamesHtml(c, s);
+    } else if (tab === 'mindmap') {
+      body = mindmapHtml(c.mindmap);
+    } else if (tab === 'summary') {
+      body = c.summary && c.summary.length
+        ? '<section class="topic summary" style="--c:' + (s.color || '#4C6EF5') + '"><h3>สรุปสั้น ๆ ก่อนสอบ</h3><ul>' + c.summary.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></section>'
+        : '<p class="sub">บทนี้ยังไม่มีสรุป</p>';
+    } else if (tab === 'quiz') {
+      var sc = getScore(g.id, p.id, s.id + '/' + c.id), n = (c.quiz || []).length;
+      body = n ? '<div class="qintro"><div class="big">✏️</div><h2>แบบฝึกหัด ' + n + ' ข้อ</h2>' +
+        '<p class="sub">ตอบให้ครบทุกข้อ แล้วกด "ส่งคำตอบ" จะเห็นคะแนนและเฉลยทันที' + (c.quiz.some(isNum) ? ' (บางข้อให้พิมพ์ตัวเลขคำตอบ)' : '') + '</p>' +
+        (sc ? '<p>ครั้งล่าสุดได้ <b>' + sc.last + '/' + sc.total + '</b> • ดีที่สุด ' + sc.best + '/' + sc.total + '</p>' : '') +
+        '<a class="btn green" href="' + base + '/quiz/go" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
+    } else if (tab === 'answers') {
+      body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c, s.lang)
+        : '<div class="qintro"><div class="big">🔒</div><h2>เฉลยจะเปิดหลังส่งคำตอบ</h2><p class="sub">ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู</p>' +
+          '<a class="btn green" href="' + base + '/quiz">ไปทำแบบฝึกหัด ▶</a></div>';
+    } else return notFound();
+    var links = (c.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
+    var chNav = '<div class="actions">' +
+      (prev ? '<a class="btn alt" href="' + sbase + '/c/' + prev.id + '">◀ ' + esc(prev.title) + '</a>' : '') +
+      '<a class="btn alt" href="' + sbase + '">📚 รายชื่อบท</a>' +
+      (next ? '<a class="btn alt" href="' + sbase + '/c/' + next.id + '">' + esc(next.title) + ' ▶</a>' : '') + '</div>';
+    render('<h1>' + (c.icon || s.icon) + ' ' + esc(c.title) + '</h1><p class="sub">' + esc(s.name) + (c.scope ? ' • ' + rich(c.scope) : '') + '</p>' +
+      tabs + (links ? '<div class="actions">' + links + '</div>' : '') + '<div class="tabbody">' + body + '</div>' + chNav);
+    app.querySelectorAll('[data-mm]').forEach(function (b) {
+      b.onclick = function () {
+        var o = b.getAttribute('data-mm') === 'open';
+        app.querySelectorAll('.mindmap details').forEach(function (d) { d.open = o; });
+      };
+    });
+    if (tab === 'slides' && s.slides && s.slides.length) bindSlides(s);
+  }
+
+  /* ---------- quiz ---------- */
+  // src = { ctx, s, title, questions, size, scoreId, logSubject, kind, crumbs, back, backLabel, again, doneKey }
+  function startQuiz(src, onlyIdx) {
+    var qs = src.questions;
+    var idx = onlyIdx || shuffle(qs.map(function (_, i) { return i; }));
+    if (!onlyIdx && src.size && src.size < idx.length) idx = idx.slice(0, src.size);
+    quiz = {
+      src: src, cur: 0, retry: !!onlyIdx,
+      items: idx.map(function (i) {
+        var q = qs[i];
+        return { qi: i, order: isNum(q) ? [] : shuffle(q.choices.map(function (_, k) { return k; })), pick: null };
+      })
+    };
+    drawQuestion();
+  }
+  function hasPick(x) { return x.pick !== null && x.pick !== ''; }
+
+  function drawQuestion() {
+    var src = quiz.src, s = src.s;
+    setCrumbs(crumbsFor(src.ctx, s, src.crumbs));
+    var it = quiz.items[quiz.cur], q = src.questions[it.qi], n = quiz.items.length, par = isParent();
+    var answered = quiz.items.filter(hasPick).length;
+    var dots = quiz.items.map(function (x, i) {
+      return '<button class="dot' + (hasPick(x) ? ' answered' : '') + (i === quiz.cur ? ' current' : '') + '" data-go="' + i + '" aria-label="ข้อ ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join('');
+    var body, spoken;
+    if (isNum(q)) {
+      body = '<div class="numans"><input id="numin" class="numin" type="text" inputmode="' + (String([].concat(q.answer)[0]).indexOf('/') >= 0 ? 'text' : 'decimal') + '" autocomplete="off" placeholder="พิมพ์คำตอบ" value="' + esc(it.pick == null ? '' : it.pick) + '">' +
+        (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</div>';
+      spoken = plain(q.q);
+    } else {
+      var longest = Math.max.apply(null, q.choices.map(function (c) { return String(c).length; }));
+      body = '<div class="choices' + (longest < 18 ? ' two' : '') + '">' + it.order.map(function (k, j) {
+        return '<button class="choice' + (it.pick === k ? ' sel' : '') + (par && k === q.answer ? ' right' : '') + '" data-pick="' + k + '"><span class="k">' + keysFor(s.lang)[j] + '</span><span>' + rich(q.choices[k]) + '</span></button>';
+      }).join('') + '</div>';
+      spoken = [plain(q.q)].concat(it.order.map(function (k, j) { return (s.lang === 'en' ? '' : 'ข้อ ') + keysFor(s.lang)[j] + ', ' + plain(q.choices[k]); }));
+    }
+    var peek = par ? '<div class="peek">🔑 เฉลย: <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
+    var last = quiz.cur === n - 1;
+    render('<div class="qhead"><h1>✏️ ' + esc(src.title) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
+      '<div class="dots">' + dots + '</div>' +
+      '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + '</b><button class="speak" data-speak title="ฟังคำถาม">🔊 ฟังคำถาม</button></div>' +
+      (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, '🔊 ฟังเรื่อง') + '</div>' : '') + rich(q.passage) + '</div>' : '') +
+      figHtml(q) + '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
+      '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>◀ ข้อก่อน</button>' +
+      (last ? '<button class="btn green" data-submit>✅ ส่งคำตอบ</button>' : '<button class="btn" data-next>ข้อต่อไป ▶</button>') + '</div>');
+    app.querySelector('[data-speak]').onclick = function () { speak(spoken, s.lang === 'en' ? 'en-US' : 'th-TH'); };
+    var inp = app.querySelector('#numin');
+    if (inp) {
+      inp.oninput = function () {
+        it.pick = inp.value.trim() === '' ? null : inp.value.trim();
+        var d = app.querySelectorAll('.dot')[quiz.cur]; if (d) d.classList.toggle('answered', hasPick(it));
+        var cnt = document.getElementById('qcount'); if (cnt) cnt.textContent = 'ตอบแล้ว ' + quiz.items.filter(hasPick).length + '/' + n;
+      };
+      inp.onkeydown = function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var b = app.querySelector('[data-next]') || app.querySelector('[data-submit]'); if (b) b.click();
+      };
+      if (!matchMedia('(pointer:coarse)').matches) { try { inp.focus(); } catch (e) {} }
+    } else {
+      var sel = app.querySelector('.choice.sel');
+      if (sel && matchMedia('(min-width:1600px)').matches) sel.focus();
+    }
+  }
+
+  function submitQuiz() {
+    var missing = quiz.items.filter(function (x) { return !hasPick(x); }).length;
+    if (missing && !confirm('ยังไม่ได้ตอบ ' + missing + ' ข้อ จะส่งเลยไหม?')) return;
+    var src = quiz.src, ctx = src.ctx, qs = src.questions, right = 0;
+    quiz.items.forEach(function (x) { if (isRight(qs[x.qi], x.pick)) right++; });
+    if (!isParent()) {
+      if (!quiz.retry) saveScore(ctx.g.id, ctx.p.id, src.scoreId, right, quiz.items.length);
+      if (src.doneKey) lsSet(src.doneKey, true);
+    }
+    var wrong = quiz.items.filter(function (x) { return !isRight(qs[x.qi], x.pick); })
+      .map(function (x) { return x.qi + 1; }).sort(function (a, b) { return a - b; });
+    logResult({ time: new Date().toISOString(), kid: kid() || '', grade: ctx.g.name, period: ctx.p.name, subject: src.logSubject,
+      kind: quiz.retry ? 'ทำข้อที่ผิดซ้ำ' : (src.kind || 'แบบฝึกหัด'), score: right, total: quiz.items.length,
+      wrong: wrong.join(', '), wrongText: wrong.map(function (n) { return n + ') ' + plain(qs[n - 1].q).slice(0, 50); }).join(' | ') });
+    drawResult(right);
+  }
+
+  function drawResult(right) {
+    var src = quiz.src, ctx = src.ctx, g = ctx.g, p = ctx.p, n = quiz.items.length, qs = src.questions;
+    setCrumbs(crumbsFor(ctx, src.s, src.crumbs));
+    var pct = n ? right / n : 0;
+    var stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
+    var msg = pct === 1 ? 'เก่งมาก ถูกทุกข้อเลย!' : pct >= 0.8 ? 'เก่งมาก เกือบเต็มแล้ว!' : pct >= 0.5 ? 'ดีแล้ว ลองดูข้อที่ผิดอีกนิดนะ' : 'ไม่เป็นไร อ่านสรุปแล้วลองใหม่นะ';
+    var wrongIdx = [];
+    var rev = quiz.items.map(function (x, i) {
+      var q = qs[x.qi], ok = isRight(q, x.pick);
+      if (!ok) wrongIdx.push(x.qi);
+      return '<div class="rev' + (ok ? '' : ' wrong') + '" data-kind="' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="q">' + (ok ? '✅' : '❌') + ' ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) +
+        '<div class="line">หนูตอบ: <span class="' + (ok ? 'ok' : 'bad') + '">' + pickText(q, x.pick) + '</span></div>' +
+        (ok ? '' : '<div class="line">คำตอบที่ถูก: <span class="ok">' + answerText(q) + '</span></div>') +
+        (q.explain ? '<div class="why">💡 ' + rich(q.explain) + '</div>' : '') + '</div>';
+    }).join('');
+    render('<div class="score"><div>' + esc(src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
+      '<div class="num">' + right + ' / ' + n + '</div><div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><div>' + msg + '</div></div>' +
+      '<div class="actions">' + (wrongIdx.length ? '<button class="btn" data-retry data-autofocus>🔁 ทำเฉพาะข้อที่ผิด (' + wrongIdx.length + ')</button>' : '') +
+      '<a class="btn green" href="' + src.again + '">✏️ ทำใหม่ทั้งหมด</a><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || '📖 กลับไปอ่านสรุป') + '</a></div>' +
+      '<div class="tabs"><button class="btn alt" data-filter="all">ดูทุกข้อ</button><button class="btn alt" data-filter="bad">ดูเฉพาะข้อผิด</button></div>' +
+      '<h2>ตรวจคำตอบ</h2><div id="revs">' + rev + '</div>');
+    var r = app.querySelector('[data-retry]');
+    if (r) r.onclick = function () { startQuiz(src, wrongIdx); };
+    app.querySelectorAll('[data-filter]').forEach(function (b) {
+      b.onclick = function () {
+        var f = b.getAttribute('data-filter');
+        app.querySelectorAll('.rev').forEach(function (e) { e.style.display = f === 'all' || e.getAttribute('data-kind') === f ? '' : 'none'; });
+      };
+    });
+  }
+
+  function legacySource(ctx, s) {
+    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
+    return { ctx: ctx, s: s, title: s.name, questions: s.quiz, scoreId: s.id, logSubject: s.name,
+      crumbs: [{ label: 'แบบฝึกหัด' }], back: base, again: base + '/quiz' };
+  }
+  function chapterSource(ctx, s, c) {
+    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id + '/c/' + c.id;
+    return { ctx: ctx, s: s, title: c.title, questions: c.quiz, scoreId: s.id + '/' + c.id, logSubject: s.name + ' › ' + c.title,
+      crumbs: [{ label: c.title, href: base }, { label: 'แบบฝึกหัด' }], back: base + '/answers', backLabel: '🔑 ดูเฉลยทั้งบท',
+      again: base + '/quiz/go', doneKey: doneKey(ctx, s, c) };
+  }
+  function examSource(ctx, s) {
+    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
+    var pool = [];
+    s.chapters.forEach(function (c) { (c.quiz || []).forEach(function (q) { pool.push(q); }); });
+    var title = (s.exam && s.exam.title) || 'ข้อสอบรวม';
+    return { ctx: ctx, s: s, title: s.name + ' • ' + title, questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
+      logSubject: s.name + ' › ' + title, kind: 'สอบรวม', crumbs: [{ label: title }], back: base, backLabel: '📚 กลับไปรายชื่อบท', again: base + '/exam' };
+  }
+
+  app.addEventListener('click', function (e) {
+    if (!quiz) return;
+    var t = e.target.closest('[data-pick],[data-go],[data-prev],[data-next],[data-submit]');
+    if (!t || !app.querySelector('.qcard') && !t.hasAttribute('data-go')) return;
+    if (t.hasAttribute('data-pick')) {
+      quiz.items[quiz.cur].pick = +t.getAttribute('data-pick');
+      drawQuestion();
+    } else if (t.hasAttribute('data-go')) { quiz.cur = +t.getAttribute('data-go'); drawQuestion(); }
+    else if (t.hasAttribute('data-prev')) { if (quiz.cur > 0) { quiz.cur--; drawQuestion(); } }
+    else if (t.hasAttribute('data-next')) { quiz.cur++; drawQuestion(); }
+    else if (t.hasAttribute('data-submit')) submitQuiz();
+  });
+
+  /* keyboard: 1-5 to answer, arrows for TV remotes */
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA') return;
+    if (quiz && app.querySelector('.qcard')) {
+      var n = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 }[e.key];
+      if (n !== undefined) {
+        var btns = app.querySelectorAll('.choice');
+        if (btns[n]) { btns[n].click(); e.preventDefault(); return; }
+      }
+    }
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) < 0) return;
+    var focusables = Array.prototype.slice.call(document.querySelectorAll('a[href],button:not([disabled]),summary,input')).filter(function (el) { return el.offsetParent !== null; });
+    var cur = document.activeElement;
+    if (!cur || focusables.indexOf(cur) < 0) { if (focusables[0]) { focusables[0].focus(); e.preventDefault(); } return; }
+    var a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, best = null, bd = 1e9;
+    focusables.forEach(function (el) {
+      if (el === cur) return;
+      var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - ax, dy = by - ay;
+      var ok = e.key === 'ArrowRight' ? dx > 5 : e.key === 'ArrowLeft' ? dx < -5 : e.key === 'ArrowDown' ? dy > 5 : dy < -5;
+      if (!ok) return;
+      var d = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? Math.abs(dx) + Math.abs(dy) * 3 : Math.abs(dy) + Math.abs(dx) * 3;
+      if (d < bd) { bd = d; best = el; }
+    });
+    if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); e.preventDefault(); }
+  });
+
+  function notFound() {
+    setCrumbs([]);
+    render('<h1>ไม่พบหน้านี้</h1><div class="actions"><a class="btn" href="#/">กลับหน้าแรก</a></div>');
+  }
+
+  /* ---------- กระดานคะแนน ----------
+     เรียงตาม % เฉลี่ยของคะแนนดีที่สุดแต่ละบท (ไป๊เลือก) แยกคน + ชั้น ไว้เทียบกันได้ เช่น ปุญญ์ ป.2 กับปริญ ป.2 ในอนาคต
+     ไม่นับรอบทำข้อที่ผิดซ้ำและเกม */
+  function rankScores(rows, since, grade) {
+    var by = {};
+    rows.forEach(function (r) {
+      if (!r || !r.kid || !(r.total > 0)) return;
+      if (grade && r.grade !== grade) return;
+      var t = typeof r.t === 'number' ? r.t : Date.parse(r.t);
+      if (since && !(t >= since)) return;
+      var id = r.kid + '|' + r.grade;
+      var k = by[id] || (by[id] = { kid: r.kid, grade: r.grade, best: {}, tries: 0 });
+      var key = r.period + '|' + r.subject, pct = Math.min(1, r.score / r.total);
+      if (!(key in k.best) || pct > k.best[key]) k.best[key] = pct;
+      k.tries++;
+    });
+    return Object.keys(by).map(function (id) {
+      var k = by[id], keys = Object.keys(k.best), sum = 0;
+      keys.forEach(function (x) { sum += k.best[x]; });
+      return { kid: k.kid, grade: k.grade, chapters: keys.length, avg: keys.length ? sum / keys.length : 0, tries: k.tries };
+    }).sort(function (a, b) { return b.avg - a.avg || b.chapters - a.chapters; });
+  }
+  var scoreRange = 'week', scoreGrade = '';
+  function scoreBoard() {
+    setCrumbs([{ label: 'กระดานคะแนน' }]);
+    function btn(attr, val, cur, label) { return '<button class="btn small' + (val === cur ? '' : ' alt') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
+    function head(grades) {
+      return '<h1>🏆 กระดานคะแนน</h1><div class="actions small">' + btn('data-range', 'week', scoreRange, '7 วันล่าสุด') + btn('data-range', 'all', scoreRange, 'ทั้งหมด') + '</div>' +
+        (grades && grades.length > 1 ? '<div class="actions small">' + btn('data-grade', '', scoreGrade, 'ทุกชั้น') + grades.map(function (g) { return btn('data-grade', g, scoreGrade, g); }).join('') + '</div>' : '');
+    }
+    var rule = '<p class="sub">เรียงตาม % เฉลี่ย โดยใช้คะแนนดีที่สุดของแต่ละบท ไม่นับรอบทำข้อที่ผิดซ้ำ</p>';
+    function wire() {
+      app.querySelectorAll('[data-range]').forEach(function (b) { b.onclick = function () { scoreRange = b.getAttribute('data-range'); scoreBoard(); }; });
+      app.querySelectorAll('[data-grade]').forEach(function (b) { b.onclick = function () { scoreGrade = b.getAttribute('data-grade'); scoreBoard(); }; });
+    }
+    if (!CFG.sheetUrl || !window.fetch) { render(head() + '<p class="sub">ยังไม่ได้เชื่อมตารางคะแนน</p>'); return wire(); }
+    render(head() + '<p class="sub">กำลังโหลดคะแนน…</p>'); wire();
+    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=scores')
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error('bad');
+        if (location.hash.replace(/^#\/?/, '') !== 'scores') return;
+        var grades = []; rows.forEach(function (r) { if (r && r.grade && r.grade !== '-' && grades.indexOf(r.grade) < 0) grades.push(r.grade); });
+        grades.sort();
+        if (grades.indexOf(scoreGrade) < 0) scoreGrade = '';
+        var list = rankScores(rows, scoreRange === 'week' ? Date.now() - 7 * 864e5 : 0, scoreGrade);
+        var medal = ['🥇', '🥈', '🥉'], me = kid();
+        var body = list.length ? '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>เฉลี่ย</th><th>บทที่ทำ</th></tr>' +
+          list.map(function (k, i) {
+            return '<tr' + (k.kid === me ? ' class="me"' : '') + '><td>' + (medal[i] || (i + 1)) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b> <span class="muted">' + esc(k.grade) + '</span></td>' +
+              '<td><b>' + Math.round(k.avg * 100) + '%</b></td><td>' + k.chapters + '</td></tr>';
+          }).join('') + '</table></div>' : '<p class="sub">' + (scoreRange === 'week' ? 'ยังไม่มีใครทำแบบฝึกหัดใน 7 วันนี้' : 'ยังไม่มีคะแนน') + '</p>';
+        render(head(grades) + body + rule); wire();
+      })
+      .catch(function () { render(head() + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>' + rule); wire(); });
+  }
+  window.SiteRankScores = rankScores;
+
+  function route() {
+    stopSpeech();
+    var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
+    if (!inQuiz) quiz = null;
+    kidBar(); parentToggle();
+    if (parts[0] === 'scores') return scoreBoard();
+    if (!kid()) return kidPicker();
+    if (parts[0] === 'game') {
+      var gm = window.Games && window.Games[parts[1]];
+      if (!gm) return notFound();
+      setCrumbs([{ label: gm.label || 'เกมฝึก' }]);
+      return gm(app, { esc: esc, speak: speak, render: render });
+    }
+    load('data/catalog.json').then(function (cat) {
+      if (!parts.length) return home(cat);
+      if (parts.length === 1) return gradePage(cat, parts[0]);
+      return periodData(cat, parts[0], parts[1]).then(function (ctx) {
+        if (!ctx) return notFound();
+        if (parts.length === 2) return periodPage(ctx);
+        if (parts.length === 3) return subjectPage(ctx, parts[2]);
+        var s = subjectOf(ctx, parts[2]); if (!s) return notFound();
+        if (parts[3] === 'quiz' && s.quiz) return startQuiz(legacySource(ctx, s));
+        if (parts[3] === 'exam' && s.chapters) return startQuiz(examSource(ctx, s));
+        if (parts[3] === 'slides' && s.slides && s.slides.length) return subjectSlidesPage(ctx, s);
+        if (parts[3] === 'c') {
+          var c = chapterOf(s, parts[4]); if (!c) return notFound();
+          if (parts[5] === 'quiz' && parts[6] === 'go' && c.quiz && c.quiz.length) return startQuiz(chapterSource(ctx, s, c));
+          return chapterPage(ctx, s.id, c.id, parts[5]);
+        }
+        notFound();
+      });
+    }).catch(function (err) {
+      render('<h1>โหลดไม่สำเร็จ</h1><p class="sub">' + esc(err.message) + '</p><div class="actions"><a class="btn" href="#/">ลองใหม่</a></div>');
+    });
+  }
+  /* ---------- โหมดมืด ---------- */
+  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function savedTheme() { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {} return (t === 'dark' || t === 'light') ? t : null; }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('themebtn');
+    if (b) {
+      b.textContent = t === 'dark' ? '☀️' : '🌙';
+      b.setAttribute('aria-label', t === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด');
+      b.title = b.getAttribute('aria-label');
+    }
+  }
+  applyTheme(savedTheme() || (darkMq && darkMq.matches ? 'dark' : 'light'));
+  (function () {
+    var b = document.getElementById('themebtn');
+    if (b) b.onclick = function () {
+      var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', t); } catch (e) {}
+      applyTheme(t);
+    };
+    if (darkMq) {
+      var onSys = function (e) { if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); };
+      if (darkMq.addEventListener) darkMq.addEventListener('change', onSys); else if (darkMq.addListener) darkMq.addListener(onSys);
+    }
+  })();
+
+  /* ---------- ปุ่มความเร็วเสียง ---------- */
+  (function () {
+    var b = document.getElementById('speedbtn');
+    if (!b) return;
+    function show() { var sp = SPEEDS[speedIdx()]; b.textContent = sp.t; b.title = 'ความเร็วเสียงอ่าน: ' + sp.t + ' (กดเพื่อเปลี่ยน)'; b.setAttribute('aria-label', b.title); }
+    b.onclick = function () {
+      var i = (speedIdx() + 1) % SPEEDS.length;
+      try { localStorage.setItem('speechSpeed', String(i)); } catch (e) {}
+      show();
+    };
+    show();
+  })();
+
+  window.addEventListener('hashchange', route);
+  route();
+})();

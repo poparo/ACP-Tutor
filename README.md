@@ -10,8 +10,17 @@
 - คะแนนในชีตช่อง Subject จะเป็นแบบ `คณิตศาสตร์ › บทที่ 6 การหาร`
 
 ## Branch และการ deploy (ธ.ค. 2569)
-- `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy
-- `uat` = merge จาก `dev` เมื่ออยากเช็กก่อนปล่อยจริง ไม่ deploy
-- `acp-tutor-prod` = merge จาก `uat` เมื่อพร้อม แล้ว GitHub Actions (`.github/workflows/pages.yml`) จะ deploy ขึ้น GitHub Pages ให้เอง ที่ https://poparo.github.io/Git_For_Kids/
-- ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `acp-tutor-prod`
+- `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy (เป็น default branch)
+- `uat` = รับ Pull Request จาก `dev` เมื่ออยากเช็กก่อนปล่อยจริง ไม่ deploy
+- `main` = prod: รับ Pull Request จาก `uat` เท่านั้น แล้ว GitHub Actions deploy ขึ้น https://poparo.github.io/acp-tutor/
+- ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `main`
 - `review-site` = branch เดิมที่ผูกกับ Netlify (acp-tutor.netlify.app) push เข้าไปจะ deploy Netlify และใช้เครดิต
+
+## CI/CD
+- **CI** (`.github/workflows/ci.yml`): ทุก PR เข้า `uat`/`main` และทุก push เข้า `dev` จะรัน
+  - `check-site`: `node .github/ci/check-site.js` เช็ก syntax JS, `assets/data.js` ตรงกับ `data/`, ข้อสอบครบ (โจทย์ ตัวเลือก เฉลย), รูป `fig`/`img` มีจริง (รันเองในเครื่องได้)
+  - `branch-flow`: PR เข้า `main` ต้องมาจาก `uat`
+- **CD** (`.github/workflows/pages.yml`): merge เข้า `main` → build → **รอกด Approve** (environment `github-pages`) → deploy → ติด tag + สร้าง Release เช่น `v1.0.3`
+- เลขเวอร์ชันขยับเลขท้ายเอง อยากขึ้นเลขใหญ่ให้แก้ไฟล์ `VERSION` (เช่น `1.1.0`)
+- ดูว่าเว็บเป็นเวอร์ชันไหน: https://poparo.github.io/acp-tutor/version.txt
+- **ย้อนเวอร์ชัน (rollback)**: Actions > Deploy to GitHub Pages > Run workflow > branch `main` > ใส่ tag เก่า เช่น `v1.0.1` > Run แล้วกด Approve

@@ -1,0 +1,43 @@
+# Deploy เว็บทบทวนขึ้น GitHub Pages
+# ทำงานเมื่อ push เข้า branch acp-tutor-prod เท่านั้น (dev กับ uat ไม่ deploy)
+# กดรันเองได้จากแท็บ Actions > Deploy to GitHub Pages > Run workflow
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [acp-tutor-prod]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # เตรียมไฟล์เว็บ: เอาทุกอย่างยกเว้นไฟล์ที่ไม่ใช่ตัวเว็บ
+      - name: Prepare site folder
+        run: |
+          mkdir -p _site
+          rsync -a ./ _site/ \
+            --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude '_tools' --exclude 'apps-script' --exclude 'netlify.toml'
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

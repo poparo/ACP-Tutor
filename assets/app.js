@@ -353,6 +353,10 @@
     setCrumbs([]);
     var tiles = cat.grades.map(function (g) {
       var n = g.periods.filter(function (p) { return p.status === 'school' || p.status === 'starter'; }).length;
+      /* locked: true ใน data/catalog.json = แสดงชั้นไว้แต่ยังกดเข้าไม่ได้ */
+      if (g.locked) return '<div class="tile disabled" title="ยังไม่เปิด" style="border-color:' + g.color + '">' +
+        '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
+        '<span class="meta">🔒 ยังไม่เปิด</span></div>';
       return '<a class="tile" href="#/' + g.id + '" style="border-color:' + g.color + '">' +
         '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
         '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
@@ -364,7 +368,7 @@
 
   function gradePage(cat, gid) {
     var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
-    if (!g) return notFound();
+    if (!g || g.locked) return notFound();
     setCrumbs([{ label: g.name }]);
     /* จัดกลุ่มตามเทอม: t1-mid → เทอม 1 / Midterm */
     var terms = [];
@@ -388,7 +392,7 @@
   function periodData(cat, gid, pid) {
     var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
     var p = g && g.periods.filter(function (x) { return x.id === pid; })[0];
-    if (!p || p.status === 'empty') return Promise.resolve(null);
+    if (!p || p.status === 'empty' || g.locked) return Promise.resolve(null);
     return load('data/' + gid + '/' + pid + '.json').then(function (d) { return { g: g, p: p, d: d }; });
   }
 

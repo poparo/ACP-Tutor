@@ -10,8 +10,9 @@
 - คะแนนในชีตช่อง Subject จะเป็นแบบ `คณิตศาสตร์ › บทที่ 6 การหาร`
 
 ## Branch และการ deploy (ธ.ค. 2569)
-- `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy
+- `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy (เป็น default branch)
 - `uat` = merge จาก `dev` เมื่ออยากเช็กก่อนปล่อยจริง ไม่ deploy
-- `acp-tutor-prod` = merge จาก `uat` เมื่อพร้อม แล้ว GitHub Actions (`.github/workflows/pages.yml`) จะ deploy ขึ้น GitHub Pages ให้เอง ที่ https://poparo.github.io/Git_For_Kids/
-- ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `acp-tutor-prod`
+- `main` = prod: merge จาก `uat` เมื่อพร้อม แล้ว GitHub Actions (`.github/workflows/pages.yml`) จะ deploy ขึ้น GitHub Pages ที่ https://poparo.github.io/acp-tutor/
+- ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `main`
+- กด deploy เองได้ที่แท็บ Actions > Deploy to GitHub Pages > Run workflow > เลือก `main`
 - `review-site` = branch เดิมที่ผูกกับ Netlify (acp-tutor.netlify.app) push เข้าไปจะ deploy Netlify และใช้เครดิต

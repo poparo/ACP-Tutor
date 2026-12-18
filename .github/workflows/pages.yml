@@ -1,5 +1,5 @@
 # Deploy เว็บทบทวนขึ้น GitHub Pages
-# ทำงานเมื่อ push เข้า branch acp-tutor-prod เท่านั้น (dev กับ uat ไม่ deploy)
+# ทำงานเมื่อ push เข้า branch main เท่านั้น (dev กับ uat ไม่ deploy)
 # กดรันเองได้จากแท็บ Actions > Deploy to GitHub Pages > Run workflow
 name: Deploy to GitHub Pages
 

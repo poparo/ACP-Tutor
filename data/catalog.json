@@ -6,6 +6,7 @@
    "name": "ป.1",
    "icon": "🐣",
    "color": "#FF8FA3",
+   "locked": true,
    "periods": [
     {
      "id": "t1-mid",
@@ -76,6 +77,7 @@
    "name": "ป.3",
    "icon": "🦊",
    "color": "#FB8500",
+   "locked": true,
    "periods": [
     {
      "id": "t1-mid",
@@ -108,6 +110,7 @@
    "name": "ป.4",
    "icon": "🐬",
    "color": "#219EBC",
+   "locked": true,
    "periods": [
     {
      "id": "t1-mid",
@@ -140,6 +143,7 @@
    "name": "ป.5",
    "icon": "🦉",
    "color": "#8E7DBE",
+   "locked": true,
    "periods": [
     {
      "id": "t1-mid",
@@ -172,6 +176,7 @@
    "name": "ป.6",
    "icon": "🦁",
    "color": "#2A9D8F",
+   "locked": true,
    "periods": [
     {
      "id": "t1-mid",

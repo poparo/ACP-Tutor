@@ -1,0 +1,44 @@
+# CI = เช็กอัตโนมัติก่อนรวมโค้ด
+# ทำงานทุกครั้งที่เปิด/อัปเดต Pull Request เข้า uat หรือ main และทุกครั้งที่ push เข้า dev
+# ถ้าไม่ผ่าน PR จะขึ้นกากบาทแดง และ (เมื่อเปิด branch protection แล้ว) จะกด Merge ไม่ได้
+name: CI
+
+on:
+  pull_request:
+    branches: [uat, main]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-site:
+    name: check-site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # syntax JS, data.js ตรงกับ data/, ข้อสอบครบ, รูปมีจริง (ดูรายละเอียดในไฟล์)
+      - name: Check site files and questions
+        run: node .github/ci/check-site.js
+
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    steps:
+      # บังคับลำดับ dev → uat → main: PR เข้า main ต้องมาจาก uat เท่านั้น
+      - name: main accepts PRs from uat only
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          echo "PR: $HEAD → $BASE"
+          if [ "$BASE" = "main" ] && [ "$HEAD" != "uat" ]; then
+            echo "::error::PR เข้า main ต้องมาจาก uat เท่านั้น (ตอนนี้มาจาก $HEAD)"
+            exit 1
+          fi
+          echo "ลำดับ branch ถูกต้อง ✅"

@@ -8,3 +8,10 @@
 - เฉลยของแต่ละบทเปิดให้ลูกดูหลังส่งคำตอบครั้งแรก
 - โหมดผู้ปกครอง: ติ๊ก "แสดงเฉลย (ผู้ปกครอง)" ที่หัวเว็บ ใส่รหัสจาก `parentPin` ใน `assets/config.js` (เริ่มต้น `0000`) จะเห็นเฉลยทุกข้อ และไม่ส่งคะแนนเข้าชีต ปิดเบราว์เซอร์แล้วโหมดนี้จะปิดเอง
 - คะแนนในชีตช่อง Subject จะเป็นแบบ `คณิตศาสตร์ › บทที่ 6 การหาร`
+
+## Branch และการ deploy (ธ.ค. 2569)
+- `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy
+- `uat` = merge จาก `dev` เมื่ออยากเช็กก่อนปล่อยจริง ไม่ deploy
+- `acp-tutor-prod` = merge จาก `uat` เมื่อพร้อม แล้ว GitHub Actions (`.github/workflows/pages.yml`) จะ deploy ขึ้น GitHub Pages ให้เอง ที่ https://poparo.github.io/Git_For_Kids/
+- ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `acp-tutor-prod`
+- `review-site` = branch เดิมที่ผูกกับ Netlify (acp-tutor.netlify.app) push เข้าไปจะ deploy Netlify และใช้เครดิต

@@ -19,7 +19,7 @@
 ## CI/CD
 - **CI** (`.github/workflows/ci.yml`): ทุก PR เข้า `uat`/`main` และทุก push เข้า `dev` จะรัน
   - `check-site`: `node .github/ci/check-site.js` เช็ก syntax JS, `assets/data.js` ตรงกับ `data/`, ข้อสอบครบ (โจทย์ ตัวเลือก เฉลย), รูป `fig`/`img` มีจริง (รันเองในเครื่องได้)
-  - `branch-flow`: PR เข้า `main` ต้องมาจาก `uat`
+  - `branch-flow`: PR เข้า `main` ต้องมาจาก `uat` หรือ `hotfix/*` (เปลี่ยนปลายทาง PR แล้วเช็กรันใหม่เอง)
 - **CD** (`.github/workflows/pages.yml`): merge เข้า `main` → build → **รอกด Approve** (environment `github-pages`) → deploy → ติด tag + สร้าง Release เช่น `v1.0.3`
 - เลขเวอร์ชันขยับเลขท้ายเอง อยากขึ้นเลขใหญ่ให้แก้ไฟล์ `VERSION` (เช่น `1.1.0`)
 - ดูว่าเว็บเป็นเวอร์ชันไหน: https://poparo.github.io/acp-tutor/version.txt

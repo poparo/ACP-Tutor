@@ -528,3 +528,32 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .gb-more[open] summary::after{content:' ▴'}
 .gb-more .chips{margin-top:.5rem}
 .lvls3{grid-template-columns:repeat(3,1fr);max-width:560px;margin:.3rem 0 .8rem}
+
+/* ---------- หน้าเกม: ย่อให้พอดีจอแท็บเล็ต (#app.gamemode) ---------- */
+.gamemode .gamebar{margin:0 0 .4rem;gap:.4rem;align-items:center}
+.gamemode .gb-back{min-height:40px;padding:.3rem .9rem;font-size:1rem;border-radius:999px;border-width:2px}
+.gamemode .gb-more summary{min-height:40px;padding:.3rem .9rem}
+.gamemode .actions .btn{min-height:46px;padding:.5rem 1.1rem;font-size:1.05rem}
+.ar-top{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;margin:0 0 .5rem}
+.ar-top .qhead{flex:1 1 auto;gap:.3rem 1rem;justify-content:flex-start}
+.ar-top .qhead h1{font-size:1.5rem;margin:0}
+.lvls3{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;max-width:none}
+.lvls3 .lvl{padding:.3rem .8rem;font-size:15px;border-radius:999px;min-height:38px}
+.lvls3 .lvl small{display:none}
+.ar-play{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:1rem;align-items:start}
+.ar-play .ld-layout{gap:.7rem}
+.ar-play .ld-wrap{padding:.5rem 1rem}
+.ar-play .ld-grid{font-size:clamp(1.7rem,6.2vh,2.6rem)}
+.ar-play .ld-table{padding:.6rem .8rem}
+.ar-play .ld-table ol{columns:3;column-gap:.6rem;font-size:.95rem}
+.ar-play .ld-table .btn{min-height:38px;padding:.3rem .8rem;font-size:.95rem}
+.ar-play .ar-scratch ol{columns:1;font-size:1.15rem}
+.ar-side .ld-prompt{font-size:1.15rem;margin:0 0 .4rem}
+.ar-side .ld-hint{font-size:1rem;padding:.5rem .8rem}
+.ar-side .ar-good{margin:0 0 .4rem;font-size:1rem;padding:.45rem .8rem}
+.ar-side .keypad{grid-template-columns:repeat(3,1fr);gap:.45rem;margin:.4rem 0;max-width:330px}
+.ar-side .key{font-size:1.45rem;padding:.4rem 0;min-height:48px}
+.ar-side .key.k0{grid-column:2}
+.ar-side .score{padding:.8rem}
+.ar-side .actions{flex-wrap:wrap;gap:.5rem}
+@media (max-width:699px){.ar-play{grid-template-columns:1fr}.ar-side .keypad{max-width:none}}

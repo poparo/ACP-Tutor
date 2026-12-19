@@ -148,8 +148,8 @@
       if (s.t === 'done') return '';
       var keys = '';
       for (var i = 1; i <= 9; i++) keys += '<button class="key" data-key="' + i + '">' + i + '</button>';
-      keys += '<button class="key" data-key="0">0</button>';
-      if (s.t !== 'q') keys += '<button class="key alt" data-back>⌫</button><button class="key green" data-enter>ตกลง</button>';
+      if (s.t !== 'q') keys += '<button class="key alt" data-back>⌫</button><button class="key" data-key="0">0</button><button class="key green" data-enter>ตกลง</button>';
+      else keys += '<button class="key k0" data-key="0">0</button>';
       return '<div class="keypad' + (s.t === 'q' ? ' single' : '') + '">' + keys + '</div>';
     }
 
@@ -168,10 +168,10 @@
       var s = step(), p = st.p;
       if (s.t === 'done') return drawDone();
       var text = prompt(s);
-      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + ' • ' + LEVELS[st.level].name + '</span></div>' + levelBar() +
-        '<div class="ld-layout"><div>' + gridHtml() + '</div>' + tableHtml() + '</div>' +
+      h.render('<div class="ar-top"><div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + ' • ' + LEVELS[st.level].name + '</span></div>' + levelBar() + '</div>' +
+        '<div class="ar-play"><div class="ld-layout"><div>' + gridHtml() + '</div>' + tableHtml() + '</div><div class="ar-side">' +
         '<div class="ld-prompt"><button class="speak" data-speak>🔊</button> ' + esc(text) + '</div>' +
-        (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s));
+        (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s) + '</div></div>');
       bind();
     }
 
@@ -179,12 +179,12 @@
       var p = st.p, q = Math.floor(p.x / p.d), r = p.x % p.d, ok = st.mistakes === 0;
       if (!st.counted) { st.counted = true; if (ok) st.perfect++; }
       var last = st.idx === ROUND - 1;
-      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + '</span></div>' + levelBar() +
-        '<div class="ld-layout"><div>' + gridHtml() + '</div></div>' +
+      h.render('<div class="ar-top"><div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + '</span></div>' + levelBar() + '</div>' +
+        '<div class="ar-play"><div class="ld-layout"><div>' + gridHtml() + '</div></div><div class="ar-side">' +
         '<div class="score"><div class="num">' + p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : '') + '</div>' +
         '<div>ตรวจคำตอบ: ' + q + ' × ' + p.d + (r ? ' + ' + r : '') + ' = ' + p.x + ' ✔</div>' +
         '<div>' + (ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.mistakes + ' ครั้ง ไม่เป็นไรนะ') + '</div></div>' +
-        '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อต่อไป ▶') + '</button></div>');
+        '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อต่อไป ▶') + '</button></div></div></div>');
       app.querySelector('[data-next]').onclick = function () {
         st.counted = false;
         if (last) return drawRound();

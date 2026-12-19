@@ -1072,6 +1072,7 @@
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
     if (!inQuiz) quiz = null;
+    app.classList.toggle('gamemode', parts[0] === 'game'); // หน้าเกม: ปุ่มเล็กลง ให้พอดีจอแท็บเล็ต
     kidBar(); parentToggle();
     if (parts[0] === 'scores') return scoreBoard();
     if (!kid()) return kidPicker();

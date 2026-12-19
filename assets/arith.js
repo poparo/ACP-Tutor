@@ -243,7 +243,7 @@
         if (s.t === 'info') return '<div class="actions"><button class="btn green" data-ok data-autofocus>' + esc(s.btn) + '</button></div>';
         var keys = '';
         for (var i = 1; i <= 9; i++) keys += '<button class="key" data-key="' + i + '">' + i + '</button>';
-        keys += '<button class="key" data-key="0">0</button><button class="key alt" data-back>⌫</button><button class="key green" data-enter>ตกลง</button>';
+        keys += '<button class="key alt" data-back>⌫</button><button class="key" data-key="0">0</button><button class="key green" data-enter>ตกลง</button>';
         return '<div class="keypad">' + keys + '</div>';
       }
 
@@ -266,12 +266,13 @@
       function draw() {
         var s = step();
         if (s.t === 'done') return drawDone();
-        h.render(head() + levelBar() +
-          '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div>' +
+        // จอกว้าง (แท็บเล็ต/คอม): ตารางอยู่ซ้าย โจทย์กับแป้นตัวเลขอยู่ขวา จะได้ไม่ล้นจอ
+        h.render('<div class="ar-top">' + head() + levelBar() + '</div><div class="ar-play">' +
+          '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div><div class="ar-side">' +
           (st.good ? '<div class="ar-good">✔ ' + esc(st.good) + '</div>' : '') +
           '<div class="ld-prompt"><button class="speak" data-speak title="อ่านให้ฟัง">🔊</button> ' + esc(s.text) + '</div>' +
           (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s) +
-          '<label class="ar-auto"><input type="checkbox" data-auto' + (auto ? ' checked' : '') + '> อ่านโจทย์ให้ฟังเอง</label>');
+          '<label class="ar-auto"><input type="checkbox" data-auto' + (auto ? ' checked' : '') + '> อ่านโจทย์ให้ฟังเอง</label></div></div>');
         bind();
         if (auto && st.spoken !== st.si) { st.spoken = st.si; h.speak([st.good, s.text].filter(Boolean).map(toSpeech)); }
       }
@@ -282,10 +283,10 @@
         var check = op === 'add' ? 'ตรวจคำตอบ: ' + ans + ' − ' + st.b + ' = ' + st.a + ' ✔' :
           op === 'sub' ? 'ตรวจคำตอบ: ' + ans + ' + ' + st.b + ' = ' + st.a + ' ✔' : st.b + ' ชุด ชุดละ ' + st.a + ' รวมเป็น ' + ans;
         var msg = ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.mistakes + ' ครั้ง ไม่เป็นไรนะ';
-        h.render(head() + levelBar() +
-          '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div>' +
+        h.render('<div class="ar-top">' + head() + levelBar() + '</div><div class="ar-play">' +
+          '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div><div class="ar-side">' +
           '<div class="score"><div class="num">' + st.a + ' ' + O.sign + ' ' + st.b + ' = ' + ans + '</div><div>' + esc(check) + '</div><div>' + msg + '</div></div>' +
-          '<div class="actions"><button class="btn green" data-next data-autofocus>ข้อต่อไป ▶</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div>');
+          '<div class="actions"><button class="btn green" data-next data-autofocus>ข้อต่อไป ▶</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div></div></div>');
         app.querySelector('[data-next]').onclick = newProblem;
         app.querySelector('[data-menu]').onclick = menu;
         bindLevels();

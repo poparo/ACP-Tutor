@@ -252,10 +252,21 @@
           (done ? ' • ทำไปแล้ว ' + done + ' ข้อ' : '') + '</span></div>';
       }
 
+      // เปลี่ยนระดับได้ระหว่างเล่น: กดแล้วเริ่มข้อใหม่ในระดับนั้นทันที
+      function levelBar() {
+        return '<div class="lvls lvls3" role="group" aria-label="เปลี่ยนระดับ">' + Object.keys(O.levels).map(function (k) {
+          var L = O.levels[k];
+          return '<button class="lvl' + (st.level === k ? ' on' : '') + '" data-lv="' + k + '">' + L.icon + ' ' + L.name + '<small>' + L.desc + '</small></button>';
+        }).join('') + '</div>';
+      }
+      function bindLevels() {
+        app.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { st.level = b.getAttribute('data-lv'); newProblem(); }; });
+      }
+
       function draw() {
         var s = step();
         if (s.t === 'done') return drawDone();
-        h.render(head() +
+        h.render(head() + levelBar() +
           '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div>' +
           (st.good ? '<div class="ar-good">✔ ' + esc(st.good) + '</div>' : '') +
           '<div class="ld-prompt"><button class="speak" data-speak title="อ่านให้ฟัง">🔊</button> ' + esc(s.text) + '</div>' +
@@ -271,17 +282,19 @@
         var check = op === 'add' ? 'ตรวจคำตอบ: ' + ans + ' − ' + st.b + ' = ' + st.a + ' ✔' :
           op === 'sub' ? 'ตรวจคำตอบ: ' + ans + ' + ' + st.b + ' = ' + st.a + ' ✔' : st.b + ' ชุด ชุดละ ' + st.a + ' รวมเป็น ' + ans;
         var msg = ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.mistakes + ' ครั้ง ไม่เป็นไรนะ';
-        h.render(head() +
+        h.render(head() + levelBar() +
           '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div>' +
           '<div class="score"><div class="num">' + st.a + ' ' + O.sign + ' ' + st.b + ' = ' + ans + '</div><div>' + esc(check) + '</div><div>' + msg + '</div></div>' +
           '<div class="actions"><button class="btn green" data-next data-autofocus>ข้อต่อไป ▶</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div>');
         app.querySelector('[data-next]').onclick = newProblem;
         app.querySelector('[data-menu]').onclick = menu;
+        bindLevels();
         if (auto) h.speak(toSpeech(st.a + ' ' + O.sign + ' ' + st.b + ' = ' + ans + ' ' + (ok ? 'เก่งมาก ไม่ผิดเลย' : 'ทำเสร็จแล้ว เก่งมาก')));
       }
 
       function bind() {
         var s = step();
+        bindLevels();
         var sp = app.querySelector('[data-speak]'); if (sp) sp.onclick = function () { h.speak([st.good, s.text].filter(Boolean).map(toSpeech)); };
         var tg = app.querySelector('[data-toggle]'); if (tg) tg.onclick = function () { st.showTable = !st.showTable; draw(); };
         var au = app.querySelector('[data-auto]'); if (au) au.onchange = function () { auto = au.checked; try { localStorage.setItem('arithAuto', auto ? '1' : '0'); } catch (e) {} };

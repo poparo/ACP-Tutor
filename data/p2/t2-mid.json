@@ -21583,6 +21583,1715 @@
        }
       ]
      }
+    },
+    {
+     "id": "vocab",
+     "title": "Vocabulary คำศัพท์ Units 7–9",
+     "icon": "🔤",
+     "scope": "63 words • English ⇄ ไทย • ไม่อยู่ในข้อสอบรวม",
+     "inExam": false,
+     "explain": [
+      {
+       "title": "How to practise (วิธีฝึก)",
+       "steps": [
+        "Read the English word and say it in **Thai**. อ่านคำอังกฤษ แล้วพูดคำแปลไทย",
+        "Then swap: hear the **Thai** word and say it in **English**. สลับกัน ฟังคำไทย แล้วตอบเป็นอังกฤษ",
+        "Ask back and forth with Dad or Mum until it is fast. ถามกลับไปกลับมากับพ่อแม่จนตอบได้เร็ว",
+        "Play the 🎮 games and do the ✏️ exercise. เล่นเกม แล้วทำแบบฝึกหัด"
+       ]
+      },
+      {
+       "title": "Unit 7 Word Problems (โจทย์ปัญหา)",
+       "table": {
+        "head": [
+         "English",
+         "ภาษาไทย",
+         "Example"
+        ],
+        "rows": [
+         [
+          "**add**",
+          "บวก",
+          "3 + 2 = 5"
+         ],
+         [
+          "**subtract**",
+          "ลบ",
+          "9 − 4 = 5"
+         ],
+         [
+          "**multiply**",
+          "คูณ",
+          "6 × 8 = 48"
+         ],
+         [
+          "**divide**",
+          "หาร",
+          "48 ÷ 4 = 12"
+         ],
+         [
+          "**sum**",
+          "ผลบวก",
+          "the sum of 3 and 2 is 5"
+         ],
+         [
+          "**total**",
+          "รวมทั้งหมด",
+          "5 apples in total"
+         ],
+         [
+          "**in all**",
+          "ทั้งหมด",
+          "He ate 5/8 in all."
+         ],
+         [
+          "**altogether**",
+          "รวมกัน",
+          "How many altogether?"
+         ],
+         [
+          "**left**",
+          "เหลือ",
+          "4/10 of the cake was left."
+         ],
+         [
+          "**remain**",
+          "ยังเหลืออยู่",
+          "52 cupcakes remain."
+         ],
+         [
+          "**difference**",
+          "ผลต่าง",
+          "the difference of 9 and 4 is 5"
+         ],
+         [
+          "**how many more**",
+          "มากกว่าอีกเท่าไร",
+          "How many more books?"
+         ],
+         [
+          "**share equally**",
+          "แบ่งเท่า ๆ กัน",
+          "share equally among 4 students"
+         ],
+         [
+          "**each**",
+          "แต่ละ / คนละ",
+          "12 crayons each"
+         ],
+         [
+          "**word problem**",
+          "โจทย์ปัญหา",
+          "Read the word problem."
+         ],
+         [
+          "**number sentence**",
+          "ประโยคสัญลักษณ์",
+          "3/8 + 2/8 = □"
+         ],
+         [
+          "**solve**",
+          "หาคำตอบ / แก้โจทย์",
+          "Solve it."
+         ],
+         [
+          "**answer**",
+          "คำตอบ",
+          "Write a full answer sentence."
+         ],
+         [
+          "**step**",
+          "ขั้นตอน",
+          "Step 1, Step 2"
+         ],
+         [
+          "**ones**",
+          "หลักหน่วย",
+          "52 → 2 ones"
+         ],
+         [
+          "**tens**",
+          "หลักสิบ",
+          "52 → 5 tens"
+         ],
+         [
+          "**hundreds**",
+          "หลักร้อย",
+          "653 → 6 hundreds"
+         ],
+         [
+          "**carry**",
+          "ทด",
+          "5 + 8 = 13 → carry 1"
+         ],
+         [
+          "**borrow**",
+          "ยืม (กระจาย)",
+          "12 − 5 → borrow 1 ten"
+         ]
+        ]
+       },
+       "tip": "**in all / total / sum / altogether** → add (+) • **left / remain / difference / how many more** → subtract (−)"
+      },
+      {
+       "title": "Unit 8 Fractions (เศษส่วน)",
+       "table": {
+        "head": [
+         "English",
+         "ภาษาไทย",
+         "Example"
+        ],
+        "rows": [
+         [
+          "**fraction**",
+          "เศษส่วน",
+          "3/8"
+         ],
+         [
+          "**numerator**",
+          "ตัวเศษ (ตัวบน)",
+          "3/8 → 3"
+         ],
+         [
+          "**denominator**",
+          "ตัวส่วน (ตัวล่าง)",
+          "3/8 → 8"
+         ],
+         [
+          "**part**",
+          "ส่วน",
+          "a part of a pizza"
+         ],
+         [
+          "**equal parts**",
+          "ส่วนที่เท่ากัน",
+          "cut into 8 equal parts"
+         ],
+         [
+          "**whole**",
+          "ทั้งหมด / เต็มหน่วย",
+          "8/8 = 1 whole"
+         ],
+         [
+          "**half**",
+          "ครึ่ง",
+          "1/2"
+         ],
+         [
+          "**quarter**",
+          "หนึ่งในสี่ (เสี้ยว)",
+          "1/4"
+         ],
+         [
+          "**shaded**",
+          "ระบายสี",
+          "3 parts are shaded"
+         ],
+         [
+          "**slice**",
+          "ชิ้น",
+          "8 slices of pizza"
+         ],
+         [
+          "**compare**",
+          "เปรียบเทียบ",
+          "compare 3/9 and 7/9"
+         ],
+         [
+          "**greater than**",
+          "มากกว่า (>)",
+          "7/9 > 5/9"
+         ],
+         [
+          "**less than**",
+          "น้อยกว่า (<)",
+          "1/5 < 1/3"
+         ],
+         [
+          "**greatest**",
+          "มากที่สุด",
+          "the greatest is 7/9"
+         ],
+         [
+          "**smallest**",
+          "น้อยที่สุด",
+          "the smallest is 1/7"
+         ],
+         [
+          "**missing**",
+          "ที่หายไป",
+          "the missing fraction"
+         ]
+        ]
+       },
+       "tip": "**greater than** = มากกว่า (2 things) • **greatest** = มากที่สุด (the biggest of all)"
+      },
+      {
+       "title": "Unit 9 Shapes, Solid Figures and Patterns (รูปร่าง รูปทรง และแบบรูป)",
+       "table": {
+        "head": [
+         "English",
+         "ภาษาไทย",
+         "Example"
+        ],
+        "rows": [
+         [
+          "**shape**",
+          "รูปร่าง / รูปทรง",
+          "What shape is it?"
+         ],
+         [
+          "**flat**",
+          "แบน",
+          "2D shapes are flat."
+         ],
+         [
+          "**triangle**",
+          "รูปสามเหลี่ยม",
+          "▲"
+         ],
+         [
+          "**square**",
+          "รูปสี่เหลี่ยมจัตุรัส",
+          "■"
+         ],
+         [
+          "**rectangle**",
+          "รูปสี่เหลี่ยมผืนผ้า",
+          "▬"
+         ],
+         [
+          "**circle**",
+          "รูปวงกลม",
+          "●"
+         ],
+         [
+          "**semicircle**",
+          "ครึ่งวงกลม",
+          "◗"
+         ],
+         [
+          "**quarter circle**",
+          "เสี้ยววงกลม",
+          "1/4 of a circle"
+         ],
+         [
+          "**oval**",
+          "รูปวงรี",
+          "⬭ egg shape"
+         ],
+         [
+          "**side**",
+          "ด้าน",
+          "a square has 4 sides"
+         ],
+         [
+          "**corner**",
+          "มุม",
+          "a triangle has 3 corners"
+         ],
+         [
+          "**straight**",
+          "ตรง",
+          "a straight line"
+         ],
+         [
+          "**curved**",
+          "โค้ง",
+          "a curved line"
+         ],
+         [
+          "**solid figure**",
+          "รูปทรงสามมิติ",
+          "cube, sphere, cone"
+         ],
+         [
+          "**face**",
+          "หน้า",
+          "a cube has 6 faces"
+         ],
+         [
+          "**cube**",
+          "ทรงลูกบาศก์",
+          "🎲 dice"
+         ],
+         [
+          "**cuboid**",
+          "ทรงสี่เหลี่ยมมุมฉาก",
+          "📦 box, brick"
+         ],
+         [
+          "**sphere**",
+          "ทรงกลม",
+          "⚽ ball"
+         ],
+         [
+          "**cylinder**",
+          "ทรงกระบอก",
+          "🥫 can"
+         ],
+         [
+          "**cone**",
+          "ทรงกรวย",
+          "🥳 party hat"
+         ],
+         [
+          "**pattern**",
+          "แบบรูป",
+          "▲ ▲ ■ ▲ ▲ ■"
+         ],
+         [
+          "**repeat**",
+          "ซ้ำ",
+          "the group repeats"
+         ],
+         [
+          "**next**",
+          "ถัดไป",
+          "What comes next?"
+         ]
+        ]
+       },
+       "tip": "2D = **flat** (แบน) • 3D = **solid figure** (มีความหนา)"
+      }
+     ],
+     "mindmap": {
+      "label": "🔤 Vocabulary",
+      "children": [
+       {
+        "label": "+ − × ÷",
+        "children": [
+         "add = บวก",
+         "subtract = ลบ",
+         "multiply = คูณ",
+         "divide = หาร"
+        ]
+       },
+       {
+        "label": "Key words",
+        "children": [
+         "sum = ผลบวก",
+         "total / in all = ทั้งหมด",
+         "left = เหลือ",
+         "difference = ผลต่าง",
+         "share equally = แบ่งเท่า ๆ กัน"
+        ]
+       },
+       {
+        "label": "Place value",
+        "children": [
+         "ones = หลักหน่วย",
+         "tens = หลักสิบ",
+         "hundreds = หลักร้อย",
+         "carry = ทด",
+         "borrow = ยืม"
+        ]
+       },
+       {
+        "label": "Fractions",
+        "children": [
+         "fraction = เศษส่วน",
+         "numerator = ตัวเศษ",
+         "denominator = ตัวส่วน",
+         "half = ครึ่ง",
+         "quarter = หนึ่งในสี่",
+         "whole = เต็มหน่วย"
+        ]
+       },
+       {
+        "label": "Compare",
+        "children": [
+         "greater than = มากกว่า",
+         "less than = น้อยกว่า",
+         "greatest = มากที่สุด",
+         "smallest = น้อยที่สุด"
+        ]
+       },
+       {
+        "label": "2D shapes",
+        "children": [
+         "triangle = สามเหลี่ยม",
+         "square = สี่เหลี่ยมจัตุรัส",
+         "rectangle = สี่เหลี่ยมผืนผ้า",
+         "circle = วงกลม",
+         "side = ด้าน",
+         "corner = มุม"
+        ]
+       },
+       {
+        "label": "3D solids",
+        "children": [
+         "cube = ลูกบาศก์",
+         "cuboid = สี่เหลี่ยมมุมฉาก",
+         "sphere = ทรงกลม",
+         "cylinder = ทรงกระบอก",
+         "cone = ทรงกรวย",
+         "face = หน้า"
+        ]
+       },
+       {
+        "label": "Patterns",
+        "children": [
+         "pattern = แบบรูป",
+         "repeat = ซ้ำ",
+         "next = ถัดไป"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**add** บวก • **subtract** ลบ • **multiply** คูณ • **divide** หาร",
+      "**sum** ผลบวก • **difference** ผลต่าง • **total / in all** ทั้งหมด • **left** เหลือ • **share equally** แบ่งเท่า ๆ กัน",
+      "**ones** หลักหน่วย • **tens** หลักสิบ • **hundreds** หลักร้อย • **carry** ทด • **borrow** ยืม",
+      "**fraction** เศษส่วน • **numerator** ตัวเศษ (บน) • **denominator** ตัวส่วน (ล่าง) • **equal parts** ส่วนที่เท่ากัน",
+      "**half** ครึ่ง • **quarter** หนึ่งในสี่ • **whole** เต็มหน่วย • **shaded** ระบายสี",
+      "**greater than** มากกว่า • **less than** น้อยกว่า • **greatest** มากที่สุด • **smallest** น้อยที่สุด",
+      "**side** ด้าน • **corner** มุม • **face** หน้า • **straight** ตรง • **curved** โค้ง • **flat** แบน",
+      "**cube** ลูกบาศก์ • **cuboid** ทรงสี่เหลี่ยมมุมฉาก • **sphere** ทรงกลม • **cylinder** ทรงกระบอก • **cone** ทรงกรวย",
+      "**pattern** แบบรูป • **repeat** ซ้ำ • **next** ถัดไป"
+     ],
+     "quiz": [
+      {
+       "q": "**numerator** แปลว่า ____",
+       "choices": [
+        "ตัวส่วน (ตัวล่าง)",
+        "เศษส่วน",
+        "ตัวเศษ (ตัวบน)",
+        "ทั้งหมด / เต็มหน่วย"
+       ],
+       "answer": 2,
+       "explain": "numerator = ตัวเศษ (ตัวบน)"
+      },
+      {
+       "q": "**ตัวเศษ (ตัวบน)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "denominator",
+        "fraction",
+        "whole",
+        "numerator"
+       ],
+       "answer": 3,
+       "explain": "ตัวเศษ (ตัวบน) = numerator"
+      },
+      {
+       "q": "**denominator** แปลว่า ____",
+       "choices": [
+        "ตัวเศษ (ตัวบน)",
+        "เศษส่วน",
+        "ส่วน",
+        "ตัวส่วน (ตัวล่าง)"
+       ],
+       "answer": 3,
+       "explain": "denominator = ตัวส่วน (ตัวล่าง)"
+      },
+      {
+       "q": "**ตัวส่วน (ตัวล่าง)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "denominator",
+        "numerator",
+        "fraction",
+        "equal parts"
+       ],
+       "answer": 0,
+       "explain": "ตัวส่วน (ตัวล่าง) = denominator"
+      },
+      {
+       "q": "**fraction** แปลว่า ____",
+       "choices": [
+        "เศษส่วน",
+        "ตัวเศษ (ตัวบน)",
+        "ครึ่ง",
+        "ชิ้น"
+       ],
+       "answer": 0,
+       "explain": "fraction = เศษส่วน"
+      },
+      {
+       "q": "**เศษส่วน** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "numerator",
+        "quarter",
+        "slice",
+        "fraction"
+       ],
+       "answer": 3,
+       "explain": "เศษส่วน = fraction"
+      },
+      {
+       "q": "**equal parts** แปลว่า ____",
+       "choices": [
+        "ระบายสี",
+        "ชิ้น",
+        "ส่วนที่เท่ากัน",
+        "ที่หายไป"
+       ],
+       "answer": 2,
+       "explain": "equal parts = ส่วนที่เท่ากัน"
+      },
+      {
+       "q": "**มากกว่า (>)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "greater than",
+        "greatest",
+        "less than",
+        "smallest"
+       ],
+       "answer": 0,
+       "explain": "มากกว่า (>) = greater than"
+      },
+      {
+       "q": "**half** แปลว่า ____",
+       "choices": [
+        "หนึ่งในสี่ (เสี้ยว)",
+        "ทั้งหมด / เต็มหน่วย",
+        "ชิ้น",
+        "ครึ่ง"
+       ],
+       "answer": 3,
+       "explain": "half = ครึ่ง"
+      },
+      {
+       "q": "**น้อยกว่า (<)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "smallest",
+        "greater than",
+        "greatest",
+        "less than"
+       ],
+       "answer": 3,
+       "explain": "น้อยกว่า (<) = less than"
+      },
+      {
+       "q": "**greatest** แปลว่า ____",
+       "choices": [
+        "มากที่สุด",
+        "น้อยที่สุด",
+        "มากกว่า (>)",
+        "น้อยกว่า (<)"
+       ],
+       "answer": 0,
+       "explain": "greatest = มากที่สุด"
+      },
+      {
+       "q": "**ผลต่าง** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "sum",
+        "difference",
+        "total",
+        "divide"
+       ],
+       "answer": 1,
+       "explain": "ผลต่าง = difference"
+      },
+      {
+       "q": "**smallest** แปลว่า ____",
+       "choices": [
+        "มากที่สุด",
+        "น้อยที่สุด",
+        "น้อยกว่า (<)",
+        "มากกว่า (>)"
+       ],
+       "answer": 1,
+       "explain": "smallest = น้อยที่สุด"
+      },
+      {
+       "q": "**รวมทั้งหมด** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "left",
+        "difference",
+        "each",
+        "total"
+       ],
+       "answer": 3,
+       "explain": "รวมทั้งหมด = total"
+      },
+      {
+       "q": "**difference** แปลว่า ____",
+       "choices": [
+        "ผลต่าง",
+        "ผลบวก",
+        "รวมทั้งหมด",
+        "แต่ละ / คนละ"
+       ],
+       "answer": 0,
+       "explain": "difference = ผลต่าง"
+      },
+      {
+       "q": "**หาร** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "divide",
+        "multiply",
+        "subtract",
+        "add"
+       ],
+       "answer": 0,
+       "explain": "หาร = divide"
+      },
+      {
+       "q": "**sum** แปลว่า ____",
+       "choices": [
+        "ผลต่าง",
+        "เหลือ",
+        "คูณ",
+        "ผลบวก"
+       ],
+       "answer": 3,
+       "explain": "sum = ผลบวก"
+      },
+      {
+       "q": "**คูณ** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "divide",
+        "multiply",
+        "add",
+        "subtract"
+       ],
+       "answer": 1,
+       "explain": "คูณ = multiply"
+      },
+      {
+       "q": "**left** แปลว่า ____",
+       "choices": [
+        "ทั้งหมด",
+        "เหลือ",
+        "แต่ละ / คนละ",
+        "บวก"
+       ],
+       "answer": 1,
+       "explain": "left = เหลือ"
+      },
+      {
+       "q": "**ยืม (กระจาย)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "borrow",
+        "carry",
+        "ones",
+        "tens"
+       ],
+       "answer": 0,
+       "explain": "ยืม (กระจาย) = borrow"
+      },
+      {
+       "q": "**share equally** แปลว่า ____",
+       "choices": [
+        "คูณ",
+        "มากกว่าอีกเท่าไร",
+        "รวมกัน",
+        "แบ่งเท่า ๆ กัน"
+       ],
+       "answer": 3,
+       "explain": "share equally = แบ่งเท่า ๆ กัน"
+      },
+      {
+       "q": "**หลักสิบ** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "ones",
+        "hundreds",
+        "tens",
+        "carry"
+       ],
+       "answer": 2,
+       "explain": "หลักสิบ = tens"
+      },
+      {
+       "q": "**number sentence** แปลว่า ____",
+       "choices": [
+        "โจทย์ปัญหา",
+        "ประโยคสัญลักษณ์",
+        "คำตอบ",
+        "ขั้นตอน"
+       ],
+       "answer": 1,
+       "explain": "number sentence = ประโยคสัญลักษณ์"
+      },
+      {
+       "q": "**ครึ่งวงกลม** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "quarter circle",
+        "circle",
+        "semicircle",
+        "oval"
+       ],
+       "answer": 2,
+       "explain": "ครึ่งวงกลม = semicircle"
+      },
+      {
+       "q": "**carry** แปลว่า ____",
+       "choices": [
+        "ยืม (กระจาย)",
+        "หลักสิบ",
+        "ทด",
+        "หลักร้อย"
+       ],
+       "answer": 2,
+       "explain": "carry = ทด"
+      },
+      {
+       "q": "**ทรงกรวย** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "cylinder",
+        "cone",
+        "sphere",
+        "cube"
+       ],
+       "answer": 1,
+       "explain": "ทรงกรวย = cone"
+      },
+      {
+       "q": "**cylinder** แปลว่า ____",
+       "choices": [
+        "ทรงกรวย",
+        "ทรงสี่เหลี่ยมมุมฉาก",
+        "ทรงกลม",
+        "ทรงกระบอก"
+       ],
+       "answer": 3,
+       "explain": "cylinder = ทรงกระบอก"
+      },
+      {
+       "q": "**ทรงลูกบาศก์** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "cube",
+        "cuboid",
+        "sphere",
+        "square"
+       ],
+       "answer": 0,
+       "explain": "ทรงลูกบาศก์ = cube"
+      },
+      {
+       "q": "**cuboid** แปลว่า ____",
+       "choices": [
+        "ทรงสี่เหลี่ยมมุมฉาก",
+        "ทรงลูกบาศก์",
+        "ทรงกระบอก",
+        "รูปสี่เหลี่ยมผืนผ้า"
+       ],
+       "answer": 0,
+       "explain": "cuboid = ทรงสี่เหลี่ยมมุมฉาก"
+      },
+      {
+       "q": "**หน้า** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "side",
+        "face",
+        "corner",
+        "shape"
+       ],
+       "answer": 1,
+       "explain": "หน้า = face"
+      },
+      {
+       "q": "**sphere** แปลว่า ____",
+       "choices": [
+        "รูปวงกลม",
+        "ทรงกลม",
+        "ทรงกรวย",
+        "ทรงลูกบาศก์"
+       ],
+       "answer": 1,
+       "explain": "sphere = ทรงกลม"
+      },
+      {
+       "q": "**ด้าน** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "side",
+        "corner",
+        "face",
+        "straight"
+       ],
+       "answer": 0,
+       "explain": "ด้าน = side"
+      },
+      {
+       "q": "**corner** แปลว่า ____",
+       "choices": [
+        "มุม",
+        "ด้าน",
+        "หน้า",
+        "โค้ง"
+       ],
+       "answer": 0,
+       "explain": "corner = มุม"
+      },
+      {
+       "q": "**โค้ง** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "straight",
+        "curved",
+        "flat",
+        "oval"
+       ],
+       "answer": 1,
+       "explain": "โค้ง = curved"
+      },
+      {
+       "q": "**pattern** แปลว่า ____",
+       "choices": [
+        "ซ้ำ",
+        "รูปร่าง / รูปทรง",
+        "ถัดไป",
+        "แบบรูป"
+       ],
+       "answer": 3,
+       "explain": "pattern = แบบรูป"
+      },
+      {
+       "q": "**รูปสี่เหลี่ยมจัตุรัส** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "square",
+        "rectangle",
+        "triangle",
+        "cube"
+       ],
+       "answer": 0,
+       "explain": "รูปสี่เหลี่ยมจัตุรัส = square"
+      },
+      {
+       "q": "**rectangle** แปลว่า ____",
+       "choices": [
+        "รูปสี่เหลี่ยมจัตุรัส",
+        "รูปสี่เหลี่ยมผืนผ้า",
+        "รูปสามเหลี่ยม",
+        "รูปวงรี"
+       ],
+       "answer": 1,
+       "explain": "rectangle = รูปสี่เหลี่ยมผืนผ้า"
+      },
+      {
+       "q": "**ซ้ำ** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "pattern",
+        "next",
+        "step",
+        "repeat"
+       ],
+       "answer": 3,
+       "explain": "ซ้ำ = repeat"
+      },
+      {
+       "q": "**quarter circle** แปลว่า ____",
+       "choices": [
+        "เสี้ยววงกลม",
+        "ครึ่งวงกลม",
+        "รูปวงกลม",
+        "หนึ่งในสี่ (เสี้ยว)"
+       ],
+       "answer": 0,
+       "explain": "quarter circle = เสี้ยววงกลม"
+      },
+      {
+       "q": "**หนึ่งในสี่ (เสี้ยว)** ภาษาอังกฤษคือ ____",
+       "choices": [
+        "quarter",
+        "half",
+        "whole",
+        "quarter circle"
+       ],
+       "answer": 0,
+       "explain": "หนึ่งในสี่ (เสี้ยว) = quarter"
+      }
+     ],
+     "story": {
+      "title": "Maths words: English ⇄ ไทย 🔤",
+      "intro": "อ่านคำทีละหน้า • กด 🔊 ฟังภาษาอังกฤษ หรือ 🔊 ฟังภาษาไทย • จับคู่คำแปลให้ครบ",
+      "panels": [
+       {
+        "pics": [
+         "open_book",
+         "memo"
+        ],
+        "chip": "How to play",
+        "text": "Read the word, say it in **Thai**. Then swap: Thai → **English**!",
+        "say": "Read the English word and say it in Thai. Then swap. Hear the Thai word and say it in English.",
+        "th": "อ่านคำอังกฤษ แล้วพูดคำแปล **ไทย** • แล้วสลับ ฟังคำไทย ตอบเป็น **อังกฤษ** • ถามกลับไปกลับมากับพ่อแม่",
+        "exam": true
+       },
+       {
+        "pics": [
+         "plus",
+         "minus",
+         "divide"
+        ],
+        "chip": "+ − × ÷",
+        "text": "**add** • **subtract** • **multiply** • **divide**",
+        "say": "add, subtract, multiply, divide.",
+        "th": "add = **บวก** • subtract = **ลบ** • multiply = **คูณ** • divide = **หาร**",
+        "sayTh": "บวก ลบ คูณ หาร",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "add",
+            "บวก"
+           ],
+           [
+            "subtract",
+            "ลบ"
+           ],
+           [
+            "multiply",
+            "คูณ"
+           ],
+           [
+            "divide",
+            "หาร"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "plus"
+        ],
+        "chip": "Add key words",
+        "text": "**sum** • **total** • **in all** • **altogether**",
+        "say": "sum, total, in all, altogether.",
+        "th": "sum = **ผลบวก** • total = **รวมทั้งหมด** • in all = **ทั้งหมด** • altogether = **รวมกัน**",
+        "sayTh": "ผลบวก รวมทั้งหมด ทั้งหมด รวมกัน",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "sum",
+            "ผลบวก"
+           ],
+           [
+            "total",
+            "รวมทั้งหมด"
+           ],
+           [
+            "in all",
+            "ทั้งหมด"
+           ],
+           [
+            "altogether",
+            "รวมกัน"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "minus"
+        ],
+        "chip": "Subtract key words",
+        "text": "**left** • **remain** • **difference** • **how many more**",
+        "say": "left, remain, difference, how many more.",
+        "th": "left = **เหลือ** • remain = **ยังเหลืออยู่** • difference = **ผลต่าง** • how many more = **มากกว่าอีกเท่าไร**",
+        "sayTh": "เหลือ ยังเหลืออยู่ ผลต่าง มากกว่าอีกเท่าไร",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "left",
+            "เหลือ"
+           ],
+           [
+            "remain",
+            "ยังเหลืออยู่"
+           ],
+           [
+            "difference",
+            "ผลต่าง"
+           ],
+           [
+            "how many more",
+            "มากกว่าอีกเท่าไร"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "magnifying_glass_tilted_left",
+         "memo"
+        ],
+        "chip": "Word problem words",
+        "text": "**word problem** • **number sentence** • **solve** • **answer** • **step** • **share equally**",
+        "say": "word problem, number sentence, solve, answer, step, share equally.",
+        "th": "word problem = **โจทย์ปัญหา** • number sentence = **ประโยคสัญลักษณ์** • solve = **หาคำตอบ / แก้โจทย์** • answer = **คำตอบ** • step = **ขั้นตอน** • share equally = **แบ่งเท่า ๆ กัน**",
+        "sayTh": "โจทย์ปัญหา ประโยคสัญลักษณ์ หาคำตอบ หรือ แก้โจทย์ คำตอบ ขั้นตอน แบ่งเท่า ๆ กัน",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "word problem",
+            "โจทย์ปัญหา"
+           ],
+           [
+            "number sentence",
+            "ประโยคสัญลักษณ์"
+           ],
+           [
+            "solve",
+            "หาคำตอบ / แก้โจทย์"
+           ],
+           [
+            "answer",
+            "คำตอบ"
+           ],
+           [
+            "step",
+            "ขั้นตอน"
+           ],
+           [
+            "share equally",
+            "แบ่งเท่า ๆ กัน"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "input_numbers"
+        ],
+        "chip": "Place value",
+        "text": "**ones** • **tens** • **hundreds** • **carry** • **borrow**",
+        "say": "ones, tens, hundreds, carry, borrow.",
+        "th": "ones = **หลักหน่วย** • tens = **หลักสิบ** • hundreds = **หลักร้อย** • carry = **ทด** • borrow = **ยืม**",
+        "sayTh": "หลักหน่วย หลักสิบ หลักร้อย ทด ยืม",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "ones",
+            "หลักหน่วย"
+           ],
+           [
+            "tens",
+            "หลักสิบ"
+           ],
+           [
+            "hundreds",
+            "หลักร้อย"
+           ],
+           [
+            "carry",
+            "ทด"
+           ],
+           [
+            "borrow",
+            "ยืม"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [],
+        "chip": "🎮 Game 1: ไทย → English (Unit 7)",
+        "text": "Tap the answer.",
+        "th": "เห็นคำไทย แตะคำภาษาอังกฤษที่ถูก",
+        "say": "Thai to English.",
+        "acts": [
+         {
+          "type": "pick",
+          "q": "บวก = ___",
+          "choices": [
+           "subtract",
+           "divide",
+           "add"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "ลบ = ___",
+          "choices": [
+           "multiply",
+           "add",
+           "subtract"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "คูณ = ___",
+          "choices": [
+           "divide",
+           "add",
+           "multiply"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "หาร = ___",
+          "choices": [
+           "divide",
+           "multiply",
+           "subtract"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ผลต่าง = ___",
+          "choices": [
+           "sum",
+           "total",
+           "difference"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "เหลือ = ___",
+          "choices": [
+           "each",
+           "left",
+           "in all"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ผลบวก = ___",
+          "choices": [
+           "left",
+           "sum",
+           "difference"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ทด = ___",
+          "choices": [
+           "carry",
+           "borrow",
+           "tens"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ยืม = ___",
+          "choices": [
+           "carry",
+           "borrow",
+           "ones"
+          ],
+          "answer": 1
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "pizza"
+        ],
+        "chip": "Fractions",
+        "text": "**fraction** • **numerator** • **denominator** • **part** • **equal parts** • **whole**",
+        "say": "fraction, numerator, denominator, part, equal parts, whole.",
+        "th": "fraction = **เศษส่วน** • numerator = **ตัวเศษ** • denominator = **ตัวส่วน** • part = **ส่วน** • equal parts = **ส่วนที่เท่ากัน** • whole = **ทั้งหมด / เต็มหน่วย**",
+        "sayTh": "เศษส่วน ตัวเศษ ตัวส่วน ส่วน ส่วนที่เท่ากัน ทั้งหมด หรือ เต็มหน่วย",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "fraction",
+            "เศษส่วน"
+           ],
+           [
+            "numerator",
+            "ตัวเศษ"
+           ],
+           [
+            "denominator",
+            "ตัวส่วน"
+           ],
+           [
+            "part",
+            "ส่วน"
+           ],
+           [
+            "equal parts",
+            "ส่วนที่เท่ากัน"
+           ],
+           [
+            "whole",
+            "ทั้งหมด / เต็มหน่วย"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "pizza"
+        ],
+        "chip": "Fraction words",
+        "text": "**half** • **quarter** • **shaded** • **slice** • **missing**",
+        "say": "half, quarter, shaded, slice, missing.",
+        "th": "half = **ครึ่ง** • quarter = **หนึ่งในสี่** • shaded = **ระบายสี** • slice = **ชิ้น** • missing = **ที่หายไป**",
+        "sayTh": "ครึ่ง หนึ่งในสี่ ระบายสี ชิ้น ที่หายไป",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "half",
+            "ครึ่ง"
+           ],
+           [
+            "quarter",
+            "หนึ่งในสี่"
+           ],
+           [
+            "shaded",
+            "ระบายสี"
+           ],
+           [
+            "slice",
+            "ชิ้น"
+           ],
+           [
+            "missing",
+            "ที่หายไป"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "balance_scale"
+        ],
+        "chip": "Compare",
+        "text": "**compare** • **greater than** • **less than** • **greatest** • **smallest**",
+        "say": "compare, greater than, less than, greatest, smallest.",
+        "th": "compare = **เปรียบเทียบ** • greater than = **มากกว่า** • less than = **น้อยกว่า** • greatest = **มากที่สุด** • smallest = **น้อยที่สุด**",
+        "sayTh": "เปรียบเทียบ มากกว่า น้อยกว่า มากที่สุด น้อยที่สุด",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "compare",
+            "เปรียบเทียบ"
+           ],
+           [
+            "greater than",
+            "มากกว่า"
+           ],
+           [
+            "less than",
+            "น้อยกว่า"
+           ],
+           [
+            "greatest",
+            "มากที่สุด"
+           ],
+           [
+            "smallest",
+            "น้อยที่สุด"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [],
+        "chip": "🎮 Game 2: ไทย → English (Unit 8)",
+        "text": "Tap the answer.",
+        "th": "เห็นคำไทย แตะคำภาษาอังกฤษที่ถูก",
+        "say": "Thai to English.",
+        "acts": [
+         {
+          "type": "pick",
+          "q": "ตัวเศษ = ___",
+          "choices": [
+           "denominator",
+           "numerator",
+           "fraction"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ตัวส่วน = ___",
+          "choices": [
+           "denominator",
+           "numerator",
+           "whole"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "เศษส่วน = ___",
+          "choices": [
+           "fraction",
+           "slice",
+           "numerator"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ครึ่ง = ___",
+          "choices": [
+           "quarter",
+           "whole",
+           "half"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "หนึ่งในสี่ = ___",
+          "choices": [
+           "half",
+           "slice",
+           "quarter"
+          ],
+          "answer": 2
+         },
+         {
+          "type": "pick",
+          "q": "มากกว่า = ___",
+          "choices": [
+           "greater than",
+           "greatest",
+           "less than"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "น้อยกว่า = ___",
+          "choices": [
+           "less than",
+           "smallest",
+           "greater than"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "มากที่สุด = ___",
+          "choices": [
+           "smallest",
+           "greatest",
+           "greater than"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "น้อยที่สุด = ___",
+          "choices": [
+           "smallest",
+           "greatest",
+           "less than"
+          ],
+          "answer": 0
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [],
+        "chip": "2D shapes",
+        "text": "**shape** • **flat** • **triangle** • **square** • **rectangle** • **circle**",
+        "say": "shape, flat, triangle, square, rectangle, circle.",
+        "th": "shape = **รูปร่าง / รูปทรง** • flat = **แบน** • triangle = **รูปสามเหลี่ยม** • square = **รูปสี่เหลี่ยมจัตุรัส** • rectangle = **รูปสี่เหลี่ยมผืนผ้า** • circle = **รูปวงกลม**",
+        "sayTh": "รูปร่าง หรือ รูปทรง แบน รูปสามเหลี่ยม รูปสี่เหลี่ยมจัตุรัส รูปสี่เหลี่ยมผืนผ้า รูปวงกลม",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "shape",
+            "รูปร่าง / รูปทรง"
+           ],
+           [
+            "flat",
+            "แบน"
+           ],
+           [
+            "triangle",
+            "รูปสามเหลี่ยม"
+           ],
+           [
+            "square",
+            "รูปสี่เหลี่ยมจัตุรัส"
+           ],
+           [
+            "rectangle",
+            "รูปสี่เหลี่ยมผืนผ้า"
+           ],
+           [
+            "circle",
+            "รูปวงกลม"
+           ]
+          ]
+         }
+        ],
+        "exam": true,
+        "fig": "shapes2d-en"
+       },
+       {
+        "pics": [],
+        "chip": "More 2D words",
+        "text": "**semicircle** • **quarter circle** • **oval** • **side** • **corner** • **straight**",
+        "say": "semicircle, quarter circle, oval, side, corner, straight.",
+        "th": "semicircle = **ครึ่งวงกลม** • quarter circle = **เสี้ยววงกลม** • oval = **รูปวงรี** • side = **ด้าน** • corner = **มุม** • straight = **ตรง**",
+        "sayTh": "ครึ่งวงกลม เสี้ยววงกลม รูปวงรี ด้าน มุม ตรง",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "semicircle",
+            "ครึ่งวงกลม"
+           ],
+           [
+            "quarter circle",
+            "เสี้ยววงกลม"
+           ],
+           [
+            "oval",
+            "รูปวงรี"
+           ],
+           [
+            "side",
+            "ด้าน"
+           ],
+           [
+            "corner",
+            "มุม"
+           ],
+           [
+            "straight",
+            "ตรง"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [
+         "package"
+        ],
+        "chip": "3D solids",
+        "text": "**solid figure** • **face** • **cube** • **cuboid** • **sphere** • **cylinder**",
+        "say": "solid figure, face, cube, cuboid, sphere, cylinder.",
+        "th": "solid figure = **รูปทรงสามมิติ** • face = **หน้า** • cube = **ทรงลูกบาศก์** • cuboid = **ทรงสี่เหลี่ยมมุมฉาก** • sphere = **ทรงกลม** • cylinder = **ทรงกระบอก**",
+        "sayTh": "รูปทรงสามมิติ หน้า ทรงลูกบาศก์ ทรงสี่เหลี่ยมมุมฉาก ทรงกลม ทรงกระบอก",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "solid figure",
+            "รูปทรงสามมิติ"
+           ],
+           [
+            "face",
+            "หน้า"
+           ],
+           [
+            "cube",
+            "ทรงลูกบาศก์"
+           ],
+           [
+            "cuboid",
+            "ทรงสี่เหลี่ยมมุมฉาก"
+           ],
+           [
+            "sphere",
+            "ทรงกลม"
+           ],
+           [
+            "cylinder",
+            "ทรงกระบอก"
+           ]
+          ]
+         }
+        ],
+        "exam": true,
+        "fig": "solids-en"
+       },
+       {
+        "pics": [],
+        "chip": "Cone, curves and patterns",
+        "text": "**cone** • **curved** • **pattern** • **repeat** • **next**",
+        "say": "cone, curved, pattern, repeat, next.",
+        "th": "cone = **ทรงกรวย** • curved = **โค้ง** • pattern = **แบบรูป** • repeat = **ซ้ำ** • next = **ถัดไป**",
+        "sayTh": "ทรงกรวย โค้ง แบบรูป ซ้ำ ถัดไป",
+        "acts": [
+         {
+          "type": "match",
+          "pairs": [
+           [
+            "cone",
+            "ทรงกรวย"
+           ],
+           [
+            "curved",
+            "โค้ง"
+           ],
+           [
+            "pattern",
+            "แบบรูป"
+           ],
+           [
+            "repeat",
+            "ซ้ำ"
+           ],
+           [
+            "next",
+            "ถัดไป"
+           ]
+          ]
+         }
+        ],
+        "exam": true
+       },
+       {
+        "pics": [],
+        "chip": "🎮 Game 3: ไทย → English (Unit 9)",
+        "text": "Tap the answer.",
+        "th": "เห็นคำไทย แตะคำภาษาอังกฤษที่ถูก",
+        "say": "Thai to English.",
+        "acts": [
+         {
+          "type": "pick",
+          "q": "รูปสี่เหลี่ยมจัตุรัส = ___",
+          "choices": [
+           "rectangle",
+           "square",
+           "triangle"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "รูปสี่เหลี่ยมผืนผ้า = ___",
+          "choices": [
+           "rectangle",
+           "oval",
+           "square"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ครึ่งวงกลม = ___",
+          "choices": [
+           "quarter circle",
+           "semicircle",
+           "circle"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "มุม = ___",
+          "choices": [
+           "face",
+           "corner",
+           "side"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ด้าน = ___",
+          "choices": [
+           "face",
+           "side",
+           "corner"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ทรงลูกบาศก์ = ___",
+          "choices": [
+           "cube",
+           "sphere",
+           "cuboid"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ทรงสี่เหลี่ยมมุมฉาก = ___",
+          "choices": [
+           "cuboid",
+           "cube",
+           "cylinder"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ทรงกระบอก = ___",
+          "choices": [
+           "cylinder",
+           "cone",
+           "cuboid"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "ทรงกรวย = ___",
+          "choices": [
+           "sphere",
+           "cone",
+           "cylinder"
+          ],
+          "answer": 1
+         },
+         {
+          "type": "pick",
+          "q": "ทรงกลม = ___",
+          "choices": [
+           "sphere",
+           "cube",
+           "circle"
+          ],
+          "answer": 0
+         },
+         {
+          "type": "pick",
+          "q": "แบบรูป = ___",
+          "choices": [
+           "shape",
+           "pattern",
+           "repeat"
+          ],
+          "answer": 1
+         }
+        ],
+        "exam": true
+       }
+      ]
+     }
     }
    ],
    "exam": {

@@ -361,9 +361,14 @@
         '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
         '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
     }).join('');
-    var games = '<h2>🎮 เกมฝึก</h2><div class="grid"><a class="tile" href="#/game/hanyao" style="border-color:#2A9D8F"><span class="big">➗</span><span class="name">ฝึกหารยาว</span><span class="meta">ทำทีละขั้น ผลหารอยู่ด้านบน</span></a><a class="tile" href="#/game/fraction" style="border-color:#F08C00"><span class="big">🍕</span><span class="name">แบ่งเศษส่วน</span><span class="meta">แตะแบ่ง ระบายสี มีภารกิจ</span></a></div>';
+    /* เกมฝึกทักษะ: ปุ่มเล็กแถวบนสุด กดแล้วเข้าหน้าเกมเดิม (ใน ป.2 ยังมีลิงก์เดิมอยู่) */
+    var GAMES = [['add', '➕', 'บวกเลข', 'ป.1'], ['sub', '➖', 'ลบเลข', 'ป.1'], ['mul', '✖️', 'คูณเลข', 'ป.2'],
+      ['hanyao', '➗', 'หารยาว', 'ป.2'], ['clock', '🕒', 'นาฬิกา', 'ป.2'], ['fraction', '🍕', 'เศษส่วน', 'ป.2']];
+    var games = '<section class="skillbar" aria-label="เกมฝึกทักษะ"><h2>🎮 เกมฝึกทักษะ</h2><div class="chips">' + GAMES.map(function (x) {
+      return '<a class="chip" href="#/game/' + x[0] + '"><span class="ci">' + x[1] + '</span><span class="cn">' + x[2] + '</span><small>' + x[3] + '</small></a>';
+    }).join('') + '</div></section>';
     var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ใครได้ % สูงสุด</span></a></div>';
-    render('<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid">' + tiles + '</div>' + games + board);
+    render(games + '<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid homegrid">' + tiles + '</div>' + board);
   }
 
   function gradePage(cat, gid) {

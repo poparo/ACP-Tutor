@@ -485,3 +485,35 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .page .art.withpics .pcol{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1vmin,10px)}
 .page .art.withpics .pcol .pic.sm{width:clamp(40px,8vmin,80px)}
 .page .art.withpics .psvg{flex:1 1 auto;min-width:0;width:auto}
+
+/* ---------- หน้าแรก: แถวเกมฝึกทักษะ (ปุ่มเล็ก) + การ์ดชั้นเรียนแบบย่อ ---------- */
+.skillbar{margin:.2rem 0 1rem}
+.skillbar h2{font-size:1.15rem;margin:.2rem 0 .5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border-radius:999px;background:var(--card);box-shadow:var(--shadow);text-decoration:none;color:inherit;font-weight:700;font-size:1.05rem;border:2px solid #E9C46A;min-height:44px}
+.chip:hover{transform:translateY(-2px)}
+.chip:focus-visible{outline:5px solid #FFB703;outline-offset:2px}
+.chip .ci{font-size:1.3rem;line-height:1}
+.chip small{font-size:.75rem;font-weight:600;background:#FFF3BF;color:#8A6100;border-radius:999px;padding:.05rem .45rem}
+:root[data-theme=dark] .chip small{background:#4A3E12;color:#FFD866}
+.homegrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.homegrid .tile{min-height:84px;padding:.7rem .9rem;gap:.15rem}
+.homegrid .tile .big{font-size:1.7rem}
+.homegrid .tile .name{font-size:1.15rem}
+.homegrid .tile .meta{font-size:.8rem}
+@media (max-width:420px){.homegrid{grid-template-columns:repeat(2,1fr)}}
+/* ---------- เกมบวก ลบ คูณ ---------- */
+.ar-mark{font-size:.5em;color:#E76F51;align-self:end;line-height:1.3}
+.ar-mark.ld-active{font-size:.6em}
+.ar-strike{text-decoration:line-through;text-decoration-color:#E76F51;text-decoration-thickness:4px;color:#999}
+.ar-sign{color:#4C6EF5}
+.ar-res{color:#2A9D8F;border-bottom:3px double #333}
+.ar-scratch ol{list-style:none;padding:0;margin:.5rem 0 0;font-size:1.3rem}
+.ar-scratch li{padding:.1rem .4rem;border-radius:6px}
+.ar-scratch li.hl{background:#FFF3BF}
+.ar-empty{color:#888;margin:.4rem 0 0}
+.ar-good{background:#EBFBEE;border-left:6px solid #2A9D8F;padding:.6rem 1rem;border-radius:10px;margin:.8rem 0 0;font-size:1.1rem}
+.ar-auto{display:inline-flex;align-items:center;gap:.4rem;font-size:.95rem;color:var(--muted);cursor:pointer}
+:root[data-theme=dark] .ar-res{border-bottom-color:#C9CCD8}
+:root[data-theme=dark] .ar-scratch li.hl{background:#4A3E12}
+:root[data-theme=dark] .ar-good{background:#16352B}

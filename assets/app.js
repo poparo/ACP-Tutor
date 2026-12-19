@@ -348,6 +348,19 @@
     return rich(q.choices[pick]);
   }
 
+  /* ---------- เกมฝึกทักษะ ----------
+     ปุ่มเล็กบนหน้าแรก และแถบบนสุดของทุกเกม (กลับหน้าแรก + เกมอื่นๆ) กดแล้วเข้าหน้าเกมเดิม (ใน ป.2 ยังมีลิงก์เดิมอยู่) */
+  var GAMES = [['add', '➕', 'บวกเลข', 'ป.1'], ['sub', '➖', 'ลบเลข', 'ป.1'], ['mul', '✖️', 'คูณเลข', 'ป.2'],
+    ['hanyao', '➗', 'หารยาว', 'ป.2'], ['clock', '🕒', 'นาฬิกา', 'ป.2'], ['fraction', '🍕', 'เศษส่วน', 'ป.2']];
+  function gameChip(x) {
+    return '<a class="chip" href="#/game/' + x[0] + '"><span class="ci">' + x[1] + '</span><span class="cn">' + x[2] + '</span><small>' + x[3] + '</small></a>';
+  }
+  function gameBar(id) {
+    return '<div class="gamebar"><a class="btn alt gb-back" href="#/">↩ กลับหน้าแรก</a>' +
+      '<details class="gb-more"><summary>🎮 เกมอื่นๆ</summary><div class="chips">' +
+      GAMES.filter(function (x) { return x[0] !== id; }).map(gameChip).join('') + '</div></details></div>';
+  }
+
   /* ---------- pages ---------- */
   function home(cat) {
     setCrumbs([]);
@@ -361,12 +374,7 @@
         '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
         '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
     }).join('');
-    /* เกมฝึกทักษะ: ปุ่มเล็กแถวบนสุด กดแล้วเข้าหน้าเกมเดิม (ใน ป.2 ยังมีลิงก์เดิมอยู่) */
-    var GAMES = [['add', '➕', 'บวกเลข', 'ป.1'], ['sub', '➖', 'ลบเลข', 'ป.1'], ['mul', '✖️', 'คูณเลข', 'ป.2'],
-      ['hanyao', '➗', 'หารยาว', 'ป.2'], ['clock', '🕒', 'นาฬิกา', 'ป.2'], ['fraction', '🍕', 'เศษส่วน', 'ป.2']];
-    var games = '<section class="skillbar" aria-label="เกมฝึกทักษะ"><h2>🎮 เกมฝึกทักษะ</h2><div class="chips">' + GAMES.map(function (x) {
-      return '<a class="chip" href="#/game/' + x[0] + '"><span class="ci">' + x[1] + '</span><span class="cn">' + x[2] + '</span><small>' + x[3] + '</small></a>';
-    }).join('') + '</div></section>';
+    var games = '<section class="skillbar" aria-label="เกมฝึกทักษะ"><h2>🎮 เกมฝึกทักษะ</h2><div class="chips">' + GAMES.map(gameChip).join('') + '</div></section>';
     var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ใครได้ % สูงสุด</span></a></div>';
     render(games + '<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid homegrid">' + tiles + '</div>' + board);
   }
@@ -1059,7 +1067,8 @@
       var gm = window.Games && window.Games[parts[1]];
       if (!gm) return notFound();
       setCrumbs([{ label: gm.label || 'เกมฝึก' }]);
-      return gm(app, { esc: esc, speak: speak, render: render });
+      var gid = parts[1];
+      return gm(app, { esc: esc, speak: speak, render: function (html) { render(gameBar(gid) + html); } });
     }
     load('data/catalog.json').then(function (cat) {
       if (!parts.length) return home(cat);

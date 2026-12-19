@@ -153,11 +153,22 @@
       return '<div class="keypad' + (s.t === 'q' ? ' single' : '') + '">' + keys + '</div>';
     }
 
+    // เปลี่ยนระดับได้ระหว่างเล่น: กดแล้วเริ่มรอบใหม่ในระดับนั้น
+    function levelBar() {
+      return '<div class="lvls lvls3" role="group" aria-label="เปลี่ยนระดับ">' + Object.keys(LEVELS).map(function (k) {
+        var L = LEVELS[k];
+        return '<button class="lvl' + (st.level === k ? ' on' : '') + '" data-lv="' + k + '">' + L.icon + ' ' + L.name + '<small>' + L.desc + '</small></button>';
+      }).join('') + '</div>';
+    }
+    function bindLevels() {
+      app.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { startRound(b.getAttribute('data-lv')); }; });
+    }
+
     function draw() {
       var s = step(), p = st.p;
       if (s.t === 'done') return drawDone();
       var text = prompt(s);
-      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + ' • ' + LEVELS[st.level].name + '</span></div>' +
+      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + ' • ' + LEVELS[st.level].name + '</span></div>' + levelBar() +
         '<div class="ld-layout"><div>' + gridHtml() + '</div>' + tableHtml() + '</div>' +
         '<div class="ld-prompt"><button class="speak" data-speak>🔊</button> ' + esc(text) + '</div>' +
         (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s));
@@ -168,7 +179,7 @@
       var p = st.p, q = Math.floor(p.x / p.d), r = p.x % p.d, ok = st.mistakes === 0;
       if (!st.counted) { st.counted = true; if (ok) st.perfect++; }
       var last = st.idx === ROUND - 1;
-      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + '</span></div>' +
+      h.render('<div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + '</span></div>' + levelBar() +
         '<div class="ld-layout"><div>' + gridHtml() + '</div></div>' +
         '<div class="score"><div class="num">' + p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : '') + '</div>' +
         '<div>ตรวจคำตอบ: ' + q + ' × ' + p.d + (r ? ' + ' + r : '') + ' = ' + p.x + ' ✔</div>' +
@@ -179,6 +190,7 @@
         if (last) return drawRound();
         st.idx++; newProblem();
       };
+      bindLevels();
     }
 
     function drawRound() {
@@ -194,6 +206,7 @@
 
     function bind() {
       var s = step();
+      bindLevels();
       var sp = app.querySelector('[data-speak]');
       if (sp) sp.onclick = function () { h.speak(prompt(s)); };
       var tg = app.querySelector('[data-toggle]');

@@ -6,7 +6,7 @@
                           summary:[ข้อความ], quiz:[ข้อ], links:[{label, href}] }
    ข้อปรนัย  = { q, choices:[...], answer: index, explain }
    ข้อเติมเลข = { q, type:'number', answer: 12 | '8.30' | [ค่าที่รับได้...], unit, explain }
-   subject.exam = { title, size }  → สอบรวมทุกบท สุ่ม size ข้อ
+   subject.exam = { title, size }  → สอบรวมทุกบท สุ่ม size ข้อ (ข้ามบทที่ตั้ง chapter.inExam = false)
    วิชาแบบเก่า (topics + quiz) ยังใช้ได้ตามเดิม */
 (function () {
   'use strict';
@@ -257,14 +257,23 @@
   }
   function rateOf(base) { return Math.min(2, (base || SPEECH_RATE) * SPEEDS[speedIdx()].f); }
   window.SayTools = { fix: sayFix, rate: rateOf }; // ให้ book.js (นิทานภาพ) ใช้ความเร็วและคำอ่านเดียวกัน
+  // วิชาภาษาอังกฤษ: ตัดคำไทยในโจทย์/ตัวเลือกออกมาอ่านด้วยเสียงไทย ที่เหลืออ่านเสียงอังกฤษ (เช่น "numerator แปลว่า ____")
+  function langRuns(text, lang) {
+    if (lang.indexOf('en') !== 0 || !/[\u0E00-\u0E7F]/.test(text)) return [{ t: text, l: lang }];
+    return String(text).split(/([\u0E00-\u0E7F][\u0E00-\u0E7F\s()\/.,]*[\u0E00-\u0E7F)]|[\u0E00-\u0E7F])/).map(function (t) {
+      return { t: t.trim(), l: /[\u0E00-\u0E7F]/.test(t) ? 'th-TH' : lang };
+    }).filter(function (r) { return /[A-Za-z0-9\u0E00-\u0E7F]/.test(r.t); });
+  }
   // text may be an array: each part is spoken as its own sentence, so there is a pause between them
   function speak(text, lang, rate) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); sayReset();
-    var parts = [].concat(text).filter(Boolean), gen = stopShow(parts.length);
-    parts.forEach(function (part) {
-      var u = new SpeechSynthesisUtterance(sayFix(part, lang || 'th-TH'));
-      u.lang = lang || 'th-TH';
+    var parts = [].concat(text).filter(Boolean).reduce(function (a, p) { return a.concat(langRuns(p, lang || 'th-TH')); }, []);
+    var gen = stopShow(parts.length);
+    parts.forEach(function (run) {
+      var part = run.t;
+      var u = new SpeechSynthesisUtterance(sayFix(part, run.l));
+      u.lang = run.l;
       u.rate = rateOf(rate);
       u.onend = u.onerror = function () { stopDone(gen); };
       speechSynthesis.speak(u);
@@ -410,6 +419,9 @@
   }
 
   function chapterQCount(s) { return (s.chapters || []).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
+  // บทที่ตั้ง inExam: false (เช่น บทคำศัพท์) ฝึกในบทได้ แต่ไม่สุ่มเข้าข้อสอบรวม
+  function examChapters(s) { return (s.chapters || []).filter(function (c) { return c.inExam !== false; }); }
+  function examQCount(s) { return examChapters(s).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
 
   function periodPage(ctx) {
     var g = ctx.g, p = ctx.p, d = ctx.d;
@@ -708,7 +720,7 @@
     }).join('');
     var exam = '';
     if (s.exam) {
-      var total = chapterQCount(s), size = Math.min(s.exam.size || total, total);
+      var total = examQCount(s), size = Math.min(s.exam.size || total, total);
       var esc2 = getScore(g.id, p.id, s.id + '/exam');
       exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
         '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
@@ -946,7 +958,7 @@
   function examSource(ctx, s) {
     var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
     var pool = [];
-    s.chapters.forEach(function (c) { (c.quiz || []).forEach(function (q) { pool.push(q); }); });
+    examChapters(s).forEach(function (c) { (c.quiz || []).forEach(function (q) { pool.push(q); }); });
     var title = (s.exam && s.exam.title) || 'ข้อสอบรวม';
     return { ctx: ctx, s: s, title: s.name + ' • ' + title, questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
       logSubject: s.name + ' › ' + title, kind: 'สอบรวม', crumbs: [{ label: title }], back: base, backLabel: '📚 กลับไปรายชื่อบท', again: base + '/exam' };

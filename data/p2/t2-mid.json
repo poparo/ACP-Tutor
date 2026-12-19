@@ -22494,25 +22494,10 @@
      ],
      "story": {
       "title": "Maths words: English ⇄ ไทย 🔤",
-      "intro": "อ่านคำทีละหน้า • กด 🔊 ฟังภาษาอังกฤษ หรือ 🔊 ฟังภาษาไทย • จับคู่คำแปลให้ครบ",
+      "intro": "อ่านคำทีละหน้า แล้วพูดคำแปล • กด 🔊 ฟังภาษาอังกฤษ หรือ 🔊 ฟังภาษาไทย • จับคู่คำแปลให้ครบ • ถามกลับไปกลับมากับพ่อแม่",
       "panels": [
        {
-        "pics": [
-         "open_book",
-         "memo"
-        ],
-        "chip": "How to play",
-        "text": "Read the word, say it in **Thai**. Then swap: Thai → **English**!",
-        "say": "Read the English word and say it in Thai. Then swap. Hear the Thai word and say it in English.",
-        "th": "อ่านคำอังกฤษ แล้วพูดคำแปล **ไทย** • แล้วสลับ ฟังคำไทย ตอบเป็น **อังกฤษ** • ถามกลับไปกลับมากับพ่อแม่",
-        "exam": true
-       },
-       {
-        "pics": [
-         "plus",
-         "minus",
-         "divide"
-        ],
+        "pics": [],
         "chip": "+ − × ÷",
         "text": "**add** • **subtract** • **multiply** • **divide**",
         "say": "add, subtract, multiply, divide.",
@@ -22544,9 +22529,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "plus"
-        ],
+        "pics": [],
         "chip": "Add key words",
         "text": "**sum** • **total** • **in all** • **altogether**",
         "say": "sum, total, in all, altogether.",
@@ -22578,9 +22561,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "minus"
-        ],
+        "pics": [],
         "chip": "Subtract key words",
         "text": "**left** • **remain** • **difference** • **how many more**",
         "say": "left, remain, difference, how many more.",
@@ -22612,10 +22593,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "magnifying_glass_tilted_left",
-         "memo"
-        ],
+        "pics": [],
         "chip": "Word problem words",
         "text": "**word problem** • **number sentence** • **solve** • **answer** • **step** • **share equally**",
         "say": "word problem, number sentence, solve, answer, step, share equally.",
@@ -22655,9 +22633,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "input_numbers"
-        ],
+        "pics": [],
         "chip": "Place value",
         "text": "**ones** • **tens** • **hundreds** • **carry** • **borrow**",
         "say": "ones, tens, hundreds, carry, borrow.",
@@ -22793,9 +22769,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "pizza"
-        ],
+        "pics": [],
         "chip": "Fractions",
         "text": "**fraction** • **numerator** • **denominator** • **part** • **equal parts** • **whole**",
         "say": "fraction, numerator, denominator, part, equal parts, whole.",
@@ -22835,9 +22809,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "pizza"
-        ],
+        "pics": [],
         "chip": "Fraction words",
         "text": "**half** • **quarter** • **shaded** • **slice** • **missing**",
         "say": "half, quarter, shaded, slice, missing.",
@@ -22873,9 +22845,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "balance_scale"
-        ],
+        "pics": [],
         "chip": "Compare",
         "text": "**compare** • **greater than** • **less than** • **greatest** • **smallest**",
         "say": "compare, greater than, less than, greatest, smallest.",
@@ -23048,8 +23018,7 @@
           ]
          }
         ],
-        "exam": true,
-        "fig": "shapes2d-en"
+        "exam": true
        },
        {
         "pics": [],
@@ -23092,9 +23061,7 @@
         "exam": true
        },
        {
-        "pics": [
-         "package"
-        ],
+        "pics": [],
         "chip": "3D solids",
         "text": "**solid figure** • **face** • **cube** • **cuboid** • **sphere** • **cylinder**",
         "say": "solid figure, face, cube, cuboid, sphere, cylinder.",
@@ -23131,8 +23098,7 @@
           ]
          }
         ],
-        "exam": true,
-        "fig": "solids-en"
+        "exam": true
        },
        {
         "pics": [],

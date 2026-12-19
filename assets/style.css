@@ -517,3 +517,14 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 :root[data-theme=dark] .ar-res{border-bottom-color:#C9CCD8}
 :root[data-theme=dark] .ar-scratch li.hl{background:#4A3E12}
 :root[data-theme=dark] .ar-good{background:#16352B}
+
+/* ---------- แถบบนสุดของเกม: กลับหน้าแรก + เกมอื่นๆ + เปลี่ยนระดับ ---------- */
+.gamebar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start;margin:0 0 .8rem}
+.gb-back{min-height:44px;display:inline-flex;align-items:center}
+.gb-more{flex:1 1 auto}
+.gb-more summary{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .9rem;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:2px solid #E9C46A;font-weight:700;cursor:pointer;list-style:none}
+.gb-more summary::-webkit-details-marker{display:none}
+.gb-more summary::after{content:' ▾'}
+.gb-more[open] summary::after{content:' ▴'}
+.gb-more .chips{margin-top:.5rem}
+.lvls3{grid-template-columns:repeat(3,1fr);max-width:560px;margin:.3rem 0 .8rem}

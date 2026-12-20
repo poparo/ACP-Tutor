@@ -10,6 +10,8 @@
 //    GET ...?action=setPin&en=Tom&pin=<hash>    ตั้งรหัสให้ชื่อที่ยังไม่มีรหัส ได้ ok | taken | nokid
 //    GET ...?action=addKid&en=Tom&pin=<hash>    เพิ่มชื่อเพื่อน (ภาษาอังกฤษเท่านั้น) ได้ ok | exists | bad
 //    action=kids ไม่ส่ง hash ออกไป ส่งแค่ hasPin (true/false) และ group
+//    GET ...?action=deleteKid&en=Tom&pin=<hash>  ลบชื่อตัวเอง (คะแนนยังอยู่) ได้ ok | bad | nokid
+//    GET ...?action=renameKid&en=Tom&pin=<hash>&to=Tim&npin=<hash ของชื่อใหม่>  เปลี่ยนชื่อ + ย้ายคะแนน ได้ ok | exists | bad | nokid
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q'; // ไฟล์ Kids List ในโฟลเดอร์ Kids Review Website
 
 function cut_(v, n) {
@@ -60,6 +62,26 @@ function pinAction_(p) {
       return text_('ok');
     }
     if (!k) return text_('nokid');
+    // ปุ่ม Edit (ธ.ค. 20): ลบชื่อ / เปลี่ยนชื่อ ต้องส่งรหัสที่ถูกของชื่อนั้นมาด้วยเสมอ
+    if (p.action === 'deleteKid') {
+      if (!isHash_(raw) || !k.pin || k.pin !== pin) return text_('bad');
+      kidsSheet_().deleteRow(k.row); // ลบแค่ชื่อกับรหัส แถวคะแนนในแท็บ Scores ยังอยู่
+      return text_('ok');
+    }
+    if (p.action === 'renameKid') {
+      var to = String(p.to || '').trim().replace(/\s+/g, ' '), npin = String(p.npin || '').toLowerCase();
+      if (!isHash_(raw) || !k.pin || k.pin !== pin) return text_('bad');
+      if (!/^[A-Za-z][A-Za-z .'-]{0,19}$/.test(to) || !isHash_(npin)) return text_('bad');
+      if (to.toLowerCase() !== k.en.toLowerCase() && findKid_(to)) return text_('exists');
+      kidsSheet_().getRange(k.row, 2, 1, 3).setValues([[to, to, 'h' + npin]]); // ใช้ชื่ออังกฤษชื่อเดียว ทับทั้งสองคอลัมน์ รหัสเดิมผูกกับชื่อใหม่
+      var sc = SpreadsheetApp.getActive(), ssh = sc.getSheetByName('Scores') || sc.getSheets()[0], last = ssh.getLastRow();
+      if (last >= 2) { // ย้ายคะแนนเดิมไปอยู่ใต้ชื่อใหม่
+        var rg = ssh.getRange(2, 2, last - 1, 1), vals = rg.getValues(), old = k.en.toLowerCase(), hit = false;
+        vals.forEach(function (r) { if (String(r[0]).replace(/^'/, '').trim().toLowerCase() === old) { r[0] = to; hit = true; } });
+        if (hit) rg.setValues(vals);
+      }
+      return text_('ok');
+    }
     if (p.action === 'checkPin') return text_(!k.pin ? 'none' : k.pin === pin ? 'ok' : 'bad');
     if (p.action === 'setPin') {
       if (!isHash_(raw)) return text_('bad');
@@ -120,6 +142,6 @@ function doGet(e) {
     var list = readKids_().map(function (k) { return { en: k.en, th: k.th, group: k.group, hasPin: !!k.pin }; });
     return ContentService.createTextOutput(JSON.stringify(list)).setMimeType(ContentService.MimeType.JSON);
   }
-  if (e && e.parameter && /^(checkPin|setPin|addKid)$/.test(e.parameter.action || '')) return pinAction_(e.parameter);
+  if (e && e.parameter && /^(checkPin|setPin|addKid|deleteKid|renameKid)$/.test(e.parameter.action || '')) return pinAction_(e.parameter);
   return ContentService.createTextOutput('Kids Scores is ready');
 }

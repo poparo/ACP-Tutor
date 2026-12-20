@@ -9,7 +9,7 @@
 @media (min-width:1600px){:root{font-size:26px}}  /* TV */
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:'Mali','Sarabun','Noto Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+body{font-family:'Mitr','Sarabun','Noto Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}
 button{font:inherit;color:inherit}
 main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:1rem 1rem 3rem;outline:none}
@@ -792,3 +792,40 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .pm .qhead h1 .tp,.pm .qintro h2 .tp{font-size:.62em;margin-top:.15rem}
 /* ฟอนต์ IBM Plex Sans Thai Looped เฉพาะหน้าฝึกสอบ (ไป๊เลือก 20 ธ.ค.) ให้ปุ่มและช่องกรอกใช้ฟอนต์เดียวกัน */
 .pm button,.pm input,.pm select,.pm textarea{font-family:inherit}
+
+/* ---- ธ.ค. 20: หน้าเลือกชื่อของลิงก์เดิม แบบ A (ไป๊เลือก) ---- */
+.kpick{--en:#2563EB;--en2:#E8F0FE;--ma:#DD6B0A;--ma2:#FDEFE1;--so:#1E8E4E;--so2:#E4F4EA;--scc:#7C3AED;--sc2:#F0E9FE;max-width:1000px;margin:0 auto;padding-top:.6rem}
+:root[data-theme=dark] .kpick{--en:#79AEFF;--en2:#1B2A44;--ma:#F6A24E;--ma2:#3A2916;--so:#5CC48A;--so2:#16321F;--scc:#B794F6;--sc2:#2B2043}
+.kpick h1{font-weight:600}
+.kpick .sub{font-weight:300;margin-bottom:1.1rem}
+.kpick .c-en{--c:var(--en);--c2:var(--en2)}.kpick .c-ma{--c:var(--ma);--c2:var(--ma2)}.kpick .c-so{--c:var(--so);--c2:var(--so2)}.kpick .c-sc{--c:var(--scc);--c2:var(--sc2)}
+.ksubj{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.5rem}
+.ksubj .sj{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .85rem;border-radius:99px;font-size:.85rem;font-weight:500;background:var(--c2);color:var(--c)}
+.ksubj .sj i{width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
+.kgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+@media(min-width:600px){.kgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.kgrid{grid-template-columns:repeat(4,1fr)}}
+.kgrid .kid{display:flex;align-items:center;gap:.8rem;min-height:84px;padding:.7rem 1rem;border-radius:28px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .12s,border-color .12s}
+.kgrid .kid:hover{transform:translateY(-2px);border-color:var(--c)}
+.kgrid .kid:focus-visible{outline:4px solid #FFB703;outline-offset:3px}
+.kgrid .av{flex:none;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;font-weight:600;background:var(--c2);color:var(--c)}
+.kgrid .kt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.kgrid .nm{font-size:1.2rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kgrid .en{font-size:.8rem;color:var(--muted);font-weight:300;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kgrid .add{border-style:dashed;box-shadow:none;background:transparent;--c:var(--pri);--c2:transparent}
+.kgrid .add .av{border:2px dashed var(--pri)}
+
+/* ---- ธ.ค. 20: ปุ่ม Edit ชื่อ (เปลี่ยนชื่อ/ลบชื่อ) ใช้ทั้งสองลิงก์ ---- */
+.delov{position:fixed;inset:0;z-index:50;background:rgba(16,19,28,.5);display:grid;place-items:center;padding:1rem}
+.delbox{background:var(--card);color:var(--ink);border-radius:20px;padding:1.2rem 1.3rem 1rem;width:min(420px,100%);max-height:calc(100vh - 2rem);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.delbox h2{margin:0 0 .4rem;font-size:1.25rem}
+.delbox p{margin:0 0 .6rem;font-size:.95rem;line-height:1.5}
+.delbox label{display:block;font-size:.9rem;font-weight:600;margin:.5rem 0}
+.delbox input{display:block;width:100%;margin-top:.25rem;font:inherit;font-size:1.05rem;padding:.55rem .7rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.delbox input:focus{outline:3px solid var(--pri);outline-offset:1px}
+.delmsg{min-height:1.4em;color:var(--bad);font-size:.9rem}
+.delmenu{display:grid;gap:.6rem;margin:.6rem 0}
+.delact{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.4rem}
+.delbox .btn{min-height:46px;padding:.55rem 1.2rem;font-size:1rem}
+.delbox .delgo{background:var(--bad);color:#fff}
+.delbox .btn:disabled{opacity:.6;cursor:wait}

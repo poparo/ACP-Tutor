@@ -6,7 +6,7 @@
 <title>ทบทวนบทเรียน ป.1–ป.6</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+<script>(function(){var d=document.documentElement,pm=/^#\/?practice(\/|$)/.test(location.hash),t=null;try{t=localStorage.getItem(pm?'ptheme':'theme')}catch(e){}if(t!=='dark'&&t!=='light')t=(!pm&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.setAttribute('data-theme',t);if(pm)d.className+=' pm'})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">

@@ -1454,14 +1454,14 @@
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัดในช่วงสอบนี้</p>';
     return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
       list.map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(i) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
+        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(k.rank - 1) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
       }).join('') + '</table></div>';
   }
   function sbBoardHtml(b) {
     var me = String(kid() || '').toLowerCase(), ic = b.exam ? '📝' : (b.c && b.c.icon) || b.s.icon || '📘';
     return '<section class="sb-card"' + sbStyle(b.s) + '><h3><span class="sb-ic">' + esc(ic) + '</span><span>' + tHtml(b.title, b.topics) + '</span></h3>' +
       (b.list.length ? '<table class="table board">' + b.list.map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(i) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
+        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(k.rank - 1) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
       }).join('') + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
   function sbChapHtml(T) {
@@ -1634,6 +1634,8 @@
     if (String(name).toLowerCase() !== PR.hide || String(kid() || '').toLowerCase() === PR.hide) return true;
     return Date.now() >= Date.parse(PR.reveal[key] || PR.reveal.all);
   }
+  /* อันดับร่วม (ไป๊ 20 ธ.ค.): คะแนนเท่ากันได้เลขอันดับเดียวกัน แบบ 1, 1, 3 คนที่ทำได้ก่อนยังอยู่บน */
+  function prRank(list, val) { list.forEach(function (k, i) { k.rank = i && val(k) === val(list[i - 1]) ? list[i - 1].rank : i + 1; }); }
   // ตารางคะแนนดีที่สุดของทุกคนในทุกบอร์ด
   // o.subs = วิชาที่จะใช้ (ไม่ส่ง = 4 วิชาของหน้าฝึกสอบ), o.all = โชว์ทุกคน ไม่ซ่อน Pune (กระดานคะแนนลิงก์เดิม)
   function prTable(ctx, rows, o) {
@@ -1656,6 +1658,7 @@
       b.list = Object.keys(b.kids).map(function (k) { return b.kids[k]; })
         .filter(function (k) { return seen(k.kid, b.s.id); })
         .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
+      prRank(b.list, function (k) { return k.pct; });
     });
     var all = 0, people = {};
     boards.forEach(function (b) {
@@ -1668,6 +1671,7 @@
     var overall = Object.keys(people).map(function (k) { var p = people[k]; p.pct = all ? p.got / all : 0; return p; })
       .filter(function (p) { return seen(p.kid, 'all'); })
       .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
+    prRank(overall, function (p) { return Math.round(p.pct * 1000); }); // เท่ากันตาม % ที่โชว์ (ทศนิยม 1 ตำแหน่ง)
     return { subs: subs, boards: boards, overall: overall, all: all, mine: me ? people[String(me).toLowerCase()] : null };
   }
   function pct(v) { return Math.round(v * 1000) / 10 + '%'; }
@@ -1695,13 +1699,13 @@
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัด</p>';
     return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
       list.slice(0, limit || list.length).map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(i) + '</td><td><b>' + esc(k.kid) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
+        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(k.rank - 1) + '</td><td><b>' + esc(k.kid) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
       }).join('') + '</table></div>';
   }
   function prBoardHtml(b) {
     var me = String(kid() || '').toLowerCase();
     return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + b.list.map(function (k, i) {
-      return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(i) + '</td><td><b>' + esc(k.kid) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
+      return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(k.rank - 1) + '</td><td><b>' + esc(k.kid) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
     }).join('') + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
 

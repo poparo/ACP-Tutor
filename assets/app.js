@@ -259,31 +259,156 @@
     var el = document.getElementById('kidbar'); if (!el) return;
     var k = kid();
     if (pmode()) {
-      el.innerHTML = k ? '<span class="pm-who">' + esc(k) + '</span> <button class="btn alt small" id="chgkid">ออก</button>' : '';
+      el.innerHTML = k ? '<span class="pm-who">' + esc(k) + '</span> ' + editBtnHtml(k) + '<button class="btn alt small" id="chgkid">ออก</button>' : '';
       var o = document.getElementById('chgkid');
       if (o) o.onclick = function () { clearNow(); lsSet('pkid', null); location.hash = '#/practice'; route(); };
+      wireEdit();
       return;
     }
-    el.innerHTML = k ? '<span>👦 ' + esc(kidTh(k)) + '</span> <button class="btn alt small" id="chgkid">เปลี่ยนคน</button>' : '';
+    el.innerHTML = k ? '<span>👦 ' + esc(kidTh(k)) + '</span> ' + editBtnHtml(k) + '<button class="btn alt small" id="chgkid">เปลี่ยนคน</button>' : '';
     var b = document.getElementById('chgkid');
     if (b) b.onclick = function () { clearNow(); lsSet('kid', null); location.hash = '#/'; route(); };
+    wireEdit();
+  }
+  /* ปุ่ม Edit (ไป๊ 20 ธ.ค.): คนที่เข้าชื่อแล้วเปลี่ยนชื่อหรือลบชื่อตัวเองได้ ทั้งสองลิงก์ ใช้ชื่อภาษาอังกฤษชื่อเดียว
+     - เปลี่ยนชื่อ: พิมพ์ชื่อใหม่ + รหัสเดิม Apps Script ตรวจรหัส แก้ชื่อในชีต Kids List (ทับทั้งสองคอลัมน์) และย้ายแถวคะแนนไปชื่อใหม่
+     - ลบชื่อ: พิมพ์ชื่อ + รหัส Apps Script ตรวจรหัสแล้วลบแถวใน Kids List คะแนนยังอยู่ในชีต แต่ Score Board ซ่อนชื่อที่ไม่อยู่ในรายชื่อ
+     - ชื่อที่ตั้งไว้ในโค้ด (Pune) ไม่มีปุ่มนี้ เพราะแก้จากชีตไม่ได้ และบอร์ดซ่อน Pune ตามชื่อ */
+  var EN_RE = /^[A-Za-z][A-Za-z .'-]{0,19}$/;
+  function isCodeKid(en) { return (CFG.defaultKids || []).some(function (x) { return x.en.toLowerCase() === String(en || '').toLowerCase(); }); }
+  function editBtnHtml(k) { return CFG.sheetUrl && !isCodeKid(k) ? '<button class="btn alt small" id="editkid">Edit</button> ' : ''; }
+  function wireEdit() { var d = document.getElementById('editkid'); if (d) d.onclick = editDialog; }
+  function afterNameChange() { prKids = null; weakRows = null; prRows = null; scoreCache = null; kidsSynced = false; }
+  function editDialog() {
+    var me = kid(); if (!me) return;
+    var ov = document.createElement('div');
+    ov.className = 'delov';
+    document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener('keydown', escKey); }
+    function escKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', escKey);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    function show(html, wire) {
+      ov.innerHTML = '<form class="delbox" role="dialog" aria-modal="true" aria-labelledby="deltitle">' + html + '</form>';
+      var f = ov.querySelector('form');
+      var c = f.querySelector('[data-cancel]'); if (c) c.onclick = close;
+      var b = f.querySelector('[data-back]'); if (b) b.onclick = menu;
+      wire(f);
+    }
+    var pinField = '<label>รหัส 4 หลัก<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>';
+    function nameField(lab) { return '<label>' + lab + '<input name="en" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>'; }
+    function menu() {
+      show('<h2 id="deltitle">Edit: ' + esc(me) + '</h2><p>เลือกสิ่งที่ต้องการทำ</p>' +
+        '<div class="delmenu"><button type="button" class="btn" data-ren>เปลี่ยนชื่อ</button><button type="button" class="btn delgo" data-del>ลบชื่อ</button></div>' +
+        '<div class="delact"><button type="button" class="btn alt" data-cancel>ยกเลิก</button></div>', function (f) {
+        f.querySelector('[data-ren]').onclick = renameForm;
+        f.querySelector('[data-del]').onclick = deleteForm;
+        f.onsubmit = function (e) { e.preventDefault(); };
+        f.querySelector('[data-ren]').focus();
+      });
+    }
+    function renameForm() {
+      show('<h2 id="deltitle">เปลี่ยนชื่อ</h2><p>ชื่อเดิม <b>' + esc(me) + '</b> คะแนนที่ทำไว้จะย้ายไปอยู่ใต้ชื่อใหม่ รหัสยังเหมือนเดิม</p>' +
+        '<p>พิมพ์ชื่อใหม่ภาษาอังกฤษและรหัส 4 หลักเดิมเพื่อยืนยัน</p>' + nameField('ชื่อใหม่ (ภาษาอังกฤษ)') + pinField +
+        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>เปลี่ยนชื่อ</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
+        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]');
+        f.elements.en.focus();
+        f.onsubmit = function (e) {
+          e.preventDefault();
+          var to = String(f.elements.en.value || '').trim().replace(/\s+/g, ' '), pin = String(f.elements.pin.value || '').trim();
+          var say = function (s) { msg.textContent = s; go.disabled = false; };
+          if (!EN_RE.test(to)) return say('ชื่อต้องเป็นภาษาอังกฤษ ไม่เกิน 20 ตัว');
+          if (to === me) return say('ชื่อใหม่ต้องไม่เหมือนชื่อเดิม');
+          if (!/^\d{4}$/.test(pin)) return say('รหัสไม่ถูกต้อง');
+          if (isCodeKid(to)) return say('ชื่อนี้มีคนใช้แล้ว');
+          go.disabled = true; msg.textContent = 'กำลังเปลี่ยนชื่อ…';
+          Promise.all([prHash(me, pin), prHash(to, pin)]).then(function (h) {
+            return prGet('action=renameKid&en=' + encodeURIComponent(me) + '&pin=' + h[0] + '&to=' + encodeURIComponent(to) + '&npin=' + h[1]).then(function (r) {
+              r = String(r).trim();
+              if (r === 'ok') { close(); return renamedLocal(me, to, h[1]); }
+              if (r === 'exists') return say('ชื่อนี้มีคนใช้แล้ว');
+              if (r === 'bad' || r === 'nokid') return say('รหัสไม่ถูกต้อง');
+              say('ระบบเปลี่ยนชื่อยังไม่พร้อม ลองใหม่ภายหลัง'); // สคริปต์ในชีตยังเป็นรุ่นเก่า
+            });
+          }).catch(function () { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+        };
+      });
+    }
+    function deleteForm() {
+      show('<h2 id="deltitle">ลบชื่อออกจากเว็บ</h2>' +
+        '<p>ชื่อ <b>' + esc(me) + '</b> จะหายจากหน้าเลือกชื่อและ Score Board คะแนนที่ทำไว้ยังเก็บไว้ ถ้าเพิ่มชื่อเดิมกลับมา คะแนนจะกลับมาด้วย</p>' +
+        '<p>พิมพ์ชื่อภาษาอังกฤษและรหัส 4 หลักเพื่อยืนยัน</p>' + nameField('ชื่อภาษาอังกฤษ') + pinField +
+        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn delgo" data-go>ลบชื่อ</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
+        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]');
+        f.elements.en.focus();
+        f.onsubmit = function (e) {
+          e.preventDefault();
+          var en = String(f.elements.en.value || '').trim(), pin = String(f.elements.pin.value || '').trim();
+          var bad = function () { msg.textContent = 'ชื่อหรือรหัสไม่ถูกต้อง'; go.disabled = false; };
+          if (en.toLowerCase() !== String(me).toLowerCase() || !/^\d{4}$/.test(pin)) return bad();
+          go.disabled = true; msg.textContent = 'กำลังลบ…';
+          prHash(me, pin).then(function (h) {
+            return prGet('action=deleteKid&en=' + encodeURIComponent(me) + '&pin=' + h).then(function (r) {
+              r = String(r).trim();
+              if (r === 'ok') { close(); return deletedLocal(me); }
+              if (r === 'bad' || r === 'nokid') return bad();
+              msg.textContent = 'ระบบลบชื่อยังไม่พร้อม ลองใหม่ภายหลัง'; go.disabled = false;
+            });
+          }).catch(function () { msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; go.disabled = false; });
+        };
+      });
+    }
+    menu();
+  }
+  // ลบชื่อสำเร็จ: ล้างชื่อนี้ออกจากเครื่อง แล้วกลับหน้าเลือกชื่อ
+  function deletedLocal(me) {
+    clearNow();
+    var low = String(me).toLowerCase();
+    lsSet('kidsExtra', lsGet('kidsExtra', []).filter(function (x) { return x && String(x.en).toLowerCase() !== low; }));
+    lsSet('kidsClass', lsGet('kidsClass', []).filter(function (x) { return x !== low; }));
+    lsSet(pinKey(me), null); lsSet(pinKey(me) + ':ok', null);
+    afterNameChange();
+    if (pmode()) { lsSet('pkid', null); location.hash = '#/practice'; } else { lsSet('kid', null); location.hash = '#/'; }
+    route();
+  }
+  // เปลี่ยนชื่อสำเร็จ: ย้ายข้อมูลในเครื่อง (คะแนน ความคืบหน้า รหัสที่จำไว้) ไปชื่อใหม่ แล้วเข้าชื่อใหม่ต่อเลย
+  function renamedLocal(me, to, h) {
+    var low = String(me).toLowerCase(), tl = to.toLowerCase();
+    lsSet('kidsExtra', lsGet('kidsExtra', []).map(function (x) { return x && String(x.en).toLowerCase() === low ? { en: to, th: to, at: x.at } : x; }));
+    lsSet('kidsClass', lsGet('kidsClass', []).map(function (x) { return x === low ? tl : x; }));
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach(function (k) {
+        if (!k || /^ppin:/.test(k)) return;
+        var parts = k.split(':');
+        if (parts.indexOf(me) < 0) return;
+        var nk = parts.map(function (x) { return x === me ? to : x; }).join(':');
+        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    lsSet(pinKey(me), null); lsSet(pinKey(me) + ':ok', null);
+    lsSet(pinKey(to), h); lsSet(pinKey(to) + ':ok', true);
+    lsSet(pmode() ? 'pkid' : 'kid', to);
+    afterNameChange(); kidBar(); route();
   }
   function kidPicker() {
     setCrumbs([]);
     var CS = ['c-en', 'c-ma', 'c-so', 'c-sc'];
-    var list = kids().map(function (n, i) { return '<button class="kid ' + CS[i % 4] + '" data-kid="' + esc(n.en) + '"><span class="av">' + esc(String(n.en).charAt(0).toUpperCase()) + '</span><span class="kt"><span class="nm">' + esc(n.th) + '</span><span class="en">' + esc(n.en) + '</span></span></button>'; }).join('');
+    var list = kids().map(function (n, i) { return '<button class="kid ' + CS[i % 4] + '" data-kid="' + esc(n.en) + '"><span class="av">' + esc(String(n.en).charAt(0).toUpperCase()) + '</span><span class="kt"><span class="nm">' + esc(n.th) + '</span>' + (n.th !== n.en ? '<span class="en">' + esc(n.en) + '</span>' : '') + '</span></button>'; }).join('');
     render('<div class="kpick"><h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p>' +
       '<div class="ksubj"><span class="sj c-en"><i></i>English</span><span class="sj c-ma"><i></i>Math</span><span class="sj c-so"><i></i>สังคมศึกษา</span><span class="sj c-sc"><i></i>วิทยาศาสตร์</span></div>' +
       '<div class="kgrid">' + list +
       '<button class="kid add" data-addkid><span class="av">+</span><span class="kt"><span class="nm">เพิ่มชื่อ</span><span class="en">ตั้งรหัส 4 หลัก</span></span></button></div></div>');
     app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { oldPick(b.getAttribute('data-kid')); }; });
     app.querySelector('[data-addkid]').onclick = function () {
-      var th = (prompt('ชื่อเล่นภาษาไทย') || '').trim().slice(0, 20);
-      if (!th) return;
-      var en = (prompt('ชื่อเล่นภาษาอังกฤษ (ใช้ในตารางคะแนน)') || th).trim().slice(0, 20);
+      var en = (prompt('ชื่อเล่นภาษาอังกฤษ') || '').trim().replace(/\s+/g, ' '); // ไป๊ 20 ธ.ค.: ใช้ชื่ออังกฤษชื่อเดียว
+      if (!en) return;
+      if (!EN_RE.test(en)) return alert('ชื่อต้องเป็นภาษาอังกฤษ ไม่เกิน 20 ตัว');
       var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
       if (found) return oldPick(found.en);
-      oldAddKid(en, th);
+      oldAddKid(en, en);
     };
     syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
   }
@@ -992,9 +1117,21 @@
       new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 10000); })
     ]).then(function (rows) {
       rows = normRows(Array.isArray(rows) ? rows : []);
+      return liveOnly(rows);
+    }).then(function (rows) {
       weakRows = { rows: rows, at: Date.now() };
       return rows;
     }).catch(function () { return []; }); // ออฟไลน์: ใช้ผลในเครื่องอย่างเดียว
+  }
+  // Score Board โชว์เฉพาะชื่อที่ยังอยู่ในชีต Kids List (คนที่กด Delete user แล้วจะหายจากบอร์ด แต่แถวคะแนนยังอยู่)
+  // อ่านรายชื่อไม่ได้: โชว์ทุกแถวตามเดิม
+  function liveOnly(rows) {
+    return prKidsGet().then(function (K) {
+      if (!K.list.length) return rows;
+      var ok = {};
+      K.list.concat(CFG.defaultKids || []).forEach(function (k) { ok[String(k.en).trim().toLowerCase()] = 1; });
+      return rows.filter(function (r) { return r && ok[String(r.kid).trim().toLowerCase()]; });
+    }, function () { return rows; });
   }
   // ข้อที่ผิดในรอบแรกล่าสุดของแต่ละบท: [{ c, qi: [...], at }]
   function weakPool(ctx, s) {
@@ -1497,6 +1634,9 @@
       .then(function (rows) {
         if (!Array.isArray(rows)) throw new Error('bad');
         normRows(rows);
+        return liveOnly(rows);
+      })
+      .then(function (rows) {
         return chapterTotals(rows).then(function (totals) { scoreCache = { rows: rows, totals: totals, at: Date.now() }; draw(rows, totals); });
       })
       .catch(function () { if (onScores()) { render(head() + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>' + rule + back); wire(); } });

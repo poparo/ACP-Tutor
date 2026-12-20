@@ -395,6 +395,20 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .table.board tr.me td{background:#FFF3C4}
 :root[data-theme=dark] .table.board tr.me td{background:#4A3F1E}
 .muted{color:var(--muted);font-size:.85rem}
+.stitle{margin:.6rem 0 .4rem;font-size:1.25rem}
+.pending{margin:1rem 0;padding:.8rem 1rem;border:3px dashed var(--line);border-radius:16px}
+.pending h3{margin:0 0 .4rem;font-size:1rem}
+.pending ul{margin:0;padding-left:1.2rem}
+.pending li{margin:.25rem 0}
+.pending li.me{font-weight:700}
+.stabs .ctab{cursor:pointer;font:inherit;font-weight:700;color:inherit}
+.stabs .ctab.on{color:#fff}
+.foot .footnote{display:block;margin-top:.4rem}
+.chpick{margin:.2rem 0 .8rem}
+.table.progress .barcol{width:40%}
+.pbar{display:block;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--pri);border-radius:999px}
+.chtitle{margin:.4rem 0;font-size:1.05rem}
 
 /* นิทานภาพ: รูปวาดคณิต และคำอธิบายภาษาไทยในหน้าอังกฤษ */
 .page .psvg.fig{max-width:min(94%,560px);background:#fff;border-radius:14px;padding:6px;color:#212529}

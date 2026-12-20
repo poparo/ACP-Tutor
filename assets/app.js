@@ -792,7 +792,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span><span class="meta">' + esc(meta) + '</span></a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span></a>';
     }).join('');
     var exam = '';
     if (s.exam) {
@@ -899,7 +899,7 @@
       (prev ? '<a class="btn alt" href="' + sbase + '/c/' + prev.id + '">◀ ' + esc(prev.title) + '</a>' : '') +
       '<a class="btn alt" href="' + sbase + '">📚 รายชื่อบท</a>' +
       (next ? '<a class="btn alt" href="' + sbase + '/c/' + next.id + '">' + esc(next.title) + ' ▶</a>' : '') + '</div>';
-    render('<h1>' + (c.icon || s.icon) + ' ' + esc(c.title) + '</h1><p class="sub">' + esc(s.name) + (c.scope ? ' • ' + rich(c.scope) : '') + '</p>' +
+    render('<h1>' + (c.icon || s.icon) + ' ' + esc(c.title) + '</h1><p class="sub">' + esc(s.name) + (c.topics ? ' • ' + esc(c.topics) : c.scope ? ' • ' + rich(c.scope) : '') + '</p>' +
       tabs + (links ? '<div class="actions">' + links + '</div>' : '') + '<div class="tabbody">' + body + '</div>' + chNav);
     app.querySelectorAll('[data-mm]').forEach(function (b) {
       b.onclick = function () {
@@ -1532,7 +1532,7 @@
   // บอร์ด = บทที่มีแบบฝึกหัด + ข้อสอบรวมของวิชา
   function prBoards(s) {
     var out = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).map(function (c) {
-      return { id: s.id + '/' + c.id, s: s, c: c, title: c.title, subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
+      return { id: s.id + '/' + c.id, s: s, c: c, title: c.title, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
     });
     if (s.chapters && s.chapters.length) {
       var t = (s.exam && s.exam.title) || 'ข้อสอบรวม', pool = examQCount(s);
@@ -1771,7 +1771,7 @@
         var bs = T.boards.filter(function (b) { return b.s === s; });
         return '<section class="pm-card"><h3>' + esc(prSubjName(s)) + '</h3>' + bs.map(function (b) {
           var e = b.kids[mine], L = lastOf(ctx.g.id, ctx.p.id, b.id);
-          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + esc(b.title) + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + esc(b.title) + (b.topics ? '<small class="tp">' + esc(b.topics) + '</small>' : '') + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
         }).join('') + '</section>';

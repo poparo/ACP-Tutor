@@ -223,7 +223,10 @@
   function logResult(rec) {
     if (isParent()) return; // โหมดผู้ปกครองไม่บันทึกคะแนน
     var h = lsGet('history', []); h.push(rec); if (h.length > 500) h = h.slice(-500); lsSet('history', h);
-    postSheet(rec);
+    // ใส่ ' นำหน้าเลขข้อที่ผิด ให้ชีตเก็บเป็นข้อความ ไม่งั้น "3, 12" จะกลายเป็นวันที่
+    var out = rec;
+    if (rec && rec.wrong && String(rec.wrong).charAt(0) !== "'") { out = {}; for (var k in rec) out[k] = rec[k]; out.wrong = "'" + rec.wrong; }
+    postSheet(out);
   }
   window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
 
@@ -916,12 +919,49 @@
           if (!r || r.kid !== who || r.kind !== 'แบบฝึกหัด' || r.grade !== ctx.g.name || r.period !== ctx.p.name || r.subject !== subj || r.wrong == null) return;
           var t = typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0;
           if (best && best.at >= t) return;
-          var w = String(r.wrong).split(',').map(function (x) { return x.trim(); });
-          if (String(r.wrong).length >= 100) w.pop(); // ชีตตัดไว้ 100 ตัวอักษร ตัวท้ายอาจขาด
+          var raw = String(r.wrong).replace(/^'/, '').trim();
+          if (raw && !/^\d+(\s*,\s*\d+)*\s*,?$/.test(raw)) return; // ชีตแปลงเป็นวันที่ไปแล้ว อ่านเลขข้อไม่ได้ ข้ามแถวนี้
+          var w = raw ? raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
+          if (raw.length >= 99) w.pop(); // ชีตตัดไว้ 100 ตัวอักษร ตัวท้ายอาจขาด
           best = { at: t, qi: w.map(function (x) { return parseInt(x, 10) - 1; }).filter(function (i) { return i >= 0 && i < qs.length; }) };
         });
         return best ? { c: c, qi: best.qi, at: best.at } : null;
       }).filter(Boolean);
+    });
+  }
+  /* คะแนนจากชีต: เปลี่ยนเครื่องแล้วยังเห็นคะแนนที่เคยทำ (เดิมเก็บแค่ในเครื่อง)
+     รวมกับคะแนนในเครื่อง: "ล่าสุด" เอาอันที่ใหม่กว่า "ดีที่สุด" เอาอันที่สูงกว่า และเปิดเฉลยบทที่เคยทำครบแล้ว */
+  function syncScores(ctx) {
+    var who = kid() || '';
+    if (!who || isParent()) return Promise.resolve(false);
+    return sheetRows().then(function (rows) {
+      if (!rows.length) return false;
+      var srcs = [];
+      (ctx.d.subjects || []).forEach(function (s) {
+        if (s.quiz && s.quiz.length) srcs.push(legacySource(ctx, s));
+        (s.chapters || []).forEach(function (c) { if (c.quiz && c.quiz.length) srcs.push(chapterSource(ctx, s, c)); });
+        if (s.chapters && s.chapters.length) srcs.push(examSource(ctx, s));
+      });
+      var changed = false;
+      srcs.forEach(function (src) {
+        var subj = cutLike(src.logSubject), kind = src.kind || 'แบบฝึกหัด', last = null, best = null;
+        rows.forEach(function (r) {
+          if (!r || r.kid !== who || r.kind !== kind || r.grade !== ctx.g.name || r.period !== ctx.p.name || r.subject !== subj || !(r.total > 0)) return;
+          var t = typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0;
+          if (!last || t >= last.t) last = { t: t, score: r.score, total: r.total };
+          if (!best || r.score > best.score) best = { score: r.score, total: r.total };
+        });
+        if (!last) return;
+        var key = scoreKey(ctx.g.id, ctx.p.id, src.scoreId), old = getScore(ctx.g.id, ctx.p.id, src.scoreId);
+        var nu = old && (old.at || 0) >= last.t ? { last: old.last, best: old.best, total: old.total, at: old.at }
+          : { last: last.score, best: Math.max(best.score, old ? old.best || 0 : 0), total: last.total, at: last.t };
+        if (old && old.best > nu.best) nu.best = old.best;
+        if (!old || old.last !== nu.last || old.best !== nu.best || old.total !== nu.total) {
+          try { localStorage.setItem(key, JSON.stringify(nu)); changed = true; } catch (e) {}
+        }
+        if (src.doneKey && !lsGet(src.doneKey, false)) { lsSet(src.doneKey, true); changed = true; }
+      });
+      return changed;
     });
   }
   function cutLike(v) { return String(v).trim().slice(0, 60); } // ชีตเก็บชื่อวิชา › บท ไว้ 60 ตัวอักษร
@@ -1371,6 +1411,7 @@
       if (parts.length === 1) return gradePage(cat, parts[0]);
       return periodData(cat, parts[0], parts[1]).then(function (ctx) {
         if (!ctx) return notFound();
+        if (!inQuiz) { var here = location.hash; syncScores(ctx).then(function (ch) { if (ch && location.hash === here && !quiz) route(); }); }
         if (parts.length === 2) return periodPage(ctx);
         if (parts.length === 3) return subjectPage(ctx, parts[2]);
         var s = subjectOf(ctx, parts[2]); if (!s) return notFound();

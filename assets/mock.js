@@ -1,13 +1,13 @@
 /* TEST ONLY (branch test/practice-mock, never merged): fake Apps Script in localStorage */
 (function () {
   var U = 'https://mock.invalid/exec';
-  function db() { try { return JSON.parse(localStorage.getItem('MOCKDB')) || null; } catch (e) { return null; } }
+  function db() { try { return JSON.parse(localStorage.getItem('MOCKDB2')) || null; } catch (e) { return null; } }
   var d = db() || { kids: [{ en: 'Pune', th: 'ปุญญ์', pin: '', group: '' }, { en: 'Pryn', th: 'ปริญ', pin: '', group: '' }, { en: 'Sky', th: 'Sky', pin: '', group: '' }],
     rows: [
-      { t: Date.parse('2026-12-20T08:00:00Z'), kid: 'Pune', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7', kind: 'แบบฝึกหัด', score: 30, total: 32, wrong: '1, 2' },
-      { t: Date.parse('2026-12-20T09:00:00Z'), kid: 'Sky', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7', kind: 'แบบฝึกหัด', score: 25, total: 32, wrong: '' },
-      { t: Date.parse('2026-12-20T10:00:00Z'), kid: 'Pryn', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7', kind: 'แบบฝึกหัด', score: 25, total: 32, wrong: '' }] };
-  function save() { localStorage.setItem('MOCKDB', JSON.stringify(d)); }
+      { t: Date.parse('2026-12-20T08:00:00Z'), kid: 'Pune', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7 Word Problems', kind: 'แบบฝึกหัด', score: 30, total: 32, wrong: '1, 2' },
+      { t: Date.parse('2026-12-20T09:00:00Z'), kid: 'Sky', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7 Word Problems', kind: 'แบบฝึกหัด', score: 25, total: 32, wrong: '' },
+      { t: Date.parse('2026-12-20T10:00:00Z'), kid: 'Pryn', grade: 'ป.2', period: 'เทอม 2 กลางภาค', subject: 'Mathematics › Unit 7 Word Problems', kind: 'แบบฝึกหัด', score: 25, total: 32, wrong: '' }] };
+  function save() { localStorage.setItem('MOCKDB2', JSON.stringify(d)); }
   save();
   window.SITE_MOCK = d;
   var real = window.fetch;

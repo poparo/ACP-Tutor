@@ -1619,7 +1619,7 @@
   }
   // ตั้งรหัสใหม่ (ใส่ 2 ครั้ง) newName = ชื่อที่เพิ่งเพิ่ม (ยังไม่อยู่ในชีต)
   function prSetPin(en, newName) {
-    prPinPad({ title: (newName ? 'ตั้งรหัสให้ ' : 'ตั้งรหัสใหม่ให้ ') + en, sub: 'รหัส 4 หลัก ใช้ทุกครั้งที่เข้ามาจากเครื่องอื่น', note: PR.pinNote, onPin: function (first) {
+    prPinPad({ title: 'ตั้งรหัสให้ ' + en, sub: 'รหัส 4 หลัก ใช้ทุกครั้งที่เข้ามาจากเครื่องอื่น', note: PR.pinNote, onPin: function (first) {
       prPinPad({ title: 'ใส่รหัสอีกครั้ง', sub: 'ใส่รหัสเดิมอีกครั้งเพื่อยืนยัน', note: PR.pinNote, onPin: function (pin, ui) {
         if (pin !== first) return ui.err('รหัสไม่ตรงกับครั้งแรก กด ยกเลิก แล้วตั้งใหม่ หรือใส่ให้ตรง');
         ui.wait('กำลังบันทึก…');

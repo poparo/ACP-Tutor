@@ -692,3 +692,8 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .pm-input{width:100%;font:inherit;font-size:1.25rem;padding:.6rem .8rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .pm-input:focus{outline:none;border-color:var(--pri)}
 .pm-form .pinmsg{text-align:left}
+.pm[data-theme=dark] .btn:not(.alt),.pm[data-theme=dark] .ctab.on,.pm[data-theme=dark] .choice.sel .k,.pm[data-theme=dark] .rk1,.pm[data-theme=dark] .rk2,.pm[data-theme=dark] .rk3{color:#0D1622}
+.pm-card>.pm-row:first-child{border-top:0}
+.pm-row>a:first-child{flex-direction:column;justify-content:flex-start;gap:0}
+@media (min-width:860px){.pm-cards{grid-template-columns:1fr 1fr}}
+@media (max-width:859px){.pm-cards{grid-template-columns:1fr}}

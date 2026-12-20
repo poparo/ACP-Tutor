@@ -9,9 +9,10 @@
 @media (min-width:1600px){:root{font-size:26px}}  /* TV */
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:'Mitr','Sarabun','Noto Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+body{font-family:'IBM Plex Sans Thai Looped','Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit}
 button{font:inherit;color:inherit}
+input,select,textarea{font-family:inherit} /* ไป๊ 20 ธ.ค.: Mitr อ่านยาก ลิงก์เดิมใช้ IBM Plex Sans Thai Looped เหมือนหน้าฝึกสอบ */
 main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:1rem 1rem 3rem;outline:none}
 .topbar{position:relative;z-index:5;background:#fff;border-bottom:3px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.6rem 1rem}
 .brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--pri)}

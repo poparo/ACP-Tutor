@@ -204,8 +204,8 @@
   }
   function kidPicker() {
     setCrumbs([]);
-    var list = kids().map(function (n) { return '<button class="tile" data-kid="' + esc(n.en) + '"><span class="big">🙂</span><span class="name">' + esc(n.th) + '</span><span class="meta">' + esc(n.en) + '</span></button>'; }).join('');
-    render('<h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p><div class="grid">' + list +
+    var list = kids().map(function (n) { return '<button class="tile" data-kid="' + esc(n.en) + '"><span class="big">🙂</span><span class="kt"><span class="name">' + esc(n.th) + '</span><span class="meta">' + esc(n.en) + '</span></span></button>'; }).join('');
+    render('<h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p><div class="grid kidgrid">' + list +
       '<button class="tile" data-addkid><span class="big">➕</span><span class="name">เพิ่มชื่อ</span></button></div>');
     app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { lsSet('kid', b.getAttribute('data-kid')); kidBar(); route(); }; });
     app.querySelector('[data-addkid]').onclick = function () {

@@ -4,6 +4,12 @@
 //  - อ่านรายชื่อลูก: GET ...?action=kids  ได้ JSON [{en, th}, ...]
 //  - กระดานคะแนน: GET ...?action=scores  ได้ JSON [{t, kid, grade, period, subject, kind, score, total, wrong}, ...] (ไม่รวมรอบทำข้อที่ผิดซ้ำ)
 //    wrong = เลขข้อที่ผิด เช่น "3, 8, 12" ใช้ทำหน้า ทบทวนจุดอ่อน (แก้ไฟล์นี้แล้วต้อง Deploy > Manage deployments > แก้ > New version)
+//  - ลิงก์ฝึกสอบให้เพื่อนๆ (#/practice) ใช้รหัส 4 หลัก เก็บเป็นค่า hash ในไฟล์ Kids List คอลัมน์ D (คอลัมน์ E = Group: class = เพื่อนที่เพิ่มชื่อจากลิงก์นี้)
+//    ลืมรหัส: ลบช่องคอลัมน์ D ของชื่อนั้นทิ้ง เข้าครั้งหน้าจะให้ตั้งรหัสใหม่
+//    GET ...?action=checkPin&en=Tom&pin=<hash>  ได้ ok | bad | none (ยังไม่มีรหัส) | nokid
+//    GET ...?action=setPin&en=Tom&pin=<hash>    ตั้งรหัสให้ชื่อที่ยังไม่มีรหัส ได้ ok | taken | nokid
+//    GET ...?action=addKid&en=Tom&pin=<hash>    เพิ่มชื่อเพื่อน (ภาษาอังกฤษเท่านั้น) ได้ ok | exists | bad
+//    action=kids ไม่ส่ง hash ออกไป ส่งแค่ hasPin (true/false) และ group
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q'; // ไฟล์ Kids List ในโฟลเดอร์ Kids Review Website
 
 function cut_(v, n) {
@@ -20,9 +26,53 @@ function readKids_() {
   var sh = kidsSheet_();
   var last = sh.getLastRow();
   if (last < 2) return [];
-  return sh.getRange(2, 2, last - 1, 2).getValues()
-    .map(function (r) { return { en: String(r[0]).replace(/^'/, '').trim(), th: String(r[1]).replace(/^'/, '').trim() }; })
+  return sh.getRange(2, 2, last - 1, 4).getValues()
+    .map(function (r, i) {
+      return { row: i + 2, en: String(r[0]).replace(/^'/, '').trim(), th: String(r[1]).replace(/^'/, '').trim(),
+        pin: String(r[2] == null ? '' : r[2]).replace(/^'/, '').trim(), group: String(r[3] == null ? '' : r[3]).trim() };
+    })
     .filter(function (k) { return k.en; });
+}
+function findKid_(en) {
+  en = String(en || '').trim().toLowerCase();
+  return readKids_().filter(function (k) { return k.en.toLowerCase() === en; })[0] || null;
+}
+function isHash_(v) { return /^[0-9a-f]{64}$/.test(String(v || '')); }
+function pinHeaders_(sh) { // ใส่หัวคอลัมน์ D/E ให้รู้ว่าคืออะไร (ครั้งแรกที่ใช้)
+  if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('PIN (hash) ลบช่องนี้ = ตั้งรหัสใหม่');
+  if (!sh.getRange(1, 5).getValue()) sh.getRange(1, 5).setValue('Group');
+}
+function text_(s) { return ContentService.createTextOutput(s); }
+
+// รหัส 4 หลักของลิงก์ฝึกสอบ (ส่งผ่าน GET เพื่อให้เว็บอ่านคำตอบได้)
+function pinAction_(p) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var k = findKid_(p.en), raw = String(p.pin || '').toLowerCase(), pin = 'h' + raw; // ใส่ h นำหน้า กันชีตแปลงเป็นตัวเลข
+    if (p.action === 'addKid') {
+      var en = String(p.en || '').trim().replace(/\s+/g, ' ');
+      if (!/^[A-Za-z][A-Za-z .'-]{0,19}$/.test(en) || !isHash_(raw)) return text_('bad');
+      if (k) return text_('exists');
+      var sh = kidsSheet_();
+      pinHeaders_(sh);
+      sh.appendRow([new Date(), en, en, pin, 'class']);
+      return text_('ok');
+    }
+    if (!k) return text_('nokid');
+    if (p.action === 'checkPin') return text_(!k.pin ? 'none' : k.pin === pin ? 'ok' : 'bad');
+    if (p.action === 'setPin') {
+      if (!isHash_(raw)) return text_('bad');
+      if (k.pin) return text_(k.pin === pin ? 'ok' : 'taken');
+      var sh2 = kidsSheet_();
+      pinHeaders_(sh2);
+      sh2.getRange(k.row, 4).setValue(pin);
+      return text_('ok');
+    }
+    return text_('bad');
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function doPost(e) {
@@ -67,7 +117,9 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(readScores_())).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && e.parameter.action === 'kids') {
-    return ContentService.createTextOutput(JSON.stringify(readKids_())).setMimeType(ContentService.MimeType.JSON);
+    var list = readKids_().map(function (k) { return { en: k.en, th: k.th, group: k.group, hasPin: !!k.pin }; });
+    return ContentService.createTextOutput(JSON.stringify(list)).setMimeType(ContentService.MimeType.JSON);
   }
+  if (e && e.parameter && /^(checkPin|setPin|addKid)$/.test(e.parameter.action || '')) return pinAction_(e.parameter);
   return ContentService.createTextOutput('Kids Scores is ready');
 }

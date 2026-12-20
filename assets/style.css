@@ -700,3 +700,87 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 /* หัวข้อย่อยของบท (เช่น วิทย์ หัวข้อ 1–11) ตัวเล็กใต้ชื่อบท */
 .tile .topics{font-size:.85rem;line-height:1.35;color:var(--muted)}
 .pm-row .t .tp{display:block;font-size:.8rem;font-weight:400;line-height:1.35;color:var(--muted);margin-top:.1rem}
+
+/* ---------- #/practice หน้าตาใหม่ (ธ.ค. 20): สีประจำวิชา การ์ดมีมิติ ไอคอนเส้น ภาพประกอบเรียบ ---------- */
+:root.pm{--pmsh:0 1px 2px rgba(16,24,40,.05),0 6px 18px -6px rgba(16,24,40,.14)}
+:root.pm[data-theme=dark]{--pmsh:0 1px 2px rgba(0,0,0,.45),0 10px 24px -10px rgba(0,0,0,.7)}
+.pm .sj-english{--sc:#2563EB;--sc2:#E8F0FE}
+.pm .sj-math-ep{--sc:#DD6B0A;--sc2:#FDEFE1}
+.pm .sj-social{--sc:#1E8E4E;--sc2:#E4F4EA}
+.pm .sj-science{--sc:#7C3AED;--sc2:#F0E9FE}
+.pm[data-theme=dark] .sj-english{--sc:#79AEFF;--sc2:#1B2A44}
+.pm[data-theme=dark] .sj-math-ep{--sc:#F6A24E;--sc2:#3A2916}
+.pm[data-theme=dark] .sj-social{--sc:#5CC48A;--sc2:#16321F}
+.pm[data-theme=dark] .sj-science{--sc:#B794F6;--sc2:#2B2043}
+/* ตัวอักษรเล็กลงราว 10% เฉพาะหน้าแรก รายการบท และตารางอันดับ (หน้าทำข้อสอบคงเดิม) */
+.pm-home{font-size:.92rem}
+.pm .pm-home h1{font-size:1.3rem;margin:.2rem 0 .2rem}
+.pm .pm-home h2{font-size:1.03rem;margin:.9rem 0 .45rem}
+.pm .pm-home .sub{font-size:.88rem}
+.pm .pm-home .pm-name{font-size:1.3rem}
+.pm .pm-home .pm-total b{font-size:1.6rem}
+.pm .pm-home .pm-card h3{font-size:.96rem}
+.pm .pm-home .pm-names .btn{font-size:.88rem;min-height:38px}
+.pm .pm-home .table{font-size:.9rem}
+.pm .pm-home .ctab{font-size:.9rem;min-height:38px}
+.pm .pm-home .btn.small{font-size:.84rem}
+/* การ์ดและแผง: มุมโค้ง เงาบาง */
+.pm .pm-card,.pm-panel{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--pmsh)}
+.pm-panel{padding:.1rem 1rem .7rem;margin:0 0 1rem}
+.pm-panel .tablewrap{margin-bottom:.3rem}
+.pm-chap{margin:0 0 1rem}
+.pm .pm-scard,.pm .pm-bcard{border-top:3px solid var(--sc)}
+.pm-sh{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:-.7rem -1rem .2rem;padding:.6rem 1rem .4rem;border-radius:11px 11px 0 0;background:linear-gradient(120deg,var(--sc2) 0%,var(--sc2) 35%,transparent 100%);border-bottom:1px solid var(--line)}
+.pm-sh h3{margin:0}
+.pm-sn{display:block;font-size:.8rem;color:var(--muted);margin-top:.1rem}
+.pm-art{height:56px;width:auto;flex:none}
+.sjn{display:inline-flex;align-items:center;gap:.4rem}
+.pm-ico{width:1.2em;height:1.2em;flex:none;color:var(--sc,currentColor)}
+.pm-sh .sjn,.pm-wrow .sjn{color:var(--ink)}
+.pm-bcard h3{display:flex;align-items:center;gap:.45rem}
+.pm-bcard h3::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--sc);flex:none}
+/* แถบเลือกวิชา */
+.pm .btn.stab{border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem}
+.pm .btn.stab.alt{background:var(--card);color:var(--ink)}
+.pm .btn.stab.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.pm .btn.stab.on .pm-ico{color:inherit}
+.pm[data-theme=dark] .btn.stab.on{color:#10141A}
+/* หน้าแรก */
+.pm-hero{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.6rem 0 1rem;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:16px;box-shadow:var(--pmsh);background:linear-gradient(120deg,var(--soft2) 0%,var(--card) 75%)}
+.pm-hero-t{min-width:0}
+.pm-hero-art{width:210px;height:auto;flex:none}
+@media (max-width:640px){.pm-hero-art{width:120px}}
+.pm-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+.pm-chip{display:inline-flex;align-items:center;padding:.25rem .7rem;border-radius:999px;background:var(--sc2);color:var(--sc);font-weight:600;font-size:.84rem}
+.pm-chip .pm-ico{color:inherit}
+.pm-hero-art .f3{fill:var(--card)}.pm-hero-art .f4{fill:var(--line)}
+.pm-hero-art .h0{fill:var(--pri)}
+.pm-hero-art .h1{fill:#F2B53C}.pm-hero-art .h2{fill:#DD6B0A}
+.pm-hero-art .hl{stroke:var(--line);stroke-width:1.5}
+.pm-hero-art .hc{fill:#1E8E4E}.pm-hero-art .hc2{fill:none;stroke:var(--muted);stroke-width:1.8}
+.pm-hero-art .hk{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pm-hero-art .hl2{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;opacity:.45}
+.pm-hero-art .se{fill:#2563EB}.pm-hero-art .sm{fill:#DD6B0A}.pm-hero-art .ss{fill:#1E8E4E}.pm-hero-art .sc{fill:#7C3AED}
+.pm[data-theme=dark] .pm-hero-art .se{fill:#79AEFF}.pm[data-theme=dark] .pm-hero-art .sm{fill:#F6A24E}.pm[data-theme=dark] .pm-hero-art .ss{fill:#5CC48A}.pm[data-theme=dark] .pm-hero-art .sc{fill:#B794F6}
+.pm[data-theme=dark] .pm-hero-art .hc{fill:#5CC48A}.pm[data-theme=dark] .pm-hero-art .hk{stroke:#10141A}
+/* ภาพประกอบวิชา (สีจากตัวแปรวิชา ใช้ได้ทั้งสองโหมด) */
+.pm-art .f1{fill:var(--sc)}.pm-art .f2{fill:var(--sc2)}.pm-art .f3{fill:var(--card)}.pm-art .f4{fill:var(--line)}
+.pm-art .ln{fill:none;stroke:var(--sc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pm-art .f3.ln{fill:var(--card)}
+.pm-art .ln2{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;opacity:.5}
+.pm-art .dash{stroke-dasharray:5 5}
+.pm-art .tx{fill:#fff;font:700 14px system-ui,sans-serif}
+.pm-art .tx2{fill:var(--sc);font:700 16px system-ui,sans-serif}
+.pm[data-theme=dark] .pm-art .tx{fill:#10141A}
+/* เหรียญอันดับ 1–3 */
+.rkm{display:inline-flex;min-width:1.7rem;justify-content:center}
+.medal{width:1.45rem;height:1.7rem;display:block}
+.medal .rb{fill:var(--pri)}.medal .rb2{fill:var(--pri);opacity:.7}
+.medal .mdi{fill:none;stroke:rgba(255,255,255,.6);stroke-width:1}
+.medal text{fill:#fff;font:700 8.5px system-ui,sans-serif}
+.medal.m1 .md{fill:#C9A227}.medal.m2 .md{fill:#8E99A6}.medal.m3 .md{fill:#A86B3C}
+/* แถบคะแนนเล็กใต้คะแนนของแต่ละบท */
+.mbar{display:block;height:4px;margin-top:3px;border-radius:99px;background:var(--line);overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--sc,var(--pri));border-radius:99px}
+.pm .pm-home .pm-head{padding:.7rem 1rem;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,var(--soft2),var(--card) 75%);box-shadow:var(--pmsh);margin:.6rem 0 .6rem}
+.pm .pm-home .pm-bar{height:6px;border-radius:99px}

@@ -1453,16 +1453,12 @@
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัดในช่วงสอบนี้</p>';
     return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
-      list.map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(k.rank - 1) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
-      }).join('') + '</table></div>';
+      tieRows(list, sbRk, kidTh, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
   function sbBoardHtml(b) {
     var me = String(kid() || '').toLowerCase(), ic = b.exam ? '📝' : (b.c && b.c.icon) || b.s.icon || '📘';
     return '<section class="sb-card"' + sbStyle(b.s) + '><h3><span class="sb-ic">' + esc(ic) + '</span><span>' + tHtml(b.title, b.topics) + '</span></h3>' +
-      (b.list.length ? '<table class="table board">' + b.list.map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + sbRk(k.rank - 1) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
-      }).join('') + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
+      (b.list.length ? '<table class="table board">' + tieRows(b.list, sbRk, kidTh, chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
   function sbChapHtml(T) {
     if (!T.subs.some(function (s) { return s.id === scoreSub; })) scoreSub = T.subs[0] ? T.subs[0].id : '';
@@ -1634,8 +1630,23 @@
     if (String(name).toLowerCase() !== PR.hide || String(kid() || '').toLowerCase() === PR.hide) return true;
     return Date.now() >= Date.parse(PR.reveal[key] || PR.reveal.all);
   }
-  /* อันดับร่วม (ไป๊ 20 ธ.ค.): คะแนนเท่ากันได้เลขอันดับเดียวกัน แบบ 1, 1, 3 คนที่ทำได้ก่อนยังอยู่บน */
+  /* อันดับร่วม (ไป๊ 20 ธ.ค.): คะแนนเท่ากันได้เลขอันดับเดียวกัน แบบ 1, 1, 3 และชื่อคนที่ได้อันดับร่วมอยู่แถวเดียวกัน (ช่องชื่อเดียวกัน คนละบรรทัด เรียงชื่ออังกฤษ A–Z) ไม่ให้เด็กน้อยใจ */
   function prRank(list, val) { list.forEach(function (k, i) { k.rank = i && val(k) === val(list[i - 1]) ? list[i - 1].rank : i + 1; }); }
+  // แถวของกระดาน: รวมคนอันดับเดียวกันเป็นแถวเดียว rkFn = เหรียญ/เลขอันดับ, name = ชื่อที่โชว์, cells = ช่องคะแนนของกลุ่ม
+  function tieRows(list, rkFn, name, cells) {
+    var me = String(kid() || '').toLowerCase(), groups = [];
+    list.forEach(function (k) { var g = groups[groups.length - 1]; if (g && g.rank === k.rank) g.kids.push(k); else groups.push({ rank: k.rank, kids: [k] }); });
+    return groups.map(function (g) {
+      var ks = g.kids.slice().sort(function (a, c) { return a.kid.toLowerCase() < c.kid.toLowerCase() ? -1 : 1; }); // เรียงตามชื่ออังกฤษ A–Z
+      return '<tr' + (ks.some(function (k) { return k.kid.toLowerCase() === me; }) ? ' class="me"' : '') + '><td>' + rkFn(g.rank - 1) + '</td><td><b>' +
+        ks.map(function (k) { return esc(name(k.kid)); }).join('<br>') + '</b></td>' + cells(ks) + '</tr>';
+    }).join('');
+  }
+  function doneCell(ks, n) { // คนอันดับร่วมในอันดับรวมอาจทำไปคนละกี่ชุด: ถ้าไม่เท่ากัน โชว์ทีละบรรทัดตรงกับชื่อ
+    var same = ks.every(function (k) { return k.n === ks[0].n; });
+    return '<td>' + (same ? ks[0].n + '/' + n : ks.map(function (k) { return k.n + '/' + n; }).join('<br>')) + '</td>';
+  }
+  function chapCells(ks) { var k = ks[0]; return '<td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td>'; }
   // ตารางคะแนนดีที่สุดของทุกคนในทุกบอร์ด
   // o.subs = วิชาที่จะใช้ (ไม่ส่ง = 4 วิชาของหน้าฝึกสอบ), o.all = โชว์ทุกคน ไม่ซ่อน Pune (กระดานคะแนนลิงก์เดิม)
   function prTable(ctx, rows, o) {
@@ -1671,7 +1682,7 @@
     var overall = Object.keys(people).map(function (k) { var p = people[k]; p.pct = all ? p.got / all : 0; return p; })
       .filter(function (p) { return seen(p.kid, 'all'); })
       .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
-    prRank(overall, function (p) { return Math.round(p.pct * 1000); }); // เท่ากันตาม % ที่โชว์ (ทศนิยม 1 ตำแหน่ง)
+    prRank(overall, function (p) { return p.pct; }); // ไป๊: % ต้องเท่ากันเป๊ะ ไม่ปัด
     return { subs: subs, boards: boards, overall: overall, all: all, mine: me ? people[String(me).toLowerCase()] : null };
   }
   function pct(v) { return Math.round(v * 1000) / 10 + '%'; }
@@ -1698,15 +1709,11 @@
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัด</p>';
     return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
-      list.slice(0, limit || list.length).map(function (k, i) {
-        return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(k.rank - 1) + '</td><td><b>' + esc(k.kid) + '</b></td><td><b>' + pct(k.pct) + '</b></td><td>' + k.n + '/' + T.boards.length + '</td></tr>';
-      }).join('') + '</table></div>';
+      tieRows(list.slice(0, limit || list.length), rk, String, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
   function prBoardHtml(b) {
     var me = String(kid() || '').toLowerCase();
-    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + b.list.map(function (k, i) {
-      return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(k.rank - 1) + '</td><td><b>' + esc(k.kid) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
-    }).join('') + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
+    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + tieRows(b.list, rk, String, chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
 
   // หน้าแรก: เลือกชื่อ + อันดับรวม

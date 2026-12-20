@@ -944,7 +944,7 @@
   function askResume() {
     var src = quiz.src, n = quiz.items.length, done = quiz.items.filter(hasPick).length;
     setCrumbs(crumbsFor(src.ctx, src.s, src.crumbs));
-    render('<div class="qintro resume"><div class="big">' + (pmode() ? '' : '✏️') + '</div><h2>' + esc(src.title) + '</h2>' +
+    render('<div class="qintro resume"><div class="big">' + (pmode() ? '' : '✏️') + '</div><h2>' + (pmode() ? tHtml(src.title, src.topics) : esc(src.title)) + '</h2>' +
       '<p class="sub">ทำค้างไว้ ตอบแล้ว ' + done + ' จาก ' + n + ' ข้อ คำตอบที่ตอบไว้ยังอยู่ครบ</p>' +
       '<div class="actions" style="justify-content:center"><button class="btn green" data-resume data-autofocus>ทำต่อจากข้อ ' + (quiz.cur + 1) + '</button>' +
       '<button class="btn alt" data-restart>เริ่มใหม่</button></div></div>');
@@ -1145,7 +1145,7 @@
     }
     var peek = par ? '<div class="peek">' + ic('🔑') + 'เฉลย: <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
     var last = quiz.cur === n - 1;
-    render('<div class="qhead"><h1>' + ic('✏️') + esc(src.title) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
+    render('<div class="qhead"><h1>' + ic('✏️') + (pmode() ? tHtml(src.title, src.topics) : esc(src.title)) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
       '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + (src.tags ? ' <span class="sub">• ' + esc(src.tags[it.qi]) + '</span>' : '') + '</b><button class="speak" data-speak title="ฟังคำถาม">' + ic('🔊') + 'ฟังคำถาม</button></div>' +
       (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, ic('🔊') + 'ฟังเรื่อง') + '</div>' : '') + rich(q.passage) + '</div>' : '') +
@@ -1213,7 +1213,7 @@
     var when = quiz.viewAt ? new Date(quiz.viewAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     render((when ? '<p class="sub">' + ic('📋') + 'ผลรอบทำครบครั้งล่าสุด • ' + esc(when) + '</p><div class="notice">นี่คือผลตอนทำครบทั้งชุดครั้งล่าสุด ข้อที่ผิดคือจุดที่ควรทวน กด "ทำเฉพาะข้อที่ผิด" ฝึกได้กี่รอบก็ได้ ผลนี้จะไม่เปลี่ยน จนกว่าจะทำใหม่ครบทั้งชุด</div>' : '') +
       (src.note && !when ? '<div class="notice">' + esc(src.note) + '</div>' : '') +
-      '<div class="score"><div>' + esc(src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
+      '<div class="score"><div>' + esc(pmode() ? tParts(src.title).t : src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
       '<div class="num">' + right + ' / ' + n + '</div>' + (pmode() ? '<div class="pct">' + Math.round(pct * 100) + '%</div>' : '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>') + '<div>' + msg + '</div></div>' +
       '<div class="actions">' + (wrongIdx.length ? '<button class="btn" data-retry data-autofocus>' + ic('🔁') + 'ทำเฉพาะข้อที่ผิด (' + wrongIdx.length + ')</button>' : '') +
       '<button class="btn green" data-again>' + ic('✏️') + 'ทำใหม่ทั้งหมด</button><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || '📖 กลับไปอ่านสรุป') + '</a></div>' +
@@ -1589,7 +1589,25 @@
     return { subs: subs, boards: boards, overall: overall, all: all, mine: me ? people[String(me).toLowerCase()] : null };
   }
   function pct(v) { return Math.round(v * 1000) / 10 + '%'; }
-  function rk(i) { return '<span class="rk' + (i < 3 ? ' rk' + (i + 1) : '') + '">' + (i + 1) + '</span>'; }
+  var ART = window.PM_ART || { icon: function () { return ''; }, art: function () { return ''; }, hero: function () { return ''; }, medal: null };
+  function rk(i) { return i < 3 && ART.medal ? '<span class="rkm" title="อันดับ ' + (i + 1) + '">' + ART.medal(i + 1) + '</span>' : '<span class="rk' + (i < 3 ? ' rk' + (i + 1) : '') + '">' + (i + 1) + '</span>'; }
+  // สีประจำวิชา: class sj-<id> ตั้งตัวแปร --sc (สีหลัก) และ --sc2 (สีอ่อน) ใน style.css
+  function sj(s) { return ' sj-' + (s && s.id || s); }
+  function sjName(s) { return '<span class="sjn">' + ART.icon(s.id) + '<span>' + esc(prSubjName(s)) + '</span></span>'; }
+  /* ชื่อบทหน้าฝึกสอบ: ส่วนในวงเล็บ / Units x–y / หัวข้อย่อย (คั่นด้วย •) ขึ้นบรรทัดใหม่ทีละบรรทัด ตัวเล็ก (ไป๊ 20 ธ.ค.)
+     แสดงผลอย่างเดียว ไม่เปลี่ยน c.title เพราะชีตคะแนนใช้ชื่อเต็มเป็นคีย์ */
+  function tParts(title, topics) {
+    var t = String(title || '').trim(), d = [], m = t.match(/^(.*\S)\s*\(([^()]+)\)$/);
+    if (m) { t = m[1]; d.push(m[2].trim()); }
+    else if ((m = t.match(/^(.*\S)\s+(Units?\s+\d+\s*[–-]\s*\d+)$/))) { t = m[1]; d.push(m[2]); }
+    if (topics) d = d.concat(String(topics).split(/\s*•\s*/).filter(Boolean));
+    return { t: t, d: d };
+  }
+  function tHtml(title, topics) {
+    var p = tParts(title, topics);
+    return '<span class="tt">' + esc(p.t) + '</span>' + p.d.map(function (x) { return '<small class="tp">' + esc(x) + '</small>'; }).join('');
+  }
+  function miniBar(p) { return '<span class="mbar"><i style="width:' + Math.round((p || 0) * 100) + '%"></i></span>'; }
   function prOverallHtml(T, limit) {
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัด</p>';
@@ -1600,7 +1618,7 @@
   }
   function prBoardHtml(b) {
     var me = String(kid() || '').toLowerCase();
-    return '<section class="pm-card"><h3>' + esc(b.title) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + b.list.map(function (k, i) {
+    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + b.list.map(function (k, i) {
       return '<tr' + (k.kid.toLowerCase() === me ? ' class="me"' : '') + '><td>' + rk(i) + '</td><td><b>' + esc(k.kid) + '</b></td><td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td></tr>';
     }).join('') + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
@@ -1618,9 +1636,10 @@
         !K.ready ? '<div class="notice">ระบบรหัสกำลังเตรียมอยู่ ยังเข้าใช้ไม่ได้ ลองใหม่อีกครั้งในภายหลัง</div>' :
         '<div class="pm-names">' + names.map(function (k, i) { return '<button class="btn alt" data-pk="' + i + '">' + esc(k.en) + '</button>'; }).join('') +
         '<button class="btn" data-padd>+ เพิ่มชื่อ</button></div>';
-      render('<h1>' + esc(PR.title) + '</h1><p class="sub">' + prSubjects(ctx).map(prSubjName).map(esc).join(' • ') + ' • สอบวันอังคาร 22 ธ.ค.</p>' +
-        '<h2>เลือกชื่อของคุณ</h2>' + pick + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) +
-        '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p>' + prChapHtml(T));
+      render('<div class="pm-home"><section class="pm-hero"><div class="pm-hero-t"><h1>' + esc(PR.title) + '</h1><p class="sub">สอบวันอังคาร 22 ธ.ค. • ทำแบบฝึกหัดทีละบท แล้วดูอันดับกับเพื่อน</p>' +
+        '<div class="pm-chips">' + prSubjects(ctx).map(function (s) { return '<span class="pm-chip' + sj(s) + '">' + sjName(s) + '</span>'; }).join('') + '</div></div>' + ART.hero() + '</section>' +
+        '<section class="pm-panel"><h2>เลือกชื่อของคุณ</h2>' + pick + '</section><section class="pm-panel"><h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) +
+        '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p></section>' + prChapHtml(T) + '</div>');
       prChapWire(T);
       app.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { pinFlow = PR_FLOW; prLogin(names[+b.getAttribute('data-pk')]); }; });
       var add = app.querySelector('[data-padd]'); if (add) add.onclick = function () { pinFlow = PR_FLOW; prAddName(''); };
@@ -1755,11 +1774,11 @@
     }).join('') + '</div>';
     function head(T) {
       var p = T && T.mine ? T.mine.pct : 0;
-      return '<div class="pm-head"><div><div class="pm-name">' + esc(me) + '</div><div class="sub">' + esc(PR.title) + '</div></div>' +
+      return '<div class="pm-head"><div><div class="pm-name">' + esc(me) + '</div><div class="sub">' + esc(PR.title) + ' • สอบวันอังคาร 22 ธ.ค.</div></div>' +
         '<div class="pm-total"><span>คะแนนรวม</span><b>' + (T ? pct(p) : '…') + '</b></div></div>' +
         '<div class="pbar pm-bar"><span style="width:' + Math.round(p * 100) + '%"></span></div>' + tabs;
     }
-    render(head(null) + '<p class="sub">กำลังโหลด…</p>');
+    render('<div class="pm-home">' + head(null) + '<p class="sub">กำลังโหลด…</p></div>');
     prRowsGet().then(function (rows) {
       if (location.hash !== hash || quiz) return;
       var T = prTable(ctx, rows);
@@ -1768,24 +1787,25 @@
       var mine = String(me).toLowerCase();
       var cards = T.subs.map(function (s) {
         var bs = T.boards.filter(function (b) { return b.s === s; });
-        return '<section class="pm-card"><h3>' + esc(prSubjName(s)) + '</h3>' + bs.map(function (b) {
+        var done = bs.filter(function (b) { return b.kids[mine]; }).length;
+        return '<section class="pm-card pm-scard' + sj(s) + '"><header class="pm-sh"><div><h3>' + sjName(s) + '</h3><span class="pm-sn">ทำแล้ว ' + done + '/' + bs.length + ' ชุด</span></div>' + ART.art(s.id) + '</header>' + bs.map(function (b) {
           var e = b.kids[mine], L = lastOf(ctx.g.id, ctx.p.id, b.id);
-          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + esc(b.title) + (b.topics ? '<small class="tp">' + esc(b.topics) + '</small>' : '') + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
-            '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + '</span>' +
+          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + tHtml(b.title, b.topics) + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+            '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
         }).join('') + '</section>';
       }).join('');
-      render(head(T) + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p>');
+      render('<div class="pm-home">' + head(T) + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p></div>');
     });
   }
   // อันดับรายบท: แท็บวิชา + บอร์ดทุกบทของวิชานั้น (กดแท็บแล้ววาดใหม่เฉพาะส่วนนี้)
   function prChapHtml(T) {
     if (!T.subs.some(function (s) { return s.id === prTab; })) prTab = T.subs[0] ? T.subs[0].id : '';
     var stabs = '<div class="actions small pm-stabs">' + T.subs.map(function (s) {
-      return '<button class="btn small' + (s.id === prTab ? '' : ' alt') + '" data-ptab="' + esc(s.id) + '">' + esc(prSubjName(s)) + '</button>';
+      return '<button class="btn small stab' + sj(s) + (s.id === prTab ? ' on' : ' alt') + '" data-ptab="' + esc(s.id) + '">' + sjName(s) + '</button>';
     }).join('') + '</div>';
     var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(prBoardHtml).join('');
-    return '<h2>อันดับรายบท</h2><div class="pm-chap">' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
+    return '<div class="pm-chap"><h2>อันดับรายบท</h2>' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
   }
   function prChapWire(T) {
     app.querySelectorAll('[data-ptab]').forEach(function (b) {
@@ -1799,22 +1819,22 @@
     });
   }
   function prBoardTab(head, T) {
-    render(head + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + prChapHtml(T) +
-      '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากัน คนที่ทำได้ก่อนอยู่อันดับสูงกว่า</p>');
+    render('<div class="pm-home">' + head + '<section class="pm-panel"><h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + '</section>' + prChapHtml(T) +
+      '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากัน คนที่ทำได้ก่อนอยู่อันดับสูงกว่า</p></div>');
     prChapWire(T);
   }
   var PR_WEAK = 'รวมข้อที่คุณเคยตอบผิดตอนทำแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ข้อจะอยู่ในชุดนี้จนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ฝึกกี่รอบก็ได้';
   function prWeakTab(head, ctx, T, hash) {
-    render(head + '<p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p>');
+    render('<div class="pm-home">' + head + '<p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p></div>');
     Promise.all(T.subs.map(function (s) { return weakPool(ctx, s); })).then(function (pools) {
       if (location.hash !== hash) return;
       var rows = T.subs.map(function (s, i) {
         var pool = pools[i], n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0), chs = pool.filter(function (b) { return b.qi.length; }).length;
-        return '<div class="pm-row"><span class="t"><b>' + esc(prSubjName(s)) + '</b><br><span class="muted">' +
+        return '<div class="pm-row pm-wrow' + sj(s) + '"><span class="t"><b>' + sjName(s) + '</b><br><span class="muted">' +
           (n ? 'ข้อที่เคยผิด ' + n + ' ข้อ จาก ' + chs + ' บท' : pool.length ? 'ยังไม่มีข้อที่ผิด' : 'ยังไม่ได้ทำบทไหนครบทั้งชุด') + '</span></span>' +
           (n ? '<a class="btn small" href="#/practice/' + s.id + '/weak">เริ่มฝึก</a>' : '') + '</div>';
       }).join('');
-      render(head + '<div class="notice">' + esc(PR_WEAK) + '</div><section class="pm-card">' + rows + '</section>');
+      render('<div class="pm-home">' + head + '<div class="notice">' + esc(PR_WEAK) + '</div><section class="pm-card">' + rows + '</section></div>');
     });
   }
   function prSrc(src, extra) {
@@ -1850,7 +1870,7 @@
       }
       var c = chapterOf(s, parts[1]);
       if (!c || !c.quiz || !c.quiz.length) return notFound();
-      var cs = prSrc(chapterSource(ctx, s, c), { crumbs: [{ label: c.title }], back: '#/practice', backLabel: 'กลับหน้าแบบฝึกหัด', again: '#/practice/' + s.id + '/' + c.id });
+      var cs = prSrc(chapterSource(ctx, s, c), { topics: c.topics || '', crumbs: [{ label: tParts(c.title).t }], back: '#/practice', backLabel: 'กลับหน้าแบบฝึกหัด', again: '#/practice/' + s.id + '/' + c.id });
       return last ? showLast(cs) : startQuiz(cs);
     }).catch(function (err) {
       render('<h1>โหลดไม่สำเร็จ</h1><p class="sub">' + esc(err.message) + '</p><div class="actions"><a class="btn" href="#/practice">ลองใหม่</a></div>');

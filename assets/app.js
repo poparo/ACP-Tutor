@@ -188,11 +188,12 @@
           var en = String(k.en).trim().slice(0, 20), th = String(k.th || k.en).trim().slice(0, 20);
           remote[en.toLowerCase()] = 1; ex.push({ en: en, th: th });
         });
-        var seen = lsGet('kidsSeen', null); // ชื่อที่เคยเห็นในชีต: ถ้าหายจากชีต แปลว่าถูกลบ ไม่ต้องส่งกลับขึ้นไป
-        lsGet('kidsExtra', []).forEach(function (k) { // ชื่อที่เพิ่มในเครื่องนี้แต่ยังไม่อยู่ในชีต: ส่งขึ้นไปด้วย (ครั้งแรกที่ยังไม่มี kidsSeen ใช้รายชื่อในชีตอย่างเดียว)
-          if (seen && k && k.en && !remote[k.en.toLowerCase()] && !seen[k.en.toLowerCase()]) { ex.push(k); postSheet({ type: 'addKid', en: k.en, th: k.th }); }
+        // ชีตคือรายชื่อจริง: ชื่อที่ลบในชีตจะหายจากทุกเครื่องหลังรีเฟรช
+        // เก็บไว้เฉพาะชื่อที่เพิ่งเพิ่มในเครื่องนี้ไม่เกิน 2 นาที (เผื่อชีตยังบันทึกไม่ทัน) และไม่ส่งซ้ำขึ้นชีต
+        lsGet('kidsExtra', []).forEach(function (k) {
+          if (k && k.en && !remote[k.en.toLowerCase()] && k.at && Date.now() - k.at < 120000) ex.push(k);
         });
-        lsSet('kidsSeen', remote);
+        lsSet('kidsSeen', null);
         lsSet('kidsExtra', ex);
         if (kid() && !kids().some(function (x) { return x.en === kid(); })) lsSet('kid', null);
         if (JSON.stringify(kids()) !== before && onChange) onChange();
@@ -225,7 +226,7 @@
       var ex = lsGet('kidsExtra', []);
       var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
       if (found) en = found.en;
-      else { ex.push({ en: en, th: th }); if (kidsSheetOk) postSheet({ type: 'addKid', en: en, th: th }); } // สคริปต์รุ่นเก่า: เก็บไว้ในเครื่องก่อน ส่งขึ้นชีตตอนเปิดครั้งหน้าที่สคริปต์อัปเดตแล้ว
+      else { ex.push({ en: en, th: th, at: Date.now() }); postSheet({ type: 'addKid', en: en, th: th }); }
       lsSet('kidsExtra', ex); lsSet('kid', en); kidBar(); route();
     };
     syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });

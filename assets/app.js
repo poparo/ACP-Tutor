@@ -270,9 +270,12 @@
   }
   function kidPicker() {
     setCrumbs([]);
-    var list = kids().map(function (n) { return '<button class="tile" data-kid="' + esc(n.en) + '"><span class="big">🙂</span><span class="kt"><span class="name">' + esc(n.th) + '</span><span class="meta">' + esc(n.en) + '</span></span></button>'; }).join('');
-    render('<h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p><div class="grid kidgrid">' + list +
-      '<button class="tile" data-addkid><span class="big">➕</span><span class="name">เพิ่มชื่อ</span></button></div>');
+    var CS = ['c-en', 'c-ma', 'c-so', 'c-sc'];
+    var list = kids().map(function (n, i) { return '<button class="kid ' + CS[i % 4] + '" data-kid="' + esc(n.en) + '"><span class="av">' + esc(String(n.en).charAt(0).toUpperCase()) + '</span><span class="kt"><span class="nm">' + esc(n.th) + '</span><span class="en">' + esc(n.en) + '</span></span></button>'; }).join('');
+    render('<div class="kpick"><h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p>' +
+      '<div class="ksubj"><span class="sj c-en"><i></i>English</span><span class="sj c-ma"><i></i>Math</span><span class="sj c-so"><i></i>สังคมศึกษา</span><span class="sj c-sc"><i></i>วิทยาศาสตร์</span></div>' +
+      '<div class="kgrid">' + list +
+      '<button class="kid add" data-addkid><span class="av">+</span><span class="kt"><span class="nm">เพิ่มชื่อ</span><span class="en">ตั้งรหัส 4 หลัก</span></span></button></div></div>');
     app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { oldPick(b.getAttribute('data-kid')); }; });
     app.querySelector('[data-addkid]').onclick = function () {
       var th = (prompt('ชื่อเล่นภาษาไทย') || '').trim().slice(0, 20);

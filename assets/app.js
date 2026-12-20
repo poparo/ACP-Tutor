@@ -1544,7 +1544,8 @@
         '<button class="btn" data-padd>+ เพิ่มชื่อ</button></div>';
       render('<h1>' + esc(PR.title) + '</h1><p class="sub">' + prSubjects(ctx).map(prSubjName).map(esc).join(' • ') + ' • สอบวันอังคาร 22 ธ.ค.</p>' +
         '<h2>เลือกชื่อของคุณ</h2>' + pick + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) +
-        '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p>');
+        '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p>' + prChapHtml(T));
+      prChapWire(T);
       app.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { prLogin(names[+b.getAttribute('data-pk')]); }; });
       var add = app.querySelector('[data-padd]'); if (add) add.onclick = function () { prAddName(''); };
     });
@@ -1696,15 +1697,30 @@
       render(head(T) + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p>');
     });
   }
-  function prBoardTab(head, T) {
+  // อันดับรายบท: แท็บวิชา + บอร์ดทุกบทของวิชานั้น (กดแท็บแล้ววาดใหม่เฉพาะส่วนนี้)
+  function prChapHtml(T) {
     if (!T.subs.some(function (s) { return s.id === prTab; })) prTab = T.subs[0] ? T.subs[0].id : '';
     var stabs = '<div class="actions small pm-stabs">' + T.subs.map(function (s) {
       return '<button class="btn small' + (s.id === prTab ? '' : ' alt') + '" data-ptab="' + esc(s.id) + '">' + esc(prSubjName(s)) + '</button>';
     }).join('') + '</div>';
     var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(prBoardHtml).join('');
-    render(head + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + '<h2>อันดับรายบท</h2>' + stabs + '<div class="pm-cards">' + boards + '</div>' +
+    return '<h2>อันดับรายบท</h2><div class="pm-chap">' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
+  }
+  function prChapWire(T) {
+    app.querySelectorAll('[data-ptab]').forEach(function (b) {
+      b.onclick = function () {
+        prTab = b.getAttribute('data-ptab');
+        var box = app.querySelector('.pm-chap'); if (!box) return;
+        var tmp = document.createElement('div'); tmp.innerHTML = prChapHtml(T);
+        box.replaceWith(tmp.querySelector('.pm-chap'));
+        prChapWire(T);
+      };
+    });
+  }
+  function prBoardTab(head, T) {
+    render(head + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + prChapHtml(T) +
       '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากัน คนที่ทำได้ก่อนอยู่อันดับสูงกว่า</p>');
-    app.querySelectorAll('[data-ptab]').forEach(function (b) { b.onclick = function () { prTab = b.getAttribute('data-ptab'); prBoardTab(head, T); }; });
+    prChapWire(T);
   }
   var PR_WEAK = 'รวมข้อที่คุณเคยตอบผิดตอนทำแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ข้อจะอยู่ในชุดนี้จนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ฝึกกี่รอบก็ได้';
   function prWeakTab(head, ctx, T, hash) {

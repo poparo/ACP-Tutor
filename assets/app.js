@@ -200,7 +200,7 @@
     var k = kid();
     el.innerHTML = k ? '<span>👦 ' + esc(kidTh(k)) + '</span> <button class="btn alt small" id="chgkid">เปลี่ยนคน</button>' : '';
     var b = document.getElementById('chgkid');
-    if (b) b.onclick = function () { lsSet('kid', null); location.hash = '#/'; route(); };
+    if (b) b.onclick = function () { clearNow(); lsSet('kid', null); location.hash = '#/'; route(); };
   }
   function kidPicker() {
     setCrumbs([]);
@@ -663,7 +663,7 @@
       ? '<div class="notice">เนื้อหาตั้งต้นจากหลักสูตรแกนกลาง ยังไม่ใช่เนื้อหาสอบของโรงเรียน ควรเทียบกับหนังสือเรียนก่อนใช้</div>' : '';
     if (p.status === 'outline') warn = '<div class="notice">ตอนนี้มีแค่หัวข้อตามหลักสูตรแกนกลาง รอใส่เนื้อหาและแบบฝึกหัดเมื่อถึงชั้นนี้</div>';
     var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
-    var quizBtn = s.quiz && s.quiz.length ? '<a class="btn green" href="' + base + '/quiz" data-autofocus>✏️ ทำแบบฝึกหัด ' + s.quiz.length + ' ข้อ</a>' : '';
+    var quizBtn = s.quiz && s.quiz.length ? '<a class="btn green" href="' + base + '/quiz" data-autofocus>✏️ ทำแบบฝึกหัด ' + s.quiz.length + ' ข้อ</a>' + lastBtn(base + '/quiz/last', lastOf(ctx.g.id, ctx.p.id, s.id)) : '';
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') + warn +
       '<div class="actions">' + quizBtn + links + '</div>' +
       (s.topics || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') +
@@ -724,7 +724,8 @@
       var esc2 = getScore(g.id, p.id, s.id + '/exam');
       exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
         '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
-        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a></div>';
+        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a>' +
+        (function (L) { return L ? '<a class="tile" href="' + base + '/exam/last" style="border-color:#2F9E44"><span class="big">📋</span><span class="name">ดูผลสอบรวมครั้งล่าสุด</span><span class="meta">ได้ ' + L.right + '/' + L.items.length + ' • ดูข้อที่ผิด</span></a>' : ''; })(lastOf(g.id, p.id, s.id + '/exam')) + '</div>';
     }
     var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
@@ -808,7 +809,8 @@
       body = n ? '<div class="qintro"><div class="big">✏️</div><h2>แบบฝึกหัด ' + n + ' ข้อ</h2>' +
         '<p class="sub">ตอบให้ครบทุกข้อ แล้วกด "ส่งคำตอบ" จะเห็นคะแนนและเฉลยทันที' + (c.quiz.some(isNum) ? ' (บางข้อให้พิมพ์ตัวเลขคำตอบ)' : '') + '</p>' +
         (sc ? '<p>ครั้งล่าสุดได้ <b>' + sc.last + '/' + sc.total + '</b> • ดีที่สุด ' + sc.best + '/' + sc.total + '</p>' : '') +
-        '<a class="btn green" href="' + base + '/quiz/go" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
+        '<div class="actions" style="justify-content:center"><a class="btn green" href="' + base + '/quiz/go" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a>' +
+        lastBtn(base + '/quiz/last', lastOf(g.id, p.id, s.id + '/' + c.id)) + '</div></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
     } else if (tab === 'answers') {
       body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c, s.lang)
         : '<div class="qintro"><div class="big">🔒</div><h2>เฉลยจะเปิดหลังส่งคำตอบ</h2><p class="sub">ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู</p>' +
@@ -832,7 +834,54 @@
 
   /* ---------- quiz ---------- */
   // src = { ctx, s, title, questions, size, scoreId, logSubject, kind, crumbs, back, backLabel, again, doneKey }
-  function startQuiz(src, onlyIdx) {
+  /* จำแบบฝึกหัดที่ทำค้าง/ผลที่เพิ่งส่ง ไว้ในเครื่อง (แยกตามคน) กดรีเฟรชแล้วกลับมาที่เดิม
+     ไป๊ (20 ธ.ค.): ลูกเผลอกดรีเฟรชตอนดูผล แล้วไม่รู้ว่าผิดข้อไหน
+     ล้างเมื่อออกจากหน้าแบบฝึกหัด, กดทำใหม่, หรือเปลี่ยนคน */
+  function quizSig(qs) {
+    var t = qs.length + '|' + qs.map(function (q) { return q.q + '#' + (q.choices || []).length; }).join('|'), h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return qs.length + ':' + h;
+  }
+  function nowKey() { return 'quizNow:' + (kid() || ''); }
+  function saveNow() {
+    if (!quiz) return;
+    lsSet(nowKey(), { hash: location.hash, sig: quizSig(quiz.src.questions), cur: quiz.cur, retry: quiz.retry, done: !!quiz.done, right: quiz.right || 0, at: Date.now(),
+      items: quiz.items.map(function (x) { return { qi: x.qi, order: x.order, pick: x.pick }; }) });
+  }
+  function clearNow() { try { localStorage.removeItem(nowKey()); } catch (e) {} }
+  function validItems(items, qs) {
+    return Array.isArray(items) && items.length > 0 && items.every(function (x) {
+      var q = x && qs[x.qi];
+      return q && Array.isArray(x.order) && (isNum(q) || x.order.length === q.choices.length);
+    });
+  }
+  function resumeQuiz(src) {
+    var st = lsGet(nowKey(), null);
+    if (!st || st.hash !== location.hash || !(Date.now() - st.at < 864e5) || st.sig !== quizSig(src.questions) || !validItems(st.items, src.questions)) return false;
+    quiz = { src: src, cur: Math.max(0, Math.min(st.cur || 0, st.items.length - 1)), retry: !!st.retry, items: st.items, done: !!st.done, right: st.right || 0 };
+    if (quiz.done) drawResult(quiz.right); else drawQuestion();
+    return true;
+  }
+
+  /* ผลรอบทำครบครั้งล่าสุด (ไม่นับรอบทำข้อที่ผิดซ้ำ) แยกตามคน/แบบฝึกหัด เปิดดูได้ที่ .../quiz/last หรือ .../exam/last
+     ไป๊ (20 ธ.ค.): "เอาแค่รอบแรก" */
+  function lastKey(gid, pid, scoreId) { return 'quizLast:' + (kid() || '') + ':' + gid + ':' + pid + ':' + scoreId; }
+  function lastOf(gid, pid, scoreId) { return lsGet(lastKey(gid, pid, scoreId), null); }
+  function lastBtn(href, L) { return L ? '<a class="btn" href="' + href + '">📋 ดูผลครั้งล่าสุด (' + L.right + '/' + L.items.length + ')</a>' : ''; }
+  function showLast(src) {
+    if (resumeQuiz(src)) return; // กำลังทำข้อที่ผิดซ้ำจากหน้านี้แล้วรีเฟรช
+    var L = lastOf(src.ctx.g.id, src.ctx.p.id, src.scoreId);
+    if (!L || L.sig !== quizSig(src.questions) || !validItems(L.items, src.questions)) {
+      setCrumbs(crumbsFor(src.ctx, src.s, src.crumbs));
+      return render('<div class="qintro"><div class="big">📋</div><h2>ยังไม่มีผลครั้งล่าสุด</h2><p class="sub">ทำแบบฝึกหัดให้ครบก่อน แล้วจะกลับมาดูข้อที่ผิดได้ที่นี่</p>' +
+        '<a class="btn green" href="' + src.again + '" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a></div>');
+    }
+    quiz = { src: src, cur: 0, retry: false, items: L.items, done: true, right: L.right, viewAt: L.at };
+    drawResult(L.right);
+  }
+
+  function startQuiz(src, onlyIdx, fresh) {
+    if (!onlyIdx && !fresh && resumeQuiz(src)) return;
     var qs = src.questions;
     var idx = onlyIdx || shuffle(qs.map(function (_, i) { return i; }));
     if (!onlyIdx && src.size && src.size < idx.length) idx = idx.slice(0, src.size);
@@ -883,6 +932,7 @@
         it.pick = inp.value.trim() === '' ? null : inp.value.trim();
         var d = app.querySelectorAll('.dot')[quiz.cur]; if (d) d.classList.toggle('answered', hasPick(it));
         var cnt = document.getElementById('qcount'); if (cnt) cnt.textContent = 'ตอบแล้ว ' + quiz.items.filter(hasPick).length + '/' + n;
+        saveNow();
       };
       inp.onkeydown = function (e) {
         if (e.key !== 'Enter') return;
@@ -894,6 +944,7 @@
       var sel = app.querySelector('.choice.sel');
       if (sel && matchMedia('(min-width:1600px)').matches) sel.focus();
     }
+    saveNow();
   }
 
   function submitQuiz() {
@@ -910,6 +961,9 @@
     logResult({ time: new Date().toISOString(), kid: kid() || '', grade: ctx.g.name, period: ctx.p.name, subject: src.logSubject,
       kind: quiz.retry ? 'ทำข้อที่ผิดซ้ำ' : (src.kind || 'แบบฝึกหัด'), score: right, total: quiz.items.length,
       wrong: wrong.join(', '), wrongText: wrong.map(function (n) { return n + ') ' + plain(qs[n - 1].q).slice(0, 50); }).join(' | ') });
+    quiz.done = true; quiz.right = right; saveNow();
+    if (!quiz.retry && !isParent()) lsSet(lastKey(ctx.g.id, ctx.p.id, src.scoreId), { sig: quizSig(qs), right: right, at: Date.now(),
+      items: quiz.items.map(function (x) { return { qi: x.qi, order: x.order, pick: x.pick }; }) });
     drawResult(right);
   }
 
@@ -929,20 +983,27 @@
         (ok ? '' : '<div class="line">คำตอบที่ถูก: <span class="ok">' + answerText(q) + '</span></div>') +
         (q.explain ? '<div class="why">💡 ' + rich(q.explain) + '</div>' : '') + '</div>';
     }).join('');
-    render('<div class="score"><div>' + esc(src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
+    var when = quiz.viewAt ? new Date(quiz.viewAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    render((when ? '<p class="sub">📋 ผลรอบทำครบครั้งล่าสุด • ' + esc(when) + '</p>' : '') +
+      '<div class="score"><div>' + esc(src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
       '<div class="num">' + right + ' / ' + n + '</div><div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div><div>' + msg + '</div></div>' +
       '<div class="actions">' + (wrongIdx.length ? '<button class="btn" data-retry data-autofocus>🔁 ทำเฉพาะข้อที่ผิด (' + wrongIdx.length + ')</button>' : '') +
-      '<a class="btn green" href="' + src.again + '">✏️ ทำใหม่ทั้งหมด</a><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || '📖 กลับไปอ่านสรุป') + '</a></div>' +
+      '<button class="btn green" data-again>✏️ ทำใหม่ทั้งหมด</button><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || '📖 กลับไปอ่านสรุป') + '</a></div>' +
       '<div class="tabs"><button class="btn alt" data-filter="all">ดูทุกข้อ</button><button class="btn alt" data-filter="bad">ดูเฉพาะข้อผิด</button></div>' +
       '<h2>ตรวจคำตอบ</h2><div id="revs">' + rev + '</div>');
     var r = app.querySelector('[data-retry]');
     if (r) r.onclick = function () { startQuiz(src, wrongIdx); };
+    app.querySelector('[data-again]').onclick = function () {
+      clearNow();
+      if (location.hash !== src.again) location.hash = src.again; else startQuiz(src, null, true);
+    };
     app.querySelectorAll('[data-filter]').forEach(function (b) {
       b.onclick = function () {
         var f = b.getAttribute('data-filter');
         app.querySelectorAll('.rev').forEach(function (e) { e.style.display = f === 'all' || e.getAttribute('data-kind') === f ? '' : 'none'; });
       };
     });
+    if (quiz.viewAt && wrongIdx.length) app.querySelector('[data-filter="bad"]').click();
   }
 
   function legacySource(ctx, s) {
@@ -1213,8 +1274,8 @@
   function route() {
     stopSpeech();
     var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    var inQuiz = (parts.length === 4 && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && parts[6] === 'go');
-    if (!inQuiz) quiz = null;
+    var inQuiz = ((parts.length === 4 || (parts.length === 5 && parts[4] === 'last')) && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && (parts[6] === 'go' || parts[6] === 'last'));
+    if (!inQuiz) { quiz = null; clearNow(); }
     app.classList.toggle('gamemode', parts[0] === 'game'); // หน้าเกม: ปุ่มเล็กลง ให้พอดีจอแท็บเล็ต
     kidBar(); parentToggle();
     if (parts[0] === 'scores') return scoreBoard(parts.slice(1));
@@ -1234,12 +1295,13 @@
         if (parts.length === 2) return periodPage(ctx);
         if (parts.length === 3) return subjectPage(ctx, parts[2]);
         var s = subjectOf(ctx, parts[2]); if (!s) return notFound();
-        if (parts[3] === 'quiz' && s.quiz) return startQuiz(legacySource(ctx, s));
-        if (parts[3] === 'exam' && s.chapters) return startQuiz(examSource(ctx, s));
+        if (parts[3] === 'quiz' && s.quiz) return parts[4] === 'last' ? showLast(legacySource(ctx, s)) : startQuiz(legacySource(ctx, s));
+        if (parts[3] === 'exam' && s.chapters) return parts[4] === 'last' ? showLast(examSource(ctx, s)) : startQuiz(examSource(ctx, s));
         if (parts[3] === 'slides' && s.slides && s.slides.length) return subjectSlidesPage(ctx, s);
         if (parts[3] === 'c') {
           var c = chapterOf(s, parts[4]); if (!c) return notFound();
           if (parts[5] === 'quiz' && parts[6] === 'go' && c.quiz && c.quiz.length) return startQuiz(chapterSource(ctx, s, c));
+          if (parts[5] === 'quiz' && parts[6] === 'last' && c.quiz && c.quiz.length) return showLast(chapterSource(ctx, s, c));
           return chapterPage(ctx, s.id, c.id, parts[5]);
         }
         notFound();

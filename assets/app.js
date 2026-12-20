@@ -182,8 +182,9 @@
         if (!Array.isArray(list)) return;
         kidsSheetOk = true;
         var before = JSON.stringify(kids());
-        var remote = {}, ex = [];
+        var remote = {}, ex = [], cls = [];
         list.forEach(function (k) {
+          if (k && k.en && k.group === 'class') cls.push(String(k.en).trim().toLowerCase());
           if (!k || !k.en || k.group === 'class') return; // เพื่อนที่เพิ่มชื่อจากลิงก์ฝึกสอบ ไม่ขึ้นในหน้าเลือกคนของลูก (แต่ขึ้นในกระดานคะแนน)
           var en = String(k.en).trim().slice(0, 20), th = String(k.th || k.en).trim().slice(0, 20);
           remote[en.toLowerCase()] = 1; ex.push({ en: en, th: th });
@@ -195,9 +196,62 @@
         });
         lsSet('kidsSeen', null);
         lsSet('kidsExtra', ex);
+        lsSet('kidsClass', cls);
+        if (classGo()) return;
         if (kid() && !kids().some(function (x) { return x.en === kid(); })) lsSet('kid', null);
         if (JSON.stringify(kids()) !== before && onChange) onChange();
       }).catch(function () {}); // ออฟไลน์หรือสคริปต์รุ่นเก่า: ใช้รายชื่อในเครื่องต่อไป
+  }
+  /* หน้าเดิม: เลือกชื่อต้องใส่รหัส 4 หลัก (เครื่องที่เคยใส่รหัสของชื่อนั้นแล้วไม่ต้องใส่ซ้ำ) */
+  function oldPick(en) {
+    pinFlow = OLD_FLOW;
+    var saved = lsGet(pinKey(en), null);
+    render('<p class="sub">กำลังตรวจรายชื่อ…</p>');
+    prKidsGet(true).then(function (K) {
+      var k = K.list.filter(function (x) { return x.en.toLowerCase() === String(en).toLowerCase(); })[0];
+      if (k) return prLogin(k);
+      var me = kids().filter(function (x) { return x.en === en; })[0];
+      oldAddKid(en, me ? me.th : en); // ยังไม่มีในชีต: เพิ่มชื่อพร้อมตั้งรหัส
+    }, function () {
+      if (saved) return OLD_FLOW.enter(en); // ออฟไลน์: เชื่อรหัสที่จำไว้ในเครื่อง
+      render('<div class="notice">เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</div><div class="actions"><a class="btn" href="#/" data-back>กลับ</a></div>');
+      app.querySelector('[data-back]').onclick = function (e) { e.preventDefault(); kidPicker(); };
+    });
+  }
+  // เพิ่มชื่อจากหน้าเดิม: ตั้งรหัส 2 ครั้ง แล้วส่งชื่อขึ้นชีต (ไม่ใส่กลุ่ม class) ตามด้วยรหัส
+  function oldAddKid(en, th) {
+    pinFlow = OLD_FLOW;
+    prPinPad({ title: 'ตั้งรหัสให้ ' + th, sub: 'รหัส 4 หลัก ใช้ทุกครั้งที่เลือกชื่อนี้จากเครื่องอื่น', note: PR.pinNote, onPin: function (first) {
+      prPinPad({ title: 'ใส่รหัสอีกครั้ง', sub: 'ใส่รหัสเดิมอีกครั้งเพื่อยืนยัน', note: PR.pinNote, onPin: function (pin, ui) {
+        if (pin !== first) return ui.err('รหัสไม่ตรงกับครั้งแรก กด ยกเลิก แล้วตั้งใหม่ หรือใส่ให้ตรง');
+        ui.wait('กำลังบันทึก…');
+        prHash(en, pin).then(function (h) {
+          postSheet({ type: 'addKid', en: en, th: th });
+          var tries = 0;
+          (function setPin() {
+            prGet('action=setPin&en=' + encodeURIComponent(en) + '&pin=' + h).then(function (r) {
+              r = String(r).trim();
+              if (r === 'nokid' && ++tries < 6) return setTimeout(setPin, 1500); // รอชีตบันทึกชื่อ
+              if (r === 'ok') {
+                var ex = lsGet('kidsExtra', []);
+                if (!ex.some(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })) ex.push({ en: en, th: th, at: Date.now() });
+                lsSet('kidsExtra', ex); lsSet(pinKey(en), h); prKids = null;
+                return OLD_FLOW.enter(en);
+              }
+              if (r === 'taken') return prAskPin(en);
+              ui.err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
+            }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+          })();
+        }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+      } });
+    } });
+  }
+  // เพื่อนที่เข้าหน้าฝึกสอบในเครื่องนี้ (กลุ่ม class) เปิดลิงก์เดิม: พาไปหน้าฝึกสอบ
+  function classGo() {
+    var p = String(lsGet('pkid', '') || '').toLowerCase();
+    if (!p || /^#\/practice/.test(location.hash) || lsGet('kidsClass', []).indexOf(p) < 0) return false;
+    location.replace(location.href.split('#')[0] + '#/practice');
+    return true;
   }
   function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : en; }
   function kidBar() {
@@ -218,16 +272,14 @@
     var list = kids().map(function (n) { return '<button class="tile" data-kid="' + esc(n.en) + '"><span class="big">🙂</span><span class="kt"><span class="name">' + esc(n.th) + '</span><span class="meta">' + esc(n.en) + '</span></span></button>'; }).join('');
     render('<h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p><div class="grid kidgrid">' + list +
       '<button class="tile" data-addkid><span class="big">➕</span><span class="name">เพิ่มชื่อ</span></button></div>');
-    app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { lsSet('kid', b.getAttribute('data-kid')); kidBar(); route(); }; });
+    app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { oldPick(b.getAttribute('data-kid')); }; });
     app.querySelector('[data-addkid]').onclick = function () {
       var th = (prompt('ชื่อเล่นภาษาไทย') || '').trim().slice(0, 20);
       if (!th) return;
       var en = (prompt('ชื่อเล่นภาษาอังกฤษ (ใช้ในตารางคะแนน)') || th).trim().slice(0, 20);
-      var ex = lsGet('kidsExtra', []);
       var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
-      if (found) en = found.en;
-      else { ex.push({ en: en, th: th, at: Date.now() }); postSheet({ type: 'addKid', en: en, th: th }); }
-      lsSet('kidsExtra', ex); lsSet('kid', en); kidBar(); route();
+      if (found) return oldPick(found.en);
+      oldAddKid(en, th);
     };
     syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
   }
@@ -1569,8 +1621,8 @@
         '<h2>เลือกชื่อของคุณ</h2>' + pick + '<h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) +
         '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p>' + prChapHtml(T));
       prChapWire(T);
-      app.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { prLogin(names[+b.getAttribute('data-pk')]); }; });
-      var add = app.querySelector('[data-padd]'); if (add) add.onclick = function () { prAddName(''); };
+      app.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { pinFlow = PR_FLOW; prLogin(names[+b.getAttribute('data-pk')]); }; });
+      var add = app.querySelector('[data-padd]'); if (add) add.onclick = function () { pinFlow = PR_FLOW; prAddName(''); };
     });
   }
   function prHash(en, pin) {
@@ -1582,30 +1634,35 @@
   }
   function pinKey(en) { return 'ppin:' + String(en).trim().toLowerCase(); }
   function prEnter(en) { lsSet(pinKey(en) + ':ok', true); lsSet('pkid', en); kidBar(); prGoHome(); }
+  /* แป้นรหัสใช้ได้ทั้งหน้าฝึกสอบและหน้าเดิม: pinFlow บอกว่าเข้าแล้วไปไหน กดยกเลิกแล้วกลับไหน */
+  var PR_FLOW = { enter: prEnter, home: prGoHome, href: '#/practice' };
+  var OLD_FLOW = { enter: function (en) { lsSet(pinKey(en) + ':ok', true); lsSet('kid', en); kidBar(); if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/'; },
+    home: function () { kidPicker(); }, href: '#/' };
+  var pinFlow = PR_FLOW;
   function prLogin(k) {
     var saved = lsGet(pinKey(k.en), null);
     if (saved) {
       render('<p class="sub">กำลังเข้าสู่ระบบ…</p>');
       prGet('action=checkPin&en=' + encodeURIComponent(k.en) + '&pin=' + saved).then(function (r) {
         r = String(r).trim();
-        if (r === 'ok') return prEnter(k.en);
+        if (r === 'ok') return pinFlow.enter(k.en);
         lsSet(pinKey(k.en), null);
         if (r === 'none') return prSetPin(k.en, null); // ผู้ดูแลลบรหัสในชีต: ตั้งใหม่
         prAskPin(k.en);
-      }, function () { prEnter(k.en); }); // ออฟไลน์: เชื่อรหัสที่จำไว้ในเครื่อง
+      }, function () { pinFlow.enter(k.en); }); // ออฟไลน์: เชื่อรหัสที่จำไว้ในเครื่อง
       return;
     }
     if (k.hasPin) prAskPin(k.en); else prSetPin(k.en, null);
   }
   /* แป้นใส่รหัส 4 หลัก: opt = { title, sub, note, onPin(pin, ui) } ui.err(msg) ล้างช่องแล้วขึ้นข้อความ */
   function prPinPad(opt) {
-    setCrumbs([{ label: 'หน้าหลัก', href: '#/practice' }]);
+    setCrumbs(pinFlow === PR_FLOW ? [{ label: 'หน้าหลัก', href: '#/practice' }] : []);
     render('<div class="pm-pin"><h2>' + esc(opt.title) + '</h2>' + (opt.sub ? '<p class="sub">' + esc(opt.sub) + '</p>' : '') +
       '<div class="pinboxes"><span></span><span></span><span></span><span></span></div><p class="pinmsg" role="alert"></p>' +
       '<div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="pk" data-d="' + n + '">' + n + '</button>'; }).join('') +
       '<span></span><button class="pk" data-d="0">0</button><button class="pk alt" data-del aria-label="ลบ">ลบ</button></div>' +
       (opt.note ? '<p class="pinnote">' + esc(opt.note) + '</p>' : '') +
-      '<div class="actions" style="justify-content:center"><a class="btn alt" href="#/practice" data-pcancel>ยกเลิก</a></div></div>');
+      '<div class="actions" style="justify-content:center"><a class="btn alt" href="' + pinFlow.href + '" data-pcancel>ยกเลิก</a></div></div>');
     var pin = '', busy = false, root = app.querySelector('.pm-pin');
     function show() { root.querySelectorAll('.pinboxes span').forEach(function (b, i) { b.className = i < pin.length ? 'on' : ''; }); }
     var ui = { err: function (m) { busy = false; pin = ''; show(); root.querySelector('.pinmsg').textContent = m; root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); },
@@ -1619,8 +1676,8 @@
     }
     root.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { press(b.getAttribute('data-d')); }; });
     root.querySelector('[data-del]').onclick = function () { press('del'); };
-    var cancel = root.querySelector('[data-pcancel]');
-    cancel.onclick = function (e) { e.preventDefault(); prGoHome(); };
+    var cancel = root.querySelector('[data-pcancel]'), flow = pinFlow;
+    cancel.onclick = function (e) { e.preventDefault(); flow.home(); };
     prPinKeys = function (e) {
       if (!document.body.contains(root)) { prPinKeys = null; return; }
       if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); } else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
@@ -1634,7 +1691,7 @@
       prHash(en, pin).then(function (h) {
         return prGet('action=checkPin&en=' + encodeURIComponent(en) + '&pin=' + h).then(function (r) {
           r = String(r).trim();
-          if (r === 'ok') { lsSet(pinKey(en), h); return prEnter(en); }
+          if (r === 'ok') { lsSet(pinKey(en), h); return pinFlow.enter(en); }
           if (r === 'none') return prSetPin(en, null);
           ui.err(r === 'bad' ? 'รหัสไม่ถูกต้อง ลองใหม่ (ถ้าลืมรหัส ให้บอกผู้ดูแลล้างรหัส)' : 'ไม่พบชื่อนี้ ลองกลับไปเลือกชื่อใหม่');
         });
@@ -1651,7 +1708,7 @@
           var q = newName ? 'action=addKid&en=' + encodeURIComponent(en) + '&pin=' + h : 'action=setPin&en=' + encodeURIComponent(en) + '&pin=' + h;
           return prGet(q).then(function (r) {
             r = String(r).trim();
-            if (r === 'ok') { lsSet(pinKey(en), h); prKids = null; return prEnter(en); }
+            if (r === 'ok') { lsSet(pinKey(en), h); prKids = null; return pinFlow.enter(en); }
             if (r === 'exists') return prAddName(en, 'มีชื่อ ' + en + ' อยู่แล้ว ถ้าไม่ใช่คุณ ให้เติมตัวอักษรต่อท้าย เช่น ' + en + ' K.');
             if (r === 'taken') return prAskPin(en);
             ui.err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
@@ -1821,6 +1878,8 @@
     app.classList.toggle('gamemode', parts[0] === 'game'); // หน้าเกม: ปุ่มเล็กลง ให้พอดีจอแท็บเล็ต
     prChrome(); kidBar(); parentToggle();
     if (pm) return practiceRoute(parts.slice(1));
+    if (classGo()) return;
+    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
     if (parts[0] === 'scores') return scoreBoard(parts.slice(1));
     if (!kid()) return kidPicker();
     if (parts[0] === 'game') {

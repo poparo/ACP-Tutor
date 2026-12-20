@@ -606,7 +606,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
   --pri:#6EA0F0; --ok:#5CC48A; --okbg:#173326; --bad:#F07B6E; --badbg:#3A1F1C;
   --warn:#E0B65C; --warnbg:#1F2328; --soft:#22262B; --soft2:#1D2A3D; --shadow:none;
 }
-.pm body{font-family:'Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,system-ui,sans-serif;line-height:1.55}
+.pm body{font-family:'IBM Plex Sans Thai Looped','Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,system-ui,sans-serif;line-height:1.55}
 .pm main{max-width:1000px}
 .pm .topbar,.pm[data-theme=dark] .topbar{background:var(--card);border-bottom:1px solid var(--line);padding:.5rem 1rem}
 .pm .brand{color:var(--ink);font-size:1.05rem}
@@ -800,3 +800,5 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .pm[data-theme=dark] .pm-bcard>h3 .tp{color:rgba(16,20,26,.78)}
 .pm .tp{display:block;font-size:.8rem;font-weight:400;line-height:1.35;color:var(--muted);margin-top:.1rem}
 .pm .qhead h1 .tp,.pm .qintro h2 .tp{font-size:.62em;margin-top:.15rem}
+/* ฟอนต์ IBM Plex Sans Thai Looped เฉพาะหน้าฝึกสอบ (ไป๊เลือก 20 ธ.ค.) ให้ปุ่มและช่องกรอกใช้ฟอนต์เดียวกัน */
+.pm button,.pm input,.pm select,.pm textarea{font-family:inherit}

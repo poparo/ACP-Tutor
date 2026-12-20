@@ -404,6 +404,8 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .stabs .ctab{cursor:pointer;font:inherit;font-weight:700;color:inherit}
 .stabs .ctab.on{color:#fff}
 .foot .footnote{display:block;margin-top:.4rem}
+.chpick{margin:.2rem 0 .8rem}
+.chtitle{margin:.4rem 0;font-size:1.05rem}
 
 /* นิทานภาพ: รูปวาดคณิต และคำอธิบายภาษาไทยในหน้าอังกฤษ */
 .page .psvg.fig{max-width:min(94%,560px);background:#fff;border-radius:14px;padding:6px;color:#212529}

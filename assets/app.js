@@ -1028,7 +1028,7 @@
       var S = subj[key] || (subj[key] = { key: key, grade: r.grade, period: r.period, name: name, kids: {} });
       var k = S.kids[r.kid] || (S.kids[r.kid] = { kid: r.kid, last: {} });
       var ch = r.subject.slice(i + 3), old = k.last[ch];
-      if (!old || (t || 0) >= old.t) k.last[ch] = { t: t || 0, pct: Math.min(1, r.score / r.total) };
+      if (!old || (t || 0) >= old.t) k.last[ch] = { t: t || 0, pct: Math.min(1, r.score / r.total), score: r.score, total: r.total };
     });
     return Object.keys(subj).map(function (key) {
       var S = subj[key], all = Object.keys(S.kids).map(function (n) {
@@ -1036,7 +1036,15 @@
         chs.forEach(function (c) { sum += k.last[c].pct; });
         return { kid: n, chapters: chs.length, avg: chs.length ? sum / chs.length : 0 };
       }).sort(function (a, b) { return b.avg - a.avg || b.chapters - a.chapters; });
-      return { key: key, grade: S.grade, period: S.period, name: S.name, total: totals ? totals[key] || 0 : 0,
+      // อันดับรายบท: ใช้คะแนนครั้งล่าสุดของบทนั้น ไม่มีขั้นต่ำ
+      var byCh = {};
+      Object.keys(S.kids).forEach(function (n) {
+        var last = S.kids[n].last;
+        Object.keys(last).forEach(function (c) { (byCh[c] || (byCh[c] = [])).push({ kid: n, pct: last[c].pct, score: last[c].score, total: last[c].total, t: last[c].t }); });
+      });
+      Object.keys(byCh).forEach(function (c) { byCh[c].sort(function (a, b) { return b.pct - a.pct || b.score - a.score; }); });
+      return { key: key, grade: S.grade, period: S.period, name: S.name, total: totals ? totals[key] || 0 : 0, byCh: byCh,
+        chOrder: totals && totals['บท|' + key] || [],
         ranked: all.filter(function (x) { return x.chapters >= MIN_CH; }),
         pending: all.filter(function (x) { return x.chapters < MIN_CH; }).sort(function (a, b) { return b.chapters - a.chapters || b.avg - a.avg; }) };
     }).sort(function (a, b) { return a.period < b.period ? -1 : a.period > b.period ? 1 : a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
@@ -1054,13 +1062,16 @@
       return Promise.all(Object.keys(need).map(function (f) {
         return load('data/' + f + '.json').then(function (d) {
           (d.subjects || []).forEach(function (s) {
-            out[need[f].g + '|' + need[f].p + '|' + s.name] = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).length;
+            var key = need[f].g + '|' + need[f].p + '|' + s.name, chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
+            out[key] = chs.length;
+            // ชื่อบทแบบเดียวกับที่ชีตเก็บ (ชีตตัด "วิชา › บท" ไว้ 60 ตัวอักษร)
+            out['บท|' + key] = chs.map(function (c) { var full = (s.name + ' › ' + c.title).trim().slice(0, 60); return { label: full.slice(s.name.length + 3).trim(), title: c.title, icon: c.icon || '📘' }; });
           });
         }, function () {});
       })).then(function () { return out; });
     }, function () { return {}; });
   }
-  var scoreRange = 'week', scoreGrade = '', scoreTab = '', scoreCache = null, scoreWant = null, scoreFrom = '';
+  var scoreRange = 'week', scoreGrade = '', scoreTab = '', scoreCh = '', scoreCache = null, scoreWant = null, scoreFrom = '';
   function onScores() { return location.hash.replace(/^#\/?/, '').split('/')[0] === 'scores'; }
   // sub = [ชั้น, ช่วงสอบ, วิชา] จากลิงก์ในหน้าวิชา (ไม่ส่ง = วาดใหม่ตามแท็บที่เลือกอยู่)
   function scoreBoard(sub) {
@@ -1074,7 +1085,7 @@
           var s = ctx && subjectOf(ctx, sub[2]);
           scoreWant = s ? { key: ctx.g.name + '|' + ctx.p.name + '|' + s.name, grade: ctx.g.name, period: ctx.p.name, name: s.name,
             href: '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id, gHref: '#/' + ctx.g.id, pHref: '#/' + ctx.g.id + '/' + ctx.p.id } : null;
-          if (scoreWant) { scoreGrade = scoreWant.grade; scoreTab = scoreWant.key; }
+          if (scoreWant) { scoreGrade = scoreWant.grade; scoreTab = scoreWant.key; scoreCh = ''; }
           if (onScores()) scoreBoard();
         }, function () { scoreWant = null; if (onScores()) scoreBoard(); });
       }
@@ -1090,8 +1101,9 @@
     var back = W ? '<div class="actions"><a class="btn alt" href="' + W.href + '">↩ กลับไปวิชา ' + esc(W.name) + '</a></div>' : '';
     function wire() {
       app.querySelectorAll('[data-range]').forEach(function (b) { b.onclick = function () { scoreRange = b.getAttribute('data-range'); scoreBoard(); }; });
-      app.querySelectorAll('[data-grade]').forEach(function (b) { b.onclick = function () { scoreGrade = b.getAttribute('data-grade'); scoreTab = ''; scoreBoard(); }; });
-      app.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () { scoreTab = b.getAttribute('data-stab'); scoreBoard(); }; });
+      app.querySelectorAll('[data-grade]').forEach(function (b) { b.onclick = function () { scoreGrade = b.getAttribute('data-grade'); scoreTab = ''; scoreCh = ''; scoreBoard(); }; });
+      app.querySelectorAll('[data-stab]').forEach(function (b) { b.onclick = function () { scoreTab = b.getAttribute('data-stab'); scoreCh = ''; scoreBoard(); }; });
+      app.querySelectorAll('[data-sch]').forEach(function (b) { b.onclick = function () { scoreCh = b.getAttribute('data-sch'); scoreBoard(); }; });
     }
     function draw(rows, totals) {
       if (!onScores()) return;
@@ -1105,7 +1117,7 @@
       var subs = rankScores(rows, scoreRange === 'week' ? Date.now() - 7 * 864e5 : 0, scoreGrade, totals);
       // เปิดมาจากหน้าวิชาที่ยังไม่มีคะแนน: ยังโชว์แท็บวิชานั้นไว้ (ตารางว่าง)
       if (W && W.grade === scoreGrade && !subs.some(function (x) { return x.key === W.key; })) {
-        subs.push({ key: W.key, grade: W.grade, period: W.period, name: W.name, total: totals[W.key] || 0, ranked: [], pending: [] });
+        subs.push({ key: W.key, grade: W.grade, period: W.period, name: W.name, total: totals[W.key] || 0, byCh: {}, chOrder: totals['บท|' + W.key] || [], ranked: [], pending: [] });
       }
       if (!subs.length) {
         render(head(grades) + '<p class="sub">' + (scoreRange === 'week' ? 'ยังไม่มีใครทำแบบฝึกหัดใน 7 วันนี้' : 'ยังไม่มีคะแนน') + '</p>' + rule + back); return wire();
@@ -1131,7 +1143,25 @@
       var pend = cur.pending.length ? '<div class="pending"><h3>ยังไม่ครบ ' + MIN_CH + ' บท</h3><ul>' + cur.pending.map(function (k) {
         return '<li' + (k.kid === me ? ' class="me"' : '') + '><b>' + esc(kidTh(k.kid)) + '</b> ทำแล้ว ' + done(k) + ' • ' + Math.round(k.avg * 100) + '%</li>';
       }).join('') + '</ul></div>' : '';
-      render(head(grades) + tabs + '<h2 class="stitle">' + esc(cur.name) + ' <span class="muted">' + esc(cur.grade + ' ' + cur.period) + '</span></h2>' + body + pend + rule + back); wire();
+      // เลือกดู: รวมทั้งวิชา หรือทีละบท (บทเรียงตามหนังสือ บทที่มีคะแนนแต่ไม่อยู่ในไฟล์เนื้อหาต่อท้าย)
+      var chs = cur.chOrder.slice();
+      Object.keys(cur.byCh).forEach(function (c) { if (!chs.some(function (x) { return x.label === c; })) chs.push({ label: c, title: c, icon: '📘' }); });
+      if (scoreCh && !chs.some(function (x) { return x.label === scoreCh; })) scoreCh = '';
+      var chPick = chs.length ? '<div class="actions small chpick">' + btn('data-sch', '', scoreCh, '📊 รวมทั้งวิชา') +
+        chs.map(function (x) { return btn('data-sch', x.label, scoreCh, x.icon + ' ' + x.title); }).join('') + '</div>' : '';
+      var title = '<h2 class="stitle">' + esc(cur.name) + ' <span class="muted">' + esc(cur.grade + ' ' + cur.period) + '</span></h2>';
+      if (scoreCh) {
+        var C = chs.filter(function (x) { return x.label === scoreCh; })[0], L = cur.byCh[scoreCh] || [];
+        var chBody = '<h3 class="chtitle">' + esc(C.icon + ' ' + C.title) + '</h3>' + (L.length ? '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนน</th><th>ทำล่าสุด</th></tr>' +
+          L.map(function (k, i) {
+            var d = k.t ? new Date(k.t) : null;
+            return '<tr' + (k.kid === me ? ' class="me"' : '') + '><td>' + (medal[i] || (i + 1)) + '</td><td><b>' + esc(kidTh(k.kid)) + '</b></td>' +
+              '<td><b>' + Math.round(k.pct * 100) + '%</b> <span class="muted">' + k.score + '/' + k.total + '</span></td><td>' + (d ? d.getDate() + '/' + (d.getMonth() + 1) : '-') + '</td></tr>';
+          }).join('') + '</table></div>' : '<p class="sub">' + (scoreRange === 'week' ? 'ยังไม่มีใครทำบทนี้ใน 7 วันนี้' : 'ยังไม่มีใครทำบทนี้') + '</p>');
+        var chRule = '<p class="sub">อันดับในบทนี้ใช้คะแนน<b>ครั้งล่าสุด</b>ของแต่ละคน ไม่นับรอบทำข้อที่ผิดซ้ำ</p>';
+        render(head(grades) + tabs + title + chPick + chBody + chRule + back); return wire();
+      }
+      render(head(grades) + tabs + title + chPick + body + pend + rule + back); wire();
     }
     if (!CFG.sheetUrl || !window.fetch) { render(head() + '<p class="sub">ยังไม่ได้เชื่อมตารางคะแนน</p>' + back); return wire(); }
     if (scoreCache && Date.now() - scoreCache.at < 60000) return draw(scoreCache.rows, scoreCache.totals);

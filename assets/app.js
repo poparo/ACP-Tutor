@@ -247,9 +247,11 @@
     } });
   }
   // เพื่อนที่เข้าหน้าฝึกสอบในเครื่องนี้ (กลุ่ม class) เปิดลิงก์เดิม: พาไปหน้าฝึกสอบ
+  var kidsSynced = false;
   function classGo() {
     var p = String(lsGet('pkid', '') || '').toLowerCase();
     if (!p || /^#\/practice/.test(location.hash) || lsGet('kidsClass', []).indexOf(p) < 0) return false;
+    if ((CFG.defaultKids || []).some(function (k) { return k.en.toLowerCase() === p; })) return false; // ลูกของผู้ดูแลใช้หน้าเดิมเสมอ
     location.replace(location.href.split('#')[0] + '#/practice');
     return true;
   }
@@ -1879,7 +1881,7 @@
     prChrome(); kidBar(); parentToggle();
     if (pm) return practiceRoute(parts.slice(1));
     if (classGo()) return;
-    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
+    if (!kidsSynced) { kidsSynced = true; syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); }); } // ครั้งเดียวต่อการเปิดหน้า
     if (parts[0] === 'scores') return scoreBoard(parts.slice(1));
     if (!kid()) return kidPicker();
     if (parts[0] === 'game') {

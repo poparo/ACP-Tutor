@@ -748,7 +748,7 @@
         '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a>' +
         (function (L) { return L ? '<a class="tile" href="' + base + '/exam/last" style="border-color:#2F9E44"><span class="big">📋</span><span class="name">ดูผลสอบรวมครั้งล่าสุด</span><span class="meta">ได้ ' + L.right + '/' + L.items.length + ' • ดูข้อที่ผิด</span></a>' : ''; })(lastOf(g.id, p.id, s.id + '/exam')) + '</div>';
     }
-    exam += '<h2>🎯 ทบทวนจุดอ่อน</h2><div class="grid"><a class="tile" href="' + base + '/weak" style="border-color:#E8590C"><span class="big">🎯</span>' +
+    exam += '<h2>🎯 ทบทวนข้อที่เคยทำผิด</h2><div class="grid"><a class="tile" href="' + base + '/weak" style="border-color:#E8590C"><span class="big">🎯</span>' +
       '<span class="name">ฝึกเฉพาะข้อที่เคยผิด</span><span class="meta">รวมข้อที่ผิดรอบแรกของทุกบทในวิชานี้</span></a></div>';
     var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
@@ -934,7 +934,7 @@
       fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=scores').then(function (r) { return r.json(); }),
       new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 10000); })
     ]).then(function (rows) {
-      rows = Array.isArray(rows) ? rows : [];
+      rows = normRows(Array.isArray(rows) ? rows : []);
       weakRows = { rows: rows, at: Date.now() };
       return rows;
     }).catch(function () { return []; }); // ออฟไลน์: ใช้ผลในเครื่องอย่างเดียว
@@ -999,32 +999,53 @@
     });
   }
   function cutLike(v) { return String(v).trim().slice(0, 60); } // ชีตเก็บชื่อวิชา › บท ไว้ 60 ตัวอักษร
+  /* บทที่เปลี่ยนชื่อ: ใน JSON ใส่ "was": "ชื่อเดิม" ไว้ที่บทหรือ exam
+     แถวในชีตที่บันทึกด้วยชื่อเดิมจะถูกนับเป็นชื่อใหม่ (ไม่ต้องแก้ชีต) */
+  var subjAlias = null;
+  function aliasMap() {
+    if (subjAlias) return subjAlias;
+    subjAlias = {};
+    var all = window.SITE_DATA || {};
+    Object.keys(all).forEach(function (f) {
+      ((all[f] && all[f].subjects) || []).forEach(function (s) {
+        (s.chapters || []).concat(s.exam ? [s.exam] : []).forEach(function (c) {
+          if (c && c.was && c.title) subjAlias[cutLike(s.name + ' › ' + c.was)] = cutLike(s.name + ' › ' + c.title);
+        });
+      });
+    });
+    return subjAlias;
+  }
+  function normRows(rows) {
+    var A = aliasMap();
+    (rows || []).forEach(function (r) { if (r && r.subject != null && A[String(r.subject).trim()]) r.subject = A[String(r.subject).trim()]; });
+    return rows;
+  }
   function weakSource(ctx, s, pool) {
     var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id, qs = [], tags = [];
     pool.forEach(function (b) { b.qi.forEach(function (i) { qs.push(b.c.quiz[i]); tags.push(b.c.title); }); });
-    return { ctx: ctx, s: s, title: s.name + ' • ทบทวนจุดอ่อน', questions: qs, tags: tags, scoreId: s.id + '/weak', logSubject: s.name + ' › ทบทวนจุดอ่อน',
-      kind: 'ทบทวนจุดอ่อน', noKeep: true, note: WEAK_NOTE, crumbs: [{ label: '🎯 ทบทวนจุดอ่อน', href: base + '/weak' }, { label: 'แบบฝึกหัด' }],
-      back: base + '/weak', backLabel: '🎯 กลับไปหน้าทบทวนจุดอ่อน', again: base + '/weak/go' };
+    return { ctx: ctx, s: s, title: s.name + ' • ทบทวนข้อที่เคยทำผิด', questions: qs, tags: tags, scoreId: s.id + '/weak', logSubject: s.name + ' › ทบทวนจุดอ่อน',
+      kind: 'ทบทวนจุดอ่อน', noKeep: true, note: WEAK_NOTE, crumbs: [{ label: '🎯 ทบทวนข้อที่เคยทำผิด', href: base + '/weak' }, { label: 'แบบฝึกหัด' }],
+      back: base + '/weak', backLabel: '🎯 กลับไปหน้าทบทวนข้อที่เคยทำผิด', again: base + '/weak/go' };
   }
   function weakPage(ctx, s, go) {
     var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
-    setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนจุดอ่อน' }]));
+    setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนข้อที่เคยทำผิด' }]));
     var hash = location.hash;
-    render('<h1>🎯 ทบทวนจุดอ่อน • ' + esc(s.name) + '</h1><p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p>');
+    render('<h1>🎯 ทบทวนข้อที่เคยทำผิด • ' + esc(s.name) + '</h1><p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p>');
     weakPool(ctx, s).then(function (pool) {
       if (location.hash !== hash) return; // เปลี่ยนหน้าไปแล้วระหว่างโหลด
       var n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0);
       if (go && n) return startQuiz(weakSource(ctx, s, pool));
-      setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนจุดอ่อน' }]));
+      setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนข้อที่เคยทำผิด' }]));
       var list = pool.filter(function (b) { return b.qi.length; }).map(function (b) {
         return '<li>' + esc(b.c.title) + ' <b>' + b.qi.length + ' ข้อ</b></li>';
       }).join('');
       var clean = pool.filter(function (b) { return !b.qi.length; }).length;
       var missing = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).length - pool.length;
-      render('<h1>🎯 ทบทวนจุดอ่อน • ' + esc(s.name) + '</h1>' +
+      render('<h1>🎯 ทบทวนข้อที่เคยทำผิด • ' + esc(s.name) + '</h1>' +
         '<div class="notice">' + esc(WEAK_NOTE) + '</div>' +
         (n ? '<div class="qintro"><div class="big">🎯</div><h2>มีข้อที่เคยผิด ' + n + ' ข้อ</h2><ul style="text-align:left;display:inline-block;margin:.4rem 0 1rem">' + list + '</ul><br>' +
-          '<a class="btn green" href="' + base + '/weak/go" data-autofocus>เริ่มฝึกจุดอ่อน ▶</a></div>'
+          '<a class="btn green" href="' + base + '/weak/go" data-autofocus>เริ่มฝึกข้อที่เคยทำผิด ▶</a></div>'
           : '<div class="qintro"><div class="big">' + (pool.length ? '🌟' : '📋') + '</div><h2>' + (pool.length ? 'ยังไม่มีข้อที่ผิด เก่งมาก!' : 'ยังไม่มีข้อที่เคยผิด') + '</h2>' +
             '<p class="sub">' + (pool.length ? 'บทที่ทำแล้วตอบถูกหมดทุกข้อ' : 'ทำแบบฝึกหัดแต่ละบทให้ครบทั้งชุดก่อน แล้วข้อที่ผิดจะมาอยู่ที่นี่') + '</p></div>') +
         ((clean || missing > 0) ? '<p class="sub">' + (clean ? 'ทำครบแล้วไม่มีข้อผิด ' + clean + ' บท' : '') + (clean && missing > 0 ? ' • ' : '') + (missing > 0 ? 'ยังไม่ได้ทำครบทั้งชุด ' + missing + ' บท' : '') + '</p>' : '') +
@@ -1418,6 +1439,7 @@
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         if (!Array.isArray(rows)) throw new Error('bad');
+        normRows(rows);
         return chapterTotals(rows).then(function (totals) { scoreCache = { rows: rows, totals: totals, at: Date.now() }; draw(rows, totals); });
       })
       .catch(function () { if (onScores()) { render(head() + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>' + rule + back); wire(); } });
@@ -1639,7 +1661,7 @@
   }
   function prAddName(val, msg) {
     setCrumbs([{ label: 'หน้าหลัก', href: '#/practice' }]);
-    render('<div class="pm-form"><h2>เพิ่มชื่อ</h2><p class="sub">ใส่ชื่อเล่นภาษาอังกฤษเท่านั้น เช่น Tom หรือ Tom K. ชื่อนี้จะขึ้นในสกอร์บอร์ด</p>' +
+    render('<div class="pm-form"><h2>เพิ่มชื่อ</h2><p class="sub">ใส่ชื่อเล่นภาษาอังกฤษเท่านั้น เช่น Tom หรือ Tom K. ชื่อนี้จะขึ้นใน Score Board</p>' +
       '<input id="pname" class="pm-input" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="English name" value="' + esc(val || '') + '">' +
       '<p class="pinmsg" role="alert">' + esc(msg || '') + '</p>' +
       '<div class="actions"><button class="btn" data-pnext>ถัดไป</button><a class="btn alt" href="#/practice" data-pcancel>ยกเลิก</a></div></div>');
@@ -1665,11 +1687,11 @@
     app.querySelector('[data-pnext]').onclick = next;
   }
 
-  // หน้าของเด็ก: แท็บ แบบฝึกหัด | สกอร์บอร์ด | ทบทวนจุดอ่อน
+  // หน้าของเด็ก: แท็บ แบบฝึกหัด | Score Board | ทบทวนข้อที่เคยทำผิด
   function prHome(ctx, tab) {
     setCrumbs([]);
     var hash = location.hash, me = kid();
-    var tabs = '<div class="ctabs pm-tabs" role="tablist">' + [['', 'แบบฝึกหัด'], ['board', 'สกอร์บอร์ด'], ['weak', 'ทบทวนจุดอ่อน']].map(function (t) {
+    var tabs = '<div class="ctabs pm-tabs" role="tablist">' + [['', 'แบบฝึกหัด'], ['board', 'Score Board'], ['weak', 'ทบทวนข้อที่เคยทำผิด']].map(function (t) {
       return '<a role="tab" class="ctab' + (t[0] === tab ? ' on' : '') + '" aria-selected="' + (t[0] === tab) + '" href="#/practice' + (t[0] ? '/' + t[0] : '') + '">' + t[1] + '</a>';
     }).join('') + '</div>';
     function head(T) {
@@ -1760,11 +1782,11 @@
         return weakPool(ctx, s).then(function (pool) {
           if (location.hash !== hash) return;
           if (!pool.some(function (b) { return b.qi.length; })) {
-            setCrumbs(crumbsFor(ctx, s, [{ label: 'ทบทวนจุดอ่อน' }]));
+            setCrumbs(crumbsFor(ctx, s, [{ label: 'ทบทวนข้อที่เคยทำผิด' }]));
             return render('<div class="qintro"><h2>ยังไม่มีข้อที่เคยผิดใน ' + esc(prSubjName(s)) + '</h2><p class="sub">' + esc(PR_WEAK) + '</p><a class="btn" href="#/practice/weak">กลับ</a></div>');
           }
-          startQuiz(prSrc(weakSource(ctx, s, pool), { title: prSubjName(s) + ' • ทบทวนจุดอ่อน', note: PR_WEAK, crumbs: [{ label: 'ทบทวนจุดอ่อน' }],
-            back: '#/practice/weak', backLabel: 'กลับหน้าทบทวนจุดอ่อน', again: '#/practice/' + s.id + '/weak' }));
+          startQuiz(prSrc(weakSource(ctx, s, pool), { title: prSubjName(s) + ' • ทบทวนข้อที่เคยทำผิด', note: PR_WEAK, crumbs: [{ label: 'ทบทวนข้อที่เคยทำผิด' }],
+            back: '#/practice/weak', backLabel: 'กลับหน้าทบทวนข้อที่เคยทำผิด', again: '#/practice/' + s.id + '/weak' }));
         });
       }
       var c = chapterOf(s, parts[1]);

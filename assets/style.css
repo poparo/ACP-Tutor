@@ -405,6 +405,9 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .stabs .ctab.on{color:#fff}
 .foot .footnote{display:block;margin-top:.4rem}
 .chpick{margin:.2rem 0 .8rem}
+.table.progress .barcol{width:40%}
+.pbar{display:block;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--pri);border-radius:999px}
 .chtitle{margin:.4rem 0;font-size:1.05rem}
 
 /* นิทานภาพ: รูปวาดคณิต และคำอธิบายภาษาไทยในหน้าอังกฤษ */

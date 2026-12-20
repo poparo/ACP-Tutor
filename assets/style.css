@@ -785,19 +785,9 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .pm .pm-home .pm-head{padding:.7rem 1rem;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,var(--soft2),var(--card) 75%);box-shadow:var(--pmsh);margin:.6rem 0 .6rem}
 .pm .pm-home .pm-bar{height:6px;border-radius:99px}
 
-/* ---- ธ.ค. 20 รอบ 2: หัวการ์ดสีเต็ม + ชื่อบทแยกบรรทัด (ไป๊เลือกตามแนะนำ) ---- */
-.pm .pm-scard,.pm .pm-bcard{border-top:1px solid var(--line);overflow:hidden}
-.pm-sh{background:var(--sc);color:#fff;border-bottom:0;border-radius:0;margin:-.7rem -1rem .3rem;padding:.65rem 1rem}
-.pm-sh .sjn,.pm-sh .pm-ico{color:#fff}
-.pm-sh .pm-sn{color:rgba(255,255,255,.88)}
-.pm-sh .pm-art{background:var(--card);border-radius:10px;padding:3px 5px;height:52px}
-.pm[data-theme=dark] .pm-sh,.pm[data-theme=dark] .pm-sh .sjn,.pm[data-theme=dark] .pm-sh .pm-ico{color:#10141A}
-.pm[data-theme=dark] .pm-sh .pm-sn{color:rgba(16,20,26,.78)}
-.pm .pm-bcard>h3{display:block;margin:-.7rem -1rem .4rem;padding:.55rem 1rem;background:var(--sc);color:#fff;font-size:.96rem;line-height:1.3}
-.pm .pm-bcard>h3::before{display:none}
-.pm .pm-bcard>h3 .tp{color:rgba(255,255,255,.88)}
-.pm[data-theme=dark] .pm-bcard>h3{color:#10141A}
-.pm[data-theme=dark] .pm-bcard>h3 .tp{color:rgba(16,20,26,.78)}
+/* ---- ธ.ค. 20 รอบ 2: ชื่อบทแยกบรรทัด (หัวการ์ดคงแบบไล่สีเดิม ไป๊ชอบแบบเดิมมากกว่า) ---- */
+.pm .pm-bcard>h3{display:block;line-height:1.35}
+.pm .pm-bcard>h3::before{display:inline-block;vertical-align:.1em;margin-right:.45rem}
 .pm .tp{display:block;font-size:.8rem;font-weight:400;line-height:1.35;color:var(--muted);margin-top:.1rem}
 .pm .qhead h1 .tp,.pm .qintro h2 .tp{font-size:.62em;margin-top:.15rem}
 /* ฟอนต์ IBM Plex Sans Thai Looped เฉพาะหน้าฝึกสอบ (ไป๊เลือก 20 ธ.ค.) ให้ปุ่มและช่องกรอกใช้ฟอนต์เดียวกัน */

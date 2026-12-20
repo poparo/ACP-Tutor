@@ -571,3 +571,11 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .ar-side .score{padding:.8rem}
 .ar-side .actions{flex-wrap:wrap;gap:.5rem}
 @media (max-width:699px){.ar-play{grid-template-columns:1fr}.ar-side .keypad{max-width:none}}
+/* ---------- หน้าเลือกคน: ปุ่มชื่อเล็กลง ให้เห็นครบทุกคนในจอเดียว ---------- */
+.kidgrid{grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
+.kidgrid .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:.5rem;min-height:64px;padding:.5rem .75rem;border-width:2px;text-align:left}
+.kidgrid .tile .big{font-size:1.5rem;flex:none}
+.kidgrid .tile .kt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.kidgrid .tile .name{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kidgrid .tile .meta{font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:420px){.kidgrid{grid-template-columns:repeat(2,1fr)}}

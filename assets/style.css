@@ -818,7 +818,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 
 /* ---- ธ.ค. 20: ปุ่ม Edit ชื่อ (เปลี่ยนชื่อ/ลบชื่อ) ใช้ทั้งสองลิงก์ ---- */
 .delov{position:fixed;inset:0;z-index:50;background:rgba(16,19,28,.5);display:grid;place-items:center;padding:1rem}
-.delbox{background:var(--card);color:var(--ink);border-radius:20px;padding:1.2rem 1.3rem 1rem;width:min(420px,100%);max-height:calc(100vh - 2rem);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.delbox{background:var(--card);color:var(--ink);border-radius:20px;padding:1.2rem 1.3rem 1rem;width:min(560px,100%);max-height:calc(100vh - 2rem);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .delbox h2{margin:0 0 .4rem;font-size:1.25rem}
 .delbox p{margin:0 0 .6rem;font-size:.95rem;line-height:1.5}
 .delbox label{display:block;font-size:.9rem;font-weight:600;margin:.5rem 0}
@@ -830,6 +830,9 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .delbox .btn{min-height:46px;padding:.55rem 1.2rem;font-size:1rem}
 .delbox .delgo{background:var(--bad);color:#fff}
 .delbox .btn:disabled{opacity:.6;cursor:wait}
+.delbox .btn.off{opacity:.5;filter:grayscale(1)}
+.delbox .rb-lock:empty{display:none}
+.delbox .rbico{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:.4rem}
 
 /* กระดานคะแนนลิงก์เดิม #/scores (ไป๊ 20 ธ.ค.): เรียงแบบหน้าฝึกสอบ อันดับรวม > แท็บวิชา > กระดานรายบท แต่ใช้สีและอีโมจิของลิงก์เดิม */
 .sb-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:3px solid var(--line);padding:.2rem 1.1rem .8rem;margin:.8rem 0 1.2rem}

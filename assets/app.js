@@ -1913,7 +1913,7 @@
   var RB_RE = /^[A-Za-z0-9_]{3,20}$/, RB_BAD = 'ชื่อ Roblox ใช้ A–Z, 0–9 และ _ ยาว 3–20 ตัว', rbCache = {};
   // ไป๊ 21 ธ.ค.: บอกว่าเอาชื่อจากไหน ชื่อที่มี @ นำหน้า แต่ตอนใส่ไม่ต้องมี @ (ถ้าพิมพ์ @ มา ระบบตัดให้เอง)
   var RB_HINT = '<p class="muted rb-hint">ดูชื่อได้ในเกม Roblox ที่หน้าโปรไฟล์ของตัวเอง ใช้ชื่อที่มี @ นำหน้า เช่น @Player_123 แต่ตอนใส่ไม่ต้องพิมพ์ @ พิมพ์แค่ <b>Player_123</b></p>';
-  function rbClean(v) { return String(v || '').trim().replace(/^@+/, ''); }
+  function rbClean(v) { return String(v || '').trim().replace(/^[@\uFF20]+/, ''); }
   function rbKey(me) { return 'rbx:' + String(me).toLowerCase(); } // 'set' = ใส่แล้ว, 'skip' = กดไม่กรอก (ไม่ถามอีก)
   function rbUrl(name) { return 'https://www.roblox.com/search/users?keyword=' + encodeURIComponent(name); }
   function rbSave(me, h, rb) {
@@ -1944,7 +1944,7 @@
     var box = (root || app).querySelector('.pm-rb'); if (!box) return;
     var inp = box.querySelector('[data-rbin]'), msg = box.querySelector('.pinmsg'), go = box.querySelector('[data-rbsave]');
     inp.oninput = function () {
-      var a = inp.value.replace(/^\s*@+/, ''), v = a.replace(/[^A-Za-z0-9_]/g, '');
+      var a = inp.value.replace(/^\s*[@\uFF20]+/, ''), v = a.replace(/[^A-Za-z0-9_]/g, '');
       if (v !== inp.value) inp.value = v;
       msg.textContent = v !== a ? RB_BAD : '';
     };
@@ -1976,13 +1976,13 @@
       if (typeof o.me === 'string') rbCache[String(me).toLowerCase()] = o.me;
       var list = (o.list || []).slice().sort(function (a, b) { return a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1; });
       var rows = list.map(function (x) {
-        return '<div class="pm-row pm-rbrow"><span class="t"><b>' + esc(x.en) + '</b><br><span class="muted">Roblox: ' + esc(x.rb) + '</span></span>' +
+        return '<div class="pm-row pm-rbrow"><span class="t"><b>' + esc(x.en) + '</b><br><span class="muted">Roblox: @' + esc(x.rb) + '</span></span>' +
           '<a class="btn small" href="' + esc(rbUrl(x.rb)) + '" target="_blank" rel="noopener noreferrer">Add this friend</a></div>';
       }).join('');
       render('<div class="pm-home">' + head + '<div class="notice">ยินดีด้วย! คุณผ่านครบ ' + PR.rbFriends + ' หัวข้อแล้ว นี่คือชื่อ Roblox ของเพื่อนๆ ที่ใส่ไว้ ' +
         'กด Add this friend จะเปิดหน้า Roblox ให้ค้นหาชื่อนั้น แล้วกดเพิ่มเพื่อนเองในเกม</div>' +
         '<section class="pm-card">' + (rows || '<p class="sub" style="padding:0 1rem">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>') + '</section>' +
-        '<p class="sub">ชื่อ Roblox ของคุณ' + (rbCache[String(me).toLowerCase()] ? ': <b>' + esc(rbCache[String(me).toLowerCase()]) + '</b>' : '') + ' แก้หรือลบได้ที่ปุ่ม Edit</p></div>');
+        '<p class="sub">ชื่อ Roblox ของคุณ' + (rbCache[String(me).toLowerCase()] ? ': <b>@' + esc(rbCache[String(me).toLowerCase()]) + '</b>' : '') + ' แก้หรือลบได้ที่ปุ่ม Edit</p></div>');
     }, function () { if (location.hash === hash) render('<div class="pm-home">' + head + '<div class="notice">เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง</div></div>'); });
   }
 

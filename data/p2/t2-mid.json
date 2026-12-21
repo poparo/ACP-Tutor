@@ -10299,6 +10299,404 @@
      ],
      "was": "เรื่องที่ 5 ดูแลดวงตา (หัวข้อ 10–11)",
      "topics": "10. แหล่งกำเนิดแสงที่เป็นอันตรายต่อการมองเห็น • 11. แนวทางการป้องกันอันตรายต่อดวงตา"
+    },
+    {
+     "id": "exam2",
+     "title": "สอบรวม Level 2 (ยากขึ้น)",
+     "icon": "🔥",
+     "level2": true,
+     "inExam": false,
+     "scope": "ผสม 5 เรื่อง • โจทย์ทดลอง • เลือกข้อที่ถูกทั้งหมด",
+     "topics": "ผสมทั้ง 5 เรื่อง • โจทย์ทดลองและสถานการณ์",
+     "explain": [
+      {
+       "title": "Level 2 คืออะไร",
+       "points": [
+        "ข้อสอบยากขึ้น จาก **5 เรื่องเดิม** ไม่มีเนื้อหาใหม่",
+        "โจทย์ **ทดลอง**: กระดาษ 3 แผ่น สายยาง กล่องทึบแสง ผลเป็นอย่างไร สรุปว่าอะไร",
+        "โจทย์ **ถูกต้องทั้งหมด**: ทุกคำในข้อต้องถูก",
+        "ส่วนประกอบของตา 5 ส่วน และลำดับที่แสงผ่าน"
+       ],
+       "tip": "ดวงจันทร์ กระจกเงา หนังสือ **ไม่ใช่** แหล่งกำเนิดแสง • ที่สว่างรูม่านตา **เล็กลง**"
+      }
+     ],
+     "mindmap": {
+      "label": "🔥 วิทย์ Level 2",
+      "children": [
+       {
+        "label": "แหล่งกำเนิดแสง",
+        "children": [
+         "ธรรมชาติ / มนุษย์สร้าง",
+         "ดวงจันทร์ = สะท้อน"
+        ]
+       },
+       {
+        "label": "แสงเดินทาง",
+        "children": [
+         "เส้นตรง ทุกทิศทาง",
+         "รังสี: แหล่งแสง → วัตถุ → ตา"
+        ]
+       },
+       {
+        "label": "ดวงตา",
+        "children": [
+         "5 ส่วน",
+         "รูม่านตาเล็ก/ใหญ่"
+        ]
+       },
+       {
+        "label": "มองเห็น",
+        "children": [
+         "แสง + วัตถุ + ตา"
+        ]
+       },
+       {
+        "label": "ดูแลตา",
+        "children": [
+         "แสงอันตราย",
+         "อาหารบำรุงตา"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "ดวงจันทร์ กระจกเงา **สะท้อนแสง** ไม่ใช่แหล่งกำเนิดแสง",
+      "แสงเดินทางเป็น **เส้นตรง ทุกทิศทาง** • รังสี: แหล่งแสง → วัตถุ → ตา",
+      "กระจกตา → รูม่านตา → เลนส์ตา → จอประสาทตา → สมอง",
+      "มองเห็นต้องมี **แหล่งกำเนิดแสง + วัตถุ + ดวงตา**"
+     ],
+     "quiz": [
+      {
+       "q": "ข้อใดเป็น **แหล่งกำเนิดแสง** ทั้งหมด",
+       "choices": [
+        "ดวงอาทิตย์ หลอดไฟ หิ่งห้อย",
+        "ดวงอาทิตย์ ดวงจันทร์ หลอดไฟ",
+        "กระจกเงา เทียนไข หิ่งห้อย",
+        "ดวงจันทร์ หนังสือ ไฟฉาย"
+       ],
+       "answer": 0,
+       "explain": "ดวงจันทร์ กระจกเงา หนังสือ ไม่มีแสงในตัวเอง แค่สะท้อนแสง"
+      },
+      {
+       "q": "ข้อใดเป็นแหล่งกำเนิดแสงที่ **มนุษย์สร้างขึ้น** ทั้งหมด",
+       "choices": [
+        "หลอดไฟ หิ่งห้อย เทียนไข",
+        "หลอดไฟ ไฟฉาย จอทีวี",
+        "ฟ้าผ่า ไฟฉาย จอทีวี",
+        "ดาวฤกษ์ หลอดไฟ เทียนไข"
+       ],
+       "answer": 1,
+       "explain": "หิ่งห้อย ฟ้าผ่า ดาวฤกษ์ เป็นของธรรมชาติ"
+      },
+      {
+       "q": "ข้อใดเป็นแหล่งกำเนิดแสง **ตามธรรมชาติ** ทั้งหมด",
+       "choices": [
+        "ดวงอาทิตย์ ดวงจันทร์ ฟ้าผ่า",
+        "หิ่งห้อย เทียนไข ดาวฤกษ์",
+        "ดวงอาทิตย์ ดาวฤกษ์ ฟ้าผ่า",
+        "ดวงอาทิตย์ จอทีวี หิ่งห้อย"
+       ],
+       "answer": 2,
+       "explain": "ดวงจันทร์ไม่ใช่แหล่งกำเนิดแสง • เทียนไข จอทีวี มนุษย์สร้าง"
+      },
+      {
+       "q": "กลางคืนเรามองเห็น **ดวงจันทร์** สว่าง เพราะอะไร",
+       "choices": [
+        "ดวงจันทร์มีแสงในตัวเอง",
+        "ดวงจันทร์เป็นดาวฤกษ์",
+        "ตาของเราส่องแสงไปที่ดวงจันทร์",
+        "ดวงจันทร์สะท้อนแสงจากดวงอาทิตย์ เข้าตาเรา"
+       ],
+       "answer": 3,
+       "explain": "ดวงจันทร์ไม่มีแสงในตัวเอง แค่สะท้อนแสง"
+      },
+      {
+       "q": "ข้อใด **ถูกต้อง**",
+       "choices": [
+        "กระจกเงาสะท้อนแสงได้ แต่ไม่ใช่แหล่งกำเนิดแสง",
+        "กระจกเงาเป็นแหล่งกำเนิดแสงที่มนุษย์สร้าง",
+        "หิ่งห้อยเป็นแหล่งกำเนิดแสงที่มนุษย์สร้าง",
+        "ดวงจันทร์เป็นแหล่งกำเนิดแสงตามธรรมชาติ"
+       ],
+       "answer": 0,
+       "explain": "กระจกเงา ดวงจันทร์ = สะท้อนแสง • หิ่งห้อย = ธรรมชาติ"
+      },
+      {
+       "q": "ทดลองกระดาษ 3 แผ่นเจาะรูตรงกัน มองเห็นแสงเทียน ถ้า **เลื่อนแผ่นกลาง** ให้รูไม่ตรง จะเป็นอย่างไร",
+       "choices": [
+        "มองเห็นแสงชัดขึ้น เพราะแสงเลี้ยวได้",
+        "มองไม่เห็นแสง เพราะแสงเดินทางเป็นเส้นตรง",
+        "มองเห็นแสงเหมือนเดิม เพราะแสงอ้อมได้",
+        "มองไม่เห็นแสง เพราะเทียนดับ"
+       ],
+       "answer": 1,
+       "explain": "รูไม่ตรง แสงเลี้ยวอ้อมไม่ได้ จึงมองไม่เห็น"
+      },
+      {
+       "q": "มองหลอดไฟผ่านสายยาง สายยาง **ตรง** มองเห็น แต่ **ดัดให้โค้ง** มองไม่เห็น สรุปได้ว่าอย่างไร",
+       "choices": [
+        "แสงเดินทางเป็นเส้นโค้งได้",
+        "สายยางโค้งทำให้หลอดไฟดับ",
+        "แสงเดินทางเป็นเส้นตรง เลี้ยวอ้อมไม่ได้",
+        "แสงเดินทางได้ทิศทางเดียว"
+       ],
+       "answer": 2,
+       "explain": "แสงเดินทางเป็นเส้นตรง"
+      },
+      {
+       "q": "เปิดหลอดไฟกลางห้อง คนที่นั่ง **รอบห้องทุกด้าน** เห็นแสง แสดงว่าอะไร",
+       "choices": [
+        "แสงเดินทางทางเดียว",
+        "แสงเดินทางเป็นเส้นโค้ง",
+        "แสงเดินทางเฉพาะด้านบน",
+        "แสงออกจากแหล่งกำเนิดแสงทุกทิศทาง"
+       ],
+       "answer": 3,
+       "explain": "แสงเดินทางเป็นเส้นตรง ทุกทิศทาง"
+      },
+      {
+       "q": "การเขียน **รังสีของแสง** ที่ถูกต้อง เป็นอย่างไร",
+       "choices": [
+        "เส้นตรง มีลูกศรชี้ออกจากแหล่งกำเนิดแสง",
+        "เส้นโค้ง มีลูกศรชี้เข้าหาแหล่งกำเนิดแสง",
+        "เส้นตรง มีลูกศรชี้เข้าหาแหล่งกำเนิดแสง",
+        "เส้นซิกแซก ไม่มีลูกศร"
+       ],
+       "answer": 0,
+       "explain": "รังสีแสง = เส้นตรง + ลูกศรชี้ออกจากแหล่งกำเนิดแสง"
+      },
+      {
+       "q": "เรามองเห็น **หนังสือ** ในห้องที่เปิดไฟ รังสีของแสงเดินทางตามลำดับใด",
+       "choices": [
+        "ตา → หนังสือ → หลอดไฟ",
+        "หลอดไฟ → หนังสือ → ตา",
+        "หนังสือ → หลอดไฟ → ตา",
+        "ตา → หลอดไฟ → หนังสือ"
+       ],
+       "answer": 1,
+       "explain": "แหล่งกำเนิดแสง → วัตถุ → ตา"
+      },
+      {
+       "q": "เรามองเห็น **ไฟจราจร** ได้อย่างไร",
+       "choices": [
+        "แสงสะท้อนจากไฟจราจรเข้าตา",
+        "ตาของเราส่งแสงไปที่ไฟจราจร",
+        "แสงจากไฟจราจรเข้าตาเราโดยตรง",
+        "ต้องมีดวงอาทิตย์ส่องก่อนจึงเห็น"
+       ],
+       "answer": 2,
+       "explain": "ไฟจราจรเป็นแหล่งกำเนิดแสง แสงเข้าตาตรง ๆ"
+      },
+      {
+       "q": "ข้อใดมองเห็นเพราะ **แสงสะท้อนจากวัตถุเข้าตา** ทั้งหมด",
+       "choices": [
+        "จอทีวี ไฟจราจร",
+        "หลอดไฟ ดวงอาทิตย์",
+        "หิ่งห้อย เทียนไข",
+        "หนังสือ ดวงจันทร์"
+       ],
+       "answer": 3,
+       "explain": "หนังสือ ดวงจันทร์ ไม่ใช่แหล่งกำเนิดแสง จึงเห็นจากแสงสะท้อน"
+      },
+      {
+       "q": "ใส่ตุ๊กตาใน **กล่องทึบแสงปิดสนิท** มองผ่านรู **มองไม่เห็น** เพราะอะไร",
+       "choices": [
+        "ไม่มีแสงส่องไปที่ตุ๊กตา",
+        "ตุ๊กตาเล็กเกินไป",
+        "รูเล็กเกินกว่าตาจะมอง",
+        "ตุ๊กตาเป็นแหล่งกำเนิดแสง"
+       ],
+       "answer": 0,
+       "explain": "ไม่มีแสง จึงมองไม่เห็น"
+      },
+      {
+       "q": "เปิด **ไฟฉาย** ในกล่องทึบแสง แล้ว **มองเห็น** ตุ๊กตา สรุปได้ว่าอย่างไร",
+       "choices": [
+        "มองเห็นได้โดยไม่ต้องมีแสง",
+        "การมองเห็นวัตถุต้องมีแสง",
+        "ไฟฉายทำให้ตุ๊กตาใหญ่ขึ้น",
+        "แสงเลี้ยวอ้อมเข้ารูได้"
+       ],
+       "answer": 1,
+       "explain": "มีแสง → แสงสะท้อนจากตุ๊กตาเข้าตา → มองเห็น"
+      },
+      {
+       "q": "ข้อใดครบ **3 อย่าง** ที่ทำให้มองเห็นวัตถุ",
+       "choices": [
+        "แหล่งกำเนิดแสง กระจกเงา สมอง",
+        "ดวงตา แว่นตา วัตถุ",
+        "แหล่งกำเนิดแสง วัตถุ ดวงตา",
+        "วัตถุ ดวงตา เสียง"
+       ],
+       "answer": 2,
+       "explain": "ต้องมี แหล่งกำเนิดแสง + วัตถุ + ดวงตา"
+      },
+      {
+       "q": "นั่งในห้อง **มืดสนิท** ลืมตาอยู่ แต่มองไม่เห็นของเล่น ขาดสิ่งใด",
+       "choices": [
+        "ดวงตา",
+        "วัตถุ",
+        "กระจกเงา",
+        "แหล่งกำเนิดแสง"
+       ],
+       "answer": 3,
+       "explain": "มีตาและของเล่นแล้ว แต่ไม่มีแสง"
+      },
+      {
+       "q": "ส่วนใดของตา **ใส อยู่หน้าสุด** ให้แสงผ่านเข้าไป",
+       "choices": [
+        "กระจกตา",
+        "ม่านตา",
+        "เลนส์ตา",
+        "จอประสาทตา"
+       ],
+       "answer": 0,
+       "explain": "กระจกตา ใส หน้าสุด ให้แสงผ่าน"
+      },
+      {
+       "q": "ส่วนใดของตาเป็น **วงแหวนมีสี** ทำหน้าที่ **ควบคุมแสง** ที่เข้าตา",
+       "choices": [
+        "กระจกตา",
+        "ม่านตา",
+        "รูม่านตา",
+        "จอประสาทตา"
+       ],
+       "answer": 1,
+       "explain": "ม่านตา = วงแหวนสี คุมแสง"
+      },
+      {
+       "q": "ส่วนใดของตาทำหน้าที่ **รับภาพ** เหมือนฟิล์มกล้อง",
+       "choices": [
+        "เลนส์ตา",
+        "ม่านตา",
+        "จอประสาทตา",
+        "กระจกตา"
+       ],
+       "answer": 2,
+       "explain": "จอประสาทตา รับภาพ"
+      },
+      {
+       "q": "**เลนส์ตา** เป็นเลนส์ชนิดใด และทำหน้าที่อะไร",
+       "choices": [
+        "เลนส์นูน รับภาพ",
+        "เลนส์นูน ควบคุมแสง",
+        "กระจกเงา สะท้อนแสง",
+        "เลนส์นูน โฟกัสภาพ"
+       ],
+       "answer": 3,
+       "explain": "เลนส์ตา = เลนส์นูน โฟกัสภาพ • รับภาพ = จอประสาทตา • คุมแสง = ม่านตา"
+      },
+      {
+       "q": "แสงเข้าตาผ่านส่วนต่าง ๆ ตามลำดับใด",
+       "choices": [
+        "กระจกตา → รูม่านตา → เลนส์ตา → จอประสาทตา",
+        "รูม่านตา → กระจกตา → จอประสาทตา → เลนส์ตา",
+        "เลนส์ตา → กระจกตา → รูม่านตา → จอประสาทตา",
+        "จอประสาทตา → เลนส์ตา → รูม่านตา → กระจกตา"
+       ],
+       "answer": 0,
+       "explain": "กระจกตา → รูม่านตา → เลนส์ตา → จอประสาทตา → สมอง"
+      },
+      {
+       "q": "เดินจาก **ห้องมืด** ออกไป **กลางแดด** รูม่านตาจะเป็นอย่างไร",
+       "choices": [
+        "ใหญ่ขึ้น",
+        "เล็กลง",
+        "เท่าเดิม",
+        "เปลี่ยนเป็นสีขาว"
+       ],
+       "answer": 1,
+       "explain": "ที่สว่าง รูม่านตาเล็กลง"
+      },
+      {
+       "q": "ปิดไฟเข้านอน ห้อง **มืด** รูม่านตาจะเป็นอย่างไร",
+       "choices": [
+        "เล็กลง ให้แสงเข้าน้อยลง",
+        "เท่าเดิม",
+        "ใหญ่ขึ้น ให้แสงเข้าได้มากขึ้น",
+        "ปิดสนิท"
+       ],
+       "answer": 2,
+       "explain": "ที่มืด รูม่านตาใหญ่ขึ้น"
+      },
+      {
+       "q": "ภาพที่จอประสาทตารับได้ จะถูกส่งไปที่ใด",
+       "choices": [
+        "หัวใจ",
+        "กระจกตา",
+        "ม่านตา",
+        "สมอง"
+       ],
+       "answer": 3,
+       "explain": "จอประสาทตารับภาพ แล้วส่งไปสมอง"
+      },
+      {
+       "q": "ข้อใดเป็นแสงที่ **อันตรายต่อดวงตา** ทั้งหมด",
+       "choices": [
+        "ดวงอาทิตย์ แสงเชื่อมโลหะ แสงเลเซอร์",
+        "ดวงจันทร์ เทียนไข หิ่งห้อย",
+        "หลอดไฟในห้อง ดวงจันทร์ กระจกเงา",
+        "หิ่งห้อย ดวงจันทร์ เทียนไข"
+       ],
+       "answer": 0,
+       "explain": "ห้ามจ้องดวงอาทิตย์ แสงเชื่อม เลเซอร์"
+      },
+      {
+       "q": "**ช่างเชื่อมโลหะ** ควรป้องกันดวงตาอย่างไร",
+       "choices": [
+        "ใส่หมวกปีกกว้างอย่างเดียว",
+        "ใส่หน้ากากกรองแสง",
+        "หลับตาข้างเดียว",
+        "ไม่ต้องป้องกัน"
+       ],
+       "answer": 1,
+       "explain": "ช่างเชื่อมใส่หน้ากากกรองแสง"
+      },
+      {
+       "q": "ออกไปเล่น **กลางแดดจ้า** ควรทำอย่างไร",
+       "choices": [
+        "มองดวงอาทิตย์ให้นาน ๆ",
+        "ขยี้ตาเมื่อแสบตา",
+        "ใส่แว่นกันแดดและหมวกปีกกว้าง",
+        "ไม่ต้องป้องกันอะไร"
+       ],
+       "answer": 2,
+       "explain": "ออกแดด ใส่แว่นกันแดด หมวกปีกกว้าง"
+      },
+      {
+       "q": "ข้อใดเป็นการดูแลดวงตาที่ **ถูกต้องทั้งหมด**",
+       "choices": [
+        "เล่นแท็บเล็ตในห้องมืด และขยี้ตาแรง ๆ",
+        "ส่องเลเซอร์เล่นกับเพื่อน และจ้องดวงอาทิตย์",
+        "อ่านหนังสือในที่มืด และไม่พักสายตา",
+        "อ่านหนังสือในที่สว่างพอ และพักสายตามองไกล"
+       ],
+       "answer": 3,
+       "explain": "เปิดไฟสว่างพอ • พักสายตา มองไกล"
+      },
+      {
+       "q": "อาหารข้อใดช่วย **บำรุงสายตา** ทั้งหมด",
+       "choices": [
+        "แครอท ฟักทอง ผักบุ้ง ไข่แดง",
+        "ลูกอม น้ำอัดลม ขนมกรุบกรอบ",
+        "แครอท น้ำอัดลม ลูกอม",
+        "ขนมกรุบกรอบ ฟักทอง ลูกอม"
+       ],
+       "answer": 0,
+       "explain": "แครอท ฟักทอง ผักบุ้ง ไข่แดง มีวิตามินเอ"
+      },
+      {
+       "q": "ข้อใด **ถูกต้องทั้งหมด**",
+       "choices": [
+        "แสงเดินทางเป็นเส้นโค้ง • รูม่านตาใหญ่ขึ้นในที่สว่าง • ดวงจันทร์มีแสงในตัวเอง",
+        "แสงเดินทางเป็นเส้นตรง • รูม่านตาเล็กลงในที่สว่าง • ดวงจันทร์สะท้อนแสง",
+        "แสงเดินทางเป็นเส้นตรง • รูม่านตาใหญ่ขึ้นในที่สว่าง • ดวงจันทร์สะท้อนแสง",
+        "แสงเดินทางเป็นเส้นโค้ง • รูม่านตาเล็กลงในที่สว่าง • ดวงจันทร์มีแสงในตัวเอง"
+       ],
+       "answer": 1,
+       "explain": "ผสม 3 เรื่อง: แสงเดินเป็นเส้นตรง • ที่สว่างรูม่านตาเล็กลง • ดวงจันทร์แค่สะท้อนแสง"
+      }
+     ]
     }
    ]
   },
@@ -14638,6 +15036,393 @@
        ],
        "answer": 0,
        "explain": "เตือนกันอย่างสุภาพ"
+      }
+     ]
+    },
+    {
+     "id": "exam2",
+     "title": "สอบรวม Level 2 (ยากขึ้น)",
+     "icon": "🔥",
+     "level2": true,
+     "inExam": false,
+     "scope": "ผสม 3 เรื่อง • สถานการณ์ • เลือกข้อที่ถูกทั้งหมด",
+     "explain": [
+      {
+       "title": "Level 2 คืออะไร",
+       "points": [
+        "ข้อสอบยากขึ้น จาก **3 เรื่องเดิม** (ครอบครัว โรงเรียน ชุมชน) ไม่มีเนื้อหาใหม่",
+        "โจทย์ **สถานการณ์**: ใครทำถูก ใครละเมิดสิทธิ ควรทำอย่างไร",
+        "โจทย์ **จับคู่ถูกต้องทั้งหมด**: ต้องถูกทุกคู่ในข้อนั้น",
+        "แยก **หน้าที่ • สิทธิ • เสรีภาพ** ให้ได้"
+       ],
+       "tip": "อ่านตัวเลือกให้ครบทุกตัว ข้อที่ถูก **บางส่วน** ยังไม่ใช่คำตอบ"
+      }
+     ],
+     "mindmap": {
+      "label": "🔥 สังคม Level 2",
+      "children": [
+       {
+        "label": "ครอบครัว",
+        "children": [
+         "หน้าที่ สิทธิ เสรีภาพ",
+         "ข้อตกลงในบ้าน",
+         "ความเป็นส่วนตัว"
+        ]
+       },
+       {
+        "label": "โรงเรียน",
+        "children": [
+         "ใครทำหน้าที่อะไร",
+         "เสรีภาพในกฎ",
+         "ขออนุญาตเจ้าของ"
+        ]
+       },
+       {
+        "label": "ชุมชน",
+        "children": [
+         "ผู้ใหญ่บ้าน = หมู่บ้าน",
+         "กำนัน = ตำบล",
+         "สถานที่สำคัญ"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**หน้าที่** = ต้องทำ • **สิทธิ** = ควรได้รับ • **เสรีภาพ** = เลือกเองได้ในกฎ",
+      "ใช้ของคนอื่น ต้องขออนุญาต **เจ้าของ**",
+      "**ผู้ใหญ่บ้าน** หมู่บ้าน ไกล่เกลี่ย • **กำนัน** ตำบล ประสานอำเภอ",
+      "ข้อ \"ถูกต้องทั้งหมด\" ต้องถูกทุกส่วน"
+     ],
+     "quiz": [
+      {
+       "q": "บ้านที่มี **พ่อ แม่ ลูก และคุณยาย** อยู่ด้วยกัน เป็นครอบครัวแบบใด",
+       "choices": [
+        "ครอบครัวขยาย",
+        "ครอบครัวเดี่ยว",
+        "ชุมชน",
+        "โรงเรียน"
+       ],
+       "answer": 0,
+       "explain": "มีปู่ ย่า ตา หรือยาย อยู่ด้วย = ครอบครัวขยาย"
+      },
+      {
+       "q": "ข้อใดจับคู่ **บุคคล กับ หน้าที่** ถูกต้องทั้งหมด",
+       "choices": [
+        "พ่อ: ตั้งใจเรียน • ลูก: ทำงานหารายได้",
+        "ปู่ย่าตายาย: ถ่ายทอดประสบการณ์ • ลูก: ตั้งใจเรียน ช่วยงานบ้าน",
+        "ปู่ย่าตายาย: จัดตารางสอน • ครู: ไกล่เกลี่ยในหมู่บ้าน",
+        "ลูก: เป็นหัวหน้าครอบครัว • พ่อ: เชื่อฟังลูก"
+       ],
+       "answer": 1,
+       "explain": "ปู่ย่าตายาย ให้คำแนะนำ ถ่ายทอดประสบการณ์ • ลูก ตั้งใจเรียน ช่วยงานบ้าน"
+      },
+      {
+       "q": "ข้อใดจัดถูกต้อง: (1) เก็บที่นอน (2) ป่วยได้ไปหาหมอ (3) เลือกวาดรูปตามใจ",
+       "choices": [
+        "1 สิทธิ • 2 หน้าที่ • 3 เสรีภาพ",
+        "1 เสรีภาพ • 2 สิทธิ • 3 หน้าที่",
+        "1 หน้าที่ • 2 สิทธิ • 3 เสรีภาพ",
+        "1 หน้าที่ • 2 เสรีภาพ • 3 สิทธิ"
+       ],
+       "answer": 2,
+       "explain": "ต้องทำ = หน้าที่ • ควรได้รับ = สิทธิ • เลือกเองได้ = เสรีภาพ"
+      },
+      {
+       "q": "น้อง **เปิดกระเป๋าของพี่ค้นของโดยไม่ขอ** ละเมิดสิทธิใด และควรทำอย่างไร",
+       "choices": [
+        "สิทธิเลือกตั้ง • ควรไปเลือกหัวหน้าห้อง",
+        "สิทธิสาธารณะ • ควรไปเล่นที่สนาม",
+        "ไม่ละเมิดสิทธิใด เพราะเป็นพี่น้องกัน",
+        "สิทธิในความเป็นส่วนตัว • ควรขออนุญาตก่อน"
+       ],
+       "answer": 3,
+       "explain": "ค้นของคนอื่นโดยไม่ขอ = ละเมิดสิทธิในความเป็นส่วนตัว"
+      },
+      {
+       "q": "หนูนา **แย่งโทรศัพท์** ของหนูนิ่มไปดูวิดีโอ ทางแก้ที่ดีที่สุดคือข้อใด",
+       "choices": [
+        "ขออนุญาตก่อน และผลัดกันใช้",
+        "แย่งคืนแล้วตีหนูนา",
+        "ซ่อนโทรศัพท์ไม่ให้ใครเห็น",
+        "ให้หนูนาใช้คนเดียวตลอด"
+       ],
+       "answer": 0,
+       "explain": "เคารพสิทธิในทรัพย์สิน → ขออนุญาตก่อน ผลัดกันใช้"
+      },
+      {
+       "q": "ใยไหมดูการ์ตูน **ดึกทุกคืน** จนไปโรงเรียนสาย ข้อตกลงใดช่วยได้",
+       "choices": [
+        "ดูการ์ตูนได้ทุกคืนจนง่วง",
+        "ดูการ์ตูนเฉพาะวันหยุดหลังทำการบ้าน และเข้านอนไม่เกิน 21.00 น.",
+        "ไม่ต้องไปโรงเรียนวันที่ตื่นสาย",
+        "ดูการ์ตูนตอนเช้าก่อนไปโรงเรียน"
+       ],
+       "answer": 1,
+       "explain": "ข้อตกลงของใยไหม → ตื่นเช้า ไปโรงเรียนทัน สุขภาพดี"
+      },
+      {
+       "q": "ข้อตกลงในบ้าน **มีไว้เพื่ออะไร** และ **ใช้กับใคร**",
+       "choices": [
+        "เอาไว้ลงโทษ ใช้กับลูกเท่านั้น",
+        "ให้พ่อแม่สบาย ใช้กับพ่อแม่เท่านั้น",
+        "ให้บ้านสงบสุข ใช้กับสมาชิกทุกคน",
+        "ใช้กับแขกที่มาบ้านเท่านั้น"
+       ],
+       "answer": 2,
+       "explain": "ข้อตกลงไม่ใช่เอาไว้ลงโทษ ใช้กับสมาชิกทุกคน"
+      },
+      {
+       "q": "พี่น้องอยากดูทีวี **คนละช่อง** ควรทำอย่างไร",
+       "choices": [
+        "ให้คนที่ตัวใหญ่กว่าได้ดู",
+        "ปิดทีวีแล้วทะเลาะกัน",
+        "แอบเปลี่ยนช่องตอนพี่ไม่อยู่",
+        "ตกลงประนีประนอม ผลัดกันเลือก"
+       ],
+       "answer": 3,
+       "explain": "ตกลงประนีประนอม ผลัดกันเลือก"
+      },
+      {
+       "q": "ทำ **แจกันแตก** โดยไม่ตั้งใจ ควรทำอย่างไร",
+       "choices": [
+        "ยอมรับผิดและขอโทษ",
+        "โทษว่าน้องทำ",
+        "ซ่อนเศษแจกันไว้",
+        "ทำเป็นไม่รู้"
+       ],
+       "answer": 0,
+       "explain": "ยอมรับผิดและขอโทษ ไม่โทษน้อง ไม่ซ่อน"
+      },
+      {
+       "q": "การ **ยอมรับความแตกต่าง** ใช้คุณธรรมใด และทำให้เกิดอะไร",
+       "choices": [
+        "ความโกรธ → ความขัดแย้งเพิ่มขึ้น",
+        "ความรัก ความเข้าใจ → ความขัดแย้งลดลง",
+        "ความเงียบ → ไม่มีใครคุยกัน",
+        "การแข่งขัน → มีคนชนะคนเดียว"
+       ],
+       "answer": 1,
+       "explain": "ยอมรับความแตกต่างด้วยความรัก ความเข้าใจ → ความขัดแย้งลดลง"
+      },
+      {
+       "q": "ใคร **จัดตารางสอน** และใคร **ดูแลความสะอาดของอาคาร**",
+       "choices": [
+        "ผู้อำนวยการ • ครู",
+        "ครู • นักเรียน",
+        "รอง ผอ. ฝ่ายวิชาการ • นักการภารโรง",
+        "นักการภารโรง • รอง ผอ. ฝ่ายวิชาการ"
+       ],
+       "answer": 2,
+       "explain": "รอง ผอ. วิชาการ จัดตารางสอน • ภารโรง ดูแลความสะอาด"
+      },
+      {
+       "q": "ข้อใด **ไม่ใช่** หน้าที่ของรอง ผอ. ฝ่ายวิชาการ",
+       "choices": [
+        "ดูแลการเรียนการสอน",
+        "จัดตารางสอน",
+        "ช่วยบริหารงานตามที่ได้รับมอบหมาย",
+        "เอาเงินส่วนตัวมาพัฒนาโรงเรียน"
+       ],
+       "answer": 3,
+       "explain": "รอง ผอ. วิชาการ ไม่ได้เอาเงินส่วนตัวมาพัฒนาโรงเรียน (ข้อหลอก)"
+      },
+      {
+       "q": "**ป่วยหนัก มีไข้สูง** ควรทำอย่างไรเรื่องไปโรงเรียน",
+       "choices": [
+        "ลาหยุดเรียน พักรักษาตัว",
+        "ฝืนไปโรงเรียน เพราะห้ามขาดเรียน",
+        "ไปโรงเรียนแต่ไม่บอกครู",
+        "ไปเล่นที่สนามแทน"
+       ],
+       "answer": 0,
+       "explain": "ป่วยหนัก ลาหยุดได้ ไม่ต้องฝืนมา"
+      },
+      {
+       "q": "ข้อใดเป็น **เสรีภาพที่ยังอยู่ในกฎ** ของโรงเรียน",
+       "choices": [
+        "ไม่ใส่ชุดนักเรียนมาโรงเรียน",
+        "ใส่เสื้อกันหนาวลายการ์ตูนทับชุดนักเรียนเมื่ออากาศหนาว",
+        "คุยเสียงดังขณะครูสอน",
+        "ขีดเขียนโต๊ะเป็นรูปการ์ตูน"
+       ],
+       "answer": 1,
+       "explain": "เสื้อกันหนาวทับชุดนักเรียน = เสรีภาพในกฎ"
+      },
+      {
+       "q": "การให้นักเรียน **ใส่ชุดนักเรียน** ข้อใดถูกต้อง",
+       "choices": [
+        "ละเมิดเสรีภาพ เพราะเลือกเสื้อเองไม่ได้",
+        "ละเมิดสิทธิในความเป็นส่วนตัว",
+        "ไม่ละเมิดเสรีภาพ เพราะเป็นกฎที่ทุกคนทำร่วมกัน",
+        "ใส่เฉพาะวันที่อยากใส่ก็ได้"
+       ],
+       "answer": 2,
+       "explain": "ชุดนักเรียนเป็นกฎร่วมกัน ไม่ใช่การละเมิด"
+      },
+      {
+       "q": "บี **ใช้ยางลบของจอม** โดยไปขออนุญาต **เพื่อนคนอื่น** ข้อใดถูกต้อง",
+       "choices": [
+        "ไม่ละเมิด เพราะขออนุญาตแล้ว",
+        "ไม่ละเมิด เพราะยางลบราคาถูก",
+        "ละเมิด ต้องขออนุญาตภารโรงเท่านั้น",
+        "ละเมิดสิทธิ ต้องขออนุญาตจอมซึ่งเป็นเจ้าของ"
+       ],
+       "answer": 3,
+       "explain": "ต้องขออนุญาตเจ้าของ"
+      },
+      {
+       "q": "เบลล์ **เปิดเพลงดัง** ขณะแจนอ่านหนังสือสอบ เบลล์ควรทำอย่างไร",
+       "choices": [
+        "เปิดเบา ๆ หรือใช้หูฟัง",
+        "เปิดให้ดังกว่าเดิม",
+        "ให้แจนออกไปอ่านที่อื่นทุกครั้ง",
+        "ปิดไฟห้องแทน"
+       ],
+       "answer": 0,
+       "explain": "เปิดดังรบกวน = ละเมิดสิทธิ ควรเปิดเบาหรือใช้หูฟัง"
+      },
+      {
+       "q": "ใช้ **อุปกรณ์กีฬาของโรงเรียน** เสร็จแล้ว ควรทำอย่างไร",
+       "choices": [
+        "วางไว้รอภารโรงเก็บ",
+        "เก็บเข้าที่ทุกครั้งเมื่อใช้เสร็จ",
+        "ส่งต่อให้เพื่อนโดยไม่เก็บ",
+        "เอากลับบ้านไปเลย"
+       ],
+       "answer": 1,
+       "explain": "ใครใช้ คนนั้นเก็บ"
+      },
+      {
+       "q": "การ **เลือกหัวหน้าห้อง** โดยยกมือลงคะแนน ข้อใดถูกต้องทั้งหมด",
+       "choices": [
+        "เป็นหน้าที่ของครู ควรเลือกคนที่สนิท",
+        "เป็นเสรีภาพในการแต่งกาย ควรเลือกคนตัวสูง",
+        "เป็นสิทธิเลือกตั้ง ตามหลักประชาธิปไตย ควรเลือกคนรับผิดชอบ",
+        "เป็นข้อตกลงในบ้าน ควรเลือกพี่ของเรา"
+       ],
+       "answer": 2,
+       "explain": "เลือกหัวหน้าห้อง = สิทธิเลือกตั้ง • ยกมือ = ประชาธิปไตย • เลือกคนรับผิดชอบ"
+      },
+      {
+       "q": "เพื่อน **อ่านหนังสือผิด** หน้าห้อง ควรทำอย่างไร",
+       "choices": [
+        "หัวเราะเสียงดัง",
+        "ล้อเลียนเพื่อนทั้งวัน",
+        "บอกทุกคนว่าเพื่อนอ่านไม่เก่ง",
+        "ไม่หัวเราะเยาะ ให้กำลังใจเพื่อน"
+       ],
+       "answer": 3,
+       "explain": "ยอมรับความแตกต่าง: ไม่ล้อเลียน"
+      },
+      {
+       "q": "**ชุมชน** หมายถึงข้อใด",
+       "choices": [
+        "กลุ่มคนที่อยู่บริเวณเดียวกัน มีวิถีชีวิตร่วมกัน พึ่งพาอาศัยกัน",
+        "คนในบ้านเดียวกันเท่านั้น",
+        "คนที่เรียนห้องเดียวกันเท่านั้น",
+        "คนที่ไม่รู้จักกันและอยู่ไกลกัน"
+       ],
+       "answer": 0,
+       "explain": "ชุมชน = อยู่บริเวณเดียวกัน วิถีชีวิตร่วมกัน พึ่งพากัน"
+      },
+      {
+       "q": "ข้อใดจับคู่ **สถานที่ กับ ใช้ทำอะไร** ถูกต้องทั้งหมด",
+       "choices": [
+        "สถานีตำรวจ: รักษาคนป่วย • วัด: ซื้อขาย",
+        "สถานีดับเพลิง: ดับไฟ • ตลาด: ซื้อขาย",
+        "โรงพยาบาล: ดับไฟ • ตลาด: จับคนร้าย",
+        "วัด: ดับไฟ • สถานีดับเพลิง: พิธีทางศาสนา"
+       ],
+       "answer": 1,
+       "explain": "ดับเพลิง = ไฟไหม้ • ตลาด = ซื้อขาย • ตำรวจ = ความสงบ • โรงพยาบาล = รักษา • วัด = ศาสนา"
+      },
+      {
+       "q": "เห็น **คนแปลกหน้าปีนรั้ว** บ้านเพื่อนบ้าน ควรทำอย่างไร",
+       "choices": [
+        "เข้าไปจับคนร้ายเอง",
+        "เก็บไว้เป็นความลับ",
+        "รีบบอกพ่อแม่หรือผู้ใหญ่ ให้ช่วยแจ้งตำรวจหรือผู้ใหญ่บ้าน",
+        "ตะโกนท้าทายคนร้าย"
+       ],
+       "answer": 2,
+       "explain": "ไม่เข้าไปจับเอง ให้ผู้ใหญ่ช่วยแจ้ง"
+      },
+      {
+       "q": "คนแปลกหน้า **จับแขนเราโดยเราไม่ยินยอม** ละเมิดสิทธิใด",
+       "choices": [
+        "สิทธิเลือกตั้ง",
+        "สิทธิสาธารณะ",
+        "ไม่ละเมิดสิทธิใด",
+        "สิทธิในชีวิตและร่างกาย"
+       ],
+       "answer": 3,
+       "explain": "ร่างกายเป็นของเรา = สิทธิในชีวิตและร่างกาย"
+      },
+      {
+       "q": "**ผู้ใหญ่บ้าน กับ กำนัน** ข้อใดถูกต้อง",
+       "choices": [
+        "ผู้ใหญ่บ้านดูแลหมู่บ้าน • กำนันดูแลตำบล",
+        "ผู้ใหญ่บ้านดูแลตำบล • กำนันดูแลหมู่บ้าน",
+        "ทั้งสองคนดูแลโรงเรียน",
+        "ทั้งสองคนดูแลครอบครัวเดียว"
+       ],
+       "answer": 0,
+       "explain": "หมู่บ้าน = ผู้ใหญ่บ้าน • ตำบล = กำนัน"
+      },
+      {
+       "q": "**กำนัน** มาจากการเลือกตั้งของใคร",
+       "choices": [
+        "นักเรียนในโรงเรียน",
+        "ผู้ใหญ่บ้านในตำบล",
+        "ครูในโรงเรียน",
+        "พ่อแม่ในครอบครัวเดียว"
+       ],
+       "answer": 1,
+       "explain": "กำนันมาจากการลงคะแนนของผู้ใหญ่บ้านในตำบล • ผู้ใหญ่บ้านมาจากสมาชิกในหมู่บ้าน"
+      },
+      {
+       "q": "**น้ำท่วมหลายหมู่บ้าน** ใครประสานงานช่วยทุกหมู่บ้าน และเป็นตัวแทนประสานกับอำเภอ",
+       "choices": [
+        "ผู้ใหญ่บ้าน",
+        "ผู้อำนวยการโรงเรียน",
+        "กำนัน",
+        "นักการภารโรง"
+       ],
+       "answer": 2,
+       "explain": "กำนันประสานงานระหว่างหมู่บ้าน และกับอำเภอ"
+      },
+      {
+       "q": "เพื่อนบ้านสองคน **ทะเลาะกัน** ในหมู่บ้าน ใครทำหน้าที่ไกล่เกลี่ย",
+       "choices": [
+        "นักการภารโรง",
+        "ครู",
+        "รอง ผอ. ฝ่ายวิชาการ",
+        "ผู้ใหญ่บ้าน"
+       ],
+       "answer": 3,
+       "explain": "ผู้ใหญ่บ้าน ไกล่เกลี่ยความขัดแย้งในหมู่บ้าน"
+      },
+      {
+       "q": "ส้มจี๊ด **เด็ดดอกไม้** ในสวนสาธารณะกลับบ้าน ทั้งที่มีป้ายห้าม ข้อใดถูกต้อง",
+       "choices": [
+        "ไม่เหมาะสม เพราะผิดกฎและดอกไม้เป็นของส่วนรวม",
+        "เหมาะสม เพราะดอกไม้สวย",
+        "เหมาะสม ถ้าเด็ดแค่ดอกเดียว",
+        "เหมาะสม เพราะไม่มีใครเห็น"
+       ],
+       "answer": 0,
+       "explain": "ผิดกฎของสวน ดอกไม้เป็นของส่วนรวม • ถ้าเห็นเพื่อนทำ บอกอย่างสุภาพ"
+      },
+      {
+       "q": "ชุมชนจะ **พัฒนาได้** เมื่อสมาชิกทำอย่างไร",
+       "choices": [
+        "เลือกร่วมกิจกรรมเฉพาะที่ตนได้ประโยชน์",
+        "ร่วมแสดงความคิดเห็นอย่างมีเหตุผลเมื่อมีการประชุม",
+        "ไม่เข้าร่วมการประชุม",
+        "เปิดเพลงดังตอนกลางคืน"
+       ],
+       "answer": 1,
+       "explain": "ร่วมแสดงความเห็นอย่างมีเหตุผล • เลือกเฉพาะที่ตนได้ประโยชน์ = คิดถึงแต่ตัวเอง"
       }
      ]
     }
@@ -19061,6 +19846,388 @@
        }
       ]
      }
+    },
+    {
+     "id": "exam2",
+     "title": "Exam Level 2 (harder)",
+     "icon": "🔥",
+     "level2": true,
+     "inExam": false,
+     "scope": "Mixed 6 topics • grammar traps • longer stories",
+     "explain": [
+      {
+       "title": "What is Level 2?",
+       "points": [
+        "Harder questions from the **same 6 topics** (no new lessons).",
+        "Find the **correct / NOT correct** sentence.",
+        "**Two blanks** in one sentence, e.g. likes / doesn't like.",
+        "Count from a story, e.g. **six cows + ten sheep**.",
+        "Read **longer stories** and choose the **true** sentence."
+       ],
+       "tip": "Read every choice before you answer. Look at **he / she / they**, **can + V1**, **like + -ing**."
+      }
+     ],
+     "mindmap": {
+      "label": "🔥 English Level 2",
+      "children": [
+       {
+        "label": "Grammar traps",
+        "children": [
+         "doesn't + V1",
+         "can + V1",
+         "has got / have got"
+        ]
+       },
+       {
+        "label": "-ing",
+        "children": [
+         "like / enjoy + -ing",
+         "writing, swimming"
+        ]
+       },
+       {
+        "label": "Reading",
+        "children": [
+         "longer stories",
+         "true / NOT true",
+         "count from a story"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Same 6 topics, harder questions",
+      "he / she / it → doesn't + V1 • can + V1",
+      "like / enjoy + V-ing • write → writing • swim → swimming",
+      "Read the whole story before you choose"
+     ],
+     "quiz": [
+      {
+       "q": "Which sentence is **correct**?",
+       "choices": [
+        "My brother doesn't like milk.",
+        "My brother don't like milk.",
+        "My brother doesn't likes milk.",
+        "My brother not like milk."
+       ],
+       "answer": 0,
+       "explain": "brother = he → doesn't + V1 (like)"
+      },
+      {
+       "q": "Which sentence is **correct**?",
+       "choices": [
+        "She always walk to school.",
+        "She always walks to school.",
+        "She walks always to school.",
+        "She always walking to school."
+       ],
+       "answer": 1,
+       "explain": "always อยู่หน้ากริยา • she → walk + s"
+      },
+      {
+       "q": "Which sentence is **NOT correct**?",
+       "choices": [
+        "We play tennis after school.",
+        "He plays tennis after school.",
+        "They plays tennis after school.",
+        "I play tennis after school."
+       ],
+       "answer": 2,
+       "explain": "They + V1 → They play (ไม่เติม s)"
+      },
+      {
+       "q": "Tom ___ swimming, but he ___ running.",
+       "choices": [
+        "like / doesn't like",
+        "likes / don't like",
+        "liking / not like",
+        "likes / doesn't like"
+       ],
+       "answer": 3,
+       "explain": "Tom = he → likes • ปฏิเสธ → doesn't like"
+      },
+      {
+       "q": "___ your sister go to school by bus? — No, she ___.",
+       "choices": [
+        "Does / doesn't",
+        "Do / don't",
+        "Does / don't",
+        "Is / isn't"
+       ],
+       "answer": 0,
+       "explain": "sister = she → Does ...? / No, she doesn't."
+      },
+      {
+       "q": "Which sentence is **correct**?",
+       "choices": [
+        "A cat can runs fast.",
+        "A cat can run fast.",
+        "A cat cans run fast.",
+        "A cat can running fast."
+       ],
+       "answer": 1,
+       "explain": "can + V1 (ไม่เติม s ไม่เติม ing)"
+      },
+      {
+       "q": "There are **2 chickens**. How many **legs** are there **in all**?",
+       "type": "number",
+       "answer": 4,
+       "explain": "1 chicken has 2 legs → 2 + 2 = 4"
+      },
+      {
+       "q": "There is **1 spider** and **1 cow**. How many **legs** are there **in all**?",
+       "type": "number",
+       "answer": 12,
+       "explain": "spider 8 legs + cow 4 legs = 12"
+      },
+      {
+       "q": "Mia says, \"I like feeding the ducks.\" Ben likes it too. What does Ben say?",
+       "choices": [
+        "So do I!",
+        "So am I!",
+        "I don't.",
+        "So I do!"
+       ],
+       "answer": 0,
+       "explain": "เห็นด้วยกับ I like ... → So do I."
+      },
+      {
+       "q": "Where ___ the ducks? — They ___ in the pond.",
+       "choices": [
+        "is / is",
+        "are / are",
+        "are / is",
+        "is / are"
+       ],
+       "answer": 1,
+       "explain": "ducks มีหลายตัว → are • They → are"
+      },
+      {
+       "q": "The bank is ___ the school ___ the park.",
+       "choices": [
+        "between / or",
+        "next / and",
+        "between / and",
+        "on / and"
+       ],
+       "answer": 2,
+       "explain": "between A and B = อยู่ระหว่าง A กับ B"
+      },
+      {
+       "q": "How many sheep are there? — ___",
+       "choices": [
+        "There is ten sheep.",
+        "It is ten sheep.",
+        "They are ten sheeps.",
+        "There are ten sheep."
+       ],
+       "answer": 3,
+       "explain": "หลายตัว → There are • sheep ไม่เติม s"
+      },
+      {
+       "q": "I have got a cap, ___ I haven't got a scarf.",
+       "choices": [
+        "but",
+        "and",
+        "so",
+        "or"
+       ],
+       "answer": 0,
+       "explain": "มี ... แต่ไม่มี ... → but"
+      },
+      {
+       "q": "Ann ___ got a blue skirt, but she ___ got a hat.",
+       "choices": [
+        "have / haven't",
+        "has / hasn't",
+        "has / haven't",
+        "have / hasn't"
+       ],
+       "answer": 1,
+       "explain": "Ann = she → has got / hasn't got"
+      },
+      {
+       "q": "My parents ___ got a new car.",
+       "choices": [
+        "has",
+        "is",
+        "have",
+        "does"
+       ],
+       "answer": 2,
+       "explain": "parents = they → have got"
+      },
+      {
+       "q": "Which word is spelled **correctly**?",
+       "choices": [
+        "writeing",
+        "writting",
+        "wrting",
+        "writing"
+       ],
+       "answer": 3,
+       "explain": "write ลงท้าย e → ตัด e + ing = writing"
+      },
+      {
+       "q": "Which word is spelled **correctly**?",
+       "choices": [
+        "swimming",
+        "swiming",
+        "swimeing",
+        "swimmming"
+       ],
+       "answer": 0,
+       "explain": "swim คำสั้น สระ 1 ตัว → ซ้ำ m + ing = swimming"
+      },
+      {
+       "q": "My dad enjoys ___ in the garden.",
+       "choices": [
+        "work",
+        "working",
+        "works",
+        "to working"
+       ],
+       "answer": 1,
+       "explain": "enjoy + V-ing"
+      },
+      {
+       "q": "Lisa likes ___ cakes with her mum.",
+       "choices": [
+        "make",
+        "makes",
+        "making",
+        "makeing"
+       ],
+       "answer": 2,
+       "explain": "like + V-ing • make → ตัด e → making"
+      },
+      {
+       "q": "What do you like doing? — ___",
+       "choices": [
+        "I like play football.",
+        "I likes playing football.",
+        "I liking football.",
+        "I like playing football."
+       ],
+       "answer": 3,
+       "explain": "I like + V-ing"
+      },
+      {
+       "q": "What does Anna enjoy?",
+       "choices": [
+        "painting",
+        "riding a bike",
+        "swimming",
+        "cooking"
+       ],
+       "answer": 0,
+       "explain": "she enjoys painting",
+       "passage": "📖 Anna has got a big family. Her brother Tom is nine years old. He likes riding his bike in the park. Anna doesn't like riding a bike, but she enjoys painting. Every Sunday, they go to the library with their mum. The library is between the bank and the bakery. Anna has got a red dress, but she hasn't got a hat."
+      },
+      {
+       "q": "Where is the library?",
+       "choices": [
+        "next to the park",
+        "between the bank and the bakery",
+        "between the park and the bank",
+        "behind the bakery"
+       ],
+       "answer": 1,
+       "explain": "The library is between the bank and the bakery.",
+       "passage": "📖 Anna has got a big family. Her brother Tom is nine years old. He likes riding his bike in the park. Anna doesn't like riding a bike, but she enjoys painting. Every Sunday, they go to the library with their mum. The library is between the bank and the bakery. Anna has got a red dress, but she hasn't got a hat."
+      },
+      {
+       "q": "Does Tom like riding his bike?",
+       "choices": [
+        "No, he doesn't.",
+        "Yes, he is.",
+        "Yes, he does.",
+        "Yes, she does."
+       ],
+       "answer": 2,
+       "explain": "He likes riding his bike → Yes, he does.",
+       "passage": "📖 Anna has got a big family. Her brother Tom is nine years old. He likes riding his bike in the park. Anna doesn't like riding a bike, but she enjoys painting. Every Sunday, they go to the library with their mum. The library is between the bank and the bakery. Anna has got a red dress, but she hasn't got a hat."
+      },
+      {
+       "q": "Which sentence is **true**?",
+       "choices": [
+        "Anna likes riding a bike.",
+        "Tom is eight years old.",
+        "They go to the library every Saturday.",
+        "Anna hasn't got a hat."
+       ],
+       "answer": 3,
+       "explain": "she hasn't got a hat (Tom อายุ 9 • ไปทุกวันอาทิตย์)",
+       "passage": "📖 Anna has got a big family. Her brother Tom is nine years old. He likes riding his bike in the park. Anna doesn't like riding a bike, but she enjoys painting. Every Sunday, they go to the library with their mum. The library is between the bank and the bakery. Anna has got a red dress, but she hasn't got a hat."
+      },
+      {
+       "q": "When do they go to the library?",
+       "choices": [
+        "every Sunday",
+        "every Saturday",
+        "every day",
+        "after school"
+       ],
+       "answer": 0,
+       "explain": "Every Sunday, they go to the library",
+       "passage": "📖 Anna has got a big family. Her brother Tom is nine years old. He likes riding his bike in the park. Anna doesn't like riding a bike, but she enjoys painting. Every Sunday, they go to the library with their mum. The library is between the bank and the bakery. Anna has got a red dress, but she hasn't got a hat."
+      },
+      {
+       "q": "Why can't Mia ride the horse?",
+       "choices": [
+        "Because she doesn't like horses.",
+        "Because she is too small.",
+        "Because the horse is too small.",
+        "Because she is eating lunch."
+       ],
+       "answer": 1,
+       "explain": "Mia can't because she is too small.",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "How many **cows and sheep** are there **in all**?",
+       "type": "number",
+       "answer": 16,
+       "explain": "six cows + ten sheep = 6 + 10 = 16",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Who likes feeding the ducks?",
+       "choices": [
+        "only Mia",
+        "only Ben",
+        "Uncle Sam",
+        "Mia and Ben"
+       ],
+       "answer": 3,
+       "explain": "Mia likes feeding the ducks, and so do I! (I = Ben)",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "What do they do in the afternoon?",
+       "choices": [
+        "They collect eggs with Aunt May.",
+        "They have lunch under a tree.",
+        "They go home.",
+        "They ride the tractor."
+       ],
+       "answer": 0,
+       "explain": "In the afternoon, we help Aunt May collect fresh eggs (lunch = noon • go home = five o'clock)",
+       "passage": "📖 Hello! My name is Ben. I am eight years old. Every Saturday morning, I go to my Uncle Sam's farm with my family. Uncle Sam has got a big red barn and a green tractor. On the farm, there are six cows, ten sheep, and many white ducks in the pond. My little sister, Mia, likes feeding the ducks, and so do I! Uncle Sam has got a brown horse too. I can ride the horse, but Mia can't because she is too small. At noon, we have lunch under a big apple tree. I eat sandwiches and drink orange juice. In the afternoon, we help Aunt May collect fresh eggs from the chicken coop. We go home at five o'clock. I love visiting the farm!"
+      },
+      {
+       "q": "Which sentence is **NOT true**?",
+       "choices": [
+        "Thomas gets up at six o'clock.",
+        "Thomas goes to bed at eight o'clock.",
+        "Thomas goes to school by bus.",
+        "Thomas is eight years old."
+       ],
+       "answer": 1,
+       "explain": "He goes to bed at **nine** o'clock",
+       "passage": "📖 Hello! My name is Thomas. I am eight years old. I live with my family. Every morning, I get up at six o'clock. I brush my teeth and have breakfast. I go to school by bus. I go to bed at nine o'clock."
+      }
+     ]
     }
    ]
   },
@@ -23268,6 +24435,316 @@
        }
       ]
      }
+    },
+    {
+     "id": "exam2",
+     "title": "Exam Level 2 (harder)",
+     "icon": "🔥",
+     "level2": true,
+     "inExam": false,
+     "scope": "2-step word problems • fractions • shapes • patterns",
+     "explain": [
+      {
+       "title": "What is Level 2?",
+       "points": [
+        "Harder questions from **Units 7–9** (no new lessons).",
+        "**2-step** word problems: do one step, then the next.",
+        "Fractions: add or subtract **3 fractions**, find the **missing** fraction.",
+        "Shapes: count **corners, sides and faces** of more than one shape.",
+        "Patterns: find the next number or the **12th** item."
+       ],
+       "tip": "Write the number sentence first. Fractions: add/subtract the **top** numbers only, keep the **bottom**."
+      }
+     ],
+     "mindmap": {
+      "label": "🔥 Math Level 2",
+      "children": [
+       {
+        "label": "Word problems",
+        "children": [
+         "2 steps",
+         "number sentence",
+         "+ − × ÷"
+        ]
+       },
+       {
+        "label": "Fractions",
+        "children": [
+         "3 fractions",
+         "missing □",
+         "1/3 > 1/5"
+        ]
+       },
+       {
+        "label": "Shapes",
+        "children": [
+         "corners",
+         "straight sides",
+         "faces"
+        ]
+       },
+       {
+        "label": "Patterns",
+        "children": [
+         "+7 / −9",
+         "repeat every 4"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "2-step: solve step 1, then use that answer in step 2",
+      "Fractions: keep the bottom number • 9/9 = 1 whole",
+      "Top number 1: bigger bottom = smaller piece",
+      "Repeating pattern of 4: the 4th, 8th, 12th are the same"
+     ],
+     "quiz": [
+      {
+       "q": "Mai had **254** stickers. She gave **87** to her brother and **95** to her friend. How many stickers does she have **left**?",
+       "type": "number",
+       "answer": 72,
+       "explain": "254 − 87 = 167 → 167 − 95 = 72"
+      },
+      {
+       "q": "Class A collected **168** cans. Class B collected **75 more** than Class A. How many cans did **both classes** collect **in all**?",
+       "type": "number",
+       "answer": 411,
+       "explain": "Class B = 168 + 75 = 243 → 168 + 243 = 411"
+      },
+      {
+       "q": "There are **7** boxes with **6** apples in each box. The apples are shared **equally** among **3** children. How many apples does **each child** get?",
+       "type": "number",
+       "answer": 14,
+       "explain": "7 × 6 = 42 → 42 ÷ 3 = 14"
+      },
+      {
+       "q": "A shop has **9** packs with **5** pencils in each pack. It sells **28** pencils. How many pencils are **left**?",
+       "type": "number",
+       "answer": 17,
+       "explain": "9 × 5 = 45 → 45 − 28 = 17"
+      },
+      {
+       "q": "Pim had **300** baht. She spent **125** baht, then her mum gave her **48** baht. Which number sentence shows how much money she has **now**?",
+       "choices": [
+        "(300 − 125) + 48",
+        "300 + 125 + 48",
+        "(300 + 125) − 48",
+        "300 − (125 + 48)"
+       ],
+       "answer": 0,
+       "explain": "spent → subtract 125 • gave her → add 48"
+      },
+      {
+       "q": "603 − 248 = ?",
+       "type": "number",
+       "answer": 355,
+       "explain": "borrow 1 ten and 1 hundred → 355"
+      },
+      {
+       "q": "476 + 387 = ?",
+       "type": "number",
+       "answer": 863,
+       "explain": "carry 1 to tens and hundreds → 863"
+      },
+      {
+       "q": "Nok worked out **342 − 45** and got **303**. What mistake did she make?",
+       "choices": [
+        "She added instead of subtracting.",
+        "She forgot to write the hundreds.",
+        "Her answer is correct.",
+        "She did not borrow. She took 2 away from 5."
+       ],
+       "answer": 3,
+       "explain": "2 − 5 can't → borrow 1 ten. Correct answer = 297"
+      },
+      {
+       "q": "A cake is cut into **12** equal pieces. Ben eats **3/12** and Mia eats **4/12**. What fraction of the cake is **left**? (write like 3/4)",
+       "type": "number",
+       "answer": "5/12",
+       "explain": "12/12 − 3/12 − 4/12 = 5/12"
+      },
+      {
+       "q": "Dad had **5/10** of a bottle of juice. He drank **2/10**. How much juice is **left**? (write like 3/4)",
+       "type": "number",
+       "answer": "3/10",
+       "explain": "5/10 − 2/10 = 3/10"
+      },
+      {
+       "q": "8/15 + 4/15 = ?",
+       "choices": [
+        "12/30",
+        "4/15",
+        "12/15",
+        "32/15"
+       ],
+       "answer": 2,
+       "explain": "add the top numbers, keep the bottom 15 → 12/15 (ไม่บวกตัวล่าง)"
+      },
+      {
+       "q": "Ann read **3/20** of a book on Monday, **6/20** on Tuesday and **8/20** on Wednesday. What fraction did she read **in all**? (write like 3/4)",
+       "type": "number",
+       "answer": "17/20",
+       "explain": "3 + 6 + 8 = 17 → 17/20"
+      },
+      {
+       "q": "21/30 − □ = 9/30. What is □? (write like 3/4)",
+       "type": "number",
+       "answer": "12/30",
+       "explain": "21 − 9 = 12 → 12/30"
+      },
+      {
+       "q": "□ + 5/16 = 13/16. What is □? (write like 3/4)",
+       "type": "number",
+       "answer": "8/16",
+       "explain": "13 − 5 = 8 → 8/16"
+      },
+      {
+       "q": "Which fraction is the **greatest**?",
+       "choices": [
+        "1/4",
+        "1/6",
+        "1/3",
+        "1/9"
+       ],
+       "answer": 2,
+       "explain": "top number 1 → smaller bottom number = bigger piece"
+      },
+      {
+       "q": "Which is **true**?",
+       "choices": [
+        "1/8 > 1/6",
+        "1/8 = 1/6",
+        "1/3 < 1/7",
+        "1/8 < 1/6"
+       ],
+       "answer": 3,
+       "explain": "8 pieces are smaller than 6 pieces → 1/8 < 1/6"
+      },
+      {
+       "q": "Order from **least** to **greatest**.",
+       "choices": [
+        "1/7, 1/5, 1/3",
+        "1/3, 1/5, 1/7",
+        "1/5, 1/3, 1/7",
+        "1/7, 1/3, 1/5"
+       ],
+       "answer": 0,
+       "explain": "bigger bottom number = smaller piece → 1/7 < 1/5 < 1/3"
+      },
+      {
+       "q": "5/9 + 4/9 = ?",
+       "choices": [
+        "9/18",
+        "9/9 = 1 whole",
+        "1/9",
+        "20/9"
+       ],
+       "answer": 1,
+       "explain": "5 + 4 = 9 → 9/9 = top = bottom = 1 whole"
+      },
+      {
+       "q": "A circle is cut into **4 equal** parts. **1** part is **NOT** shaded. What fraction is **shaded**? (write like 3/4)",
+       "type": "number",
+       "answer": "3/4",
+       "explain": "4 − 1 = 3 parts shaded → 3/4"
+      },
+      {
+       "q": "A square is cut into 4 pieces that are **NOT the same size**. Is each piece **1/4**?",
+       "choices": [
+        "Yes. There are 4 pieces.",
+        "Yes, if one piece is big.",
+        "No. Each piece is 1/2.",
+        "No. The pieces must be equal."
+       ],
+       "answer": 3,
+       "explain": "a fraction needs equal parts"
+      },
+      {
+       "q": "How many **corners** do **2 triangles** and **1 square** have **in all**?",
+       "type": "number",
+       "answer": 10,
+       "explain": "triangle 3 + 3 + square 4 = 10"
+      },
+      {
+       "q": "How many **straight sides** do a **semicircle** and a **quarter circle** have **in all**?",
+       "type": "number",
+       "answer": 3,
+       "explain": "semicircle 1 + quarter circle 2 = 3"
+      },
+      {
+       "q": "I have **2 flat circle faces** and I can **roll**. What am I?",
+       "choices": [
+        "sphere",
+        "cone",
+        "cylinder",
+        "cube"
+       ],
+       "answer": 2,
+       "explain": "cylinder: 2 circle faces, rolls"
+      },
+      {
+       "q": "A **dice** and a **Rubik's cube** are the same solid. Which one?",
+       "choices": [
+        "cuboid",
+        "cylinder",
+        "sphere",
+        "cube"
+       ],
+       "answer": 3,
+       "explain": "6 equal square faces → cube"
+      },
+      {
+       "q": "A **tissue box** and a **fridge** look like which solid?",
+       "choices": [
+        "cuboid",
+        "cube",
+        "cylinder",
+        "cone"
+       ],
+       "answer": 0,
+       "explain": "rectangle faces → cuboid"
+      },
+      {
+       "q": "How many **flat circle faces** do **3 soda cans** have **in all**?",
+       "type": "number",
+       "answer": 6,
+       "explain": "1 can (cylinder) = 2 circle faces → 2 + 2 + 2 = 6"
+      },
+      {
+       "q": "What comes next? 12, 19, 26, 33, ___",
+       "type": "number",
+       "answer": 40,
+       "explain": "+7 each time → 33 + 7 = 40"
+      },
+      {
+       "q": "What comes next? 100, 91, 82, 73, ___",
+       "type": "number",
+       "answer": 64,
+       "explain": "−9 each time → 73 − 9 = 64"
+      },
+      {
+       "q": "What comes next? ▲ ■ ■ ● ▲ ■ ■ ● ▲ ■ ___",
+       "choices": [
+        "■",
+        "▲",
+        "●",
+        "◆"
+       ],
+       "answer": 0,
+       "explain": "the pattern repeats ▲ ■ ■ ● → after ▲ ■ comes ■"
+      },
+      {
+       "q": "A, B, B, C, A, B, B, C, ... What is the **12th** letter?",
+       "choices": [
+        "A",
+        "C",
+        "B",
+        "D"
+       ],
+       "answer": 1,
+       "explain": "4 letters repeat → 4th, 8th, 12th = C"
+      }
+     ]
     }
    ],
    "exam": {

@@ -473,7 +473,15 @@
   window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
 
   function scoreKey(g, p, s) { return 'score:' + (kid() || '') + ':' + g + ':' + p + ':' + s; }
-  function getScore(g, p, s) { try { return JSON.parse(localStorage.getItem(scoreKey(g, p, s))); } catch (e) { return null; } }
+  /* บทที่แก้โจทย์แล้วล้างคะแนนในชีต (ไป๊ 21 ธ.ค. วิทย์ เรื่องดวงตาของเรา): คะแนนที่เครื่องจำไว้ก่อนเวลานี้ไม่นับ
+     ไม่งั้นการ์ดยังขึ้นคะแนนเก่าและไม่ขึ้นป้าย "อัปเดตแบบฝึกหัด" */
+  var SCORE_RESET = { 'science/eye': Date.parse('2026-12-21T11:06:00+07:00') };
+  function getScore(g, p, s) {
+    try {
+      var sc = JSON.parse(localStorage.getItem(scoreKey(g, p, s))), cut = SCORE_RESET[s];
+      return sc && cut && !(sc.at >= cut) ? null : sc;
+    } catch (e) { return null; }
+  }
   function saveScore(g, p, s, right, total) {
     try {
       var old = getScore(g, p, s);
@@ -970,7 +978,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + scStamp(sc) + '</a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + (!sc && PR.updated.indexOf(c.id) >= 0 ? '<span class="pm-upd">อัปเดตแบบฝึกหัด</span>' : '') + scStamp(sc) + '</a>';
     }).join('');
     var exam = '';
     if (s.exam) {

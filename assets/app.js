@@ -970,7 +970,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + scStamp(sc) + '</a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + scStamp(sc) + '</a>';
     }).join('');
     var exam = '';
     if (s.exam) {
@@ -1658,17 +1658,20 @@
   function prCtx() { return load('data/catalog.json').then(function (cat) { return periodData(cat, PR.grade, PR.period); }); }
   function prSubjects(ctx) { return PR.subjects.map(function (id) { return subjectOf(ctx, id); }).filter(Boolean); }
   function prSubjName(s) { return s.id === 'math-ep' ? 'Mathematics' : s.name; }
-  // บอร์ด = บทที่มีแบบฝึกหัด + ข้อสอบรวมของวิชา
+  /* บอร์ด = บทที่มีแบบฝึกหัด + ข้อสอบรวมของวิชา + Exam Level 2 (ไปท์ 21 ธ.ค.)
+     บทที่ตั้ง level2: true ต่อท้ายหลังข้อสอบรวม นับเป็นบทหนึ่งเหมือนบทอื่น (เกณฑ์ 70% บอร์ด ฉลอง 10/20/ผ่านครบ) */
   function prBoards(s) {
-    var out = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).map(function (c) {
-      return { id: s.id + '/' + c.id, s: s, c: c, title: c.title, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
-    });
+    var chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
+    function board(c) {
+      return { id: s.id + '/' + c.id, s: s, c: c, lv2: !!c.level2, title: c.title, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
+    }
+    var out = chs.filter(function (c) { return !c.level2; }).map(board), lv2 = chs.filter(function (c) { return c.level2; }).map(board);
     if (s.chapters && s.chapters.length) {
       var t = (s.exam && s.exam.title) || 'ข้อสอบรวม', pool = examQCount(s);
       out.push({ id: s.id + '/exam', s: s, exam: true, title: 'สอบรวม: ' + t, subj: cutLike(s.name + ' › ' + t), kind: 'สอบรวม',
         total: Math.min((s.exam && s.exam.size) || pool, pool), href: '#/practice/' + s.id + '/exam' });
     }
-    return out;
+    return out.concat(lv2);
   }
   function prRowsGet() { return sheetRows(); } // ใช้แคชเดียวกับทบทวนจุดอ่อน (ล้างทุกครั้งที่ส่งคะแนน)
   function prKidsGet(force) {
@@ -2194,7 +2197,8 @@
           // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
           var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
           if (!e && b.c && PR.updated.indexOf(b.c.id) >= 0) cst = '<span class="pm-cst"><span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
-          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+          if (!e && b.lv2) cst = '<span class="pm-cst"><span class="pm-upd pm-new">ใหม่</span></span>'; // ป้าย "ใหม่" หายเมื่อคนนี้ทำแล้ว
+          return '<div class="pm-row' + (b.exam || b.lv2 ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
         }).join('') + '</section>';

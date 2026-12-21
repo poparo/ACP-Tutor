@@ -830,7 +830,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .delbox .btn{min-height:46px;padding:.55rem 1.2rem;font-size:1rem}
 .delbox .delgo{background:var(--bad);color:#fff}
 .delbox .btn:disabled{opacity:.6;cursor:wait}
-.rbxbtn[hidden]{display:none}
+.rbxbtn[hidden]{display:none!important}
 .themebtn.rbxbtn{display:inline-flex;align-items:center;gap:.4rem;padding:0 .7rem;white-space:nowrap}
 .rbxbtn img{width:22px;height:22px;border-radius:5px;display:block}
 .rbxbtn.off{opacity:.55}

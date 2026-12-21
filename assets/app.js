@@ -259,7 +259,18 @@
     return true;
   }
   function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : ((CFG.thNames || {})[String(en || '').toLowerCase()] || en); }
+  /* ปุ่มโลโก้ Roblox + ข้อความ บนแถบบน ข้างปุ่มมืด/สว่าง (ไป๊ 21 ธ.ค.): หน้าฝึกสอบ เข้าชื่อแล้วเท่านั้น
+     กดได้ทุกคน ไปหน้าเพื่อน Roblox ยังผ่านไม่ถึง 20 ปุ่มจาง และหน้านั้นบอกว่าต้องผ่านอีกกี่หัวข้อ */
+  function rbxSync() {
+    var b = document.getElementById('rbxbtn'); if (!b) return;
+    var k = kid(); b.hidden = !(pmode() && k); if (b.hidden) return;
+    var pn = prPass && prPass.who === String(k).toLowerCase() ? prPass.n : null, off = pn !== null && pn < PR.rbFriends;
+    b.classList.toggle('off', off);
+    b.title = off ? 'ผ่านครบ ' + PR.rbFriends + ' หัวข้อก่อน ถึงจะเห็นชื่อ Roblox ของเพื่อนๆ (ตอนนี้ผ่านแล้ว ' + pn + ')' : 'View Roblox friends';
+    if (!b.onclick) b.onclick = function () { location.hash = '#/practice/roblox'; };
+  }
   function kidBar() {
+    rbxSync();
     var el = document.getElementById('kidbar'); if (!el) return;
     var k = kid();
     if (pmode()) {
@@ -365,12 +376,9 @@
     // ชื่อ Roblox (หน้าฝึกสอบเท่านั้น): ใส่/แก้/ลบ ต้องใส่รหัส 4 หลัก
     function robloxForm() {
       var cur = rbCache[String(me).toLowerCase()] || '';
-      // ไป๊ 21 ธ.ค.: ข้อความ 2 บรรทัด + ปุ่ม View Roblox friends ทุกคนเห็น ยังไม่ผ่าน 20 ปุ่มจาง กดแล้วบอกว่าต้องผ่านอีกกี่หัวข้อ
-      var pn = prPass && prPass.who === String(me).toLowerCase() ? prPass.n : null, rbOn = pn === null || pn >= PR.rbFriends;
+      // ไป๊ 21 ธ.ค.: ข้อความ 2 บรรทัด ปุ่ม View Roblox friends ย้ายไปแถบบนข้างปุ่มมืด/สว่าง (rbxSync)
       show('<h2 id="deltitle">ชื่อ Roblox</h2><p>ใส่ชื่อ Roblox ได้เมื่อผ่าน ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
         '<p>เพื่อนที่ผ่าน ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อ Roblox นี้ และกดเพิ่มเป็นเพื่อนได้</p>' +
-        '<p><button type="button" class="btn small' + (rbOn ? '' : ' off') + '" aria-disabled="' + !rbOn + '" data-rbview><img class="rbico" src="assets/roblox.png" alt="" width="20" height="20">View Roblox friends</button></p>' +
-        '<p class="muted rb-lock" role="status"></p>' +
         '<p class="muted">ถ้าไม่อยากให้เพื่อนๆ เห็น เว้นว่างแล้วกดบันทึก หรือกด ลบชื่อ Roblox</p>' +
         '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="' + esc(cur) + '"></label>' + RB_HINT + pinField +
         '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>บันทึก</button>' +
@@ -397,10 +405,6 @@
         }
         f.onsubmit = function (e) { e.preventDefault(); save(rbClean(f.elements.rb.value)); };
         f.querySelector('[data-clear]').onclick = function () { f.elements.rb.value = ''; save(''); };
-        f.querySelector('[data-rbview]').onclick = function () {
-          if (rbOn) { close(); location.hash = '#/practice/roblox'; return; }
-          f.querySelector('.rb-lock').textContent = 'ต้องผ่านครบ ' + PR.rbFriends + ' หัวข้อก่อน ตอนนี้ผ่านแล้ว ' + pn + ' หัวข้อ อีก ' + (PR.rbFriends - pn) + ' หัวข้อ';
-        };
       });
     }
     menu();
@@ -1974,7 +1978,7 @@
   }
   function prRobloxTab(head, T, me, hash) {
     var n = T.mine ? T.mine.pass : 0;
-    if (n < PR.rbFriends) return render('<div class="pm-home">' + head + '<div class="notice">ผ่านครบ ' + PR.rbFriends + ' หัวข้อ (ได้ 70% ขึ้นไป) จะเห็นชื่อ Roblox ของเพื่อนๆ (ตอนนี้ผ่านแล้ว ' + n + ' หัวข้อ)</div></div>');
+    if (n < PR.rbFriends) return render('<div class="pm-home">' + head + '<div class="notice">ต้องผ่านครบ ' + PR.rbFriends + ' หัวข้อ (ได้ 70% ขึ้นไป) ถึงจะเห็นชื่อ Roblox ของเพื่อนๆ ตอนนี้ผ่านแล้ว ' + n + ' หัวข้อ อีก ' + (PR.rbFriends - n) + ' หัวข้อ</div></div>');
     render('<div class="pm-home">' + head + '<p class="sub">กำลังโหลด…</p></div>');
     var h = lsGet(pinKey(me), null);
     (h ? prGet('action=robloxList&en=' + encodeURIComponent(me) + '&pin=' + h, true) : Promise.reject(new Error('nopin'))).then(function (o) {
@@ -2173,6 +2177,7 @@
       if (location.hash !== hash || quiz) return;
       var T = prTable(ctx, rows);
       prPass = { who: String(me).toLowerCase(), n: T.mine ? T.mine.pass : 0 };
+      rbxSync();
       if (tab !== '') prCelebrate(T, me);
       if (tab === 'board') return prBoardTab(head(T), T);
       if (tab === 'weak') return prWeakTab(head(T), ctx, T, hash);

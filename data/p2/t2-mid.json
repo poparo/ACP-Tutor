@@ -24460,307 +24460,340 @@
      "icon": "🔥",
      "level2": true,
      "inExam": false,
-     "scope": "2-step word problems • fractions • shapes • patterns",
+     "scope": "Units 7–9 • same kind of questions as Lv1 • new numbers",
      "explain": [
       {
-       "title": "What is Level 2?",
+       "title": "What is Lv2?",
        "points": [
-        "Harder questions from **Units 7–9** (no new lessons).",
-        "**2-step** word problems: do one step, then the next.",
-        "Fractions: add or subtract **3 fractions**, find the **missing** fraction.",
-        "Shapes: count **corners, sides and faces** of more than one shape.",
-        "Patterns: find the next number or the **12th** item."
+        "Same kind of questions as **Lv1** (Units 7–9), with **new numbers and stories**.",
+        "Word problems: find the **key word** (in all, left, each, more than).",
+        "Fractions: add or subtract the **top** numbers, keep the **bottom**.",
+        "Shapes and solids: sides, corners and faces.",
+        "Patterns: find the **next** one."
        ],
-       "tip": "Write the number sentence first. Fractions: add/subtract the **top** numbers only, keep the **bottom**."
+       "tip": "Read slowly, find the key word, then write the number sentence."
       }
      ],
      "mindmap": {
-      "label": "🔥 Math Level 2",
+      "label": "🔥 Math Lv2",
       "children": [
        {
         "label": "Word problems",
         "children": [
-         "2 steps",
-         "number sentence",
-         "+ − × ÷"
+         "in all → +",
+         "left → −",
+         "each → ×  ÷"
         ]
        },
        {
         "label": "Fractions",
         "children": [
-         "3 fractions",
-         "missing □",
-         "1/3 > 1/5"
+         "keep the bottom",
+         "8/8 = 1 whole",
+         "1/2 > 1/6"
         ]
        },
        {
         "label": "Shapes",
         "children": [
+         "sides",
          "corners",
-         "straight sides",
          "faces"
         ]
        },
        {
         "label": "Patterns",
         "children": [
-         "+7 / −9",
-         "repeat every 4"
+         "+10 / −5",
+         "★ ● ★ ●"
         ]
        }
       ]
      },
      "summary": [
-      "2-step: solve step 1, then use that answer in step 2",
-      "Fractions: keep the bottom number • 9/9 = 1 whole",
+      "Key words: in all / altogether → add • left → subtract • each / share equally → × or ÷",
+      "Fractions: keep the bottom number • 5/5 = 1 whole",
       "Top number 1: bigger bottom = smaller piece",
-      "Repeating pattern of 4: the 4th, 8th, 12th are the same"
+      "Patterns: find what repeats or what is added each time"
      ],
      "quiz": [
       {
-       "q": "Mai had **254** stickers. She gave **87** to her brother and **95** to her friend. How many stickers does she have **left**?",
-       "type": "number",
-       "answer": 72,
-       "explain": "254 − 87 = 167 → 167 − 95 = 72"
-      },
-      {
-       "q": "Class A collected **168** cans. Class B collected **75 more** than Class A. How many cans did **both classes** collect **in all**?",
-       "type": "number",
-       "answer": 411,
-       "explain": "Class B = 168 + 75 = 243 → 168 + 243 = 411"
-      },
-      {
-       "q": "There are **7** boxes with **6** apples in each box. The apples are shared **equally** among **3** children. How many apples does **each child** get?",
-       "type": "number",
-       "answer": 14,
-       "explain": "7 × 6 = 42 → 42 ÷ 3 = 14"
-      },
-      {
-       "q": "A shop has **9** packs with **5** pencils in each pack. It sells **28** pencils. How many pencils are **left**?",
-       "type": "number",
-       "answer": 17,
-       "explain": "9 × 5 = 45 → 45 − 28 = 17"
-      },
-      {
-       "q": "Pim had **300** baht. She spent **125** baht, then her mum gave her **48** baht. Which number sentence shows how much money she has **now**?",
+       "q": "Which key word tells you to **divide**?",
        "choices": [
-        "(300 − 125) + 48",
-        "300 + 125 + 48",
-        "(300 + 125) − 48",
-        "300 − (125 + 48)"
+        "altogether",
+        "share equally",
+        "left",
+        "more than"
        ],
-       "answer": 0,
-       "explain": "spent → subtract 125 • gave her → add 48"
+       "answer": 1,
+       "explain": "share equally / each → divide"
       },
       {
-       "q": "603 − 248 = ?",
+       "q": "A bakery made **47** buns in the morning and **38** buns in the afternoon. How many buns did it make **in all**?",
        "type": "number",
-       "answer": 355,
-       "explain": "borrow 1 ten and 1 hundred → 355"
+       "answer": 85,
+       "unit": "buns",
+       "explain": "47 + 38: ones 7 + 8 = 15 (carry 1), tens 4 + 3 + 1 = 8 → 85"
       },
       {
-       "q": "476 + 387 = ?",
+       "q": "There were **93** eggs. Mom used **46** eggs. How many eggs are **left**?",
        "type": "number",
-       "answer": 863,
-       "explain": "carry 1 to tens and hundreds → 863"
+       "answer": 47,
+       "unit": "eggs",
+       "explain": "93 − 46: ones 13 − 6 = 7 (borrow), tens 8 − 4 = 4 → 47"
       },
       {
-       "q": "Nok worked out **342 − 45** and got **303**. What mistake did she make?",
+       "q": "There are **4** boxes. Each box has **7** donuts. How many donuts **altogether**?",
+       "type": "number",
+       "answer": 28,
+       "unit": "donuts",
+       "explain": "4 × 7 = 28",
+       "fig": "groups-4-7-box"
+      },
+      {
+       "q": "**35** oranges are shared **equally** into **5** baskets. How many oranges are in **each** basket?",
+       "type": "number",
+       "answer": 7,
+       "unit": "oranges",
+       "explain": "35 ÷ 5 = 7"
+      },
+      {
+       "q": "Kai had **60** baht. He bought a snack for **35** baht. How much money does he have **left**?",
+       "type": "number",
+       "answer": 25,
+       "unit": "baht",
+       "explain": "60 − 35 = 25"
+      },
+      {
+       "q": "\"Jane has **14** shells. Mike has **6** more than Jane.\" How many shells does Mike have?",
        "choices": [
-        "She added instead of subtracting.",
-        "She forgot to write the hundreds.",
-        "Her answer is correct.",
-        "She did not borrow. She took 2 away from 5."
+        "8",
+        "20",
+        "84",
+        "14"
        ],
-       "answer": 3,
-       "explain": "2 − 5 can't → borrow 1 ten. Correct answer = 297"
+       "answer": 1,
+       "explain": "\"more than\" → add: 14 + 6 = 20"
       },
       {
-       "q": "A cake is cut into **12** equal pieces. Ben eats **3/12** and Mia eats **4/12**. What fraction of the cake is **left**? (write like 3/4)",
+       "q": "A library has **236** books on one shelf and **158** books on another shelf. How many books are there **altogether**?",
+       "choices": [
+        "384 books",
+        "394 books",
+        "392 books",
+        "494 books"
+       ],
+       "answer": 1,
+       "explain": "236 + 158: ones 6 + 8 = 14 (carry 1), tens 3 + 5 + 1 = 9, hundreds 2 + 1 = 3 → 394"
+      },
+      {
+       "q": "A shop had **430** eggs. It sold **175** eggs. How many eggs are **left**?",
+       "type": "number",
+       "answer": 255,
+       "unit": "eggs",
+       "explain": "430 − 175: ones 10 − 5 = 5, tens 12 − 7 = 5, hundreds 3 − 1 = 2 → 255"
+      },
+      {
+       "q": "Nan painted **2/7** of a fence on Monday and **4/7** on Tuesday. How much did she paint **in all**? (write like 3/4)",
+       "type": "number",
+       "answer": "6/7",
+       "explain": "2/7 + 4/7 = 6/7",
+       "fig": "pie-7-2-4"
+      },
+      {
+       "q": "A pizza has 8 equal slices (**8/8**). The family ate **5/8**. What fraction is **left**? (write like 3/4)",
+       "type": "number",
+       "answer": "3/8",
+       "explain": "8/8 − 5/8 = 3/8",
+       "fig": "pie-8-5-eaten"
+      },
+      {
+       "q": "In the fraction **4/7**, the number 4 is the ____.",
+       "choices": [
+        "denominator",
+        "numerator",
+        "sum",
+        "whole"
+       ],
+       "answer": 1,
+       "explain": "numerator = ตัวเศษ (top)"
+      },
+      {
+       "q": "In the fraction **3/10**, the number 10 is the ____.",
+       "choices": [
+        "numerator",
+        "difference",
+        "denominator",
+        "total"
+       ],
+       "answer": 2,
+       "explain": "denominator = ตัวส่วน (bottom)"
+      },
+      {
+       "q": "A cake is cut into **6 equal slices**. **5 slices** are eaten. What fraction is eaten?",
+       "choices": [
+        "6/5",
+        "5/6",
+        "1/6",
+        "5/11"
+       ],
+       "answer": 1,
+       "explain": "5 of 6 equal parts",
+       "fig": "pie-6-5-eaten"
+      },
+      {
+       "q": "A pizza is cut into **5** equal slices. Which fraction means the **whole** pizza?",
+       "choices": [
+        "4/5",
+        "1/5",
+        "5/5",
+        "0/5"
+       ],
+       "answer": 2,
+       "explain": "Top = bottom → 1 whole"
+      },
+      {
+       "q": "3/7 + 2/7 = ?  (write like 3/4)",
+       "type": "number",
+       "answer": "5/7",
+       "explain": "3 + 2 = 5, keep 7 → 5/7",
+       "fig": "fadd-7-3-2"
+      },
+      {
+       "q": "9/12 − 4/12 = ?  (write like 3/4)",
        "type": "number",
        "answer": "5/12",
-       "explain": "12/12 − 3/12 − 4/12 = 5/12"
+       "explain": "9 − 4 = 5, keep 12 → 5/12",
+       "fig": "fsub-12-9-4"
       },
       {
-       "q": "Dad had **5/10** of a bottle of juice. He drank **2/10**. How much juice is **left**? (write like 3/4)",
-       "type": "number",
-       "answer": "3/10",
-       "explain": "5/10 − 2/10 = 3/10"
-      },
-      {
-       "q": "8/15 + 4/15 = ?",
+       "q": "Which fraction is the **GREATEST** (มากที่สุด): 4/7, 2/7, 6/7, 1/7?",
        "choices": [
-        "12/30",
-        "4/15",
-        "12/15",
-        "32/15"
+        "4/7",
+        "2/7",
+        "6/7",
+        "1/7"
        ],
        "answer": 2,
-       "explain": "add the top numbers, keep the bottom 15 → 12/15 (ไม่บวกตัวล่าง)"
+       "explain": "Same bottom: biggest top is greatest",
+       "fig": "fcmp-4/7,2/7,6/7,1/7"
       },
       {
-       "q": "Ann read **3/20** of a book on Monday, **6/20** on Tuesday and **8/20** on Wednesday. What fraction did she read **in all**? (write like 3/4)",
-       "type": "number",
-       "answer": "17/20",
-       "explain": "3 + 6 + 8 = 17 → 17/20"
-      },
-      {
-       "q": "21/30 − □ = 9/30. What is □? (write like 3/4)",
-       "type": "number",
-       "answer": "12/30",
-       "explain": "21 − 9 = 12 → 12/30"
-      },
-      {
-       "q": "□ + 5/16 = 13/16. What is □? (write like 3/4)",
-       "type": "number",
-       "answer": "8/16",
-       "explain": "13 − 5 = 8 → 8/16"
-      },
-      {
-       "q": "Which fraction is the **greatest**?",
+       "q": "What is the missing fraction? **5/13 + [ ? ] = 11/13**",
        "choices": [
-        "1/4",
-        "1/6",
-        "1/3",
-        "1/9"
-       ],
-       "answer": 2,
-       "explain": "top number 1 → smaller bottom number = bigger piece"
-      },
-      {
-       "q": "Which is **true**?",
-       "choices": [
-        "1/8 > 1/6",
-        "1/8 = 1/6",
-        "1/3 < 1/7",
-        "1/8 < 1/6"
-       ],
-       "answer": 3,
-       "explain": "8 pieces are smaller than 6 pieces → 1/8 < 1/6"
-      },
-      {
-       "q": "Order from **least** to **greatest**.",
-       "choices": [
-        "1/7, 1/5, 1/3",
-        "1/3, 1/5, 1/7",
-        "1/5, 1/3, 1/7",
-        "1/7, 1/3, 1/5"
+        "6/13",
+        "16/13",
+        "7/13",
+        "6/26"
        ],
        "answer": 0,
-       "explain": "bigger bottom number = smaller piece → 1/7 < 1/5 < 1/3"
+       "explain": "11 − 5 = 6"
       },
       {
-       "q": "5/9 + 4/9 = ?",
+       "q": "Which is the **smallest** fraction: 1/2, 1/8, 1/4?",
        "choices": [
-        "9/18",
-        "9/9 = 1 whole",
-        "1/9",
-        "20/9"
+        "1/2",
+        "1/4",
+        "1/8",
+        "They are the same"
+       ],
+       "answer": 2,
+       "explain": "Top numbers are all 1. The biggest bottom number (8) gives the smallest piece.",
+       "fig": "funit-2,8,4"
+      },
+      {
+       "q": "Which sign makes it true? **1/2 ___ 1/6**",
+       "choices": [
+        "<",
+        ">",
+        "="
        ],
        "answer": 1,
-       "explain": "5 + 4 = 9 → 9/9 = top = bottom = 1 whole"
+       "explain": "1/2 is bigger than 1/6, so 1/2 > 1/6.",
+       "fig": "funit-2,6"
       },
       {
-       "q": "A circle is cut into **4 equal** parts. **1** part is **NOT** shaded. What fraction is **shaded**? (write like 3/4)",
-       "type": "number",
-       "answer": "3/4",
-       "explain": "4 − 1 = 3 parts shaded → 3/4"
-      },
-      {
-       "q": "A square is cut into 4 pieces that are **NOT the same size**. Is each piece **1/4**?",
+       "q": "Which 2D shape has **4 straight sides**: 2 long sides and 2 short sides?",
        "choices": [
-        "Yes. There are 4 pieces.",
-        "Yes, if one piece is big.",
-        "No. Each piece is 1/2.",
-        "No. The pieces must be equal."
+        "square",
+        "circle",
+        "rectangle",
+        "triangle"
        ],
-       "answer": 3,
-       "explain": "a fraction needs equal parts"
+       "answer": 2,
+       "fig": "shapes2d-en"
       },
       {
-       "q": "How many **corners** do **2 triangles** and **1 square** have **in all**?",
-       "type": "number",
-       "answer": 10,
-       "explain": "triangle 3 + 3 + square 4 = 10"
-      },
-      {
-       "q": "How many **straight sides** do a **semicircle** and a **quarter circle** have **in all**?",
+       "q": "How many **corners** does a **triangle** have?",
        "type": "number",
        "answer": 3,
-       "explain": "semicircle 1 + quarter circle 2 = 3"
+       "explain": "3 sides and 3 corners",
+       "fig": "shapes2d-en"
       },
       {
-       "q": "I have **2 flat circle faces** and I can **roll**. What am I?",
+       "q": "A **marble** and a **football** have the shape of a ____.",
        "choices": [
+        "cone",
         "sphere",
+        "cylinder",
+        "cube"
+       ],
+       "answer": 1,
+       "explain": "round all over",
+       "fig": "solids-en"
+      },
+      {
+       "q": "A **candle** and a **water pipe** have the shape of a ____.",
+       "choices": [
+        "cube",
         "cone",
         "cylinder",
-        "cube"
+        "sphere"
        ],
        "answer": 2,
-       "explain": "cylinder: 2 circle faces, rolls"
+       "explain": "2 flat circle faces, like a can",
+       "fig": "solids-en"
       },
       {
-       "q": "A **dice** and a **Rubik's cube** are the same solid. Which one?",
-       "choices": [
-        "cuboid",
-        "cylinder",
-        "sphere",
-        "cube"
-       ],
-       "answer": 3,
-       "explain": "6 equal square faces → cube"
-      },
-      {
-       "q": "A **tissue box** and a **fridge** look like which solid?",
-       "choices": [
-        "cuboid",
-        "cube",
-        "cylinder",
-        "cone"
-       ],
+       "q": "How many **flat faces** does a **sphere** have?",
+       "type": "number",
        "answer": 0,
-       "explain": "rectangle faces → cuboid"
+       "explain": "A sphere is round all over. It has no flat faces.",
+       "fig": "solids-en"
       },
       {
-       "q": "How many **flat circle faces** do **3 soda cans** have **in all**?",
+       "q": "Complete the number pattern: 10, 20, 30, 40, **?**",
        "type": "number",
-       "answer": 6,
-       "explain": "1 can (cylinder) = 2 circle faces → 2 + 2 + 2 = 6"
+       "answer": 50,
+       "explain": "add 10 each time"
       },
       {
-       "q": "What comes next? 12, 19, 26, 33, ___",
+       "q": "Complete the number pattern: 50, 45, 40, 35, **?**",
        "type": "number",
-       "answer": 40,
-       "explain": "+7 each time → 33 + 7 = 40"
+       "answer": 30,
+       "explain": "subtract 5 each time"
       },
       {
-       "q": "What comes next? 100, 91, 82, 73, ___",
-       "type": "number",
-       "answer": 64,
-       "explain": "−9 each time → 73 − 9 = 64"
-      },
-      {
-       "q": "What comes next? ▲ ■ ■ ● ▲ ■ ■ ● ▲ ■ ___",
+       "q": "Complete the pattern: ★ , ● , ★ , ● , ★ , **?**",
        "choices": [
+        "▲",
+        "★",
+        "●",
+        "■"
+       ],
+       "answer": 2,
+       "explain": "★ ● repeats"
+      },
+      {
+       "q": "Complete the pattern: ■ , ■ , ● , ■ , ■ , ● , ■ , **?**",
+       "choices": [
+        "●",
         "■",
         "▲",
-        "●",
-        "◆"
-       ],
-       "answer": 0,
-       "explain": "the pattern repeats ▲ ■ ■ ● → after ▲ ■ comes ■"
-      },
-      {
-       "q": "A, B, B, C, A, B, B, C, ... What is the **12th** letter?",
-       "choices": [
-        "A",
-        "C",
-        "B",
-        "D"
+        "★"
        ],
        "answer": 1,
-       "explain": "4 letters repeat → 4th, 8th, 12th = C"
+       "explain": "■ ■ ● repeats; after one ■ comes another ■"
       }
      ],
      "was": [

@@ -365,7 +365,12 @@
     // ชื่อ Roblox (หน้าฝึกสอบเท่านั้น): ใส่/แก้/ลบ ต้องใส่รหัส 4 หลัก
     function robloxForm() {
       var cur = rbCache[String(me).toLowerCase()] || '';
-      show('<h2 id="deltitle">ชื่อ Roblox</h2><p>เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้ ไม่ขึ้นใน Score Board ใส่ได้เมื่อผ่านครบ ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
+      // ไป๊ 21 ธ.ค.: ข้อความ 2 บรรทัด + ปุ่ม View Roblox friends ทุกคนเห็น ยังไม่ผ่าน 20 ปุ่มจาง กดแล้วบอกว่าต้องผ่านอีกกี่หัวข้อ
+      var pn = prPass && prPass.who === String(me).toLowerCase() ? prPass.n : null, rbOn = pn === null || pn >= PR.rbFriends;
+      show('<h2 id="deltitle">ชื่อ Roblox</h2><p>ใส่ชื่อ Roblox ได้เมื่อผ่าน ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
+        '<p>เพื่อนที่ผ่าน ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อ Roblox นี้ และกดเพิ่มเป็นเพื่อนได้</p>' +
+        '<p><button type="button" class="btn small' + (rbOn ? '' : ' off') + '" aria-disabled="' + !rbOn + '" data-rbview><img class="rbico" src="assets/roblox.png" alt="" width="20" height="20">View Roblox friends</button></p>' +
+        '<p class="muted rb-lock" role="status"></p>' +
         '<p class="muted">ถ้าไม่อยากให้เพื่อนๆ เห็น เว้นว่างแล้วกดบันทึก หรือกด ลบชื่อ Roblox</p>' +
         '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="' + esc(cur) + '"></label>' + RB_HINT + pinField +
         '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>บันทึก</button>' +
@@ -392,6 +397,10 @@
         }
         f.onsubmit = function (e) { e.preventDefault(); save(rbClean(f.elements.rb.value)); };
         f.querySelector('[data-clear]').onclick = function () { f.elements.rb.value = ''; save(''); };
+        f.querySelector('[data-rbview]').onclick = function () {
+          if (rbOn) { close(); location.hash = '#/practice/roblox'; return; }
+          f.querySelector('.rb-lock').textContent = 'ต้องผ่านครบ ' + PR.rbFriends + ' หัวข้อก่อน ตอนนี้ผ่านแล้ว ' + pn + ' หัวข้อ อีก ' + (PR.rbFriends - pn) + ' หัวข้อ';
+        };
       });
     }
     menu();
@@ -1631,7 +1640,7 @@
     pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107',
     rbGoal: 10, rbFriends: 20 // ไป๊ 21 ธ.ค.: ครบ 10 หัวข้อใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน (ต้องตรงกับ Code.gs)
   };
-  var prRows = null, prKids = null, prTab = '';
+  var prRows = null, prKids = null, prTab = '', prPass = null; // prPass: ผ่านกี่หัวข้อ ของชื่อไหน (ใช้ในปุ่ม View Roblox friends)
   function prGoHome() { if (location.hash === '#/practice') route(); else location.hash = '#/practice'; }
   function prUrl(q) { return CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + q; }
   function prGet(q, json) {
@@ -2163,6 +2172,7 @@
     prRowsGet().then(function (rows) {
       if (location.hash !== hash || quiz) return;
       var T = prTable(ctx, rows);
+      prPass = { who: String(me).toLowerCase(), n: T.mine ? T.mine.pass : 0 };
       if (tab !== '') prCelebrate(T, me);
       if (tab === 'board') return prBoardTab(head(T), T);
       if (tab === 'weak') return prWeakTab(head(T), ctx, T, hash);

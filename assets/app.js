@@ -2024,7 +2024,7 @@
     });
     try { ov.querySelector('[data-rwclose]').focus(); } catch (e) {}
   }
-  // พลุ: canvas เต็มจอ ยิงเป็นชุดๆ จนกดปิด lv 1 = เล็ก (ดาว), 2 = ปลดล็อก, 3 = ครบทุกบท (ใหญ่สุด)
+  // ฉลอง: canvas เต็มจอ lv 3 = ครบทุกบท พลุยิงจนกดปิด, lv 2 = ปลดล็อก และ lv 1 = ดาว ใช้ปาร์ตี้ป๊อปเปอร์จากมุมล่าง
   function fireworks(lv, title, done) {
     var ov = document.createElement('div'), still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     ov.className = 'cel-ov';
@@ -2039,21 +2039,28 @@
       var x = cv.width * (0.15 + Math.random() * 0.7), y = cv.height * (0.15 + Math.random() * 0.35), k = 40 + lv * 25, col = cols[shots++ % cols.length];
       for (var i = 0; i < k; i++) { var a = Math.PI * 2 * i / k, v = 2 + Math.random() * (2 + lv); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 30, c: Math.random() < 0.3 ? cols[i % cols.length] : col }); }
     }
-    function confetti() { // lv 1: กระดาษสีโปรยสั้นๆ ครั้งเดียว
-      for (var i = 0; i < 140; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.4, vx: (Math.random() - 0.5) * 1.5, vy: 2 + Math.random() * 2.5, life: 150 + Math.random() * 60, c: cols[i % cols.length], w: 5, h: 9 });
+    function popper() { // lv 1–2: ปาร์ตี้ป๊อปเปอร์ ยิงกระดาษสีจากมุมล่างซ้ายและขวา
+      [0, 1].forEach(function (side) {
+        var x = side ? cv.width : 0, y = cv.height;
+        for (var i = 0; i < 70; i++) {
+          var up = Math.sqrt(2 * 0.18 * cv.height * (0.4 + Math.random() * 0.45)), t = up / 0.18; // สูงราว 40–85% ของจอ
+          parts.push({ x: x, y: y, vx: (side ? -1 : 1) * cv.width * (0.08 + Math.random() * 0.4) / t * 1.3, vy: -up, life: t + 40 + Math.random() * 50, c: cols[i % cols.length], w: 5, h: 9, g: 0.18 });
+        }
+      });
     }
     function tick() {
       if (stop) return;
       c2.clearRect(0, 0, cv.width, cv.height);
       parts = parts.filter(function (p) { return p.life > 0; });
-      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life--; c2.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); c2.fillStyle = p.c; c2.fillRect(p.x, p.y, p.w || 3, p.h || 3); });
+      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0.05; p.vx *= 0.985; p.life--; c2.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); c2.fillStyle = p.c; c2.fillRect(p.x, p.y, p.w || 3, p.h || 3); });
       c2.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     }
     if (c2 && !still) {
       size(); addEventListener('resize', size);
-      if (lv === 1) confetti();
-      else { burst(); burst(); timer = setInterval(function () { burst(); burst(); if (lv === 3) burst(); }, lv === 3 ? 400 : 700); }
+      // ไป๊เลือก: พลุเฉพาะผ่านครบทุกบท ขั้นอื่นใช้ปาร์ตี้ป๊อปเปอร์ (10/20 บท ยิง 3 รอบ, 100% ยิงรอบเดียว)
+      if (lv === 3) { burst(); burst(); timer = setInterval(function () { burst(); burst(); burst(); }, 400); }
+      else { popper(); if (lv === 2) { var pops = 1; timer = setInterval(function () { popper(); if (++pops >= 3) clearInterval(timer); }, 900); } }
       raf = requestAnimationFrame(tick);
     }
     cheer(lv);

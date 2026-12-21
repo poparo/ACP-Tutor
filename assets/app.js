@@ -482,6 +482,9 @@
       return sc && cut && !(sc.at >= cut) ? null : sc;
     } catch (e) { return null; }
   }
+  /* บทที่แก้โจทย์: เวลาที่แก้ (ms) หรือ 0 ถ้าไม่ได้แก้ / ทำใหม่แล้วหรือยัง (t = เวลาที่ทำครั้งล่าสุด) */
+  function updAt(id) { var u = PR && PR.updated && PR.updated[id]; return u ? Date.parse(u) || 0 : 0; }
+  function needRedo(id, t) { var u = updAt(id); return !!u && !(t >= u); }
   function saveScore(g, p, s, right, total) {
     try {
       var old = getScore(g, p, s);
@@ -978,7 +981,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + (!sc && PR.updated.indexOf(c.id) >= 0 ? '<span class="pm-upd">อัปเดตแบบฝึกหัด</span>' : '') + scStamp(sc) + '</a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + (needRedo(s.id + '/' + c.id, sc && sc.at) ? '<span class="pm-upd">อัปเดตแบบฝึกหัด</span>' : '') + scStamp(sc) + '</a>';
     }).join('');
     var exam = '';
     if (s.exam) {
@@ -1206,6 +1209,7 @@
           if (!r || r.kid !== who || r.kind !== 'แบบฝึกหัด' || r.grade !== ctx.g.name || r.period !== ctx.p.name || r.subject !== subj || r.wrong == null) return;
           var t = typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0;
           if (best && best.at >= t) return;
+          if (needRedo(s.id + '/' + c.id, t)) return; // แถวก่อนแก้โจทย์ เลขข้อที่ผิดไม่ตรงกับโจทย์ใหม่
           var raw = String(r.wrong).replace(/^'/, '').trim();
           if (raw && !/^\d+(\s*,\s*\d+)*\s*,?$/.test(raw)) return; // ชีตแปลงเป็นวันที่ไปแล้ว อ่านเลขข้อไม่ได้ ข้ามแถวนี้
           var w = raw ? raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
@@ -1650,7 +1654,9 @@
     reveal: { 'math-ep': '2026-12-20T22:00:00+07:00', social: '2026-12-20T23:40:00+07:00', english: '2026-12-20T23:40:00+07:00',
       science: '2026-12-20T23:40:00+07:00', all: '2026-12-20T23:40:00+07:00' },
     pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107',
-    updated: ['eye'], // ไป๊ 21 ธ.ค.: ป้าย "อัปเดตแบบฝึกหัด" บนการ์ดบทที่แก้โจทย์ หายเมื่อคนนั้นทำบทนี้ใหม่
+    /* ไป๊ 21 ธ.ค.: ป้าย "อัปเดตแบบฝึกหัด" บนการ์ดบทที่แก้โจทย์ ขึ้นจนกว่าคนนั้นจะทำบทนี้ใหม่หลังเวลาที่ตั้ง
+       คะแนนเก่ายังอยู่ (คณิต Lv2 ปรับให้ง่ายขึ้นเท่า Lv1: ไป๊ "ตามแนะนำ") */
+    updated: { 'science/eye': '2026-12-21T11:06:00+07:00', 'math-ep/exam2': '2026-12-21T17:10:00+07:00' },
     rbGoal: 10, rbFriends: 20 // ไป๊ 21 ธ.ค.: ครบ 10 หัวข้อใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน (ต้องตรงกับ Code.gs)
   };
   var prRows = null, prKids = null, prTab = '', prPass = null; // prPass: ผ่านกี่หัวข้อ ของชื่อไหน (ใช้ในปุ่ม View Roblox friends)
@@ -1726,7 +1732,8 @@
     function add(b, name, score, total, t) {
       if (!(total > 0)) return;
       var key = String(name).trim().toLowerCase(), pct = Math.min(1, score / total), cur = b.kids[key];
-      if (!cur || pct > cur.pct || (pct === cur.pct && t < cur.t)) b.kids[key] = { kid: cur ? cur.kid : String(name).trim(), score: score, total: total, pct: pct, t: t };
+      if (!cur || pct > cur.pct || (pct === cur.pct && t < cur.t)) b.kids[key] = { kid: cur ? cur.kid : String(name).trim(), score: score, total: total, pct: pct, t: t, last: Math.max(t, cur ? cur.last : 0) };
+      else if (t > cur.last) cur.last = t; // เวลาที่ทำครั้งล่าสุด (ใช้กับป้าย "อัปเดตแบบฝึกหัด")
     }
     (rows || []).forEach(function (r) {
       if (!r || !r.kid || r.grade !== ctx.g.name || r.period !== ctx.p.name) return;
@@ -2205,8 +2212,8 @@
           var need = e && !passed(e) ? '<small class="pm-need">ได้ 70% ขึ้นไปถึงจะนับเป็นรางวัล</small>' : '';
           // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
           var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
-          if (!e && b.c && PR.updated.indexOf(b.c.id) >= 0) cst = '<span class="pm-cst"><span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
-          if (!e && b.lv2) cst = '<span class="pm-cst"><span class="pm-upd pm-new">ใหม่</span></span>'; // ป้าย "ใหม่" หายเมื่อคนนี้ทำแล้ว
+          if (needRedo(b.id, e && e.last)) cst = '<span class="pm-cst">' + (e ? stamp(e) : '') + '<span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
+          else if (!e && b.lv2) cst = '<span class="pm-cst"><span class="pm-upd pm-new">ใหม่</span></span>'; // ป้าย "ใหม่" หายเมื่อคนนี้ทำแล้ว
           return '<div class="pm-row' + (b.exam || b.lv2 ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';

@@ -883,4 +883,6 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .cel-ic{font-size:3rem;line-height:1;margin-bottom:.4rem}
 .cel-ic.big{font-size:5rem}
 .pm-cst{display:block;margin:.3rem 0 .1rem}
+.pm-upd{display:inline-block;padding:.05rem .5rem;border-radius:999px;font-size:.74rem;font-weight:700;color:#9a5b00;background:#fff3d6;border:1px solid #f0c36d;white-space:nowrap}
+[data-theme="dark"] .pm-upd{color:#ffd27a;background:rgba(240,195,109,.14);border-color:rgba(240,195,109,.5)}
 .tile .tstamp{display:block;margin-top:.35rem}

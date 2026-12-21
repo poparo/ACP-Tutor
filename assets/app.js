@@ -1489,7 +1489,7 @@
   function sbOverallHtml(T) {
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัดในช่วงสอบนี้</p>';
-    return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
+    return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ผ่านแล้ว</th></tr>' +
       tieRows(list, sbRk, kidTh, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
   function sbBoardHtml(b) {
@@ -1680,9 +1680,9 @@
         ks.map(function (k) { return esc(name(k.kid)); }).join('<br>') + '</b></td>' + cells(ks) + '</tr>';
     }).join('');
   }
-  function doneCell(ks, n) { // คนอันดับร่วมในอันดับรวมอาจทำไปคนละกี่ชุด: ถ้าไม่เท่ากัน โชว์ทีละบรรทัดตรงกับชื่อ
-    var same = ks.every(function (k) { return k.n === ks[0].n; });
-    return '<td>' + (same ? ks[0].n + '/' + n : ks.map(function (k) { return k.n + '/' + n; }).join('<br>')) + '</td>';
+  function doneCell(ks, n) { // คอลัมน์ "ผ่านแล้ว" (ไป๊ 21 ธ.ค.): นับเฉพาะบทที่ได้ 70% ขึ้นไป คนอันดับร่วมผ่านไม่เท่ากัน โชว์ทีละบรรทัดตรงกับชื่อ
+    var same = ks.every(function (k) { return k.pass === ks[0].pass; });
+    return '<td>' + (same ? ks[0].pass + '/' + n : ks.map(function (k) { return k.pass + '/' + n; }).join('<br>')) + '</td>';
   }
   /* เกณฑ์ผ่าน 70% (ไป๊ 21 ธ.ค.): บอร์ดรายบททั้งสองลิงก์มีแสตมป์ ผ่าน (เขียว) / ยังไม่ผ่าน (เทา ไม่ใช้สีแดง ไม่ให้เด็กน้อยใจ)
      หน้าฝึกสอบนับรางวัล (Roblox ถ้วย) จากบทที่ผ่านเท่านั้น ใช้ score*10 >= total*7 กันทศนิยมคลาด ต้องตรงกับ Code.gs */
@@ -1753,7 +1753,7 @@
   function prOverallHtml(T, limit) {
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัด</p>';
-    return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
+    return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ผ่านแล้ว</th></tr>' +
       tieRows(list.slice(0, limit || list.length), rk, champName(T.champ), function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
   function champName(ch) { return function (en) { return en + (ch && ch[String(en).toLowerCase()] ? ' 🏆' : ''); }; }

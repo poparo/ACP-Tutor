@@ -119,7 +119,7 @@
     return '<span class="badge b-empty">ยังไม่มีเนื้อหา</span>';
   }
 
-  var CFG = window.SITE_CONFIG || { sheetUrl: '', defaultKids: [] };
+  var CFG = window.SITE_CONFIG || { sheetUrl: '', thNames: {} };
   /* ลิงก์ฝึกสอบให้เพื่อนๆ (#/practice) ใช้หน้าตาแบบแอปสอบ คนละชื่อ/ธีมกับหน้าของลูก (ไป๊ 20 ธ.ค.) */
   function pmode() { return /^#\/?practice(\/|$)/.test(location.hash); }
   function ic(e) { return pmode() ? '' : e + ' '; } // อีโมจิในปุ่ม/หัวข้อ: ลิงก์ฝึกสอบไม่ใช้
@@ -160,10 +160,15 @@
   }
 
   function kid() { return lsGet(pmode() ? 'pkid' : 'kid', null); }
+  /* ไป๊ 21 ธ.ค.: Pune ไม่ได้ฝังในโค้ดแล้ว รายชื่อทุกคนมาจากชีต Kids List (Pune มีแถวพร้อมรหัสอยู่แล้ว)
+     ชื่อไทยใน CFG.thNames ใช้แทนเฉพาะตอนชีตเก็บชื่อไทยเป็นชื่ออังกฤษ */
   function kids() {
-    var out = [], seen = {};
-    (CFG.defaultKids || []).concat(lsGet('kidsExtra', [])).forEach(function (k) {
-      if (k && k.en && !seen[k.en.toLowerCase()]) { seen[k.en.toLowerCase()] = 1; out.push(k); }
+    var out = [], seen = {}, th = CFG.thNames || {};
+    lsGet('kidsExtra', []).forEach(function (k) {
+      if (!k || !k.en || seen[k.en.toLowerCase()]) return;
+      seen[k.en.toLowerCase()] = 1;
+      var t = th[k.en.toLowerCase()];
+      out.push(t && (!k.th || k.th === k.en) ? { en: k.en, th: t, at: k.at } : k);
     });
     return out;
   }
@@ -250,11 +255,10 @@
   function classGo() {
     var p = String(lsGet('pkid', '') || '').toLowerCase();
     if (!p || /^#\/practice/.test(location.hash) || lsGet('kidsClass', []).indexOf(p) < 0) return false;
-    if ((CFG.defaultKids || []).some(function (k) { return k.en.toLowerCase() === p; })) return false; // ลูกของผู้ดูแลใช้หน้าเดิมเสมอ
     location.replace(location.href.split('#')[0] + '#/practice');
     return true;
   }
-  function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : en; }
+  function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : ((CFG.thNames || {})[String(en || '').toLowerCase()] || en); }
   function kidBar() {
     var el = document.getElementById('kidbar'); if (!el) return;
     var k = kid();
@@ -273,10 +277,9 @@
   /* ปุ่ม Edit (ไป๊ 20 ธ.ค.): คนที่เข้าชื่อแล้วเปลี่ยนชื่อหรือลบชื่อตัวเองได้ ทั้งสองลิงก์ ใช้ชื่อภาษาอังกฤษชื่อเดียว
      - เปลี่ยนชื่อ: พิมพ์ชื่อใหม่ + รหัสเดิม Apps Script ตรวจรหัส แก้ชื่อในชีต Kids List (ทับทั้งสองคอลัมน์) และย้ายแถวคะแนนไปชื่อใหม่
      - ลบชื่อ: พิมพ์ชื่อ + รหัส Apps Script ตรวจรหัสแล้วลบแถวใน Kids List คะแนนยังอยู่ในชีต แต่ Score Board ซ่อนชื่อที่ไม่อยู่ในรายชื่อ
-     - ชื่อที่ตั้งไว้ในโค้ด (Pune) ไม่มีปุ่มนี้ เพราะแก้จากชีตไม่ได้ และบอร์ดซ่อน Pune ตามชื่อ */
+     - ไป๊ 21 ธ.ค.: Pune มีปุ่มนี้ด้วยแล้ว (ย้ายจากชื่อในโค้ดไปใช้แถวในชีตเหมือนคนอื่น) */
   var EN_RE = /^[A-Za-z][A-Za-z .'-]{0,19}$/;
-  function isCodeKid(en) { return (CFG.defaultKids || []).some(function (x) { return x.en.toLowerCase() === String(en || '').toLowerCase(); }); }
-  function editBtnHtml(k) { return CFG.sheetUrl && !isCodeKid(k) ? '<button class="btn alt small" id="editkid">Edit</button> ' : ''; }
+  function editBtnHtml(k) { return CFG.sheetUrl ? '<button class="btn alt small" id="editkid">Edit</button> ' : ''; }
   function wireEdit() { var d = document.getElementById('editkid'); if (d) d.onclick = editDialog; }
   function afterNameChange() { prKids = null; weakRows = null; prRows = null; scoreCache = null; kidsSynced = false; }
   function editDialog() {
@@ -322,7 +325,6 @@
           if (!EN_RE.test(to)) return say('ชื่อต้องเป็นภาษาอังกฤษ ไม่เกิน 20 ตัว');
           if (to === me) return say('ชื่อใหม่ต้องไม่เหมือนชื่อเดิม');
           if (!/^\d{4}$/.test(pin)) return say('รหัสไม่ถูกต้อง');
-          if (isCodeKid(to)) return say('ชื่อนี้มีคนใช้แล้ว');
           go.disabled = true; msg.textContent = 'กำลังเปลี่ยนชื่อ…';
           Promise.all([prHash(me, pin), prHash(to, pin)]).then(function (h) {
             return prGet('action=renameKid&en=' + encodeURIComponent(me) + '&pin=' + h[0] + '&to=' + encodeURIComponent(to) + '&npin=' + h[1]).then(function (r) {
@@ -1165,7 +1167,7 @@
     return prKidsGet().then(function (K) {
       if (!K.list.length) return rows;
       var ok = {};
-      K.list.concat(CFG.defaultKids || []).forEach(function (k) { ok[String(k.en).trim().toLowerCase()] = 1; });
+      K.list.forEach(function (k) { ok[String(k.en).trim().toLowerCase()] = 1; });
       return rows.filter(function (r) { return r && ok[String(r.kid).trim().toLowerCase()]; });
     }, function () { return rows; });
   }

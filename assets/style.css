@@ -848,3 +848,29 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .sb-card .table{margin:0}
 .sb-card .sub{margin:.3rem 0 0}
 :root[data-theme=dark] .sb-tabs .ctab.on{color:#10131C}
+
+/* ชื่อ Roblox (ไป๊ 21 ธ.ค.) */
+.pm-rb p{margin:.3rem 0}
+.pm-rb .actions{margin-top:.4rem}
+/* เกณฑ์ผ่าน 70% + แสตมป์ (ทั้งสองลิงก์) */
+.passnote{margin:.1rem 0 .4rem;font-size:.82rem;opacity:.75}
+.pm-bcard .passnote{padding:0 1rem}
+.stamp{display:inline-block;padding:.05rem .45rem;border:2px solid;border-radius:6px;font-size:.78rem;font-weight:700;transform:rotate(-6deg);white-space:nowrap;line-height:1.3}
+.stamp.ok{color:#1a8f4c;border-color:#1a8f4c;background:rgba(26,143,76,.08)}
+.stamp.no{color:#8a8f98;border-color:#b5b9c0;background:rgba(138,143,152,.06)}
+.pm-need{display:block;font-size:.75rem;opacity:.7;margin-top:.1rem}
+.pm-star{font-size:1rem}
+/* พลุ + กล่องรางวัล */
+.cel-ov{position:fixed;inset:0;z-index:60;background:rgba(10,12,24,.6);display:grid;place-items:center}
+.cel-ov canvas{position:absolute;inset:0;width:100%;height:100%}
+.cel-msg{position:relative;text-align:center;padding:1.2rem 1.6rem;margin:1rem;border-radius:16px;background:#fff;color:#1d2030;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:celpop .45s ease-out}
+.cel-t{font-size:1.5rem;font-weight:700;margin-bottom:.8rem}
+.cel-msg .btn{min-height:46px;padding:.55rem 1.6rem}
+@keyframes celpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.rwlist{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.8rem}
+.rwlist li{padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px}
+.rwlist .btn{margin-top:.4rem}
+.cel-box .delbox{max-height:90vh;overflow:auto}
+.pm-rbhint{margin:.2rem 0 .6rem}
+.pm-rbrow{align-items:center}
+.pm-rbrow .btn{white-space:nowrap}

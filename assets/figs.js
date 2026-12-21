@@ -88,14 +88,13 @@
   F['eye-parts'] = svg(420, 240,
     '<circle cx="200" cy="120" r="85" fill="#F8F9FA" stroke="currentColor" stroke-width="2.5"/>' +
     '<path d="M255,55 A85,85 0 0 1 255,185" fill="none" stroke="#E8590C" stroke-width="7"/>' +
-    '<path d="M282,108 L365,104 L365,136 L282,132 Z" fill="#FFD43B" stroke="currentColor" stroke-width="2"/>' +
     '<path d="M118,85 Q86,120 118,155" fill="#D0EBFF" stroke="#339AF0" stroke-width="3"/>' +
     '<line x1="126" y1="88" x2="126" y2="108" stroke="#8B5E34" stroke-width="8"/>' +
     '<line x1="126" y1="132" x2="126" y2="152" stroke="#8B5E34" stroke-width="8"/>' +
     '<ellipse cx="146" cy="120" rx="11" ry="25" fill="#A5D8FF" stroke="#1C7ED6" stroke-width="2"/>' +
     num(1, 45, 60, 106, 102) + num(2, 128, 24, 126, 92) + num(3, 45, 185, 124, 120) +
-    num(4, 180, 222, 148, 142) + num(5, 300, 30, 270, 72) + num(6, 385, 190, 335, 122),
-    'ภาพตัดของดวงตา มีหมายเลข 1 ถึง 6');
+    num(4, 180, 222, 148, 142) + num(5, 300, 30, 270, 72),
+    'ภาพตัดของดวงตา มีหมายเลข 1 ถึง 5');
 
   /* ---------- นาฬิกา ---------- */
   function clock(hourDeg, minDeg) {

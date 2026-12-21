@@ -1642,6 +1642,7 @@
     reveal: { 'math-ep': '2026-12-20T22:00:00+07:00', social: '2026-12-20T23:40:00+07:00', english: '2026-12-20T23:40:00+07:00',
       science: '2026-12-20T23:40:00+07:00', all: '2026-12-20T23:40:00+07:00' },
     pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107',
+    updated: ['eye'], // ไป๊ 21 ธ.ค.: ป้าย "อัปเดตแบบฝึกหัด" บนการ์ดบทที่แก้โจทย์ หายเมื่อคนนั้นทำบทนี้ใหม่
     rbGoal: 10, rbFriends: 20 // ไป๊ 21 ธ.ค.: ครบ 10 หัวข้อใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน (ต้องตรงกับ Code.gs)
   };
   var prRows = null, prKids = null, prTab = '', prPass = null; // prPass: ผ่านกี่หัวข้อ ของชื่อไหน (ใช้ในปุ่ม View Roblox friends)
@@ -2192,6 +2193,7 @@
           var need = e && !passed(e) ? '<small class="pm-need">ได้ 70% ขึ้นไปถึงจะนับเป็นรางวัล</small>' : '';
           // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
           var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
+          if (!e && b.c && PR.updated.indexOf(b.c.id) >= 0) cst = '<span class="pm-cst"><span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
           return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';

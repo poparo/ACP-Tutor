@@ -830,9 +830,11 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .delbox .btn{min-height:46px;padding:.55rem 1.2rem;font-size:1rem}
 .delbox .delgo{background:var(--bad);color:#fff}
 .delbox .btn:disabled{opacity:.6;cursor:wait}
-.delbox .btn.off{opacity:.5;filter:grayscale(1)}
-.delbox .rb-lock:empty{display:none}
-.delbox .rbico{width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:.4rem}
+.rbxbtn[hidden]{display:none}
+.themebtn.rbxbtn{display:inline-flex;align-items:center;gap:.4rem;padding:0 .7rem;white-space:nowrap}
+.rbxbtn img{width:22px;height:22px;border-radius:5px;display:block}
+.rbxbtn.off{opacity:.55}
+.rbxbtn.off img{filter:grayscale(1)}
 
 /* กระดานคะแนนลิงก์เดิม #/scores (ไป๊ 20 ธ.ค.): เรียงแบบหน้าฝึกสอบ อันดับรวม > แท็บวิชา > กระดานรายบท แต่ใช้สีและอีโมจิของลิงก์เดิม */
 .sb-panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:3px solid var(--line);padding:.2rem 1.1rem .8rem;margin:.8rem 0 1.2rem}

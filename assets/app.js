@@ -367,7 +367,7 @@
       var cur = rbCache[String(me).toLowerCase()] || '';
       show('<h2 id="deltitle">ชื่อ Roblox</h2><p>เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้ ไม่ขึ้นใน Score Board ใส่ได้เมื่อผ่านครบ ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
         '<p class="muted">ถ้าไม่อยากให้เพื่อนๆ เห็น เว้นว่างแล้วกดบันทึก หรือกด ลบชื่อ Roblox</p>' +
-        '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" value="' + esc(cur) + '"></label>' + pinField +
+        '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="' + esc(cur) + '"></label>' + RB_HINT + pinField +
         '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>บันทึก</button>' +
         '<button type="button" class="btn alt" data-clear>ลบชื่อ Roblox</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
         var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]'), h0 = lsGet(pinKey(me), null);
@@ -390,7 +390,7 @@
             });
           }).catch(function () { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
         }
-        f.onsubmit = function (e) { e.preventDefault(); save(String(f.elements.rb.value || '').trim()); };
+        f.onsubmit = function (e) { e.preventDefault(); save(rbClean(f.elements.rb.value)); };
         f.querySelector('[data-clear]').onclick = function () { f.elements.rb.value = ''; save(''); };
       });
     }
@@ -1911,6 +1911,9 @@
      - ชื่อ Roblox เก็บในชีต Kids List คอลัมน์ F Apps Script ส่งให้เฉพาะคนที่ส่งชื่อ + รหัสถูก และครบ 20 หัวข้อ ไม่ขึ้นบอร์ด
      - แก้/ลบได้ในปุ่ม Edit (ต้องใส่รหัส) */
   var RB_RE = /^[A-Za-z0-9_]{3,20}$/, RB_BAD = 'ชื่อ Roblox ใช้ A–Z, 0–9 และ _ ยาว 3–20 ตัว', rbCache = {};
+  // ไป๊ 21 ธ.ค.: บอกว่าเอาชื่อจากไหน ชื่อที่มี @ นำหน้า แต่ตอนใส่ไม่ต้องมี @ (ถ้าพิมพ์ @ มา ระบบตัดให้เอง)
+  var RB_HINT = '<p class="muted rb-hint">ดูชื่อได้ในเกม Roblox ที่หน้าโปรไฟล์ของตัวเอง ใช้ชื่อที่มี @ นำหน้า เช่น @Player_123 แต่ตอนใส่ไม่ต้องพิมพ์ @ พิมพ์แค่ <b>Player_123</b></p>';
+  function rbClean(v) { return String(v || '').trim().replace(/^@+/, ''); }
   function rbKey(me) { return 'rbx:' + String(me).toLowerCase(); } // 'set' = ใส่แล้ว, 'skip' = กดไม่กรอก (ไม่ถามอีก)
   function rbUrl(name) { return 'https://www.roblox.com/search/users?keyword=' + encodeURIComponent(name); }
   function rbSave(me, h, rb) {
@@ -1934,16 +1937,20 @@
     return '<div class="pm-rb"><p>ถ้าเล่นเกม Roblox ใส่ username ไว้ได้ ' + (n >= PR.rbFriends ? 'เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้' :
         'ผ่านครบ ' + PR.rbFriends + ' หัวข้อ จะเห็น username Roblox ของเพื่อนๆ ที่ใส่ไว้ และกด Add this friend ได้') + '</p>' +
       '<p class="muted">ถ้าไม่ได้เล่น Roblox หรือไม่อยากให้เพื่อนๆ เห็น ไม่ต้องกรอกก็ได้ แก้หรือลบได้ทีหลังที่ปุ่ม Edit</p>' +
-      '<input class="pm-input" data-rbin maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Roblox username">' +
+      RB_HINT + '<input class="pm-input" data-rbin maxlength="21" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Roblox username (ไม่ต้องใส่ @)">' +
       '<p class="pinmsg" role="alert"></p><div class="actions"><button type="button" class="btn" data-rbsave>บันทึก</button><button type="button" class="btn alt" data-rbskip>ไม่กรอก</button></div></div>';
   }
   function rbCardWire(me, root) {
     var box = (root || app).querySelector('.pm-rb'); if (!box) return;
     var inp = box.querySelector('[data-rbin]'), msg = box.querySelector('.pinmsg'), go = box.querySelector('[data-rbsave]');
-    inp.oninput = function () { var v = inp.value.replace(/[^A-Za-z0-9_]/g, ''); if (v !== inp.value) { inp.value = v; msg.textContent = RB_BAD; } else msg.textContent = ''; };
+    inp.oninput = function () {
+      var a = inp.value.replace(/^\s*@+/, ''), v = a.replace(/[^A-Za-z0-9_]/g, '');
+      if (v !== inp.value) inp.value = v;
+      msg.textContent = v !== a ? RB_BAD : '';
+    };
     box.querySelector('[data-rbskip]').onclick = function () { lsSet(rbKey(me), 'skip'); box.innerHTML = '<p class="muted">ไม่กรอกก็ได้ ถ้าเปลี่ยนใจ ใส่ได้ที่ปุ่ม Edit</p>'; };
     function save() {
-      var rb = inp.value.trim(), h = lsGet(pinKey(me), null);
+      var rb = rbClean(inp.value), h = lsGet(pinKey(me), null);
       if (!RB_RE.test(rb)) { msg.textContent = RB_BAD; return; }
       if (!h) { msg.textContent = 'ใส่ชื่อ Roblox ผ่านปุ่ม Edit ด้านบนแทน'; return; }
       go.disabled = true; msg.textContent = 'กำลังบันทึก…';
@@ -1994,7 +2001,20 @@
     if (n >= PR.rbFriends && !seen.g20) got.push('g20');
     if (n >= PR.rbGoal && !seen.g10) got.push('g10');
     var stars = T.boards.filter(function (b) { var e = b.kids[low]; return e && e.score >= e.total && !seen.stars[b.id]; });
-    if (!got.length && !stars.length) { if (first) lsSet(key, seen); return; }
+    if (!got.length && !stars.length) {
+      if (first) lsSet(key, seen);
+      // ไป๊ 21 ธ.ค.: คนที่ผ่าน 10 แล้วแต่ช่องชื่อ Roblox ไม่ขึ้นในกล่องรางวัล (ยังไม่ใส่ ยังไม่กด ไม่กรอก) เห็นกล่องอีกครั้งเดียว ไม่มีพลุ
+      if (seen.g10 && !seen.rbAgain && n >= PR.rbGoal) rbAsk(me).then(function (ask) {
+        if (!ask || celebrating || document.querySelector('.cel-ov,.cel-box') || String(kid() || '').toLowerCase() !== low) return;
+        var s2 = lsGet(key, null) || seen; s2.rbAgain = 1; lsSet(key, s2);
+        rewardBox(T, me, ['g10'], [], n, true);
+      });
+      return;
+    }
+    // กล่องรางวัลรอบนี้มีช่องชื่อ Roblox (ผ่าน 10 รอบนี้ หรือเคยผ่านแล้วแต่ยังไม่ได้ใส่/กด ไม่กรอก)
+    var box = got.slice();
+    if (box.indexOf('g10') < 0 && seen.g10 && !seen.rbAgain && n >= PR.rbGoal && !lsGet(rbKey(me), null)) box.push('g10');
+    if (box.indexOf('g10') >= 0) seen.rbAgain = 1;
     got.forEach(function (g) { seen[g] = 1; }); stars.forEach(function (b) { seen.stars[b.id] = 1; });
     lsSet(key, seen);
     var lv = got.indexOf('all') >= 0 ? 3 : got.length ? 2 : 1;
@@ -2002,9 +2022,9 @@
     var title = lv === 3 ? 'สุดยอด! ผ่านครบทุกบทแล้ว' : got.indexOf('g20') >= 0 ? 'เก่งมาก! ผ่านครบ ' + PR.rbFriends + ' บทแล้ว' :
       got.length ? 'ยินดีด้วย! ผ่านครบ ' + PR.rbGoal + ' บทแล้ว' : 'เต็ม 100% บทนี้!';
     celebrating = true;
-    fireworks(lv, title, function () { celebrating = false; rewardBox(T, me, got, stars, n); });
+    fireworks(lv, title, function () { celebrating = false; rewardBox(T, me, box, stars, n); });
   }
-  function rewardBox(T, me, got, stars, n) {
+  function rewardBox(T, me, got, stars, n, ready) {
     var parts = [];
     if (got.indexOf('all') >= 0) parts.push('<li><b>ได้ถ้วยแชมป์ 🏆</b><br><span class="muted">ถ้วยจะขึ้นข้างชื่อของคุณใน Score Board</span></li>');
     if (got.indexOf('g20') >= 0) parts.push('<li><b>ปลดล็อกแล้ว: ดูชื่อ Roblox ของเพื่อนๆ</b><br><a class="btn small" href="#/practice/roblox" data-rbgo>ไปดูชื่อ Roblox ของเพื่อน</a></li>');
@@ -2022,10 +2042,20 @@
     ov.querySelector('[data-rwclose]').onclick = close;
     var go = ov.querySelector('[data-rbgo]'); if (go) go.onclick = function () { close(); };
     var slot = ov.querySelector('[data-rbslot]');
-    if (slot) rbAsk(me).then(function (ask) {
-      slot.innerHTML = ask ? rbCardHtml(n) : '<p class="muted">' + (lsGet(rbKey(me), null) === 'set' ? 'คุณใส่ชื่อ Roblox ไว้แล้ว ' : '') + 'ใส่ แก้ หรือลบชื่อ Roblox ได้ที่ปุ่ม Edit</p>';
-      if (ask) rbCardWire(me, slot);
-    });
+    // ไป๊ 21 ธ.ค.: ช่องพิมพ์ชื่อ Roblox ขึ้นทันที ไม่รอชีต แล้วค่อยเช็กชีตเบื้องหลัง ถ้าใส่ไว้แล้วจากเครื่องอื่นค่อยเปลี่ยนเป็นข้อความ
+    function done(msg) { slot.innerHTML = '<p class="muted">' + msg + 'ใส่ แก้ หรือลบชื่อ Roblox ได้ที่ปุ่ม Edit</p>'; }
+    if (slot) {
+      var st = lsGet(rbKey(me), null);
+      if (st === 'set') done('คุณใส่ชื่อ Roblox ไว้แล้ว ');
+      else if (st || !lsGet(pinKey(me), null)) done('');
+      else {
+        slot.innerHTML = rbCardHtml(n); rbCardWire(me, slot);
+        if (!ready) rbAsk(me).then(function () {
+          var rb = rbCache[String(me).toLowerCase()], inp = slot.querySelector('[data-rbin]');
+          if (rb && inp && !inp.value) done('คุณใส่ชื่อ Roblox ไว้แล้ว: <b>' + esc(rb) + '</b> ');
+        });
+      }
+    }
     try { ov.querySelector('[data-rwclose]').focus(); } catch (e) {}
   }
   // ฉลอง: canvas เต็มจอ lv 3 = ครบทุกบท พลุยิงจนกดปิด, lv 2 = ปลดล็อก และ lv 1 = ดาว ใช้ปาร์ตี้ป๊อปเปอร์จากมุมล่าง

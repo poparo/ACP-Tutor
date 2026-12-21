@@ -8232,9 +8232,12 @@
    "examDay": "สอบอังคาร 22 ธ.ค.",
    "scope": "แสงและการมองเห็น: แหล่งกำเนิดแสง • แสงเดินทาง • ดวงตา • การมองเห็น • ดูแลดวงตา (11 หัวข้อ)",
    "exam": {
-    "title": "ข้อสอบรวม 5 เรื่อง",
+    "title": "ข้อสอบกลางภาค (Lv1)",
     "size": 30,
-    "was": "ข้อสอบรวม 5 เรื่อง (11 หัวข้อ)"
+    "was": [
+     "ข้อสอบรวม 5 เรื่อง",
+     "ข้อสอบรวม 5 เรื่อง (11 หัวข้อ)"
+    ]
    },
    "slides": [
     {
@@ -10302,7 +10305,7 @@
     },
     {
      "id": "exam2",
-     "title": "สอบรวม Level 2 (ยากขึ้น)",
+     "title": "ข้อสอบกลางภาค (Lv2)",
      "icon": "🔥",
      "level2": true,
      "inExam": false,
@@ -10696,6 +10699,9 @@
        "answer": 1,
        "explain": "ผสม 3 เรื่อง: แสงเดินเป็นเส้นตรง • ที่สว่างรูม่านตาเล็กลง • ดวงจันทร์แค่สะท้อนแสง"
       }
+     ],
+     "was": [
+      "สอบรวม Level 2 (ยากขึ้น)"
      ]
     }
    ]
@@ -10709,8 +10715,11 @@
    "examDay": "สอบอังคาร 22 ธ.ค.",
    "scope": "ครอบครัวของเรา • โรงเรียนของเรา • ชุมชนของเรา (หน้าที่ สิทธิ เสรีภาพ)",
    "exam": {
-    "title": "ข้อสอบรวม 3 เรื่อง",
-    "was": "ข้อสอบรวม 3 หน่วย",
+    "title": "ข้อสอบกลางภาค (Lv1)",
+    "was": [
+     "ข้อสอบรวม 3 เรื่อง",
+     "ข้อสอบรวม 3 หน่วย"
+    ],
     "size": 30
    },
    "slides": [
@@ -15041,7 +15050,7 @@
     },
     {
      "id": "exam2",
-     "title": "สอบรวม Level 2 (ยากขึ้น)",
+     "title": "ข้อสอบกลางภาค (Lv2)",
      "icon": "🔥",
      "level2": true,
      "inExam": false,
@@ -15424,6 +15433,9 @@
        "answer": 1,
        "explain": "ร่วมแสดงความเห็นอย่างมีเหตุผล • เลือกเฉพาะที่ตนได้ประโยชน์ = คิดถึงแต่ตัวเอง"
       }
+     ],
+     "was": [
+      "สอบรวม Level 2 (ยากขึ้น)"
      ]
     }
    ]
@@ -15437,8 +15449,11 @@
    "examDay": "สอบอังคาร 22 ธ.ค.",
    "scope": "Present Simple • At the farm • My town • Our clothes • Hobbies • Unseen Passages",
    "exam": {
-    "title": "Midterm practice (6 topics)",
-    "size": 30
+    "title": "ข้อสอบกลางภาค (Lv1)",
+    "size": 30,
+    "was": [
+     "Midterm practice (6 topics)"
+    ]
    },
    "slides": [
     {
@@ -19849,7 +19864,7 @@
     },
     {
      "id": "exam2",
-     "title": "Exam Level 2 (harder)",
+     "title": "ข้อสอบกลางภาค (Lv2)",
      "icon": "🔥",
      "level2": true,
      "inExam": false,
@@ -20227,6 +20242,9 @@
        "explain": "He goes to bed at **nine** o'clock",
        "passage": "📖 Hello! My name is Thomas. I am eight years old. I live with my family. Every morning, I get up at six o'clock. I brush my teeth and have breakfast. I go to school by bus. I go to bed at nine o'clock."
       }
+     ],
+     "was": [
+      "Exam Level 2 (harder)"
      ]
     }
    ]
@@ -24438,7 +24456,7 @@
     },
     {
      "id": "exam2",
-     "title": "Exam Level 2 (harder)",
+     "title": "ข้อสอบกลางภาค (Lv2)",
      "icon": "🔥",
      "level2": true,
      "inExam": false,
@@ -24744,12 +24762,18 @@
        "answer": 1,
        "explain": "4 letters repeat → 4th, 8th, 12th = C"
       }
+     ],
+     "was": [
+      "Exam Level 2 (harder)"
      ]
     }
    ],
    "exam": {
-    "title": "Midterm practice (Units 7–9)",
-    "size": 30
+    "title": "ข้อสอบกลางภาค (Lv1)",
+    "size": 30,
+    "was": [
+     "Midterm practice (Units 7–9)"
+    ]
    },
    "tools": [
     {

@@ -1252,7 +1252,7 @@
     });
   }
   function cutLike(v) { return String(v).trim().slice(0, 60); } // ชีตเก็บชื่อวิชา › บท ไว้ 60 ตัวอักษร
-  /* บทที่เปลี่ยนชื่อ: ใน JSON ใส่ "was": "ชื่อเดิม" ไว้ที่บทหรือ exam
+  /* บทที่เปลี่ยนชื่อ: ใน JSON ใส่ "was": "ชื่อเดิม" (หรือ ["ชื่อเดิม 1", "ชื่อเดิม 2"]) ไว้ที่บทหรือ exam
      แถวในชีตที่บันทึกด้วยชื่อเดิมจะถูกนับเป็นชื่อใหม่ (ไม่ต้องแก้ชีต) */
   var subjAlias = null;
   function aliasMap() {
@@ -1262,7 +1262,7 @@
     Object.keys(all).forEach(function (f) {
       ((all[f] && all[f].subjects) || []).forEach(function (s) {
         (s.chapters || []).concat(s.exam ? [s.exam] : []).forEach(function (c) {
-          if (c && c.was && c.title) subjAlias[cutLike(s.name + ' › ' + c.was)] = cutLike(s.name + ' › ' + c.title);
+          if (c && c.was && c.title) [].concat(c.was).forEach(function (w) { subjAlias[cutLike(s.name + ' › ' + w)] = cutLike(s.name + ' › ' + c.title); }); // was = ชื่อเดิม 1 ชื่อ หรือหลายชื่อ (array)
         });
       });
     });
@@ -1671,7 +1671,7 @@
   function prBoards(s) {
     var chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
     function board(c) {
-      return { id: s.id + '/' + c.id, s: s, c: c, lv2: !!c.level2, title: c.title, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
+      return { id: s.id + '/' + c.id, s: s, c: c, lv2: !!c.level2, title: (c.level2 ? 'สอบรวม: ' : '') + c.title /* ชื่อแบบเดียวกับข้อสอบรวม "สอบรวม: ข้อสอบกลางภาค (Lv2)" (ไปท์ 21 ธ.ค.) */, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
     }
     var out = chs.filter(function (c) { return !c.level2; }).map(board), lv2 = chs.filter(function (c) { return c.level2; }).map(board);
     if (s.chapters && s.chapters.length) {
@@ -1767,6 +1767,7 @@
      แสดงผลอย่างเดียว ไม่เปลี่ยน c.title เพราะชีตคะแนนใช้ชื่อเต็มเป็นคีย์ */
   function tParts(title, topics) {
     var t = String(title || '').trim(), d = [], m = t.match(/^(.*\S)\s*\(([^()]+)\)$/);
+    if (m && /^Lv\d$/i.test(m[2].trim())) m = null; // "(Lv1)" / "(Lv2)" อยู่ในชื่อหลัก ไม่แยกเป็นบรรทัดเล็ก
     if (m) { t = m[1]; d.push(m[2].trim()); }
     else if ((m = t.match(/^(.*\S)\s+(Units?\s+\d+\s*[–-]\s*\d+)$/))) { t = m[1]; d.push(m[2]); }
     if (topics) d = d.concat(String(topics).split(/\s*•\s*/).filter(Boolean));

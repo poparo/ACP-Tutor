@@ -12,6 +12,13 @@
 //    action=kids ไม่ส่ง hash ออกไป ส่งแค่ hasPin (true/false) และ group
 //    GET ...?action=deleteKid&en=Tom&pin=<hash>  ลบชื่อตัวเอง (คะแนนยังอยู่) ได้ ok | bad | nokid
 //    GET ...?action=renameKid&en=Tom&pin=<hash>&to=Tim&npin=<hash ของชื่อใหม่>  เปลี่ยนชื่อ + ย้ายคะแนน ได้ ok | exists | bad | nokid
+//  - ชื่อ Roblox (ไป๊ 21 ธ.ค.) เก็บในไฟล์ Kids List คอลัมน์ F ไม่ส่งออกทาง action=kids และไม่ขึ้น Score Board
+//    นับ "หัวข้อ" = บท/ข้อสอบรวมของหน้าฝึกสอบ (ป.2 เทอม 2 กลางภาค 4 วิชา) ที่คะแนนดีที่สุดของรอบทำครบทั้งชุดได้ 70% ขึ้นไป ไม่นับซ้ำ
+//    GET ...?action=robloxGet&en=Tom&pin=<hash>          ได้ JSON {r:'ok', rb:'ชื่อ Roblox ของตัวเอง', n:จำนวนหัวข้อ} | {r:'bad'}
+//    GET ...?action=setRoblox&en=Tom&pin=<hash>&rb=Name  ใส่/แก้ (ต้องครบ 10 หัวข้อ) rb ว่าง = ลบ ได้ ok | bad | locked | nokid
+//    GET ...?action=robloxList&en=Tom&pin=<hash>         ได้ JSON {r:'ok', list:[{en, rb}]} ของเพื่อนที่ใส่ไว้ เฉพาะคนที่ครบ 20 หัวข้อ ไม่ถึง = {r:'locked', n}
+var RB_GOAL = 10, RB_FRIENDS = 20; // หัวข้อที่ได้ 70% ขึ้นไป: ครบ 10 ใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน
+var PR_GRADE = 'ป.2', PR_PERIOD = 'เทอม 2 กลางภาค', PR_SUBJ = ['Mathematics › ', 'สังคมศึกษา › ', 'English › ', 'วิทยาศาสตร์ › ']; // 4 วิชาของหน้าฝึกสอบ
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q'; // ไฟล์ Kids List ในโฟลเดอร์ Kids Review Website
 
 function cut_(v, n) {
@@ -28,10 +35,11 @@ function readKids_() {
   var sh = kidsSheet_();
   var last = sh.getLastRow();
   if (last < 2) return [];
-  return sh.getRange(2, 2, last - 1, 4).getValues()
+  return sh.getRange(2, 2, last - 1, 5).getValues()
     .map(function (r, i) {
       return { row: i + 2, en: String(r[0]).replace(/^'/, '').trim(), th: String(r[1]).replace(/^'/, '').trim(),
-        pin: String(r[2] == null ? '' : r[2]).replace(/^'/, '').trim(), group: String(r[3] == null ? '' : r[3]).trim() };
+        pin: String(r[2] == null ? '' : r[2]).replace(/^'/, '').trim(), group: String(r[3] == null ? '' : r[3]).trim(),
+        rb: String(r[4] == null ? '' : r[4]).replace(/^'/, '').trim() };
     })
     .filter(function (k) { return k.en; });
 }
@@ -43,6 +51,52 @@ function isHash_(v) { return /^[0-9a-f]{64}$/.test(String(v || '')); }
 function pinHeaders_(sh) { // ใส่หัวคอลัมน์ D/E ให้รู้ว่าคืออะไร (ครั้งแรกที่ใช้)
   if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('PIN (hash) ลบช่องนี้ = ตั้งรหัสใหม่');
   if (!sh.getRange(1, 5).getValue()) sh.getRange(1, 5).setValue('Group');
+  if (!sh.getRange(1, 6).getValue()) sh.getRange(1, 6).setValue('Roblox (ไม่ขึ้นบนเว็บ ยกเว้นเพื่อนที่ครบ 20 หัวข้อ)');
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+// จำนวนหัวข้อของหน้าฝึกสอบที่ผ่านแล้ว: คะแนนดีที่สุดของรอบทำครบทั้งชุดได้ 70% ขึ้นไป (ไป๊ 21 ธ.ค.) บท + ข้อสอบรวม ไม่นับซ้ำ
+function doneCount_(en) {
+  en = String(en || '').trim().toLowerCase();
+  var seen = {}, n = 0;
+  readScores_().forEach(function (r) {
+    if (r.kid.replace(/^'/, '').trim().toLowerCase() !== en || r.grade !== PR_GRADE || r.period !== PR_PERIOD) return;
+    var subj = r.subject.replace(/^'/, '');
+    if (!PR_SUBJ.some(function (p) { return subj.indexOf(p) === 0; })) return;
+    var key = r.kind + '|' + subj;
+    if (!seen[key] && r.total > 0 && r.score * 10 >= r.total * 7) { seen[key] = true; n++; }
+  });
+  return n;
+}
+// ชื่อ Roblox: ทุกคำขอต้องมีชื่อ + รหัสที่ถูกของคนขอ
+function robloxAction_(p) {
+  var k = findKid_(p.en), raw = String(p.pin || '').toLowerCase();
+  var okPin = !!k && isHash_(raw) && !!k.pin && k.pin === 'h' + raw;
+  if (p.action === 'robloxGet') return okPin ? json_({ r: 'ok', rb: k.rb, n: doneCount_(k.en) }) : json_({ r: k ? 'bad' : 'nokid' });
+  if (p.action === 'robloxList') {
+    if (!okPin) return json_({ r: k ? 'bad' : 'nokid' });
+    var n = doneCount_(k.en);
+    if (n < RB_FRIENDS) return json_({ r: 'locked', n: n });
+    var list = readKids_().filter(function (x) { return x.rb && x.row !== k.row; }).map(function (x) { return { en: x.en, rb: x.rb }; });
+    return json_({ r: 'ok', n: n, me: k.rb, list: list });
+  }
+  if (p.action === 'setRoblox') {
+    if (!k) return text_('nokid');
+    if (!okPin) return text_('bad');
+    var rb = String(p.rb || '').trim();
+    if (rb && !/^[A-Za-z0-9_]{3,20}$/.test(rb)) return text_('bad');
+    if (rb && doneCount_(k.en) < RB_GOAL) return text_('locked');
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var sh = kidsSheet_();
+      pinHeaders_(sh);
+      sh.getRange(k.row, 6).setValue(rb);
+    } finally {
+      lock.releaseLock();
+    }
+    return text_('ok');
+  }
+  return text_('bad');
 }
 function text_(s) { return ContentService.createTextOutput(s); }
 
@@ -143,5 +197,6 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(list)).setMimeType(ContentService.MimeType.JSON);
   }
   if (e && e.parameter && /^(checkPin|setPin|addKid|deleteKid|renameKid)$/.test(e.parameter.action || '')) return pinAction_(e.parameter);
+  if (e && e.parameter && /^(robloxGet|setRoblox|robloxList)$/.test(e.parameter.action || '')) return robloxAction_(e.parameter);
   return ContentService.createTextOutput('Kids Scores is ready');
 }

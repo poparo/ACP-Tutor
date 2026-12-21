@@ -299,10 +299,12 @@
     function nameField(lab) { return '<label>' + lab + '<input name="en" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>'; }
     function menu() {
       show('<h2 id="deltitle">Edit: ' + esc(me) + '</h2><p>เลือกสิ่งที่ต้องการทำ</p>' +
-        '<div class="delmenu"><button type="button" class="btn" data-ren>เปลี่ยนชื่อ</button><button type="button" class="btn delgo" data-del>ลบชื่อ</button></div>' +
+        '<div class="delmenu"><button type="button" class="btn" data-ren>เปลี่ยนชื่อ</button>' + (pmode() ? '<button type="button" class="btn alt" data-rb>ชื่อ Roblox</button>' : '') +
+        '<button type="button" class="btn delgo" data-del>ลบชื่อ</button></div>' +
         '<div class="delact"><button type="button" class="btn alt" data-cancel>ยกเลิก</button></div>', function (f) {
         f.querySelector('[data-ren]').onclick = renameForm;
         f.querySelector('[data-del]').onclick = deleteForm;
+        var rbb = f.querySelector('[data-rb]'); if (rbb) rbb.onclick = robloxForm;
         f.onsubmit = function (e) { e.preventDefault(); };
         f.querySelector('[data-ren]').focus();
       });
@@ -356,6 +358,38 @@
             });
           }).catch(function () { msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; go.disabled = false; });
         };
+      });
+    }
+    // ชื่อ Roblox (หน้าฝึกสอบเท่านั้น): ใส่/แก้/ลบ ต้องใส่รหัส 4 หลัก
+    function robloxForm() {
+      var cur = rbCache[String(me).toLowerCase()] || '';
+      show('<h2 id="deltitle">ชื่อ Roblox</h2><p>เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้ ไม่ขึ้นใน Score Board ใส่ได้เมื่อผ่านครบ ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
+        '<p class="muted">ถ้าไม่อยากให้เพื่อนๆ เห็น เว้นว่างแล้วกดบันทึก หรือกด ลบชื่อ Roblox</p>' +
+        '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" value="' + esc(cur) + '"></label>' + pinField +
+        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>บันทึก</button>' +
+        '<button type="button" class="btn alt" data-clear>ลบชื่อ Roblox</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
+        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]'), h0 = lsGet(pinKey(me), null);
+        f.elements.rb.focus();
+        if (!cur && h0) prGet('action=robloxGet&en=' + encodeURIComponent(me) + '&pin=' + h0, true).then(function (o) { // โชว์ชื่อที่ใส่ไว้ (เผื่อใส่จากเครื่องอื่น)
+          if (o && o.r === 'ok' && o.rb && !f.elements.rb.value) { f.elements.rb.value = o.rb; rbCache[String(me).toLowerCase()] = o.rb; }
+        }, function () {});
+        function save(rb) {
+          var pin = String(f.elements.pin.value || '').trim();
+          var say = function (t) { msg.textContent = t; go.disabled = false; };
+          if (rb && !RB_RE.test(rb)) return say(RB_BAD);
+          if (!/^\d{4}$/.test(pin)) return say('รหัสไม่ถูกต้อง');
+          go.disabled = true; msg.textContent = 'กำลังบันทึก…';
+          prHash(me, pin).then(function (h) {
+            return rbSave(me, h, rb).then(function (r) {
+              if (r === 'ok') { close(); if (pmode()) route(); return; }
+              if (r === 'locked') return say('ผ่านครบ ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป) ก่อน จึงใส่ชื่อ Roblox ได้');
+              if (r === 'bad' || r === 'nokid') return say(rb && !RB_RE.test(rb) ? RB_BAD : 'รหัสไม่ถูกต้อง');
+              say('ระบบชื่อ Roblox ยังไม่พร้อม ลองใหม่ภายหลัง');
+            });
+          }).catch(function () { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
+        }
+        f.onsubmit = function (e) { e.preventDefault(); save(String(f.elements.rb.value || '').trim()); };
+        f.querySelector('[data-clear]').onclick = function () { f.elements.rb.value = ''; save(''); };
       });
     }
     menu();
@@ -432,7 +466,9 @@
       localStorage.setItem(scoreKey(g, p, s), JSON.stringify({ last: right, best: best, total: total, at: Date.now() }));
     } catch (e) {}
   }
-  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
+  // ตราผ่าน/ยังไม่ผ่านบนการ์ดบทของลิงก์เดิม ใช้คะแนนดีที่สุด เกณฑ์ 70% ไม่ติดถ้ายังไม่เคยทำ
+  function scStamp(sc) { return sc && sc.total ? '<span class="tstamp">' + stamp({ score: sc.best, total: sc.total }) + '</span>' : ''; }
+  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best !== sc.last ? ' • ดีที่สุด ' + sc.best + '/' + sc.total : '') + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
   var SPEECH_RATE = 0.9;
   /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
@@ -919,7 +955,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span></a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + scStamp(sc) + '</a>';
     }).join('');
     var exam = '';
     if (s.exam) {
@@ -927,7 +963,7 @@
       var esc2 = getScore(g.id, p.id, s.id + '/exam');
       exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
         '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
-        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a>' +
+        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span>' + scStamp(esc2) + '</a>' +
         (function (L) { return L ? '<a class="tile" href="' + base + '/exam/last" style="border-color:#2F9E44"><span class="big">📋</span><span class="name">ดูผลสอบรวมครั้งล่าสุด</span><span class="meta">ได้ ' + L.right + '/' + L.items.length + ' • ดูข้อที่ผิด</span></a>' : ''; })(lastOf(g.id, p.id, s.id + '/exam')) + '</div>';
     }
     exam += '<h2>🎯 ทบทวนข้อที่เคยทำผิด</h2><div class="grid"><a class="tile" href="' + base + '/weak" style="border-color:#E8590C"><span class="big">🎯</span>' +
@@ -1372,6 +1408,7 @@
       };
     });
     if (quiz.viewAt && wrongIdx.length) app.querySelector('[data-filter="bad"]').click();
+    if (pmode() && !quiz.viewAt && kid()) { var h0 = location.hash; prRowsGet().then(function (rows) { if (location.hash === h0) prCelebrate(prTable(ctx, rows), kid()); }, function () {}); }
   }
 
   function legacySource(ctx, s) {
@@ -1452,12 +1489,12 @@
   function sbOverallHtml(T) {
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัดในช่วงสอบนี้</p>';
-    return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
+    return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ผ่านแล้ว</th></tr>' +
       tieRows(list, sbRk, kidTh, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
   function sbBoardHtml(b) {
     var me = String(kid() || '').toLowerCase(), ic = b.exam ? '📝' : (b.c && b.c.icon) || b.s.icon || '📘';
-    return '<section class="sb-card"' + sbStyle(b.s) + '><h3><span class="sb-ic">' + esc(ic) + '</span><span>' + tHtml(b.title, b.topics) + '</span></h3>' +
+    return '<section class="sb-card"' + sbStyle(b.s) + '><h3><span class="sb-ic">' + esc(ic) + '</span><span>' + tHtml(b.title, b.topics) + '</span></h3>' + PASS_NOTE +
       (b.list.length ? '<table class="table board">' + tieRows(b.list, sbRk, kidTh, chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
   function sbChapHtml(T) {
@@ -1495,7 +1532,7 @@
     var W = scoreWant;
     function btn(attr, val, cur, label) { return '<button class="btn small' + (val === cur ? '' : ' alt') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
     var top = '<h1>🏆 กระดานคะแนน</h1>';
-    var rule = '<p class="sub">อันดับใช้คะแนน<b>ดีที่สุด</b>ของรอบที่ทำครบทั้งชุด ไม่นับรอบทำข้อที่ผิดซ้ำ ทบทวนจุดอ่อน และเกม คะแนนเท่ากัน คนที่ทำได้ก่อนอยู่อันดับสูงกว่า</p>';
+    var rule = '<p class="sub">อันดับใช้คะแนน<b>ดีที่สุด</b>ของรอบที่ทำครบทั้งชุด ไม่นับรอบทำข้อที่ผิดซ้ำ ทบทวนจุดอ่อน และเกม คะแนนเท่ากันได้อันดับร่วม • เกณฑ์ผ่านแต่ละบท 70%</p>';
     function crumbs(ctx) {
       var s = W && ctx && subjectOf(ctx, W.sid);
       setCrumbs(s && W.gid === ctx.g.id && W.pid === ctx.p.id ? [{ label: ctx.g.name, href: '#/' + ctx.g.id }, { label: ctx.p.name, href: '#/' + ctx.g.id + '/' + ctx.p.id },
@@ -1589,7 +1626,8 @@
     // ไป๊ 20 ธ.ค. 23:40: "เอาของ Pune ขึ้นไปเลย" เปิดทุกบอร์ดทันที
     reveal: { 'math-ep': '2026-12-20T22:00:00+07:00', social: '2026-12-20T23:40:00+07:00', english: '2026-12-20T23:40:00+07:00',
       science: '2026-12-20T23:40:00+07:00', all: '2026-12-20T23:40:00+07:00' },
-    pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107'
+    pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107',
+    rbGoal: 10, rbFriends: 20 // ไป๊ 21 ธ.ค.: ครบ 10 หัวข้อใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน (ต้องตรงกับ Code.gs)
   };
   var prRows = null, prKids = null, prTab = '';
   function prGoHome() { if (location.hash === '#/practice') route(); else location.hash = '#/practice'; }
@@ -1642,11 +1680,16 @@
         ks.map(function (k) { return esc(name(k.kid)); }).join('<br>') + '</b></td>' + cells(ks) + '</tr>';
     }).join('');
   }
-  function doneCell(ks, n) { // คนอันดับร่วมในอันดับรวมอาจทำไปคนละกี่ชุด: ถ้าไม่เท่ากัน โชว์ทีละบรรทัดตรงกับชื่อ
-    var same = ks.every(function (k) { return k.n === ks[0].n; });
-    return '<td>' + (same ? ks[0].n + '/' + n : ks.map(function (k) { return k.n + '/' + n; }).join('<br>')) + '</td>';
+  function doneCell(ks, n) { // คอลัมน์ "ผ่านแล้ว" (ไป๊ 21 ธ.ค.): นับเฉพาะบทที่ได้ 70% ขึ้นไป คนอันดับร่วมผ่านไม่เท่ากัน โชว์ทีละบรรทัดตรงกับชื่อ
+    var same = ks.every(function (k) { return k.pass === ks[0].pass; });
+    return '<td>' + (same ? ks[0].pass + '/' + n : ks.map(function (k) { return k.pass + '/' + n; }).join('<br>')) + '</td>';
   }
-  function chapCells(ks) { var k = ks[0]; return '<td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td>'; }
+  /* เกณฑ์ผ่าน 70% (ไป๊ 21 ธ.ค.): บอร์ดรายบททั้งสองลิงก์มีแสตมป์ ผ่าน (เขียว) / ยังไม่ผ่าน (เทา ไม่ใช้สีแดง ไม่ให้เด็กน้อยใจ)
+     หน้าฝึกสอบนับรางวัล (Roblox ถ้วย) จากบทที่ผ่านเท่านั้น ใช้ score*10 >= total*7 กันทศนิยมคลาด ต้องตรงกับ Code.gs */
+  function passed(e) { return !!e && e.total > 0 && e.score * 10 >= e.total * 7; }
+  var PASS_NOTE = '<p class="passnote">เกณฑ์ผ่าน 70%</p>';
+  function stamp(e) { return passed(e) ? '<span class="stamp ok">ผ่าน</span>' : '<span class="stamp no">ยังไม่ผ่าน</span>'; }
+  function chapCells(ks) { var k = ks[0]; return '<td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td><td>' + stamp(k) + '</td>'; }
   // ตารางคะแนนดีที่สุดของทุกคนในทุกบอร์ด
   // o.subs = วิชาที่จะใช้ (ไม่ส่ง = 4 วิชาของหน้าฝึกสอบ), o.all = โชว์ทุกคน ไม่ซ่อน Pune (กระดานคะแนนลิงก์เดิม)
   function prTable(ctx, rows, o) {
@@ -1675,15 +1718,17 @@
     boards.forEach(function (b) {
       all += b.total;
       Object.keys(b.kids).forEach(function (k) {
-        var e = b.kids[k], p = people[k] || (people[k] = { kid: e.kid, got: 0, t: 0, n: 0 });
-        p.got += Math.min(e.score / e.total, 1) * b.total; p.n++; if (e.t > p.t) p.t = e.t;
+        var e = b.kids[k], p = people[k] || (people[k] = { kid: e.kid, got: 0, t: 0, n: 0, pass: 0 });
+        p.got += Math.min(e.score / e.total, 1) * b.total; p.n++; if (passed(e)) p.pass++; if (e.t > p.t) p.t = e.t;
       });
     });
     var overall = Object.keys(people).map(function (k) { var p = people[k]; p.pct = all ? p.got / all : 0; return p; })
       .filter(function (p) { return seen(p.kid, 'all'); })
       .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
     prRank(overall, function (p) { return p.pct; }); // ไป๊: % ต้องเท่ากันเป๊ะ ไม่ปัด
-    return { subs: subs, boards: boards, overall: overall, all: all, mine: me ? people[String(me).toLowerCase()] : null };
+    var champ = {}; // ถ้วยแชมป์: ผ่าน (70%+) ครบทุกบท
+    Object.keys(people).forEach(function (k) { if (boards.length && people[k].pass === boards.length) champ[k] = true; });
+    return { subs: subs, boards: boards, overall: overall, all: all, champ: champ, mine: me ? people[String(me).toLowerCase()] : null };
   }
   function pct(v) { return Math.round(v * 1000) / 10 + '%'; }
   var ART = window.PM_ART || { icon: function () { return ''; }, art: function () { return ''; }, hero: function () { return ''; }, medal: null };
@@ -1708,12 +1753,12 @@
   function prOverallHtml(T, limit) {
     var me = String(kid() || '').toLowerCase(), list = T.overall;
     if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัด</p>';
-    return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ทำแล้ว</th></tr>' +
-      tieRows(list.slice(0, limit || list.length), rk, String, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
+    return '<div class="tablewrap"><table class="table pm-board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ผ่านแล้ว</th></tr>' +
+      tieRows(list.slice(0, limit || list.length), rk, champName(T.champ), function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
   }
-  function prBoardHtml(b) {
-    var me = String(kid() || '').toLowerCase();
-    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + (b.list.length ? '<table class="table pm-board">' + tieRows(b.list, rk, String, chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
+  function champName(ch) { return function (en) { return en + (ch && ch[String(en).toLowerCase()] ? ' 🏆' : ''); }; }
+  function prBoardHtml(b, T) {
+    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + PASS_NOTE + (b.list.length ? '<table class="table pm-board">' + tieRows(b.list, rk, champName(T && T.champ), chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
 
   // หน้าแรก: เลือกชื่อ + อันดับรวม
@@ -1858,15 +1903,226 @@
     app.querySelector('[data-pnext]').onclick = next;
   }
 
+  /* ชื่อ Roblox (ไป๊ 21 ธ.ค.) หน้าฝึกสอบเท่านั้น
+     - หัวข้อ = บท/ข้อสอบรวมที่ทำครบทั้งชุดแล้ว (ไม่นับซ้ำ) ครบ 10: ยินดีด้วย + ช่องใส่ชื่อ Roblox (ไม่ใส่ก็ได้ กดไม่กรอก)
+     - ครบ 20: แท็บ เพื่อน Roblox เห็นชื่อ Roblox ของเพื่อนที่ใส่ไว้ + ปุ่ม Add this friend (เปิดหน้าค้นหาชื่อนั้นใน Roblox ให้กดเพิ่มเพื่อนเอง)
+     - ชื่อ Roblox เก็บในชีต Kids List คอลัมน์ F Apps Script ส่งให้เฉพาะคนที่ส่งชื่อ + รหัสถูก และครบ 20 หัวข้อ ไม่ขึ้นบอร์ด
+     - แก้/ลบได้ในปุ่ม Edit (ต้องใส่รหัส) */
+  var RB_RE = /^[A-Za-z0-9_]{3,20}$/, RB_BAD = 'ชื่อ Roblox ใช้ A–Z, 0–9 และ _ ยาว 3–20 ตัว', rbCache = {};
+  function rbKey(me) { return 'rbx:' + String(me).toLowerCase(); } // 'set' = ใส่แล้ว, 'skip' = กดไม่กรอก (ไม่ถามอีก)
+  function rbUrl(name) { return 'https://www.roblox.com/search/users?keyword=' + encodeURIComponent(name); }
+  function rbSave(me, h, rb) {
+    return prGet('action=setRoblox&en=' + encodeURIComponent(me) + '&pin=' + h + '&rb=' + encodeURIComponent(rb)).then(function (r) {
+      r = String(r).trim();
+      if (r === 'ok') { rbCache[String(me).toLowerCase()] = rb; lsSet(rbKey(me), rb ? 'set' : 'skip'); }
+      return r;
+    });
+  }
+  function rbAsk(me) { // ถามเฉพาะคนที่ยังไม่เคยใส่/ไม่เคยกดไม่กรอก (เช็กชีตด้วย เผื่อใส่ไว้จากเครื่องอื่น)
+    var h = lsGet(pinKey(me), null);
+    if (lsGet(rbKey(me), null) || !h) return Promise.resolve(false);
+    return prGet('action=robloxGet&en=' + encodeURIComponent(me) + '&pin=' + h, true).then(function (o) {
+      if (!o || o.r !== 'ok') return false;
+      rbCache[String(me).toLowerCase()] = o.rb || '';
+      if (o.rb) { lsSet(rbKey(me), 'set'); return false; }
+      return true;
+    }, function () { return false; });
+  }
+  function rbCardHtml(n) {
+    return '<div class="pm-rb"><p>ถ้าเล่นเกม Roblox ใส่ username ไว้ได้ ' + (n >= PR.rbFriends ? 'เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้' :
+        'ผ่านครบ ' + PR.rbFriends + ' หัวข้อ จะเห็น username Roblox ของเพื่อนๆ ที่ใส่ไว้ และกด Add this friend ได้') + '</p>' +
+      '<p class="muted">ถ้าไม่ได้เล่น Roblox หรือไม่อยากให้เพื่อนๆ เห็น ไม่ต้องกรอกก็ได้ แก้หรือลบได้ทีหลังที่ปุ่ม Edit</p>' +
+      '<input class="pm-input" data-rbin maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Roblox username">' +
+      '<p class="pinmsg" role="alert"></p><div class="actions"><button type="button" class="btn" data-rbsave>บันทึก</button><button type="button" class="btn alt" data-rbskip>ไม่กรอก</button></div></div>';
+  }
+  function rbCardWire(me, root) {
+    var box = (root || app).querySelector('.pm-rb'); if (!box) return;
+    var inp = box.querySelector('[data-rbin]'), msg = box.querySelector('.pinmsg'), go = box.querySelector('[data-rbsave]');
+    inp.oninput = function () { var v = inp.value.replace(/[^A-Za-z0-9_]/g, ''); if (v !== inp.value) { inp.value = v; msg.textContent = RB_BAD; } else msg.textContent = ''; };
+    box.querySelector('[data-rbskip]').onclick = function () { lsSet(rbKey(me), 'skip'); box.innerHTML = '<p class="muted">ไม่กรอกก็ได้ ถ้าเปลี่ยนใจ ใส่ได้ที่ปุ่ม Edit</p>'; };
+    function save() {
+      var rb = inp.value.trim(), h = lsGet(pinKey(me), null);
+      if (!RB_RE.test(rb)) { msg.textContent = RB_BAD; return; }
+      if (!h) { msg.textContent = 'ใส่ชื่อ Roblox ผ่านปุ่ม Edit ด้านบนแทน'; return; }
+      go.disabled = true; msg.textContent = 'กำลังบันทึก…';
+      rbSave(me, h, rb).then(function (r) {
+        go.disabled = false;
+        if (r === 'ok') { box.innerHTML = '<p><b>บันทึกชื่อ Roblox แล้ว: ' + esc(rb) + '</b></p><p class="muted">แก้หรือลบได้ที่ปุ่ม Edit</p>'; return; }
+        msg.textContent = r === 'locked' ? 'ระบบยังนับได้ไม่ครบ ' + PR.rbGoal + ' หัวข้อ ลองใหม่ภายหลัง' : r === 'bad' ? 'บันทึกไม่ได้ ลองใส่ผ่านปุ่ม Edit' : 'ระบบชื่อ Roblox ยังไม่พร้อม ลองใหม่ภายหลัง';
+      }, function () { go.disabled = false; msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; });
+    }
+    go.onclick = save;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+  }
+  function prRobloxTab(head, T, me, hash) {
+    var n = T.mine ? T.mine.pass : 0;
+    if (n < PR.rbFriends) return render('<div class="pm-home">' + head + '<div class="notice">ผ่านครบ ' + PR.rbFriends + ' หัวข้อ (ได้ 70% ขึ้นไป) จะเห็นชื่อ Roblox ของเพื่อนๆ (ตอนนี้ผ่านแล้ว ' + n + ' หัวข้อ)</div></div>');
+    render('<div class="pm-home">' + head + '<p class="sub">กำลังโหลด…</p></div>');
+    var h = lsGet(pinKey(me), null);
+    (h ? prGet('action=robloxList&en=' + encodeURIComponent(me) + '&pin=' + h, true) : Promise.reject(new Error('nopin'))).then(function (o) {
+      if (location.hash !== hash) return;
+      if (!o || o.r !== 'ok') {
+        return render('<div class="pm-home">' + head + '<div class="notice">' + (o && o.r === 'locked' ? 'ระบบนับว่าผ่าน ' + o.n + ' หัวข้อ ต้องครบ ' + PR.rbFriends + ' หัวข้อ (คะแนนที่ส่งไม่สำเร็จจะไม่ถูกนับ)' : 'โหลดชื่อ Roblox ไม่ได้ ลองออกแล้วเข้าชื่อใหม่') + '</div></div>');
+      }
+      if (typeof o.me === 'string') rbCache[String(me).toLowerCase()] = o.me;
+      var list = (o.list || []).slice().sort(function (a, b) { return a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1; });
+      var rows = list.map(function (x) {
+        return '<div class="pm-row pm-rbrow"><span class="t"><b>' + esc(x.en) + '</b><br><span class="muted">Roblox: ' + esc(x.rb) + '</span></span>' +
+          '<a class="btn small" href="' + esc(rbUrl(x.rb)) + '" target="_blank" rel="noopener noreferrer">Add this friend</a></div>';
+      }).join('');
+      render('<div class="pm-home">' + head + '<div class="notice">ยินดีด้วย! คุณผ่านครบ ' + PR.rbFriends + ' หัวข้อแล้ว นี่คือชื่อ Roblox ของเพื่อนๆ ที่ใส่ไว้ ' +
+        'กด Add this friend จะเปิดหน้า Roblox ให้ค้นหาชื่อนั้น แล้วกดเพิ่มเพื่อนเองในเกม</div>' +
+        '<section class="pm-card">' + (rows || '<p class="sub" style="padding:0 1rem">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>') + '</section>' +
+        '<p class="sub">ชื่อ Roblox ของคุณ' + (rbCache[String(me).toLowerCase()] ? ': <b>' + esc(rbCache[String(me).toLowerCase()]) + '</b>' : '') + ' แก้หรือลบได้ที่ปุ่ม Edit</p></div>');
+    }, function () { if (location.hash === hash) render('<div class="pm-home">' + head + '<div class="notice">เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง</div></div>'); });
+  }
+
+  /* ฉลอง (ไป๊ 21 ธ.ค.): พลุ + เสียงปรบมือ แล้วกล่องรางวัล ขึ้นครั้งเดียวต่อชื่อ (จำในเครื่อง) 4 จังหวะ
+     1) ผ่าน 10 หัวข้อ: ปลดล็อกใส่ชื่อ Roblox  2) ผ่าน 20: ดูชื่อ Roblox ของเพื่อน  3) ผ่านทุกบท: ถ้วยแชมป์ 🏆 ข้างชื่อบน Score Board
+     4) ได้ 100% บทไหนครั้งแรก: ดาว ⭐ ที่การ์ดบทนั้น  ถ้าได้หลายอย่างพร้อมกัน พลุครั้งเดียว กล่องรางวัลรวมทุกอย่าง */
+  var celebrating = false;
+  function prCelebrate(T, me) {
+    if (!me || !T || !T.mine || celebrating || document.querySelector('.cel-ov,.cel-box')) return;
+    var low = String(me).toLowerCase(), key = 'cel:' + low, first = !lsGet(key, null), seen = lsGet(key, null) || { stars: {} }, n = T.mine.pass, all = T.boards.length;
+    seen.stars = seen.stars || {};
+    // ครั้งแรกที่เปิดหลังฟีเจอร์นี้ขึ้น (ไป๊ "ใช่"): ดาวของบทที่เคยได้ 100% มาก่อนขึ้นที่การ์ดเลย ไม่ยิงพลุทีละบท
+    if (first) T.boards.forEach(function (b) { var e = b.kids[low]; if (e && e.score >= e.total) seen.stars[b.id] = 1; });
+    var got = [];
+    if (all && n >= all && !seen.all) got.push('all');
+    if (n >= PR.rbFriends && !seen.g20) got.push('g20');
+    if (n >= PR.rbGoal && !seen.g10) got.push('g10');
+    var stars = T.boards.filter(function (b) { var e = b.kids[low]; return e && e.score >= e.total && !seen.stars[b.id]; });
+    if (!got.length && !stars.length) { if (first) lsSet(key, seen); return; }
+    got.forEach(function (g) { seen[g] = 1; }); stars.forEach(function (b) { seen.stars[b.id] = 1; });
+    lsSet(key, seen);
+    var lv = got.indexOf('all') >= 0 ? 3 : got.length ? 2 : 1;
+    // ผ่านหลายขั้นพร้อมกัน (เช่นเปิดครั้งแรกหลังขึ้นเว็บ): พลุครั้งเดียวของขั้นสูงสุด แล้วกล่องรางวัลรวมทุกอย่าง
+    var title = lv === 3 ? 'สุดยอด! ผ่านครบทุกบทแล้ว' : got.indexOf('g20') >= 0 ? 'เก่งมาก! ผ่านครบ ' + PR.rbFriends + ' บทแล้ว' :
+      got.length ? 'ยินดีด้วย! ผ่านครบ ' + PR.rbGoal + ' บทแล้ว' : 'เต็ม 100% บทนี้!';
+    celebrating = true;
+    fireworks(lv, title, function () { celebrating = false; rewardBox(T, me, got, stars, n); });
+  }
+  function rewardBox(T, me, got, stars, n) {
+    var parts = [];
+    if (got.indexOf('all') >= 0) parts.push('<li><b>ได้ถ้วยแชมป์ 🏆</b><br><span class="muted">ถ้วยจะขึ้นข้างชื่อของคุณใน Score Board</span></li>');
+    if (got.indexOf('g20') >= 0) parts.push('<li><b>ปลดล็อกแล้ว: ดูชื่อ Roblox ของเพื่อนๆ</b><br><a class="btn small" href="#/practice/roblox" data-rbgo>ไปดูชื่อ Roblox ของเพื่อน</a></li>');
+    if (got.indexOf('g10') >= 0) parts.push('<li><b>ปลดล็อกแล้ว: ใส่ชื่อ Roblox ให้เพื่อนเห็นได้</b><div data-rbslot><p class="muted">กำลังโหลด…</p></div></li>');
+    if (stars.length) parts.push('<li><b>ได้ดาว ⭐ ' + (stars.length === 1 ? 'บทนี้' : stars.length + ' บท') + '</b><br><span class="muted">' +
+      stars.map(function (b) { return esc(prSubjName(b.s) + ' • ' + tParts(b.title).t); }).join('<br>') + '</span><br><span class="muted">ดาวจะขึ้นที่การ์ดบทนั้นในหน้าแบบฝึกหัด</span></li>');
+    var ov = document.createElement('div');
+    ov.className = 'delov cel-box';
+    ov.innerHTML = '<div class="delbox" role="dialog" aria-modal="true" aria-labelledby="rwtitle"><h2 id="rwtitle">รางวัลที่ได้รับ</h2><ul class="rwlist">' + parts.join('') + '</ul>' +
+      '<div class="delact"><button type="button" class="btn alt" data-rwclose>ปิด</button></div></div>';
+    document.body.appendChild(ov);
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener('keydown', esck); }
+    function esck(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esck);
+    ov.querySelector('[data-rwclose]').onclick = close;
+    var go = ov.querySelector('[data-rbgo]'); if (go) go.onclick = function () { close(); };
+    var slot = ov.querySelector('[data-rbslot]');
+    if (slot) rbAsk(me).then(function (ask) {
+      slot.innerHTML = ask ? rbCardHtml(n) : '<p class="muted">' + (lsGet(rbKey(me), null) === 'set' ? 'คุณใส่ชื่อ Roblox ไว้แล้ว ' : '') + 'ใส่ แก้ หรือลบชื่อ Roblox ได้ที่ปุ่ม Edit</p>';
+      if (ask) rbCardWire(me, slot);
+    });
+    try { ov.querySelector('[data-rwclose]').focus(); } catch (e) {}
+  }
+  // ฉลอง: canvas เต็มจอ lv 3 = ครบทุกบท พลุยิงจนกดปิด, lv 2 = ปลดล็อก และ lv 1 = ดาว ใช้ปาร์ตี้ป๊อปเปอร์จากมุมล่าง
+  function fireworks(lv, title, done) {
+    var ov = document.createElement('div'), still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    ov.className = 'cel-ov';
+    ov.innerHTML = '<canvas></canvas><div class="cel-msg" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' + (lv === 3 ? '<div class="cel-ic big" aria-hidden="true">🏆</div>' : lv === 1 ? '<div class="cel-ic" aria-hidden="true">⭐</div>' : '') + '<div class="cel-t">' + esc(title) + '</div>' +
+      '<button type="button" class="btn" data-celclose>ปิด</button></div>';
+    document.body.appendChild(ov);
+    var cv = ov.querySelector('canvas'), c2 = null, parts = [], raf = 0, timer = 0, shots = 0, stop = false;
+    try { c2 = cv.getContext('2d'); } catch (e) {}
+    var cols = ['#ff5a5f', '#ffb400', '#00a699', '#5b8def', '#c86dd7', '#ffd166', '#06d6a0'];
+    function size() { cv.width = innerWidth; cv.height = innerHeight; }
+    function burst() {
+      var x = cv.width * (0.15 + Math.random() * 0.7), y = cv.height * (0.15 + Math.random() * 0.35), k = 40 + lv * 25, col = cols[shots++ % cols.length];
+      for (var i = 0; i < k; i++) { var a = Math.PI * 2 * i / k, v = 2 + Math.random() * (2 + lv); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 30, c: Math.random() < 0.3 ? cols[i % cols.length] : col }); }
+    }
+    function popper() { // lv 1–2: ปาร์ตี้ป๊อปเปอร์ ยิงกระดาษสีจากมุมล่างซ้ายและขวา
+      [0, 1].forEach(function (side) {
+        var x = side ? cv.width : 0, y = cv.height;
+        for (var i = 0; i < 70; i++) {
+          var up = Math.sqrt(2 * 0.18 * cv.height * (0.4 + Math.random() * 0.45)), t = up / 0.18; // สูงราว 40–85% ของจอ
+          parts.push({ x: x, y: y, vx: (side ? -1 : 1) * cv.width * (0.08 + Math.random() * 0.4) / t * 1.3, vy: -up, life: t + 40 + Math.random() * 50, c: cols[i % cols.length], w: 5, h: 9, g: 0.18 });
+        }
+      });
+    }
+    function tick() {
+      if (stop) return;
+      c2.clearRect(0, 0, cv.width, cv.height);
+      parts = parts.filter(function (p) { return p.life > 0; });
+      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += p.g || 0.05; p.vx *= 0.985; p.life--; c2.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); c2.fillStyle = p.c; c2.fillRect(p.x, p.y, p.w || 3, p.h || 3); });
+      c2.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    }
+    if (c2 && !still) {
+      size(); addEventListener('resize', size);
+      // ไป๊เลือก: พลุเฉพาะผ่านครบทุกบท ขั้นอื่นใช้ปาร์ตี้ป๊อปเปอร์ (10/20 บท ยิง 3 รอบ, 100% ยิงรอบเดียว)
+      if (lv === 3) { burst(); burst(); timer = setInterval(function () { burst(); burst(); burst(); }, 400); }
+      else { popper(); if (lv === 2) { var pops = 1; timer = setInterval(function () { popper(); if (++pops >= 3) clearInterval(timer); }, 900); } }
+      raf = requestAnimationFrame(tick);
+    }
+    cheer(lv);
+    function close() {
+      stop = true; clearInterval(timer); cancelAnimationFrame(raf); removeEventListener('resize', size);
+      document.removeEventListener('keydown', esck);
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      done();
+    }
+    function esck(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esck);
+    var b = ov.querySelector('[data-celclose]'); b.onclick = close;
+    try { b.focus(); } catch (e) {}
+  }
+  // เสียงตาดา + ปรบมือสั้นๆ สร้างด้วย Web Audio (ไม่ต้องมีไฟล์เสียง) เล่นครั้งเดียว
+  var celAudio = null;
+  function cheer(lv) {
+    var ac;
+    function play() {
+      var t0 = ac.currentTime + 0.05, sr = ac.sampleRate;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { // ตาดา
+        var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+        var t = t0 + i * 0.09; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + (i === 3 ? 0.9 : 0.3));
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1);
+      });
+      var dur = 1.2 + lv * 0.6, buf = ac.createBuffer(1, Math.floor(sr * dur), sr), d = buf.getChannelData(0), claps = 25 + lv * 25; // ปรบมือ = เสียงซ่าสั้นๆ หลายครั้ง
+      for (var c = 0; c < claps; c++) {
+        var at = Math.floor(Math.random() * (d.length - sr * 0.05)), amp = 0.3 + Math.random() * 0.4;
+        for (var j = 0; j < sr * 0.04; j++) d[at + j] += (Math.random() * 2 - 1) * amp * Math.exp(-j / (sr * 0.008));
+      }
+      var src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g2 = ac.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6; g2.gain.value = 0.5;
+      src.connect(bp); bp.connect(g2); g2.connect(ac.destination); src.start(t0 + 0.4);
+    }
+    function later() { // เบราว์เซอร์ยังไม่ให้เล่นเสียงเอง: เล่นตอนแตะจอครั้งแรก
+      var h = function () { document.removeEventListener('pointerdown', h, true); ac.resume().then(play, function () {}); };
+      document.addEventListener('pointerdown', h, true);
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = celAudio || (celAudio = new AC());
+      if (ac.state === 'running') return play();
+      var p = ac.resume();
+      if (p && p.then) p.then(function () { if (ac.state === 'running') play(); else later(); }, later); else later();
+    } catch (e) {}
+  }
+
   // หน้าของเด็ก: แท็บ แบบฝึกหัด | Score Board | ทบทวนข้อที่เคยทำผิด
   function prHome(ctx, tab) {
     setCrumbs([]);
     var hash = location.hash, me = kid();
-    var tabs = '<div class="ctabs pm-tabs" role="tablist">' + [['', 'แบบฝึกหัด'], ['board', 'Score Board'], ['weak', 'ทบทวนข้อที่เคยทำผิด']].map(function (t) {
-      return '<a role="tab" class="ctab' + (t[0] === tab ? ' on' : '') + '" aria-selected="' + (t[0] === tab) + '" href="#/practice' + (t[0] ? '/' + t[0] : '') + '">' + t[1] + '</a>';
-    }).join('') + '</div>';
+    function tabsHtml(T) {
+      var ts = [['', 'แบบฝึกหัด'], ['board', 'Score Board'], ['weak', 'ทบทวนข้อที่เคยทำผิด']];
+      if (tab === 'roblox' || (T && T.mine && T.mine.pass >= PR.rbFriends)) ts.push(['roblox', 'เพื่อน Roblox']);
+      return '<div class="ctabs pm-tabs" role="tablist">' + ts.map(function (t) {
+        return '<a role="tab" class="ctab' + (t[0] === tab ? ' on' : '') + '" aria-selected="' + (t[0] === tab) + '" href="#/practice' + (t[0] ? '/' + t[0] : '') + '">' + t[1] + '</a>';
+      }).join('') + '</div>';
+    }
     function head(T) {
-      var p = T && T.mine ? T.mine.pct : 0;
+      var p = T && T.mine ? T.mine.pct : 0, tabs = tabsHtml(T);
       return '<div class="pm-head"><div><div class="pm-name">' + esc(me) + '</div><div class="sub">' + esc(PR.title) + ' • สอบวันอังคาร 22 ธ.ค.</div></div>' +
         '<div class="pm-total"><span>คะแนนรวม</span><b>' + (T ? pct(p) : '…') + '</b></div></div>' +
         '<div class="pbar pm-bar"><span style="width:' + Math.round(p * 100) + '%"></span></div>' + tabs;
@@ -1875,20 +2131,30 @@
     prRowsGet().then(function (rows) {
       if (location.hash !== hash || quiz) return;
       var T = prTable(ctx, rows);
+      if (tab !== '') prCelebrate(T, me);
       if (tab === 'board') return prBoardTab(head(T), T);
       if (tab === 'weak') return prWeakTab(head(T), ctx, T, hash);
+      if (tab === 'roblox') return prRobloxTab(head(T), T, me, hash);
       var mine = String(me).toLowerCase();
       var cards = T.subs.map(function (s) {
         var bs = T.boards.filter(function (b) { return b.s === s; });
         var done = bs.filter(function (b) { return b.kids[mine]; }).length;
         return '<section class="pm-card pm-scard' + sj(s) + '"><header class="pm-sh"><div><h3>' + sjName(s) + '</h3><span class="pm-sn">ทำแล้ว ' + done + '/' + bs.length + ' ชุด</span></div>' + ART.art(s.id) + '</header>' + bs.map(function (b) {
           var e = b.kids[mine], L = lastOf(ctx.g.id, ctx.p.id, b.id);
-          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + tHtml(b.title, b.topics) + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+          var star = e && e.score >= e.total ? '<span class="pm-star" title="ได้ดาว 100%">⭐</span> ' : '';
+          var need = e && !passed(e) ? '<small class="pm-need">ได้ 70% ขึ้นไปถึงจะนับเป็นรางวัล</small>' : '';
+          // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
+          var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
+          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
         }).join('') + '</section>';
       }).join('');
-      render('<div class="pm-home">' + head(T) + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p></div>');
+      var n = T.mine ? T.mine.pass : 0, all = T.boards.length;
+      var hint = '<p class="sub pm-rbhint">ผ่านแล้ว ' + n + '/' + all + ' หัวข้อ (ได้ 70% ขึ้นไป) • ' + (n < PR.rbGoal ? 'ผ่าน ' + PR.rbGoal + ' หัวข้อ ใส่ชื่อ Roblox ให้เพื่อนเห็นได้' :
+        n < PR.rbFriends ? 'ผ่าน ' + PR.rbFriends + ' หัวข้อ จะเห็นชื่อ Roblox ของเพื่อนๆ' : n < all ? 'ผ่านครบทุกหัวข้อ ได้ถ้วยแชมป์ 🏆' : 'ได้ถ้วยแชมป์แล้ว 🏆') + '</p>';
+      render('<div class="pm-home">' + head(T) + hint + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p></div>');
+      prCelebrate(T, me);
     });
   }
   // อันดับรายบท: แท็บวิชา + บอร์ดทุกบทของวิชานั้น (กดแท็บแล้ววาดใหม่เฉพาะส่วนนี้)
@@ -1897,7 +2163,7 @@
     var stabs = '<div class="actions small pm-stabs">' + T.subs.map(function (s) {
       return '<button class="btn small stab' + sj(s) + (s.id === prTab ? ' on' : ' alt') + '" data-ptab="' + esc(s.id) + '">' + sjName(s) + '</button>';
     }).join('') + '</div>';
-    var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(prBoardHtml).join('');
+    var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(function (b) { return prBoardHtml(b, T); }).join('');
     return '<div class="pm-chap"><h2>อันดับรายบท</h2>' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
   }
   function prChapWire(T) {
@@ -1913,7 +2179,7 @@
   }
   function prBoardTab(head, T) {
     render('<div class="pm-home">' + head + '<section class="pm-panel"><h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + '</section>' + prChapHtml(T) +
-      '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากัน คนที่ทำได้ก่อนอยู่อันดับสูงกว่า</p></div>');
+      '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากันได้อันดับร่วม • เกณฑ์ผ่านแต่ละบท 70%</p></div>');
     prChapWire(T);
   }
   var PR_WEAK = 'รวมข้อที่คุณเคยตอบผิดตอนทำแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ข้อจะอยู่ในชุดนี้จนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ฝึกกี่รอบก็ได้';
@@ -1940,7 +2206,7 @@
       document.title = PR.title;
       if (!kid()) return prLanding(ctx);
       if (!parts.length) return prHome(ctx, '');
-      if (parts.length === 1 && (parts[0] === 'board' || parts[0] === 'weak')) return prHome(ctx, parts[0]);
+      if (parts.length === 1 && (parts[0] === 'board' || parts[0] === 'weak' || parts[0] === 'roblox')) return prHome(ctx, parts[0]);
       var s = PR.subjects.indexOf(parts[0]) >= 0 && subjectOf(ctx, parts[0]);
       if (!s || !s.chapters) return notFound();
       var last = parts[2] === 'last';

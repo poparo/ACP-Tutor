@@ -102,6 +102,10 @@ jobs:
           touch _site/.nojekyll
           # เปิด https://poparo.github.io/acp-tutor/version.txt เพื่อดูว่าเว็บตอนนี้เป็นเวอร์ชันไหน
           echo "$VERSION ($(git rev-parse --short HEAD))" > _site/version.txt
+          # ติดเลขเวอร์ชันท้ายไฟล์ css/js ใน index.html (เช่น assets/app.js?v=v1.3.7)
+          # ให้เบราว์เซอร์โหลดไฟล์ใหม่ทันทีหลัง deploy ไม่ใช้ไฟล์เก่าที่จำไว้
+          sed -i -E 's#((src|href)="assets/[A-Za-z0-9_-]+\.(js|css))"#\1?v='"$VERSION"'"#g' _site/index.html
+          grep -c "?v=$VERSION" _site/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

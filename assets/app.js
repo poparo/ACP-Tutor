@@ -466,7 +466,9 @@
       localStorage.setItem(scoreKey(g, p, s), JSON.stringify({ last: right, best: best, total: total, at: Date.now() }));
     } catch (e) {}
   }
-  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best === sc.total ? ' ⭐' : '') : ''; }
+  // ตราผ่าน/ยังไม่ผ่านบนการ์ดบทของลิงก์เดิม ใช้คะแนนดีที่สุด เกณฑ์ 70% ไม่ติดถ้ายังไม่เคยทำ
+  function scStamp(sc) { return sc && sc.total ? '<span class="tstamp">' + stamp({ score: sc.best, total: sc.total }) + '</span>' : ''; }
+  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best !== sc.last ? ' • ดีที่สุด ' + sc.best + '/' + sc.total : '') + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
   var SPEECH_RATE = 0.9;
   /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
@@ -953,7 +955,7 @@
       var sc = getScore(g.id, p.id, s.id + '/' + c.id);
       var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
       return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span></a>';
+        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + scStamp(sc) + '</a>';
     }).join('');
     var exam = '';
     if (s.exam) {
@@ -961,7 +963,7 @@
       var esc2 = getScore(g.id, p.id, s.id + '/exam');
       exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
         '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
-        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span></a>' +
+        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span>' + scStamp(esc2) + '</a>' +
         (function (L) { return L ? '<a class="tile" href="' + base + '/exam/last" style="border-color:#2F9E44"><span class="big">📋</span><span class="name">ดูผลสอบรวมครั้งล่าสุด</span><span class="meta">ได้ ' + L.right + '/' + L.items.length + ' • ดูข้อที่ผิด</span></a>' : ''; })(lastOf(g.id, p.id, s.id + '/exam')) + '</div>';
     }
     exam += '<h2>🎯 ทบทวนข้อที่เคยทำผิด</h2><div class="grid"><a class="tile" href="' + base + '/weak" style="border-color:#E8590C"><span class="big">🎯</span>' +
@@ -2141,7 +2143,9 @@
           var e = b.kids[mine], L = lastOf(ctx.g.id, ctx.p.id, b.id);
           var star = e && e.score >= e.total ? '<span class="pm-star" title="ได้ดาว 100%">⭐</span> ' : '';
           var need = e && !passed(e) ? '<small class="pm-need">ได้ 70% ขึ้นไปถึงจะนับเป็นรางวัล</small>' : '';
-          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+          // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
+          var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
+          return '<div class="pm-row' + (b.exam ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
             '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
             (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
         }).join('') + '</section>';

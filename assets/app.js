@@ -1981,19 +1981,22 @@
   var celebrating = false;
   function prCelebrate(T, me) {
     if (!me || !T || !T.mine || celebrating || document.querySelector('.cel-ov,.cel-box')) return;
-    var low = String(me).toLowerCase(), key = 'cel:' + low, seen = lsGet(key, null) || { stars: {} }, n = T.mine.pass, all = T.boards.length;
+    var low = String(me).toLowerCase(), key = 'cel:' + low, first = !lsGet(key, null), seen = lsGet(key, null) || { stars: {} }, n = T.mine.pass, all = T.boards.length;
     seen.stars = seen.stars || {};
+    // ครั้งแรกที่เปิดหลังฟีเจอร์นี้ขึ้น (ไป๊ "ใช่"): ดาวของบทที่เคยได้ 100% มาก่อนขึ้นที่การ์ดเลย ไม่ยิงพลุทีละบท
+    if (first) T.boards.forEach(function (b) { var e = b.kids[low]; if (e && e.score >= e.total) seen.stars[b.id] = 1; });
     var got = [];
     if (all && n >= all && !seen.all) got.push('all');
     if (n >= PR.rbFriends && !seen.g20) got.push('g20');
     if (n >= PR.rbGoal && !seen.g10) got.push('g10');
     var stars = T.boards.filter(function (b) { var e = b.kids[low]; return e && e.score >= e.total && !seen.stars[b.id]; });
-    if (!got.length && !stars.length) return;
+    if (!got.length && !stars.length) { if (first) lsSet(key, seen); return; }
     got.forEach(function (g) { seen[g] = 1; }); stars.forEach(function (b) { seen.stars[b.id] = 1; });
     lsSet(key, seen);
     var lv = got.indexOf('all') >= 0 ? 3 : got.length ? 2 : 1;
-    var title = lv === 3 ? 'ยินดีด้วย ทำครบทุกบทแล้ว!' : got.indexOf('g20') >= 0 ? 'ยินดีด้วย! ผ่านครบ ' + PR.rbFriends + ' หัวข้อแล้ว' :
-      got.length ? 'ยินดีด้วย! คุณทำครบเป้าหมาย ' + PR.rbGoal + ' หัวข้อแล้ว' : 'ถูกทุกข้อ! ได้ 100%';
+    // ผ่านหลายขั้นพร้อมกัน (เช่นเปิดครั้งแรกหลังขึ้นเว็บ): พลุครั้งเดียวของขั้นสูงสุด แล้วกล่องรางวัลรวมทุกอย่าง
+    var title = lv === 3 ? 'สุดยอด! ผ่านครบทุกบทแล้ว' : got.indexOf('g20') >= 0 ? 'เก่งมาก! ผ่านครบ ' + PR.rbFriends + ' บทแล้ว' :
+      got.length ? 'ยินดีด้วย! ผ่านครบ ' + PR.rbGoal + ' บทแล้ว' : 'เต็ม 100% บทนี้!';
     celebrating = true;
     fireworks(lv, title, function () { celebrating = false; rewardBox(T, me, got, stars, n); });
   }
@@ -2025,7 +2028,7 @@
   function fireworks(lv, title, done) {
     var ov = document.createElement('div'), still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     ov.className = 'cel-ov';
-    ov.innerHTML = '<canvas></canvas><div class="cel-msg" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="cel-t">' + esc(title) + '</div>' +
+    ov.innerHTML = '<canvas></canvas><div class="cel-msg" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' + (lv === 3 ? '<div class="cel-ic big" aria-hidden="true">🏆</div>' : lv === 1 ? '<div class="cel-ic" aria-hidden="true">⭐</div>' : '') + '<div class="cel-t">' + esc(title) + '</div>' +
       '<button type="button" class="btn" data-celclose>ปิด</button></div>';
     document.body.appendChild(ov);
     var cv = ov.querySelector('canvas'), c2 = null, parts = [], raf = 0, timer = 0, shots = 0, stop = false;
@@ -2036,18 +2039,21 @@
       var x = cv.width * (0.15 + Math.random() * 0.7), y = cv.height * (0.15 + Math.random() * 0.35), k = 40 + lv * 25, col = cols[shots++ % cols.length];
       for (var i = 0; i < k; i++) { var a = Math.PI * 2 * i / k, v = 2 + Math.random() * (2 + lv); parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 30, c: Math.random() < 0.3 ? cols[i % cols.length] : col }); }
     }
+    function confetti() { // lv 1: กระดาษสีโปรยสั้นๆ ครั้งเดียว
+      for (var i = 0; i < 140; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.4, vx: (Math.random() - 0.5) * 1.5, vy: 2 + Math.random() * 2.5, life: 150 + Math.random() * 60, c: cols[i % cols.length], w: 5, h: 9 });
+    }
     function tick() {
       if (stop) return;
       c2.clearRect(0, 0, cv.width, cv.height);
       parts = parts.filter(function (p) { return p.life > 0; });
-      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life--; c2.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); c2.fillStyle = p.c; c2.fillRect(p.x, p.y, 3, 3); });
+      parts.forEach(function (p) { p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.life--; c2.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); c2.fillStyle = p.c; c2.fillRect(p.x, p.y, p.w || 3, p.h || 3); });
       c2.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     }
     if (c2 && !still) {
       size(); addEventListener('resize', size);
-      burst(); burst();
-      timer = setInterval(function () { burst(); if (lv > 1) burst(); }, lv === 3 ? 450 : 700);
+      if (lv === 1) confetti();
+      else { burst(); burst(); timer = setInterval(function () { burst(); burst(); if (lv === 3) burst(); }, lv === 3 ? 400 : 700); }
       raf = requestAnimationFrame(tick);
     }
     cheer(lv);

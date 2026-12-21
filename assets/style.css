@@ -874,3 +874,6 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .pm-rbhint{margin:.2rem 0 .6rem}
 .pm-rbrow{align-items:center}
 .pm-rbrow .btn{white-space:nowrap}
+
+.cel-ic{font-size:3rem;line-height:1;margin-bottom:.4rem}
+.cel-ic.big{font-size:5rem}

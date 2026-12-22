@@ -1,0 +1,90 @@
+{
+ "schema": 2,
+ "game": "chef",
+ "drinks": [
+  { "icon": "🍊", "name": "น้ำส้ม", "color": "#f59f2c" },
+  { "icon": "🍉", "name": "น้ำแตงโม", "color": "#f2675f" },
+  { "icon": "🍇", "name": "น้ำองุ่น", "color": "#9a6bd1" },
+  { "icon": "🍋", "name": "น้ำมะนาว", "color": "#e9d54a" },
+  { "icon": "🍏", "name": "น้ำแอปเปิล", "color": "#a5d15f" },
+  { "icon": "🍓", "name": "น้ำสตรอว์เบอร์รี", "color": "#ee5c82" },
+  { "icon": "🍍", "name": "น้ำสับปะรด", "color": "#f6cb4f" },
+  { "icon": "🍫", "name": "นมช็อกโกแลต", "color": "#99694b" },
+  { "icon": "🧋", "name": "ชานมเย็น", "color": "#d9965f" },
+  { "icon": "🥝", "name": "น้ำกีวี", "color": "#86bd4c" },
+  { "icon": "🧪", "name": "ยาวิเศษล่องหน", "color": "#54b4e0" },
+  { "icon": "⚡", "name": "ยาเพิ่มพลัง", "color": "#3fc6a8" }
+ ],
+ "levels": {
+  "easy": {
+   "desc": "แก้วเดียว ทีละ 100 มล.",
+   "cups": [100],
+   "order": [200, 600],
+   "step": 100,
+   "pours": [2, 6],
+   "jug": 800,
+   "tick": 100,
+   "mark": 100,
+   "showSum": true
+  },
+  "mid": {
+   "desc": "แก้ว 100 กับ 200 มล.",
+   "cups": [100, 200],
+   "order": [300, 900],
+   "step": 100,
+   "pours": [2, 5],
+   "jug": 1000,
+   "tick": 100,
+   "mark": 100,
+   "showSum": true
+  },
+  "hard": {
+   "desc": "แก้ว 3 ขนาด อ่านขีดเอง",
+   "cups": [100, 200, 500],
+   "order": [400, 1000],
+   "step": 100,
+   "pours": [2, 4],
+   "jug": 1200,
+   "tick": 100,
+   "mark": 200,
+   "showSum": false
+  }
+ },
+ "grades": {
+  "p2": {
+   "levels": {
+    "easy": {
+     "desc": "แก้ว 3 ขนาด ไม่เกิน 1 ลิตร",
+     "cups": [100, 200, 500],
+     "order": [300, 1000],
+     "pours": [2, 4],
+     "jug": 1200,
+     "mark": 200
+    },
+    "mid": {
+     "desc": "ลิตรกับมิลลิลิตร",
+     "cups": [100, 200, 500, 1000],
+     "order": [1100, 2000],
+     "pours": [2, 5],
+     "jug": 2500,
+     "tick": 100,
+     "mark": 500,
+     "litre": true
+    },
+    "hard": {
+     "desc": "ผสม 2 อย่าง จำกัดจำนวนครั้ง",
+     "cups": [50, 100, 250, 500],
+     "order": [150, 1250],
+     "step": 50,
+     "pours": [2, 4],
+     "parts": 2,
+     "spare": 1,
+     "jug": 2000,
+     "tick": 50,
+     "mark": 250,
+     "litre": true
+    }
+   }
+  }
+ }
+}

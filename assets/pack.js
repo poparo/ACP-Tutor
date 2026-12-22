@@ -1,4 +1,5 @@
 /* เกมจัดกระเป๋า ขึ้นลิฟต์ Pack & Lift (ป.1): เลือกของให้น้ำหนักรวมใกล้เกณฑ์ที่สุดโดยไม่เกิน แล้วบวกน้ำหนักรวม ใช้เครื่องเล่นใน stepgame.js
+   ของ เกณฑ์ และหน่วยของแต่ละระดับอ่านจาก data/games/pack.json ปรับแยกตามชั้นได้ ดู docs/content-spec.md หัวข้อ 3.1
    น้ำหนักทุกตัวเก็บเป็นกรัม คำตอบที่ถูก = ผลรวมที่มากที่สุดที่ไม่เกินเกณฑ์ (เลือกของคนละชุดแต่รวมได้เท่ากันก็ถูก) */
 (function () {
   'use strict';
@@ -6,35 +7,30 @@
   function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function th(n) { return n >= 1000 ? Math.floor(n / 1000) + ',' + ('00' + n % 1000).slice(-3) : String(n); }
   function kk(g) { var k = Math.floor(g / 1000), h = g % 1000 / 100; return [k ? k + ' กก.' : '', h ? h + ' ขีด' : ''].filter(Boolean).join(' ') || '0 กก.'; }
-  // [รูป, ชื่อ, เบาสุด, หนักสุด] ง่าย/กลาง = กก. ยาก = ขีด
-  var BAG = [['👟', 'รองเท้า', 1, 2], ['🧸', 'ตุ๊กตา', 1, 3], ['📷', 'กล้อง', 1, 3], ['💻', 'คอมพิวเตอร์', 2, 4], ['👕', 'เสื้อผ้า', 2, 6], ['📚', 'หนังสือ', 2, 8], ['🎸', 'กีตาร์', 3, 6], ['🍉', 'แตงโม', 3, 7], ['🎁', 'ของขวัญ', 1, 9], ['⛺', 'เต็นท์', 4, 9]];
-  var BAGH = [['👟', 'รองเท้า', 4, 10], ['🧸', 'ตุ๊กตา', 2, 9], ['📷', 'กล้อง', 4, 12], ['💻', 'คอมพิวเตอร์', 12, 25], ['👕', 'เสื้อผ้า', 3, 9], ['📚', 'หนังสือ', 3, 19], ['⚽', 'ลูกบอล', 4, 6], ['🥥', 'มะพร้าว', 8, 18], ['🎁', 'ของขวัญ', 3, 25]];
-  var ANIM = [['🐱', 'แมว', 3, 7], ['🦊', 'จิ้งจอก', 5, 10], ['🐒', 'ลิง', 6, 14], ['🐧', 'เพนกวิน', 8, 20], ['🐶', 'หมา', 8, 30], ['🐐', 'แพะ', 20, 45], ['🐑', 'แกะ', 30, 60], ['🐷', 'หมู', 40, 75], ['🐼', 'แพนด้า', 60, 90]];
+  var CFG = null;
+  function label(g, u) { return u === 'g' ? th(g) + ' กรัม' : u === 'khit' && g % 1000 ? g / 100 + ' ขีด' : kk(g); }
 
-  function pick(kind, level) { // → { items, max, best, sets }
-    var n = level === 'easy' ? 4 : 5, tries = 0;
-    for (;;) {
-      var its, max, u = 1000, bag = kind === 'bag';
-      if (bag && level === 'hard') { its = mix(BAGH); u = 100; max = rnd(2, 5) * 1000; }
-      else if (bag) { its = mix(level === 'easy' ? BAG.slice(0, 9) : BAG); max = (level === 'easy' ? rnd(6, 10) : rnd(11, 20)) * 1000; }
-      else { its = mix(level === 'easy' ? ANIM.slice(0, 7) : ANIM); max = (level === 'easy' ? rnd(4, 6) * 10 : level === 'mid' ? rnd(5, 10) * 10 : rnd(10, 16) * 10) * 1000; }
-      its = its.slice(0, n).map(function (a, i) {
-        var v = rnd(a[2], a[3]); if (!bag && level === 'easy') v = Math.max(5, Math.round(v / 5) * 5);
-        var g = v * u; return { e: a[0], n: a[1], g: g, i: i, t: !bag || level !== 'hard' ? v + ' กก.' : g > 1000 && g % 1000 && i % 2 ? kk(g) : i % 3 === 2 ? th(g) + ' กรัม' : g % 1000 ? v + ' ขีด' : kk(g) };
+  function pick(kind, level) { // → { items, max, best, sets } สุ่มใหม่จนได้โจทย์ที่มีคำตอบชัด (check-site.js ลองทุกชั้นทุกระดับก่อนขึ้นเว็บ)
+    var o = CFG[kind].levels[level], n = o.count, M = o.limit, all = CFG[kind].items[o.items];
+    for (var tries = 0; tries < 20000; tries++) {
+      var max = rnd(M.min / M.step, M.max / M.step) * M.step, u = mix(o.labels);
+      var its = mix(all).slice(0, n).map(function (a, i) {
+        var g = Math.max(1, Math.round(rnd(a.min / 100, a.max / 100) * 100 / o.step)) * o.step;
+        return { e: a.icon, n: a.name, g: g, i: i, t: label(g, u[i % u.length]) };
       });
-      var best = 0, sets = [], all = 0, m, s, c;
-      its.forEach(function (x) { all += x.g; });
+      var best = 0, sets = [], sum = 0, m, s, c;
+      its.forEach(function (x) { sum += x.g; });
       for (m = 1; m < 1 << n; m++) {
         s = c = 0; its.forEach(function (x, i) { if (m >> i & 1) { s += x.g; c++; } });
         if (s > max || s < best) continue;
         if (s > best) { best = s; sets = []; }
         sets.push({ m: m, c: c });
       }
-      // เริ่มจากหนักสุดแล้วใส่เท่าที่ใส่ได้ ต้องไม่ใช่คำตอบ (ระดับยาก) จะได้ลองสลับจริง
+      // trap: เริ่มจากหนักสุดแล้วใส่เท่าที่ใส่ได้ ต้องไม่ใช่คำตอบ จะได้ลองสลับจริง · exact: มีแบบที่พอดีเกณฑ์
       var gr = 0; its.slice().sort(function (a, b) { return b.g - a.g; }).forEach(function (x) { if (gr + x.g <= max) gr += x.g; });
-      var ok = all > max && best >= max * .85 && sets.length <= 2 && sets.every(function (x) { return x.c >= 2 && x.c <= 3; }) && (level !== 'easy' || best === max) && (level !== 'hard' || gr !== best) && its.filter(function (x) { return x.g < max; }).length === n;
-      if (ok || ++tries > 4000 && best && all > max && sets[0].c > 1) return { items: its, max: max, best: best, sets: sets };
+      if (sum > max && best >= max * .85 && sets.length <= 2 && sets.every(function (x) { return x.c >= 2 && x.c <= 3; }) && (!o.exact || best === max) && (!o.trap || gr !== best) && its.every(function (x) { return x.g < max; })) return { items: its, max: max, best: best, sets: sets };
     }
+    throw new Error('data/games/pack.json: สุ่มโจทย์ไม่ได้ ' + kind + ' ' + level);
   }
 
   function scene(kind, on, max, tap) { // กระเป๋าเปิด หรือตู้ลิฟต์ พร้อมของที่ใส่แล้ว
@@ -55,11 +51,11 @@
 
   function game(kind, level) {
     return function () {
-      var p = pick(kind, level), put = [], bag = kind === 'bag', hard = bag && level === 'hard', verb = bag ? 'ใส่' : 'ให้ขึ้น';
+      var o = CFG[kind].levels[level], p = pick(kind, level), put = [], bag = kind === 'bag', hard = o.step < 1000, verb = bag ? 'ใส่' : 'ให้ขึ้น';
       function sum() { return put.reduce(function (a, i) { return a + p.items[i].g; }, 0); }
       function on() { return put.map(function (i) { return p.items[i]; }); }
       function plus() { return on().map(function (x) { return x.t; }).join(' + '); }
-      var steps = [{ put: 1, tries: 3, text: (bag ? 'เลือกของใส่กระเป๋า' : 'เลือกว่าใครขึ้นลิฟต์') + ' ให้หนัก<b>ใกล้ ' + kk(p.max) + ' ที่สุด</b> แต่ห้ามเกิน', btn: bag ? '🧳 ปิดกระเป๋า' : '🛗 ปิดประตูลิฟต์',
+      var steps = [{ put: 1, tries: CFG.tries, text: (bag ? 'เลือกของใส่กระเป๋า' : 'เลือกว่าใครขึ้นลิฟต์') + ' ให้หนัก<b>ใกล้ ' + kk(p.max) + ' ที่สุด</b> แต่ห้ามเกิน', btn: bag ? '🧳 ปิดกระเป๋า' : '🛗 ปิดประตูลิฟต์',
         ok: p.best === p.max ? 'พอดีเลย' : 'ใช่แล้ว ใกล้ที่สุดและไม่เกิน', empty: bag ? 'กดของข้างล่างเพื่อใส่กระเป๋าก่อนนะ' : 'กดสัตว์ข้างล่างเพื่อให้ขึ้นลิฟต์ก่อนนะ',
         check: function () {
           var x = sum(); if (!x) return null;
@@ -78,24 +74,27 @@
         hint: hard ? kk(p.max) + ' เท่ากับ ' + p.max / 100 + ' ขีด ลบ ' + p.best / 100 + ' ขีด' : 'นับเพิ่มจาก ' + p.best / 1000 + ' ไปถึง ' + p.max / 1000, why: 'เพราะ ' + (hard ? p.max / 100 + ' − ' + p.best / 100 : p.max / 1000 + ' − ' + p.best / 1000) + ' = ' + (hard ? left / 100 + ' ขีด' : left / 1000) });
       return { key: p.max + ':' + p.items.map(function (x) { return x.g; }).sort().join(), head: bag ? 'จัดกระเป๋า' : 'ขึ้นลิฟต์', steps: steps, p: p, sum: 'รวม ' + kk(p.best) + (left ? ' ไม่เกิน ' + kk(p.max) : ' พอดี ' + kk(p.max)), get more() { return plus() + ' = ' + kk(p.best); },
         view: function (s) {
-          var act = !!(s && s.put), unit = kind === 'lift' ? 5000 : 1000;
-          return scene(kind, on(), p.max, act) + (level === 'easy' ? meter(sum(), p.max, unit) : '') + (act ? '<div class="pk-t">' + p.items.map(function (x) {
+          var act = !!(s && s.put);
+          return scene(kind, on(), p.max, act) + (o.bar ? meter(sum(), p.max, o.bar) : '') + (act ? '<div class="pk-t">' + p.items.map(function (x) {
             var u = put.indexOf(x.i) >= 0;
             return '<button class="pk-i' + (u ? ' on' : '') + '" data-in="' + x.i + '" aria-pressed="' + u + '"><span>' + x.e + '</span><small>' + x.n + '</small><b>' + x.t + '</b></button>';
           }).join('') + '</div>' : '');
         } };
     };
   }
-  function lv(name, icon, desc, make) { return { name: name, icon: icon, desc: desc, make: make }; }
+  function modes(kind) { // คำอธิบายระดับมาจากไฟล์ JSON ตามชั้น
+    function lv(k, name, icon) { return { name: name, icon: icon, get desc() { return CFG[kind].levels[k].desc; }, make: game(kind, k) }; }
+    return { easy: lv('easy', 'ง่าย', '🐣'), mid: lv('mid', 'กลาง', '🐥'), hard: lv('hard', 'ยาก', '🦊') };
+  }
   window.Games = window.Games || {};
-  window.Games.pack = window.StepGame({
+  var play = window.StepGame({
     icon: '🧳', title: 'จัดกระเป๋า ขึ้นลิฟต์', log: 'จัดกระเป๋า ขึ้นลิฟต์',
     intro: 'รอบละ 5 ข้อ • เลือกให้หนัก<b>ใกล้เกณฑ์ที่สุดโดยไม่เกิน</b> • แล้วบวกว่ารวมหนักเท่าไร',
     note: '1 กิโลกรัม = 10 ขีด = 1,000 กรัม',
     tip: 'ลองสลับตัวหนักกับตัวเบาหลายๆ แบบ จะเจอแบบที่ใกล้ที่สุด',
-    modes: [
-      { id: 'bag', name: 'จัดกระเป๋า', icon: '🧳', levels: { easy: lv('ง่าย', '🐣', 'ไม่เกิน 10 กก. ใส่ได้พอดี', game('bag', 'easy')), mid: lv('กลาง', '🐥', 'ไม่เกิน 20 กก.', game('bag', 'mid')), hard: lv('ยาก', '🦊', 'กก. ขีด กรัม ปนกัน', game('bag', 'hard')) } },
-      { id: 'lift', name: 'ขึ้นลิฟต์', icon: '🛗', levels: { easy: lv('ง่าย', '🐣', 'เลขลงตัวที่ 5 กับ 10', game('lift', 'easy')), mid: lv('กลาง', '🐥', 'ไม่เกิน 100 กก.', game('lift', 'mid')), hard: lv('ยาก', '🦊', 'เกิน 100 กก.', game('lift', 'hard')) } }
-    ]
+    modes: [{ id: 'bag', name: 'จัดกระเป๋า', icon: '🧳', levels: modes('bag') }, { id: 'lift', name: 'ขึ้นลิฟต์', icon: '🛗', levels: modes('lift') }]
   });
+  window.Games.pack = function (app, h) { CFG = h.cfg; play(app, h); };
+  window.Games.pack.label = play.label; window.Games.pack.def = play.def; window.Games.pack.keys = play.keys;
+  window.Games.pack.sample = function (c, kind, level) { CFG = c; return pick(kind, level); }; // check-site.js ลองสุ่มโจทย์
 })();

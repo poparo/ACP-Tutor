@@ -3,6 +3,12 @@
    StepGame = เมนูระดับ → รอบละ N ข้อ → ข้อหนึ่งมีหลายขั้น → ผิดครั้งแรกบอกใบ้ ผิดครั้งที่สองเฉลยแล้วไปต่อ */
 (function () {
   'use strict';
+  // ค่าของเกมจาก data/games/<id>.json: ค่ากลาง + ส่วนที่ทับเฉพาะชั้น (grades.p2 ใส่แค่ช่องที่ต่าง)
+  window.GameCfg = function (d, grade) {
+    function obj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+    function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = obj(o[k]) && obj(b[k]) ? merge(o[k], b[k]) : b[k]; return o; }
+    return merge(d, (d.grades || {})[grade] || {});
+  };
   var KEY = 'arithAuto';
   var UNITS = [[/กก\./g, 'กิโลกรัม'], [/ซม\./g, 'เซนติเมตร'], [/มม\./g, 'มิลลิเมตร'], [/\s*=\s*\?/g, ' ได้เท่าไร'],
     [/\+/g, ' บวก '], [/−/g, ' ลบ '], [/×/g, ' คูณ '], [/÷/g, ' หาร '], [/=/g, ' เท่ากับ ']];

@@ -59,6 +59,12 @@ function setup_() {
     en.appendRow(['Nickname', 'Year', 'Grade', 'Room', 'UpdatedAt']);
     en.setFrozenRows(1);
   }
+  // ชื่อ Pyte (admin) ต้องมีแถว ไม่มีรหัสไว้ก่อน: Pyte เข้าเว็บครั้งแรกด้วยชื่อ Pyte แล้วตั้งรหัสเอง
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('adminRow')) return;
+  var hasAdmin = st.getLastRow() >= 2 && st.getRange(2, 1, st.getLastRow() - 1, 1).getValues().some(function (r) { return low_(r[0]) === ADMIN; });
+  if (!hasAdmin) st.appendRow(['Pyte', 'Pyte', '', '', '', new Date()]);
+  props.setProperty('adminRow', '1');
 }
 function scoreTab_(year, term, create) {
   var ss = scoreSS_(), name = 'Scores_' + year + '_T' + term, sh = ss.getSheetByName(name);

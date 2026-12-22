@@ -689,7 +689,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .shake{animation:pmshake .35s}
 @keyframes pmshake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
-.pm-form{max-width:440px}
+.pm-form{max-width:520px;margin:.8rem auto}
 .pm-input{width:100%;font:inherit;font-size:1.25rem;padding:.6rem .8rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .pm-input:focus{outline:none;border-color:var(--pri)}
 .pm-form .pinmsg{text-align:left}

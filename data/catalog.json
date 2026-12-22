@@ -92,6 +92,26 @@
    "group": "lesson"
   },
   {
+   "id": "sort",
+   "name": "จัดแถว",
+   "en": "Line Up",
+   "icon": "bars",
+   "href": "#/game/sort",
+   "benefit": "เทียบน้ำหนักและส่วนสูง เรียงมากไปน้อย",
+   "grade": "p1",
+   "group": "lesson"
+  },
+  {
+   "id": "pack",
+   "name": "จัดกระเป๋า ขึ้นลิฟต์",
+   "en": "Pack & Lift",
+   "icon": "case",
+   "href": "#/game/pack",
+   "benefit": "บวกเลขในใจ ให้ใกล้เกณฑ์ที่สุดไม่ให้เกิน",
+   "grade": "p1",
+   "group": "lesson"
+  },
+  {
    "id": "mul",
    "name": "คูณเลข",
    "en": "Multiplication",

@@ -88,7 +88,7 @@
   function draw(focus) {
     var e = ends(), q = S.q;
     env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="sot">' + UI.clock(secs()) + '</b></span><span class="u-pl" style="--c:var(--ink)">ผิด <b>' + (S.tries - S.i - (S.lock ? 1 : 0)) + '</b></span></div>' +
-      '<button type="button" class="u-btn" data-so="set">เลือกใหม่</button></div>' +
+      '<button type="button" class="u-btn" data-so="set">เลือก Level</button></div>' +
       '<div class="u-lu"><h1 class="u-sa"><button type="button" class="u-hb" data-so="say" aria-label="อ่านให้ฟัง">' + UI.svg('sound') + '</button><span>เรียงจาก <b>' + e[0] + '</b> ไป <b>' + e[1] + '</b></span></h1>' +
       '<div class="u-sn"><span>' + e[0] + '</span><i></i><span>' + e[1] + '</span></div>' +
       '<div class="u-so" style="--n:' + q.list.length + '">' + q.list.map(function (x, i) {

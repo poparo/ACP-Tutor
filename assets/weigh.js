@@ -32,14 +32,14 @@
     return s;
   }
   // ตาชั่งสองแขน d > 0 = ข้างขวาหนักกว่า (ต่ำลง)
-  function balance(L, R, d, names, tap) {
+  function balance(L, R, d, names, tap, fs) { // fs = ขนาดชื่อใต้จาน
     var a = Math.max(-11, Math.min(11, d)) * Math.PI / 180, cx = 300, cy = 74, r = 178;
     function pan(side, html) {
       var x = cx + side * r * Math.cos(a), y = cy + side * r * Math.sin(a), py = y + 176;
       return '<g class="wg-pan' + (tap ? ' tap" data-ch="' + (side < 0 ? 'L' : 'R') : '') + '">' + (tap ? '<rect x="' + (x - 105) + '" y="' + (y - 4) + '" width="210" height="232" fill="transparent"/>' : '') +
         '<path d="M' + x + ' ' + y + 'L' + (x - 92) + ' ' + py + 'M' + x + ' ' + y + 'L' + (x + 92) + ' ' + py + '" stroke="#98A2B3" stroke-width="3" fill="none"/>' +
         '<g transform="translate(' + x + ' ' + (py + 1) + ')">' + html + '</g><path d="M' + (x - 104) + ' ' + py + 'h208c-8 26-40 34-104 34s-96-8-104-34z" fill="#E9B949"/>' +
-        '<text class="wg-t" x="' + x + '" y="' + (py + 54) + '" font-size="21" font-weight="700" text-anchor="middle">' + (names[side < 0 ? 0 : 1] || '') + '</text></g>';
+        '<text class="wg-t" x="' + x + '" y="' + (py + (fs ? 64 : 56)) + '" font-size="' + (fs || 23) + '" font-weight="700" text-anchor="middle">' + (names[side < 0 ? 0 : 1] || '') + '</text></g>';
     }
     return '<svg class="sg-svg" viewBox="0 0 600 352" role="img" aria-label="ตาชั่งสองแขน"><path d="M292 74h16l6 240h-28z" fill="#7C5CBF"/><path d="M215 336c6-22 40-26 85-26s79 4 85 26z" fill="#7C5CBF"/>' +
       '<g transform="rotate(' + a * 180 / Math.PI + ' 300 74)"><rect x="118" y="67" width="364" height="14" rx="7" fill="#5B3FA0"/></g><circle cx="300" cy="74" r="15" fill="#E9B949"/>' + pan(-1, L) + pan(1, R) + '</svg>';
@@ -54,17 +54,17 @@
     var s = '', cx = 160, cy = 262, R = 104;
     function pt(v, r) { var a = v / o.max * 2 * Math.PI; return [(cx + r * Math.sin(a)).toFixed(1), (cy - r * Math.cos(a)).toFixed(1)]; }
     for (var v = 0; v < o.max; v += o.step) {
-      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - 5), b = pt(v, R - (big ? 24 : half ? 19 : 14));
+      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - 29), b = pt(v, R - (big ? 47 : half ? 42 : 38));
       s += '<path d="M' + a + 'L' + b + '" stroke="#1F2937" stroke-width="' + (big ? 4 : half ? 3 : 1.8) + '"/>';
-      if (big) { var p = pt(v, R - 38); s += '<text x="' + p[0] + '" y="' + (+p[1] + 7) + '" font-size="' + (o.max === 1000 ? 16 : 25) + '" font-weight="700" fill="#1F2937" text-anchor="middle">' + o.lab(v) + '</text>'; }
+      if (big) { var p = pt(v, R - 15); s += '<text x="' + p[0] + '" y="' + (+p[1] + (o.max === 1000 ? 5 : 8)) + '" font-size="' + (o.max === 1000 ? 15 : 25) + '" font-weight="700" fill="#1F2937" text-anchor="middle">' + o.lab(v) + '</text>'; }
     }
     if (count) for (var i = 1, w = Math.floor(g / o.major) * o.major; w + i * o.step <= g; i++) { // ใบ้: เขียนเลขนับช่องเล็กต่อจากเลขใหญ่
       var c = pt(w + i * o.step, R + 15); s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="10.5" fill="#FB8500"/><text x="' + c[0] + '" y="' + (+c[1] + 5) + '" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
     }
-    var n = pt(g, R - 16), m = pt(g + o.max / 2, 18);
-    return '<svg class="sg-svg wg-dial" viewBox="0 0 320 392" role="img" aria-label="ตาชั่งหน้าปัด">' + em(t, 160, 96, 84) + '<path d="M50 104h220l-16 20H66z" fill="#98A2B3"/><rect x="146" y="122" width="28" height="30" fill="#667085"/>' +
+    var n = pt(g, R - 35), m = pt(g + o.max / 2, 18);
+    return '<svg class="sg-svg wg-dial" viewBox="0 0 320 392" role="img" aria-label="ตาชั่งหน้าปัด">' + em(t, 160, 90, 80) + '<path d="M50 104h220l-16 20H66z" fill="#98A2B3"/><rect x="146" y="122" width="28" height="30" fill="#667085"/>' +
       '<rect x="32" y="136" width="256" height="248" rx="30" fill="#E76F51"/><circle cx="160" cy="262" r="104" fill="#fff"/>' + s +
-      '<text x="160" y="' + (o.max === 1000 ? 308 : 306) + '" font-size="17" fill="#475467" text-anchor="middle">' + o.unit + '</text><path d="M' + m + 'L' + n + '" stroke="#D92D20" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="262" r="9" fill="#D92D20"/></svg>';
+      '<text x="160" y="' + 298 + '" font-size="17" fill="#475467" text-anchor="middle">' + o.unit + '</text><path d="M' + m + 'L' + n + '" stroke="#D92D20" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="262" r="9" fill="#D92D20"/></svg>';
   }
   function cap(t) { return '<p class="wg-cap">' + t + '</p>'; }
   function tilt(a, b) { return a === b ? 0 : (b > a ? 1 : -1) * Math.min(11, 4 + Math.abs(b - a) / 100 * 1.2); }
@@ -77,21 +77,21 @@
     var d = same ? 0 : a.r > b.r ? -9 : 9, light = want === 'light', ans = same ? 'E' : (d > 0) !== light ? 'R' : 'L';
     var big = d > 0 ? b : a, small = d > 0 ? a : b, res = same ? item(a) + ' หนักเท่ากับ ' + item(b) : item(big) + ' หนักกว่า ' + item(small);
     return { key: a.n + b.n + want, head: light ? 'ข้างไหนเบากว่า' : 'ข้างไหนหนักกว่า', sum: res, more: same ? 'ตาชั่งอยู่ระดับเดียวกัน แปลว่าหนักเท่ากัน' : 'ข้างที่หนักกว่าจะต่ำลง ข้างที่เบากว่าจะลอยขึ้น',
-      view: function (s) { return balance(em(a, 0, -6), em(b, 0, -6), d, [a.n, b.n], !!s); },
+      view: function (s) { return balance(em(a, 0, -9), em(b, 0, -9), d, [a.n, b.n], !!s); },
       steps: [{ text: 'ดูตาชั่ง ข้างไหน<b>' + (light ? 'เบากว่า' : 'หนักกว่า') + '</b> กดที่ข้างนั้นได้เลย', choices: [{ v: 'L', h: item(a) }, { v: 'R', h: item(b) }, { v: 'E', h: '⚖️ หนักเท่ากัน' }], ans: ans,
         hint: same ? 'ดูจานสองข้าง อยู่สูงเท่ากันไหม' : 'ของใหญ่ไม่ได้แปลว่าหนักนะ ดูที่จาน <b>ข้างที่หนักกว่าจะต่ำลง</b>', why: same ? 'เพราะจานสองข้างอยู่ระดับเดียวกัน' : 'เพราะข้างที่หนักกว่าจะต่ำลง' }] };
   }
   function marble1() {
     var t = one(FRUIT), n = rnd(4, 10);
     return { key: 'm' + t.n + n, head: 'หนักเท่ากับลูกแก้วกี่ลูก', sum: item(t) + ' หนักเท่ากับลูกแก้ว ' + n + ' ลูก',
-      view: function () { return balance(em(t, 0, -6), marbles(n), 0, [t.n, 'ลูกแก้ว']); },
+      view: function () { return balance(em(t, 0, -9), marbles(n), 0, [t.n, 'ลูกแก้ว']); },
       steps: [{ text: 'ตาชั่งสมดุลแล้ว ' + item(t) + ' หนักเท่ากับลูกแก้วกี่ลูก', fields: [{ u: 'ลูก', ans: n }], hint: 'นับทีละแถว แถวเต็มมี 5 ลูก', why: 'นับลูกแก้วในจานขวาได้ ' + n + ' ลูก' }] };
   }
   function marble2() {
     var p = two(FRUIT), a = p[0], b = p[1], x = rnd(3, 10), y; do { y = rnd(3, 10); } while (y === x);
     var A = x > y ? a : b, B = x > y ? b : a, hi = Math.max(x, y), lo = Math.min(x, y);
     return { key: 'c' + a.n + x + b.n + y, head: 'หนักกว่ากันเท่าไร', sum: item(A) + ' หนักกว่า ' + item(B) + ' อยู่ ' + (hi - lo) + ' ลูกแก้ว', more: hi + ' − ' + lo + ' = ' + (hi - lo),
-      view: function () { return '<div class="wg-two">' + [[a, x], [b, y]].map(function (z) { return '<div>' + balance(em(z[0], 0, -6), marbles(z[1]), 0, [z[0].n, z[1] + ' ลูก']) + '</div>'; }).join('') + '</div>'; },
+      view: function () { return '<div class="wg-two">' + [[a, x], [b, y]].map(function (z) { return '<div>' + balance(em(z[0], 0, -9), marbles(z[1]), 0, [z[0].n, z[1] + ' ลูก'], false, 36) + '</div>'; }).join('') + '</div>'; },
       steps: [{ text: item(a) + ' หนักเท่าลูกแก้ว ' + x + ' ลูก ' + item(b) + ' หนักเท่าลูกแก้ว ' + y + ' ลูก อะไรหนักกว่า', choices: [{ v: 'a', h: item(a) }, { v: 'b', h: item(b) }], ans: x > y ? 'a' : 'b', ok: 'ใช่แล้ว ใช้ลูกแก้วมากกว่า แปลว่าหนักกว่า', hint: 'ใช้ลูกแก้วมากกว่า แปลว่าหนักกว่า', why: 'เพราะ ' + hi + ' มากกว่า ' + lo },
         { text: 'หนักกว่ากันกี่ลูกแก้ว ' + hi + ' − ' + lo + ' = ?', fields: [{ u: 'ลูก', ans: hi - lo }], hint: 'หนักกว่ากันเท่าไร ให้เอาตัวมากลบตัวน้อย นับเพิ่มจาก ' + lo + ' ไปถึง ' + hi, why: 'เพราะ ' + hi + ' − ' + lo + ' = ' + (hi - lo) }] };
   }
@@ -156,7 +156,7 @@
     return { key: 'w' + t.n + g, head: 'ชั่งด้วยลูกตุ้ม', sum: item(t) + ' หนัก ' + txt(g), more: gram ? '2 ลูก ลูกละ 50 กรัม = 100 กรัม = 1 ขีด' : '10 ขีด = 1 กก.', steps: steps, g: g, set: set, unit: unit,
       view: function (s) {
         var on = !!(s && s.put), x = sum();
-        return balance(em(t, 0, -6), side(put, on), tilt(g, x), [t.n, on ? '' : 'ลูกตุ้ม']) + (on ? '<div class="wg-tray"><span>กดเพื่อวาง</span>' + set.map(function (w) {
+        return balance(em(t, 0, -9), side(put, on), tilt(g, x), [t.n, on ? '' : 'ลูกตุ้ม']) + (on ? '<div class="wg-tray"><span>กดเพื่อวาง</span>' + set.map(function (w) {
           return '<button class="wg-w" data-put="' + w + '" aria-label="วางลูกตุ้ม ' + wname(w, gram) + '"><svg viewBox="-32 -68 64 70" width="58" height="62">' + iron(w, gram, 0, 0) + '</svg></button>';
         }).join('') + '<button class="btn alt small" data-clear' + (put.length ? '' : ' disabled') + '>เอาออกหมด</button></div>' : '');
       } };

@@ -51,19 +51,19 @@
     gram: { max: 1000, step: 50, major: 100, unit: 'กรัม', lab: function (g) { return g; } }
   };
   function dial(t, g, o, count) {
-    var s = '', cx = 160, cy = 262, R = 104;
+    var s = '', cx = 160, cy = 262, gm = o.max === 1000, R = gm ? 114 : 104;
     function pt(v, r) { var a = v / o.max * 2 * Math.PI; return [(cx + r * Math.sin(a)).toFixed(1), (cy - r * Math.cos(a)).toFixed(1)]; }
     for (var v = 0; v < o.max; v += o.step) {
-      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - 29), b = pt(v, R - (big ? 47 : half ? 42 : 38));
+      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - (gm ? 36 : 29)), b = pt(v, R - (big ? 54 : half ? 48 : 38) + (gm ? 0 : 7));
       s += '<path d="M' + a + 'L' + b + '" stroke="#1F2937" stroke-width="' + (big ? 4 : half ? 3 : 1.8) + '"/>';
-      if (big) { var p = pt(v, R - 15); s += '<text x="' + p[0] + '" y="' + (+p[1] + (o.max === 1000 ? 5 : 8)) + '" font-size="' + (o.max === 1000 ? 15 : 25) + '" font-weight="700" fill="#1F2937" text-anchor="middle">' + o.lab(v) + '</text>'; }
+      if (big) { var p = pt(v, R - (gm ? 17 : 15)); s += '<text x="' + p[0] + '" y="' + (+p[1] + (gm ? 5 : 8)) + '" font-size="' + (gm ? 14.5 : 25) + '" font-weight="700" fill="#1F2937" text-anchor="middle">' + o.lab(v) + '</text>'; }
     }
     if (count) for (var i = 1, w = Math.floor(g / o.major) * o.major; w + i * o.step <= g; i++) { // ใบ้: เขียนเลขนับช่องเล็กต่อจากเลขใหญ่
       var c = pt(w + i * o.step, R + 15); s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="10.5" fill="#FB8500"/><text x="' + c[0] + '" y="' + (+c[1] + 5) + '" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
     }
-    var n = pt(g, R - 35), m = pt(g + o.max / 2, 18);
+    var n = pt(g, R - (gm ? 40 : 35)), m = pt(g + o.max / 2, 18);
     return '<svg class="sg-svg wg-dial" viewBox="0 0 320 392" role="img" aria-label="ตาชั่งหน้าปัด">' + em(t, 160, 90, 80) + '<path d="M50 104h220l-16 20H66z" fill="#98A2B3"/><rect x="146" y="122" width="28" height="30" fill="#667085"/>' +
-      '<rect x="32" y="136" width="256" height="248" rx="30" fill="#E76F51"/><circle cx="160" cy="262" r="104" fill="#fff"/>' + s +
+      '<rect x="32" y="136" width="256" height="248" rx="30" fill="#E76F51"/><circle cx="160" cy="262" r="' + R + '" fill="#fff"/>' + s +
       '<text x="160" y="' + 298 + '" font-size="17" fill="#475467" text-anchor="middle">' + o.unit + '</text><path d="M' + m + 'L' + n + '" stroke="#D92D20" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="262" r="9" fill="#D92D20"/></svg>';
   }
   function cap(t) { return '<p class="wg-cap">' + t + '</p>'; }
@@ -182,7 +182,7 @@
     var t = one(LIGHT), g; do { g = rnd(3, 19) * 50; } while (g === 500);
     var w = Math.floor(g / 100) * 100;
     return { key: 'g' + t.n + g, head: 'อ่านตาชั่งเป็นกรัม', sum: item(t) + ' หนัก ' + g + ' กรัม', more: '100 กรัม = 1 ขีด • 1,000 กรัม = 1 กก.',
-      view: function (s, st) { return dial(t, g, DIAL.gram, !!(s && st.hint) && g % 100 !== 0); },
+      view: function () { return dial(t, g, DIAL.gram); },
       steps: [{ text: item(t) + ' หนักกี่กรัม เลขที่ห่างกัน 1 ช่องใหญ่คือ 100 กรัม', fields: [{ u: 'กรัม', ans: g }], hint: g % 100 ? 'เข็มอยู่กึ่งกลางระหว่าง ' + w + ' กับ ' + (w + 100) + ' ครึ่งช่องคือ 50 กรัม' : 'ดูปลายเข็มสีแดงด้านที่ยาว ว่าตรงกับเลขไหน', why: g % 100 ? 'เพราะ ' + w + ' + 50 = ' + g : 'เพราะเข็มชี้ที่ ' + g }] };
   }
   function keedGram() {

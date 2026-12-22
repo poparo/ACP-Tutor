@@ -35,7 +35,7 @@
     var o = size(G.n), f = document.activeElement && document.activeElement.getAttribute('data-mc');
     env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"' + (G.p > 1 ? ' role="status"' : '') + '>' +
       (G.p === 1 ? '<span role="status"><span class="u-pl" style="--c:var(--pri)">ได้ <b>' + G.got[0] + '/' + G.n / 2 + '</b> คู่</span> <small>เปิดไป ' + G.tries + ' ครั้ง</small></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="mt">' + UI.clock(secs()) + '</b></span>' : G.got.map(function (g, i) { return tile(g, i, i === G.now); }).join('')) +
-      '</div><button type="button" class="u-btn" data-mx>เลือกใหม่</button></div>' +
+      '</div><button type="button" class="u-btn" data-mx>เลือก Level</button></div>' +
       '<div class="u-mm" style="--cp:' + o[2] + ';--rp:' + G.n / o[2] + ';--cl:' + o[3] + ';--rl:' + G.n / o[3] + '">' + G.c.map(card).join('') + '</div></div>', true);
     var b = f != null && document.querySelector('[data-mc="' + f + '"]'); if (b) b.focus({ preventScroll: true });
   }
@@ -58,7 +58,7 @@
     var r = G.got.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return b.g - a.g; }), w = r.filter(function (x) { return x.g === r[0].g; });
     UI.dlg('<h1 id="dlgt">' + (G.p === 1 ? 'เก่งมาก จับคู่ครบแล้ว' : w.length > 1 ? 'เสมอกัน ' + w.map(function (x) { return 'Player ' + (x.i + 1); }).join(' กับ ') : 'Player ' + (w[0].i + 1) + ' ชนะ') + '</h1>' +
       (G.p === 1 ? '<p>ครบ ' + G.n / 2 + ' คู่ เปิดไป ' + G.tries + ' ครั้ง ใช้เวลา ' + UI.dur(G.sec) + '</p><p id="mres"></p>' : '<div class="u-pls">' + r.map(function (x) { return tile(x.g, x.i); }).join('') + '</div>') +
-      '<div class="u-bs"><button type="button" class="u-btn" data-mx>เลือกใหม่</button><button type="button" class="u-btn u-p" data-ms>เล่นอีกครั้ง</button></div>');
+      '<div class="u-bs"><button type="button" class="u-btn" data-mx>เลือก Level</button><button type="button" class="u-btn u-p" data-ms>เล่นอีกครั้ง</button></div>');
     if (G.p === 1) env.best(G.n, G.tries, G.sec).then(function (msg) { var p = document.getElementById('mres'); if (p && msg) p.textContent = msg; });
   }
   document.addEventListener('click', function (e) {

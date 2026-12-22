@@ -1685,7 +1685,7 @@
   function gmKey() { return 'gm:' + String(kid()).toLowerCase() + ':' + acadYear(); }
   function cmpG(a, b) { return a.v - b.v || (a.t || 1e9) - (b.t || 1e9); }
   function serverV() { return HELLO || (HELLO = api('hello').then(function (r) { return Number(r && r.v) || 0; }).catch(function () { HELLO = null; return 0; })); } // รุ่นของ Apps Script ที่ Deploy อยู่
-  function onSheet(game, sv) { return sv >= ({ match: 3, hunt: 4 }[game] || 5); }
+  function onSheet(game, sv) { return sv >= ({ match: 3, hunt: 4, sort: 5 }[game] || 6); }
   function sendGame(game, size, o) {
     var k = [kid(), game, size, o.v, o.t].join(':'); if (SENT[k]) return;
     SENT[k] = 1; postSheet({ type: 'game', kid: me.nick, pin: me.h, game: game, size: size, value: o.v, secs: o.t || '' });
@@ -1999,7 +1999,7 @@
     if (!inQuiz) { quiz = null; clearNow(); }
     var ng = top === 'game' && window.Games && window.Games[parts[1]] && window.Games[parts[1]].ui;
     app.classList.toggle('gamemode', top === 'game' && !ng);
-    document.body.setAttribute('data-v', ng ? parts[1] : top || 'home');
+    document.body.setAttribute('data-v', ng ? parts[1] : top || 'home'); document.body.toggleAttribute('data-ng', !!ng); // data-ng = กำลังเล่นเกมแบบใหม่
     topBar(top);
     boot().then(checkMe).then(function () {
       topBar(top);

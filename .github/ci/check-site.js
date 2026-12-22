@@ -145,7 +145,7 @@ const gw = { console };
 gw.window = gw; gw.document = { addEventListener() {} }; gw.location = { hash: '' };
 vm.createContext(gw);
 const games = Object.entries(fromJson).filter(([f]) => /^data\/games\//.test(f));
-if (games.length) for (const f of ['stepgame', 'sort', 'pack']) vm.runInContext(fs.readFileSync(path.join(root, 'assets', f + '.js'), 'utf8'), gw);
+if (games.length) for (const f of new Set(['stepgame', 'round', ...games.map(([f]) => path.basename(f, '.json'))])) vm.runInContext(fs.readFileSync(path.join(root, 'assets', f + '.js'), 'utf8'), gw);
 for (const [file, d] of games) {
   const id = file.match(/([^/]+)\.json$/)[1], G = gw.Games[id];
   if (d.schema !== 2 || d.game !== id) { fail(`${file}: schema ต้องเป็น 2 และ game ต้องตรงกับชื่อไฟล์`); continue; }
@@ -154,6 +154,16 @@ for (const [file, d] of games) {
   noHtml(d, file);
   for (const g of catGrades) {
     const c = gw.GameCfg(d, g), LV = ['easy', 'mid', 'hard'];
+    if (G.kinds) { // เกมที่ใช้โครง round.js: เกมตรวจโจทย์ของตัวเอง (def.bad)
+      for (const k of G.kinds) LV.forEach((lv, i) => {
+        try {
+          const desc = ((c[k] || c).levels[lv] || {}).desc; if (!desc) throw new Error('ไม่มี desc');
+          const seen = new Set(); for (let n = 0; n < 200; n++) seen.add(G.sample(c, k, i).key);
+          if (seen.size < 5) throw new Error(`สุ่มได้แค่ ${seen.size} โจทย์ ต้องได้อย่างน้อย 5`);
+        } catch (e) { fail(`${file}: ${g} ${k} ${lv}: ${e.message}`); }
+      });
+      continue;
+    }
     for (const k of id === 'sort' ? ['w', 'h'] : ['bag', 'lift']) LV.forEach((lv, i) => {
       const at = `${file}: ${g} ${k} ${lv}`;
       try {

@@ -1,0 +1,17 @@
+{
+  "name": "ACP-Tutor",
+  "short_name": "ACP-Tutor",
+  "description": "ทบทวนบทเรียนและแบบฝึกหัด",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#CB1B2F",
+  "background_color": "#CB1B2F",
+  "icons": [
+    { "src": "assets/logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/logo/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

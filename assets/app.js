@@ -1390,7 +1390,7 @@
   function loginPage(msg) {
     setCrumbs([]);
     var last = lsGet('acp:lastNick', '');
-    page('<div class="u-login"><section class="u-card"><header><h2>เข้าสู่ระบบ</h2></header><form class="u-form" data-login>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
+    page('<div class="u-login"><section class="u-card"><img class="u-ban" src="assets/logo/banner-login.jpg" alt="ACP-Tutor" width="1040" height="256"><header><h2>เข้าสู่ระบบ</h2></header><form class="u-form" data-login>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
       '<label class="u-fld">ชื่อเล่นภาษาอังกฤษ<input class="u-in" name="nick" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="12" value="' + esc(last) + '" placeholder="เช่น Pune" required></label>' +
       '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ต่อไป</button><p class="u-mut">ยังไม่มีชื่อ? <a href="#/register">สมัครใหม่</a></p></form></section></div>');
     var f = app.querySelector('[data-login]');

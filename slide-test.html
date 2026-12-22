@@ -1,0 +1,14 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ทดสอบกรอบสไลด์</title>
+<style>body{font-family:sans-serif;margin:8px}iframe{border:0;width:100%;height:100%}#w{width:min(100%,900px);aspect-ratio:16/10;background:#222}button{margin:4px;padding:8px}</style></head><body>
+<p>หน้าทดสอบชั่วคราว จะลบออกหลังทดสอบเสร็จ • <b id="m"></b></p>
+<div id="b"></div><div id="w"></div>
+<script>
+var D=['1RI47RKC6vKZvZnwRtTzwjIFCi3rJKN5EFfaXpK4q5s8','1aMuZOslHD5pwfS_vc389CDOfRH3eVX4eEaWuJ8byGsU'],
+V={'ไม่มี sandbox':null,'sandbox A':'allow-scripts allow-same-origin','sandbox B':'allow-scripts allow-same-origin allow-presentation allow-forms'},v='sandbox A',d=0,w=document.getElementById('w'),b=document.getElementById('b');
+function draw(){w.innerHTML='';var f=document.createElement('iframe');f.title='สไลด์';if(V[v]!==null)f.setAttribute('sandbox',V[v]);f.setAttribute('allowfullscreen','');f.src='https://docs.google.com/presentation/d/'+D[d]+'/embed?start=false&loop=false&delayms=60000';w.appendChild(f);document.getElementById('m').textContent=v+' ชุด '+(d+1);}
+function btn(t,fn){var x=document.createElement('button');x.textContent=t;x.onclick=fn;b.appendChild(x);}
+Object.keys(V).forEach(function(k){btn(k,function(){v=k;draw();});});
+btn('สไลด์ชุด 1',function(){d=0;w.firstChild.src=w.firstChild.src.replace(D[1],D[0]);});btn('สไลด์ชุด 2',function(){d=1;w.firstChild.src=w.firstChild.src.replace(D[0],D[1]);});
+btn('เต็มจอ',function(){(w.requestFullscreen||w.webkitRequestFullscreen).call(w);});
+draw();
+</script></body></html>

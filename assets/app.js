@@ -1993,7 +1993,7 @@
       if (top === 'admin') return isAdmin() ? adminPage() : location.replace('#/');
       if (top === 'me') return mePage();
       if (top === 'roblox') return robloxPage();
-      if (top === 'level') return location.replace('#/');
+      if (top === 'level' || top === 'practice') return location.replace('#/'); // ลิงก์เว็บรุ่นเก่า
       if (top === 'games') return gamesPage();
       if (top === 'game') return gamePage(parts[1]);
       if (!top) return homePage();

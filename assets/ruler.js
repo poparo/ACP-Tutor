@@ -76,7 +76,7 @@
   function lengthView(t, mm, off, s, st, level) {
     var al = s && s.t === 'align', L = X0 * K, R = (X0 + mm) * K, zs = (X0 + off) * K, H = 212;
     var base = '<g transform="translate(' + L + ' ' + (Y - 3) + ')">' + t.d(mm * K) + '</g>';
-    var rl = '<g data-ruler class="' + (al ? 'rl-grab' : '') + '" transform="translate(' + zs + ' ' + Y + ')">' + ruler() + (al ? '<g class="rl-hand"><circle cx="' + RL * K * .5 + '" cy="84" r="17" fill="#fff" stroke="#D9A514" stroke-width="2"/><path d="M' + (RL * K * .5 - 10) + ' 84h20m-14 -5l-6 5l6 5m8 -10l6 5l-6 5" stroke="#6B5300" stroke-width="2.500" fill="none"/></g>' : '') + '</g>';
+    var rl = '<g data-ruler class="' + (al ? 'rl-grab' : '') + '" transform="translate(' + zs + ' ' + Y + ')">' + ruler() + (al ? '<g class="rl-hand"><circle cx="' + 55 * K + '" cy="82" r="15" fill="#fff" stroke="#D9A514" stroke-width="2"/><path d="M' + (55 * K - 10) + ' 82h20m-14 -5l-6 5l6 5m8 -10l6 5l-6 5" stroke="#6B5300" stroke-width="2.500" fill="none"/></g>' : '') + '</g>';
     function guide(x) { return '<path d="M' + x + ' 26V' + (Y + 40) + '" stroke="#D92D20" stroke-width="2" stroke-dasharray="6 5"/>'; }
     var gl = al ? guide(L) : !s ? guide(L) + guide(R) : s.t === 'start' ? guide(L) : s.t === 'sub' ? guide(L) + guide(R) : guide(R);
     // แว่นขยาย: ซูมตรงปลายที่กำลังอ่าน พอผิดจะเขียนเลขนับช่องเล็กให้

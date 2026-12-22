@@ -5,7 +5,7 @@
    window.RoundGame(def) → ฟังก์ชันเกมสำหรับ window.Games.<id>
    def = { title, en, how, label ('เล่นแบบ'), modes: [{ id, name, icon }] (มีแบบเดียวไม่ต้องใส่), done ('ขายครบ 5 คนแล้ว'),
            make(R) → โจทย์ q (ต้องมี key กันโจทย์ซ้ำติดกัน), bad(q, R) → ข้อความเมื่อโจทย์ผิด (check-site.js ใช้),
-           ask(q, R) → ข้อความหัวข้อและเสียงอ่าน, more(q, R) → เสียงอ่านเพิ่มเมื่อกดปุ่มลำโพง,
+           ask(q, R) → ข้อความหัวข้อและเสียงอ่าน, tell(q, R) → รายการเสียงอ่านตอนเริ่มข้อ (ไม่ใส่ = ask), more(q, R) → เสียงอ่านเพิ่มเมื่อกดปุ่มลำโพง,
            view(q, R) → html, tip(q, R) → ข้อความใต้ภาพเมื่อยังไม่ตอบ, btn(q, R) → ชื่อปุ่มตรวจ ('' = ไม่มีปุ่ม), check(q, R),
            act(ชื่อ, R, ปุ่ม) เมื่อกดของที่มี data-ra, bind(app, R) หลังวาดทุกครั้ง }
    R = { q, L ค่าของระดับ, cfg ค่าของแบบ, mode, lock, tries (ผิดกี่ครั้งในขั้นนี้), num (เลขจากแป้น), pad() → html แป้นตัวเลข,
@@ -51,7 +51,8 @@
       S.iv = setInterval(function () { var t = document.getElementById('rgt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
     }
     function make() { var old = R.q && R.q.key; for (var n = 0, q; n < 20; n++) { q = def.make(R); if (q.key !== old) break; } return q; }
-    function next() { R.q = make(); R.tries = 0; R.num = ''; R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); auto(def.ask(R.q, R)); }
+    function next() { R.q = make(); R.tries = 0; R.num = ''; R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); auto(tell()); }
+    function tell() { return def.tell ? def.tell(R.q, R) : [def.ask(R.q, R)]; }
     function draw() {
       var q = R.q, f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-ra'), btn = def.btn ? def.btn(q, R) : 'ตรวจคำตอบ';
       env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="rgt">' + UI.clock(secs()) + '</b></span><span class="u-pl" style="--c:var(--ink)">ผิด <b>' + S.miss + '</b></span></div>' +
@@ -60,7 +61,7 @@
         '<p class="u-sg' + (R.yes ? ' u-yes' : R.msg ? ' rg-no' : '') + '" role="status">' + (R.msg || (def.tip ? def.tip(q, R) : '')) + '</p>' +
         (btn ? '<button type="button" class="u-btn u-p u-wide" data-rg="ok"' + (R.lock ? ' disabled' : '') + '>' + btn + '</button>' : '') + window.GameSay.box() + '</div></div>', true);
       var app = document.getElementById('app');
-      window.GameSay.bind(app, function () { R.say(def.ask(q, R)); });
+      window.GameSay.bind(app, function () { R.say(tell()); });
       if (def.bind) def.bind(app, R);
       if (k) { var b = app.querySelector('[data-ra="' + k + '"]'); if (b) b.focus({ preventScroll: true }); }
     }
@@ -83,7 +84,7 @@
       if (c) { if (!R.q || R.lock || c.disabled) return; a = c.getAttribute('data-ra'); return /^k[\dx]$/.test(a) ? key(a.charAt(1)) : def.act && def.act(a, R, c, e); }
       if (!a) return;
       if (a === 'ok') { if (!R.lock && R.q) def.check(R.q, R); return; }
-      if (a === 'say') return R.say([def.ask(R.q, R)].concat(def.more ? def.more(R.q, R) : []));
+      if (a === 'say') return R.say(tell().concat(def.more ? def.more(R.q, R) : []));
       if (a.charAt(0) === 'm') { S.m = Number(a.charAt(1)); setup(); }
       else if (a.charAt(0) === 'l') { S.lv = Number(a.charAt(1)); setup(); }
       else { UI.close(); return a === 'go' ? start() : setup(); }

@@ -93,6 +93,8 @@ h1 .u-rbx{width:calc(2*var(--u));height:calc(2*var(--u))}
 .u-pb{display:block;width:calc(4.6*var(--u));height:calc(.3*var(--u));border-radius:9px;background:var(--line);margin-top:calc(.2*var(--u));margin-left:auto;overflow:hidden}
 .u-pb i{display:block;height:100%;background:var(--sc)}
 .u-st{font-size:calc(.78*var(--u));font-weight:600;border-radius:9px;padding:calc(.1*var(--u)) calc(.5*var(--u));white-space:nowrap;background:var(--soft);color:var(--muted)}
+.u-gl{text-align:center;line-height:1.35}
+.u-gl>span{display:block;font-weight:400} /* ป้ายชั้นบนการ์ดเกมเป็น 2 บรรทัด ชื่อเกมจะได้ไม่ถูกบีบ */
 .u-st.u-ok{background:var(--okbg);color:var(--ok)}
 .u-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .u-k{display:inline-block;vertical-align:top;margin-right:calc(1*var(--u))}

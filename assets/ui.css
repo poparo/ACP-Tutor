@@ -131,7 +131,7 @@ tr.u-meR td{background:var(--sel)}
 .u-mc.u-on{background:var(--card);box-shadow:inset 0 0 0 2px var(--line);filter:none;animation:mf .18s}
 .u-mc.u-ok{box-shadow:inset 0 0 0 3px var(--c);animation:none;cursor:default}
 .u-mc span{font-size:62cqmin;line-height:1}
-@media (max-width:560px){.u-mh{flex-wrap:wrap}.u-mh .u-pls{width:100%}.u-mh .u-pl[style*="--p"]{flex:1 1 auto;padding:calc(.25*var(--u)) 0}
+@media (max-width:560px){.u-mh{flex-wrap:wrap}.u-mh .u-pls{width:100%}.u-mh .u-pl[style*="--p:"]{flex:1 1 auto;padding:calc(.25*var(--u)) 0}
 .u-play .u-mh{display:contents}.u-play .u-mh .u-btn{order:3;justify-self:center}
 body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort]) .u-lv{display:none}}
 @keyframes mf{from{transform:scaleX(.2)}}

@@ -1680,12 +1680,12 @@
   }
 
   /* ---------- สถิติเกม: เก็บค่าที่ดีที่สุดแยกจากคะแนนวิชา ไม่นับถ้วย ----------
-     v = ค่าหลัก (น้อย = ดี: จับคู่ภาพ = เปิดกี่ครั้ง, หาเลข = วินาที) t = วินาที ใช้ตัดสินเมื่อ v เท่ากัน (สถิติเก่าไม่มี t = อยู่หลังคนที่มี) */
+     v = ค่าหลัก (น้อย = ดี: จับคู่ภาพ = เปิดกี่ครั้ง, หาเลข = วินาที, จัดแถว = ตรวจกี่ครั้ง) t = วินาที ใช้ตัดสินเมื่อ v เท่ากัน (สถิติเก่าไม่มี t = อยู่หลังคนที่มี) */
   var GR = null, SENT = {}, HELLO = null;
   function gmKey() { return 'gm:' + String(kid()).toLowerCase() + ':' + acadYear(); }
   function cmpG(a, b) { return a.v - b.v || (a.t || 1e9) - (b.t || 1e9); }
   function serverV() { return HELLO || (HELLO = api('hello').then(function (r) { return Number(r && r.v) || 0; }).catch(function () { HELLO = null; return 0; })); } // รุ่นของ Apps Script ที่ Deploy อยู่
-  function onSheet(game, sv) { return sv >= (game === 'match' ? 3 : 4); }
+  function onSheet(game, sv) { return sv >= ({ match: 3, hunt: 4 }[game] || 5); }
   function sendGame(game, size, o) {
     var k = [kid(), game, size, o.v, o.t].join(':'); if (SENT[k]) return;
     SENT[k] = 1; postSheet({ type: 'game', kid: me.nick, pin: me.h, game: game, size: size, value: o.v, secs: o.t || '' });
@@ -1725,7 +1725,7 @@
   function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
     var hash = '#/game/' + id;
-    return { esc: esc,
+    return { esc: esc, speak: speak,
       render: function (h, keep) { page(h, keep); },
       alive: function () { return location.hash === hash; },
       board: function (size, el) {
@@ -1822,12 +1822,19 @@
     return '<div class="gamebar"><a class="btn alt gb-back" href="#/games">↩ กลับหน้าเกม</a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
       others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc(g.name) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
   }
+  // เกมที่ตั้งค่าใน data/games/<id>.json โหลดก่อนเริ่ม (ตามชั้นของเด็ก) เกมที่ไม่มีไฟล์เริ่มได้เลย
+  function gameCfg(id, go) {
+    var ver = (IDX.games || {})[id], hash = location.hash;
+    if (!ver) return go(null);
+    loading();
+    return Promise.all([load('data/games/' + id + '.json', ver), gameGrade()]).then(function (r) { if (location.hash === hash) { clearTimeout(loadT); go(window.GameCfg(r[0], r[1])); } });
+  }
   function gamePage(id) {
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
     if (!gm || !info) return notFound();
-    if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gm(app, gameEnv(id)); }
+    if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
     setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
-    gm(app, { esc: esc, speak: speak, render: function (html) { render(gameBar(id) + html); } });
+    return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { render(gameBar(id) + html); } }); });
   }
 
   /* ---------- ข้อมูลของฉัน ---------- */

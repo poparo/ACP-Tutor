@@ -14,7 +14,7 @@
     .map(function (a, i) { return { e: a[0], n: a[1], s: a[2], r: i }; });
   function mk(l) { return l.map(function (a) { return { e: a[0], n: a[1], s: 62 }; }); }
   var FRUIT = mk([['🍎', 'แอปเปิล'], ['🍌', 'กล้วย'], ['🍊', 'ส้ม'], ['🥕', 'แครอท'], ['🍋', 'มะนาว'], ['🍅', 'มะเขือเทศ']]);
-  var HEAVY = mk([['🍉', 'แตงโม'], ['🍍', 'สับปะรด'], ['🎃', 'ฟักทอง'], ['🥥', 'มะพร้าว'], ['🐟', 'ปลา'], ['🍇', 'องุ่น']]);
+  var HEAVY = mk([['🍉', 'แตงโม'], ['🍍', 'สับปะรด'], ['🎃', 'ฟักทอง'], ['🥥', 'มะพร้าว'], ['🐟', 'ปลา'], ['🐱', 'แมว'], ['🐰', 'กระต่าย'], ['🐔', 'ไก่'], ['🦆', 'เป็ด']]);
   var LIGHT = mk([['🍞', 'ขนมปัง'], ['🥕', 'แครอท'], ['🍊', 'ส้ม'], ['🍌', 'กล้วย'], ['🌽', 'ข้าวโพด'], ['🍆', 'มะเขือยาว']]);
 
   /* ---------- ภาพ ---------- */
@@ -32,17 +32,18 @@
     return s;
   }
   // ตาชั่งสองแขน d > 0 = ข้างขวาหนักกว่า (ต่ำลง)
-  function balance(L, R, d, names, tap, fs) { // fs = ขนาดชื่อใต้จาน
-    var a = Math.max(-11, Math.min(11, d)) * Math.PI / 180, cx = 300, cy = 74, r = 178;
+  function balance(L, R, d, names, tap, fs, d0) { // fs = ขนาดชื่อใต้จาน, d0 = เอียงอยู่เดิมเท่าไร (มี = คานค่อยๆ ขยับ)
+    var a = rad(d), a0 = d0 === undefined ? a : rad(d0), cx = 300, cy = 74, r = 178;
+    function rad(v) { return Math.max(-11, Math.min(11, v)) * Math.PI / 180; }
     function pan(side, html) {
       var x = cx + side * r * Math.cos(a), y = cy + side * r * Math.sin(a), py = y + 176;
-      return '<g class="wg-pan' + (tap ? ' tap" data-ch="' + (side < 0 ? 'L' : 'R') : '') + '">' + (tap ? '<rect x="' + (x - 105) + '" y="' + (y - 4) + '" width="210" height="232" fill="transparent"/>' : '') +
+      return '<g class="wg-pan' + (a0 !== a ? ' wg-mv' : '') + (tap ? ' tap" data-ch="' + (side < 0 ? 'L' : 'R') : '') + '"' + (a0 !== a ? ' style="--x:' + (side * r * (Math.cos(a0) - Math.cos(a))).toFixed(1) + 'px;--y:' + (side * r * (Math.sin(a0) - Math.sin(a))).toFixed(1) + 'px"' : '') + '>' + (tap ? '<rect x="' + (x - 105) + '" y="' + (y - 4) + '" width="210" height="232" fill="transparent"/>' : '') +
         '<path d="M' + x + ' ' + y + 'L' + (x - 92) + ' ' + py + 'M' + x + ' ' + y + 'L' + (x + 92) + ' ' + py + '" stroke="#98A2B3" stroke-width="3" fill="none"/>' +
         '<g transform="translate(' + x + ' ' + (py + 1) + ')">' + html + '</g><path d="M' + (x - 104) + ' ' + py + 'h208c-8 26-40 34-104 34s-96-8-104-34z" fill="#E9B949"/>' +
         '<text class="wg-t" x="' + x + '" y="' + (py + (fs ? 64 : 56)) + '" font-size="' + (fs || 23) + '" font-weight="700" text-anchor="middle">' + (names[side < 0 ? 0 : 1] || '') + '</text></g>';
     }
     return '<svg class="sg-svg" viewBox="0 0 600 352" role="img" aria-label="ตาชั่งสองแขน"><path d="M292 74h16l6 240h-28z" fill="#7C5CBF"/><path d="M215 336c6-22 40-26 85-26s79 4 85 26z" fill="#7C5CBF"/>' +
-      '<g transform="rotate(' + a * 180 / Math.PI + ' 300 74)"><rect x="118" y="67" width="364" height="14" rx="7" fill="#5B3FA0"/></g><circle cx="300" cy="74" r="15" fill="#E9B949"/>' + pan(-1, L) + pan(1, R) + '</svg>';
+      '<g class="' + (a0 !== a ? 'wg-bm' : '') + '" style="transform-origin:300px 74px;transform:rotate(' + (a * 180 / Math.PI).toFixed(2) + 'deg);--a:' + (a0 * 180 / Math.PI).toFixed(2) + 'deg"><rect x="118" y="67" width="364" height="14" rx="7" fill="#5B3FA0"/></g><circle cx="300" cy="74" r="15" fill="#E9B949"/>' + pan(-1, L) + pan(1, R) + '</svg>';
   }
   // ตาชั่งสปริงหน้าปัด o = { max, step ช่องเล็ก, major ช่องที่มีเลข, unit, lab(น้ำหนัก) }
   var DIAL = {
@@ -50,7 +51,7 @@
     kg3: { max: 3000, step: 100, major: 1000, unit: 'กก.', lab: function (g) { return g / 1000; } },
     gram: { max: 1000, step: 50, major: 100, unit: 'กรัม', lab: function (g) { return g; } }
   };
-  function dial(t, g, o, count) {
+  function dial(t, g, o, count, g0) { // t = ของบนตาชั่ง หรือภาพ svg, g0 = เข็มอยู่ที่ไหนก่อนหน้า (มี = เข็มค่อยๆ หมุนมา)
     var s = '', cx = 160, cy = 262, gm = o.max === 1000, R = gm ? 114 : 104;
     function pt(v, r) { var a = v / o.max * 2 * Math.PI; return [(cx + r * Math.sin(a)).toFixed(1), (cy - r * Math.cos(a)).toFixed(1)]; }
     for (var v = 0; v < o.max; v += o.step) {
@@ -61,11 +62,13 @@
     if (count) for (var i = 1, w = Math.floor(g / o.major) * o.major; w + i * o.step <= g; i++) { // ใบ้: เขียนเลขนับช่องเล็กต่อจากเลขใหญ่
       var c = pt(w + i * o.step, R + 15); s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="10.5" fill="#FB8500"/><text x="' + c[0] + '" y="' + (+c[1] + 5) + '" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
     }
-    var n = pt(g, R - (gm ? 40 : 35)), m = pt(g + o.max / 2, 18);
-    return '<svg class="sg-svg wg-dial" viewBox="0 0 320 392" role="img" aria-label="ตาชั่งหน้าปัด">' + em(t, 160, 90, 80) + '<path d="M50 104h220l-16 20H66z" fill="#98A2B3"/><rect x="146" y="122" width="28" height="30" fill="#667085"/>' +
+    var n = pt(0, R - (gm ? 40 : 35)), m = pt(o.max / 2, 18), mv = g0 !== undefined && g0 !== g;
+    function deg(v) { return (v / o.max * 360).toFixed(1) + 'deg'; }
+    return '<svg class="sg-svg wg-dial" viewBox="0 0 320 392" role="img" aria-label="ตาชั่งหน้าปัด">' + (typeof t === 'string' ? t : em(t, 160, 90, 80)) + '<path d="M50 104h220l-16 20H66z" fill="#98A2B3"/><rect x="146" y="122" width="28" height="30" fill="#667085"/>' +
       '<rect x="32" y="136" width="256" height="248" rx="30" fill="#E76F51"/><circle cx="160" cy="262" r="' + R + '" fill="#fff"/>' + s +
-      '<text x="160" y="' + 298 + '" font-size="17" fill="#475467" text-anchor="middle">' + o.unit + '</text><path d="M' + m + 'L' + n + '" stroke="#D92D20" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="262" r="9" fill="#D92D20"/></svg>';
+      '<text x="160" y="' + 298 + '" font-size="17" fill="#475467" text-anchor="middle">' + o.unit + '</text><path class="' + (mv ? 'wg-bm' : '') + '" style="transform-origin:160px 262px;transform:rotate(' + deg(g) + ');--a:' + deg(mv ? g0 : g) + '" d="M' + m + 'L' + n + '" stroke="#D92D20" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="262" r="9" fill="#D92D20"/></svg>';
   }
+  function swing() { var at = 0; return function (g) { var o = at; at = g; return o; }; } // จำว่าเข็มอยู่ที่ไหน วาดซ้ำแล้วเข็มไม่หมุนใหม่
   function cap(t) { return '<p class="wg-cap">' + t + '</p>'; }
   function tilt(a, b) { return a === b ? 0 : (b > a ? 1 : -1) * Math.min(11, 4 + Math.abs(b - a) / 100 * 1.2); }
 
@@ -96,9 +99,9 @@
         { text: 'หนักกว่ากันกี่ลูกแก้ว ' + hi + ' − ' + lo + ' = ?', fields: [{ u: 'ลูก', ans: hi - lo }], hint: 'หนักกว่ากันเท่าไร ให้เอาตัวมากลบตัวน้อย นับเพิ่มจาก ' + lo + ' ไปถึง ' + hi, why: 'เพราะ ' + hi + ' − ' + lo + ' = ' + (hi - lo) }] };
   }
   function dialKg() {
-    var t = one(HEAVY), k = rnd(1, 4);
+    var t = one(HEAVY), k = rnd(1, 4), sw = swing();
     return { key: 'k' + t.n + k, head: 'อ่านตาชั่ง', sum: item(t) + ' หนัก ' + k + ' กก.', more: 'กก. อ่านว่า กิโลกรัม',
-      view: function () { return dial(t, k * 1000, DIAL.kg5); },
+      view: function () { return dial(t, k * 1000, DIAL.kg5, false, sw(k * 1000)); },
       steps: [{ text: 'เข็มสีแดงชี้เลขอะไร ' + item(t) + ' หนักกี่กิโลกรัม', fields: [{ u: 'กก.', ans: k }], hint: 'ดูปลายเข็มสีแดงด้านที่ยาว ว่าตรงกับเลขไหน', why: 'เพราะเข็มชี้ที่เลข ' + k }] };
   }
 
@@ -112,10 +115,10 @@
   }
   function rh() { return rnd(1, 2) * 1000 + rnd(1, 9) * 100; }
   function dialKh(more) {
-    var t = one(HEAVY), g = rh(), k = Math.floor(g / 1000), h = g % 1000 / 100, st2 = [readStep(t, g)];
+    var t = one(HEAVY), g = rh(), k = Math.floor(g / 1000), h = g % 1000 / 100, sw = swing(), st2 = [readStep(t, g)];
     if (more) st2.push({ text: kk(g) + ' คิดเป็นกี่ขีด (1 กก. = 10 ขีด)', fields: [{ u: 'ขีด', ans: g / 100 }], hint: k + ' กก. เท่ากับ ' + k * 10 + ' ขีด แล้วบวกอีก ' + h + ' ขีด', why: 'เพราะ ' + k * 10 + ' + ' + h + ' = ' + g / 100 });
     return { key: 'd' + t.n + g, head: 'อ่านตาชั่ง', sum: item(t) + ' หนัก ' + kk(g), more: 'ช่องเล็ก 1 ช่อง = 1 ขีด • 10 ขีด = 1 กก.' + (more ? ' • เท่ากับ ' + g / 100 + ' ขีด' : ''),
-      view: function (s, st) { return dial(t, g, DIAL.kg3, !!(s && s.read && st.hint)); }, steps: st2 };
+      view: function (s, st) { return dial(t, g, DIAL.kg3, !!(s && s.read && st.hint), sw(g)); }, steps: st2 };
   }
   function toKeed() {
     var k = rnd(1, 4), h = rnd(1, 9), n = k * 10 + h, ks = [], i;
@@ -131,34 +134,57 @@
     return '<svg class="sg-svg wg-shelf" viewBox="0 0 460 ' + (rows * 80 + 10) + '" role="img" aria-label="ลูกตุ้ม">' + s + '</svg>';
   }
 
+  function side(list, tap, gram) { // ลูกตุ้มเรียงบนจาน
+    var wide = list.reduce(function (a, w) { return a + WSIZE[w] + 3; }, 0), k = Math.min(1, 176 / (wide || 1)), x = -wide * k / 2;
+    return list.map(function (w, i) { var r = '<g ' + (tap ? 'class="tap" data-off="' + i + '"' : '') + ' transform="translate(' + (x + (WSIZE[w] + 3) * k / 2).toFixed(1) + ' 0) scale(' + k.toFixed(3) + ')">' + iron(w, gram, 0, 0) + '</g>'; x += (WSIZE[w] + 3) * k; return r; }).join('');
+  }
+  function tray(set, put, gram) {
+    return '<div class="wg-tray"><span>กดเพื่อวาง</span>' + set.map(function (w) {
+      return '<button class="wg-w" data-put="' + w + '" aria-label="วางลูกตุ้ม ' + wname(w, gram) + '"><svg viewBox="-32 -68 64 70" width="58" height="62">' + iron(w, gram, 0, 0) + '</svg></button>';
+    }).join('') + '<button class="btn alt small" data-clear' + (put.length ? '' : ' disabled') + '>เอาออกหมด</button></div>';
+  }
+  function bindTray(app, api, put) {
+    app.querySelectorAll('[data-put]').forEach(function (b) { b.onclick = function () { if (put.length < 12) { put.push(+b.getAttribute('data-put')); put.sort(function (x, y) { return y - x; }); } api.draw(); }; });
+    app.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = function () { put.splice(+b.getAttribute('data-off'), 1); api.draw(); }; });
+    var c = app.querySelector('[data-clear]'); if (c) c.onclick = function () { put.length = 0; api.draw(); };
+  }
+  function add(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
+  function coins(x, set) { var o = []; set.forEach(function (w) { while (x >= w) { o.push(w); x -= w; } }); return o; } // ใช้ลูกตุ้มน้อยลูกที่สุด
+
+  /* วางลูกตุ้มบนตาชั่งหน้าปัด เข็มหมุนตาม จนชี้น้ำหนักที่สั่ง */
+  function fill(kind) {
+    var o = DIAL[kind], gram = kind === 'gram', set = kind === 'kg5' ? [1000] : gram ? [500, 100, 50] : [1000, 500, 100], put = [], sw = swing(), g;
+    do { g = kind === 'kg5' ? rnd(2, 4) * 1000 : gram ? rnd(5, 18) * 50 : rnd(6, 27) * 100; } while (kind !== 'kg5' && coins(g, set).length < 3 || coins(g, set).length > 7);
+    function txt(x) { return gram ? fmt(x) + ' กรัม' : kk(x); }
+    return { key: 'f' + g, head: 'ทำให้เข็มชี้ ' + txt(g), sum: 'เข็มชี้ที่ ' + txt(g), more: coins(g, set).map(function (w) { return wname(w, gram); }).join(' + ') + ' = ' + txt(g), g: g,
+      steps: [{ put: 1, text: 'วางลูกตุ้มให้เข็มชี้ที่ <b>' + txt(g) + '</b> ดูเข็มหมุนตามที่วาง', btn: '✔ ตรงแล้ว', ok: 'ตรงพอดี เข็มชี้ที่ ' + txt(g),
+        check: function () { var x = add(put); return x === g || (!x ? 'กดลูกตุ้มข้างล่างเพื่อวางบนตาชั่ง' : x < g ? 'เข็มยัง<b>ไปไม่ถึง</b> ' + txt(g) + ' วางเพิ่มอีก' : 'เข็ม<b>เลย</b> ' + txt(g) + ' ไปแล้ว กดลูกตุ้มบนตาชั่งเพื่อเอาออก'); },
+        solve: function () { put.length = 0; coins(g, set).forEach(function (w) { put.push(w); }); }, why: 'วาง ' + coins(g, set).map(function (w) { return wname(w, gram); }).join(' + '),
+        bind: function (app, api) { bindTray(app, api, put); } }],
+      view: function (s) {
+        var x = Math.min(add(put), o.max * .985), on = !!(s && s.put); // วางเกินที่ชั่งได้ เข็มหยุดก่อนครบรอบ
+        return dial('<g transform="translate(160 103)">' + side(put, on, gram) + '</g>', x, o, false, sw(x)) + (add(put) >= o.max ? cap('หนักเกินที่ตาชั่งนี้ชั่งได้แล้ว') : '') + (on ? tray(set, put, gram) : '');
+      } };
+  }
+
   /* วางลูกตุ้มให้ตาชั่งสมดุล แล้วบอกน้ำหนัก */
   function weights(gram) {
     var t = one(gram ? LIGHT : HEAVY), set = gram ? [500, 100, 50] : [1000, 500, 100], unit = gram ? 50 : 100, g;
     do { g = gram ? rnd(3, 18) * 50 : rnd(11, 28) * 100; } while (g % set[1] === 0 || best(g).length > 7);
-    function best(x) { var o = []; set.forEach(function (w) { while (x >= w) { o.push(w); x -= w; } }); return o; }
-    var put = [];
-    function sum() { return put.reduce(function (a, b) { return a + b; }, 0); }
-    function side(list, tap) {
-      var wide = list.reduce(function (a, w) { return a + WSIZE[w] + 3; }, 0), k = Math.min(1, 176 / (wide || 1)), x = -wide * k / 2;
-      return list.map(function (w, i) { var r = '<g ' + (tap ? 'class="tap" data-off="' + i + '"' : '') + ' transform="translate(' + (x + (WSIZE[w] + 3) * k / 2).toFixed(1) + ' 0) scale(' + k.toFixed(3) + ')">' + iron(w, gram, 0, 0) + '</g>'; x += (WSIZE[w] + 3) * k; return r; }).join('');
-    }
+    function best(x) { return coins(x, set); }
+    var put = [], was;
+    function sum() { return add(put); }
     function txt(x) { return gram ? fmt(x) + ' กรัม' : kk(x); }
     var steps = [{ put: 1, text: 'วางลูกตุ้มที่จานขวา ให้สองข้าง<b>หนักเท่ากัน</b> แล้วกดสมดุลแล้ว', btn: '⚖️ สมดุลแล้ว', ok: 'สมดุลพอดี สองข้างหนักเท่ากัน',
       check: function () { var x = sum(); return x === g || (!x ? 'กดลูกตุ้มข้างล่าง เพื่อวางที่จานขวา' : x < g ? 'จานขวายัง<b>ลอยอยู่ แปลว่าเบาไป</b> ใส่ลูกตุ้มเพิ่ม' : 'จานขวา<b>ต่ำลง แปลว่าหนักไป</b> กดลูกตุ้มในจานเพื่อเอาออก'); },
-      solve: function () { put = best(g); }, why: 'วาง ' + best(g).map(function (w) { return wname(w, gram); }).join(' + ') + ' แล้วจะสมดุล',
-      bind: function (app, api) {
-        app.querySelectorAll('[data-put]').forEach(function (b) { b.onclick = function () { if (put.length < 12) { put.push(+b.getAttribute('data-put')); put.sort(function (x, y) { return y - x; }); } api.draw(); }; });
-        app.querySelectorAll('[data-off]').forEach(function (b) { b.onclick = function () { put.splice(+b.getAttribute('data-off'), 1); api.draw(); }; });
-        var c = app.querySelector('[data-clear]'); if (c) c.onclick = function () { put = []; api.draw(); };
-      } },
+      solve: function () { put.length = 0; best(g).forEach(function (w) { put.push(w); }); }, why: 'วาง ' + best(g).map(function (w) { return wname(w, gram); }).join(' + ') + ' แล้วจะสมดุล',
+      bind: function (app, api) { bindTray(app, api, put); } },
       { text: 'รวมลูกตุ้มทั้งหมด ' + item(t) + ' หนักเท่าไร', fields: gram ? [{ u: 'กรัม', ans: g }] : kFields(g),
         hint: function () { return 'บวกทีละลูก ' + put.map(function (w) { return wname(w, gram); }).join(' + ') + (!gram && put.indexOf(1000) < 0 ? ' และ 10 ขีด เท่ากับ 1 กก.' : ''); }, why: 'รวมลูกตุ้มได้ ' + txt(g) }];
     return { key: 'w' + t.n + g, head: 'ชั่งด้วยลูกตุ้ม', sum: item(t) + ' หนัก ' + txt(g), more: gram ? '2 ลูก ลูกละ 50 กรัม = 100 กรัม = 1 ขีด' : '10 ขีด = 1 กก.', steps: steps, g: g, set: set, unit: unit,
       view: function (s) {
-        var on = !!(s && s.put), x = sum();
-        return balance(em(t, 0, -9), side(put, on), tilt(g, x), [t.n, on ? '' : 'ลูกตุ้ม']) + (on ? '<div class="wg-tray"><span>กดเพื่อวาง</span>' + set.map(function (w) {
-          return '<button class="wg-w" data-put="' + w + '" aria-label="วางลูกตุ้ม ' + wname(w, gram) + '"><svg viewBox="-32 -68 64 70" width="58" height="62">' + iron(w, gram, 0, 0) + '</svg></button>';
-        }).join('') + '<button class="btn alt small" data-clear' + (put.length ? '' : ' disabled') + '>เอาออกหมด</button></div>' : '');
+        var on = !!(s && s.put), d = tilt(g, sum()), d0 = was === undefined ? d : was; was = d;
+        return balance(em(t, 0, -9), side(put, on, gram), d, [t.n, on ? '' : 'ลูกตุ้ม'], false, 0, d0) + (on ? tray(set, put, gram) : '');
       } };
   }
 
@@ -180,9 +206,9 @@
   /* ---------- ยาก: กรัม ---------- */
   function dialGram() {
     var t = one(LIGHT), g; do { g = rnd(3, 19) * 50; } while (g === 500);
-    var w = Math.floor(g / 100) * 100;
+    var w = Math.floor(g / 100) * 100, sw = swing();
     return { key: 'g' + t.n + g, head: 'อ่านตาชั่งเป็นกรัม', sum: item(t) + ' หนัก ' + g + ' กรัม', more: '100 กรัม = 1 ขีด • 1,000 กรัม = 1 กก.',
-      view: function () { return dial(t, g, DIAL.gram); },
+      view: function () { return dial(t, g, DIAL.gram, false, sw(g)); },
       steps: [{ text: item(t) + ' หนักกี่กรัม เลขที่ห่างกัน 1 ช่องใหญ่คือ 100 กรัม', fields: [{ u: 'กรัม', ans: g }], hint: g % 100 ? 'เข็มอยู่กึ่งกลางระหว่าง ' + w + ' กับ ' + (w + 100) + ' ครึ่งช่องคือ 50 กรัม' : 'ดูปลายเข็มสีแดงด้านที่ยาว ว่าตรงกับเลขไหน', why: g % 100 ? 'เพราะ ' + w + ' + 50 = ' + g : 'เพราะเข็มชี้ที่ ' + g }] };
   }
   function keedGram() {
@@ -205,9 +231,9 @@
     intro: 'รอบละ 5 ข้อ • ดูว่า <b>ข้างไหนหนักกว่า</b> • อ่านตาชั่งเป็น <b>กิโลกรัม ขีด กรัม</b> • หนักกว่ากันเท่าไร',
     note: '1 กิโลกรัม = 10 ขีด = 1,000 กรัม • 1 ขีด = 100 กรัม',
     modes: [{ id: 'm', levels: {
-      easy: { name: 'ง่าย', icon: '🐣', desc: 'หนักกว่า เบากว่า และกิโลกรัม', make: by([function () { return heavier('heavy'); }, marble1, function () { return heavier(Math.random() < .5 ? 'light' : 'any'); }, marble2, dialKg]) },
-      mid: { name: 'กลาง', icon: '🐥', desc: 'กิโลกรัมกับขีด', make: by([function () { return dialKh(); }, function () { return weights(false); }, toKeed, function () { return compare(false); }, function () { return dialKh(true); }]) },
-      hard: { name: 'ยาก', icon: '🦊', desc: 'กรัม ขีด กิโลกรัม', make: by([dialGram, keedGram, function () { return weights(true); }, function () { return compare(true); }, gramKg]) }
+      easy: { name: 'ง่าย', icon: '🐣', desc: 'หนักกว่า เบากว่า และกิโลกรัม', make: by([function () { return heavier('heavy'); }, function () { return Math.random() < .5 ? marble1() : marble2(); }, function () { return heavier(Math.random() < .5 ? 'light' : 'any'); }, dialKg, function () { return fill('kg5'); }]) },
+      mid: { name: 'กลาง', icon: '🐥', desc: 'กิโลกรัมกับขีด', make: by([function () { return dialKh(Math.random() < .5); }, function () { return fill('kg3'); }, toKeed, function () { return weights(false); }, function () { return compare(false); }]) },
+      hard: { name: 'ยาก', icon: '🦊', desc: 'กรัม ขีด กิโลกรัม', make: by([dialGram, function () { return fill('gram'); }, function () { return Math.random() < .5 ? keedGram() : gramKg(); }, function () { return weights(true); }, function () { return compare(true); }]) }
     } }]
   });
 })();

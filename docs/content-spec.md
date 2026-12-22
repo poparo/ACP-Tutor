@@ -197,7 +197,7 @@ assets/story/             ← รูปถ่าย/ไอคอนที่ข�
 }
 ```
 
-- `fig` = ชื่อรูปวาด SVG ที่มีอยู่ใน `assets/figs*.js` (รูปใหม่ต้องขอ acp-tutor วาดเพิ่ม)
+- `fig` = ชื่อรูปวาด ดูรายการในหัวข้อ 4.9
 - `listen: true` = มีปุ่มอ่านออกเสียงหัวข้อนี้
 
 ### 4.6 แบบฝึกหัด (`quiz[]`)
@@ -223,8 +223,8 @@ assets/story/             ← รูปถ่าย/ไอคอนที่ข�
 |---|---|
 | `explain` | เฉลยละเอียด (แนะนำให้มีทุกข้อ) |
 | `passage` | เนื้อเรื่องให้อ่านก่อนตอบ (ข้ออ่านจับใจความ) |
-| `fig` | รูปวาด SVG ใน `assets/figs*.js` |
-| `img` | รูปใน `assets/story/`: `[{ "src": "king_r9.jpg", "cap": "คำบรรยาย" }]` |
+| `fig` | รูปวาด SVG (รายการในหัวข้อ 4.9) |
+| `img` | รูปใน `assets/story/` (หัวข้อ 4.9): `[{ "src": "king_r9.jpg", "cap": "คำบรรยาย" }]` |
 
 ### 4.7 สไลด์เรื่องเล่า (`story`)
 
@@ -246,7 +246,7 @@ assets/story/             ← รูปถ่าย/ไอคอนที่ข�
 | `say` | ข้อความอ่านออกเสียง · `th`/`sayTh` = คำแปลไทยและเสียงไทย (วิชาภาษาอังกฤษ) |
 | `teach` | บทพูดสอนยาว (`⏸` = หยุดรอ) |
 | `exam` | `true` = ขึ้นป้าย 📝 ออกสอบ |
-| `fig` `svg` `photo` | รูปวาด / ภาพประกอบ / รูปถ่าย ที่มีในเว็บแล้ว |
+| `fig` `svg` `photo` | รูปวาด / ฉากการ์ตูน / รูปถ่าย (หัวข้อ 4.9) |
 | `note` | บรรทัดเน้นใต้ภาพ |
 | `acts` | เกมสั้นในภาพ ใช้รูปแบบเดียวกับ 4.8 |
 
@@ -262,6 +262,59 @@ assets/story/             ← รูปถ่าย/ไอคอนที่ข�
 ```
 
 - `sort`: `items` = `[ข้อความ, ลำดับกลุ่ม]` · `order`: เรียงคำตอบที่ถูกไว้ใน `items` เว็บสลับให้เอง · `match`: คู่ซ้าย-ขวาที่ถูก
+
+### 4.9 รูปที่ใช้ได้
+
+JSON บอกแค่ **ชื่อรูป** ตัวรูปอยู่ในโค้ดหรือในโฟลเดอร์รูปของเว็บ · **รูปแบบใหม่ที่ยังไม่มีในรายการนี้ ต้องให้ acp-tutor เพิ่มตัววาดหรือวางไฟล์รูปก่อน** แล้วค่อยใช้ใน JSON
+
+| ฟิลด์ | ใช้ที่ | ที่มาของรูป |
+|---|---|---|
+| `fig` | ข้อสอบ, หัวข้ออธิบาย, หน้าสไลด์เรื่อง | รูปวาด SVG ใน `assets/figs.js` `figs2.js` `figs3.js` |
+| `img` | ข้อสอบ | ไฟล์ใน `assets/story/` (`.png` `.jpg`) ใส่ชื่อไฟล์เต็ม |
+| `pics` `ex` | หน้าสไลด์เรื่อง | ไอคอนการ์ตูน `assets/story/<ชื่อ>.png` ใส่ชื่อไม่ต้องมี `.png` |
+| `photo` | หน้าสไลด์เรื่อง | รูปถ่ายจริงที่ลงทะเบียนพร้อมเครดิตใน `assets/story.js` |
+| `svg` | หน้าสไลด์เรื่อง | ภาพฉากการ์ตูนใน `assets/cartoon.js` `cartoon2.js` `pm-art.js` |
+
+#### `fig` แบบสร้างตามตัวเลข (เปลี่ยนตัวเลขได้เอง)
+
+| รูปแบบชื่อ | วาดอะไร | ตัวอย่าง |
+|---|---|---|
+| `ldiv-<ตัวตั้ง>-<ตัวหาร>-<ขั้น>` (+`-en`) | หารยาวทีละขั้น · ขั้น 0 = ตั้งโจทย์ | `ldiv-96-4-2` |
+| `cadd-<a>-<b>-<หลักที่ทำแล้ว>` / `csub-…` (+`-en`) | บวก/ลบตั้งหลัก | `cadd-525-128-2` |
+| `share-<จำนวน>-<จาน>` | แบ่งของใส่จานเท่า ๆ กัน | `share-12-3` |
+| `rem-<จำนวน>-<จาน>` | แบ่งแล้วมีเศษ | `rem-14-3` |
+| `arr-<แถว>-<ต่อแถว>` | แถวลูกปัด (การคูณ) | `arr-3-4` |
+| `groups-<กลุ่ม>-<ต่อกลุ่ม>-<box\|plate>` | กล่องละ/จานละ | `groups-4-3-plate` |
+| `choc-<แถว>-<ช่อง>-<ระบาย>` | ช็อกโกแลตแบ่งช่อง | `choc-2-4-3` |
+| `nline-<ส่วน>-<ตำแหน่ง>` | เส้นจำนวน 0 ถึง 1 | `nline-8-3` |
+| `fparts-<เศษ>-<ส่วน>` | ชี้ตัวเศษ/ตัวส่วน | `fparts-3-8` |
+| `fadd-<ส่วน>-<a>-<b>` / `fsub-<ส่วน>-<a>-<b>` | แถบบวก/ลบเศษส่วน | `fadd-8-3-2` |
+| `fcmp-<a/b>,<c/d>,…` | แถบเทียบเศษส่วน | `fcmp-1/2,3/4` |
+| `funit-<ส่วน>,<ส่วน>,…` | แถบเศษ 1 ส่วน… | `funit-2,4,8` |
+| `pie-<ส่วน>-<ระบาย>[-<ระบาย2>][-eaten]` | พิซซ่าแบ่งชิ้น | `pie-8-3-2` |
+| `pies-<ส่วน>,<ส่วน>` | พิซซ่า A กับ B | `pies-4,8` |
+| `unitpies-<ส่วน>,…` | พิซซ่าแบ่ง 2, 4, 8 คน | `unitpies-2,4,8` |
+| `pat-<T\|S\|C\|?>,…` | แบบรูป ▲ ■ ● | `pat-T,T,S,T,T,S,T,?` |
+| `npat-<เลข>,…,?` | แบบรูปตัวเลข | `npat-15,20,25,30,?` |
+| `tline-<HHMM>-<HHMM>` | เส้นเวลา นับช่วงเวลา | `tline-1720-1805` |
+| `chain-<ขั้น 1>\|<ขั้น 2>` | โจทย์ 2 ขั้น | `chain-85 + 65 = 150\|150 − 98 = 52` |
+| `ic-<ชื่อ>,…` / `ict-<ชื่อ>,…` | แถวไอคอนแสง ป้ายอังกฤษ / ไทย | `ict-sun,moon,mirror` |
+
+ชื่อไอคอนของ `ic-` `ict-`: `sun star moon lightning firefly candle bulb torch tv phone fire mirror book sunflower anglerfish jellyfish lamp traffic`
+
+#### `fig` แบบชื่อตายตัว (วาดไว้แล้ว)
+
+- **แสง/การมองเห็น:** `cards-a` `cards-b` `lamp-book-eye` `lamp-book-eye-1` `sun-tree-eye` `sun-tree-eye-arrows` `eye-parts` `torch-ab` `sun-right-flag` `sun-left-house` `torch-card-ball` `shadow-day` `sun-tree-shadow` `plane-shadow` `glass-vs-wood` `mirror-bounce` `closed-box` `sunbeams` `moon-reflect` `sun-stars` `prism` `rainbow` `pupil-sizes` `star-planet`
+- **นาฬิกา/ปฏิทิน:** `clock-hands` `clock-m4` `clock-m9` `clock-3-30` `clock-8-00` `clock-5-20` `clock-10-00-night` `clock-0910-0955` `cal-31-sat` `cal-aug` `cal-sep`
+- **รูปเรขาคณิต/มุม:** `shape-tri` `shape-hex` `shape-pent` `shapes-th-4` `shapes2d-en` `angles-2hex-3sq` `angles-2tri-1pent` `angles-6-5-7` `angles-5sq` `equalcut`
+- **รูปทรง:** `solids-th` `solids-en` `solid-cuboid` `solid-pyramid` `solid-cylinder` `solid-cone`
+- **อื่น ๆ:** `milk-exp` `prep-lamp-on` `prep-cat-under` `prep-picture-wall` `prep-bed-between`
+
+#### `img` `pics` `photo` `svg`
+
+- `img` / `pics`: ดูชื่อไฟล์ใน [`assets/story/`](../assets/story) (ไอคอน Fluent Emoji 3D กว่า 180 ไฟล์ เช่น `cookie` `alarm_clock` `backpack` และรูปถ่าย `.jpg`) · รูปใหม่ส่งไฟล์มาพร้อม JSON ขนาดไม่เกิน 144px สำหรับไอคอน
+- `photo`: ชื่อใน `window.STORY.photos` ของ [`assets/story.js`](../assets/story.js) เช่น `r9` `queen` `kaemling` `dam` (รูปถ่ายจริงต้องมีเครดิต จึงต้องให้ acp-tutor ลงทะเบียนก่อน)
+- `svg`: ชื่อฉากใน [`assets/cartoon.js`](../assets/cartoon.js) [`cartoon2.js`](../assets/cartoon2.js) [`pm-art.js`](../assets/pm-art.js) เช่น `cf_flag` `cf_market` `journey` `c2_fam_0` (วาดเฉพาะเรื่อง ใช้ซ้ำได้ แต่ฉากใหม่ต้องวาดเพิ่ม)
 
 ## 5. ตารางสอบ `data/exams/<ปีการศึกษา>.json`
 
@@ -328,7 +381,7 @@ GitHub Action รันทุกครั้งที่ push แล้ว commi
 8. ข้อปรนัย: `choices` 2–5 ตัว ไม่ว่าง ไม่ซ้ำ, `answer` เป็นจำนวนเต็มในช่วงตัวเลือก
 9. ข้อเติมตัวเลข: `answer` เป็นตัวเลข หรือรูปแบบ `12`, `8.30`, `5/8`
 10. ข้อทุกข้อมี `q` ไม่ว่าง · ไม่มีข้อซ้ำในบทเดียว (`q` `passage` `choices` เหมือนกันหมด)
-11. `fig` ต้องมีใน `assets/figs*.js`, `img[].src` และ `pics` ต้องมีใน `assets/story/` (ไฟล์รูปใหม่ส่งมาพร้อมกัน)
+11. รูปทุกชื่อต้องมีจริงตามหัวข้อ 4.9: `fig` วาดได้, `img` `pics` มีไฟล์ใน `assets/story/`, `photo` `svg` ลงทะเบียนแล้ว (ไฟล์รูปใหม่ส่งมาพร้อมกัน)
 12. `exam.size` ไม่เกินจำนวนข้อที่สุ่มได้ · มีบท `level2` ได้ไม่เกิน 1 บทต่อวิชา
 13. เกม: `sort` ทุก item ชี้กลุ่มที่มีจริง, `order` อย่างน้อย 2 ขั้น, `match` อย่างน้อย 2 คู่
 14. `updated` ของบท เป็นเวลา ISO มี `+07:00` และไม่อยู่ในอนาคตเกิน 1 วัน

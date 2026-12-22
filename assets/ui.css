@@ -133,7 +133,7 @@ tr.u-meR td{background:var(--sel)}
 .u-mc span{font-size:62cqmin;line-height:1}
 @media (max-width:560px){.u-mh{flex-wrap:wrap}.u-mh .u-pls{width:100%}.u-mh .u-pl[style*="--p:"]{flex:1 1 auto;padding:calc(.25*var(--u)) 0}
 .u-play .u-mh{display:contents}.u-play .u-mh .u-btn{order:3;justify-self:center}
-body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort]) .u-lv{display:none}}
+body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-lv{display:none}}
 @keyframes mf{from{transform:scaleX(.2)}}
 /* หาเลข 1–25 */
 .u-nh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(.35*var(--u));margin:auto;width:min(100%,calc(38*var(--u)),max(calc(17*var(--u)),calc(100vh - var(--hd))));width:min(100%,calc(38*var(--u)),max(calc(17*var(--u)),calc(100dvh - var(--hd))))}
@@ -243,8 +243,8 @@ body[data-v=sort] .ar-auto{justify-self:center}
 .u-brand{margin-right:auto}
 .u-lv{order:9;flex:0 0 100%}
 /* ไม่มีช่องเลือกระดับ (ก่อนเข้าสู่ระบบ และตอนเล่นเกม) = แถบหัวเหลือแถวเดียว */
-.u-top:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort]) .u-top{top:calc(-3.5*var(--u))}
-.u-bar:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort]) .u-bar{height:calc(3.5*var(--u))}
+.u-top:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-top{top:calc(-3.5*var(--u))}
+.u-bar:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-bar{height:calc(3.5*var(--u))}
 .u-fw .u-menu{right:calc(-.2*var(--u))}
 .u-rb{gap:calc(.4*var(--u))}.u-rb .u-btn{padding:0 calc(.6*var(--u));font-size:calc(.86*var(--u))}.u-rb .u-btn svg{display:none}.u-cp{min-width:calc(4.8*var(--u))}
 }

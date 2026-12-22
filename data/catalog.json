@@ -172,6 +172,15 @@
    "group": "lesson"
   },
   {
+   "id": "words",
+   "name": "ศัพท์อังกฤษ",
+   "en": "Word Quest",
+   "icon": "Az",
+   "href": "#/game/words",
+   "benefit": "จำคำศัพท์ อ่านออก และสะกดเองได้",
+   "group": "skill"
+  },
+  {
    "id": "match",
    "name": "จับคู่ภาพ",
    "en": "Memory Match",

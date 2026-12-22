@@ -7,7 +7,11 @@
   var ST = [
     { id: 'match', name: 'จับคู่คำแปล', en: 'Match', desc: 'แตะคำอังกฤษ แล้วแตะคำแปล', h: 205, art: '<u class="wg-w">cat</u><hr><u class="wg-em">🐱</u>' },
     { id: 'fill', name: 'เติมตัวที่หาย', en: 'Missing letters', desc: 'ดูรูปกับคำไทย เติมตัวที่ขาด', h: 38, art: '<u>c</u><u class="wg-q">?</u><u>t</u>' },
-    { id: 'spell', name: 'ฟังแล้วพิมพ์', en: 'Listen and spell', desc: 'ฟังเสียง แล้วพิมพ์เองทุกตัว', h: 150, art: UI.svg('sound') + '<u class="wg-q">?</u><u class="wg-q">?</u>' }];
+    { id: 'spell', name: 'ฟังแล้วพิมพ์', en: 'Listen and spell', desc: 'ฟังเสียง แล้วพิมพ์เองทุกตัว', h: 150, ic: 'sound', art: '<u class="wg-q">?</u><u class="wg-q">?</u>' }];
+  // Score Board: 1 ตารางต่อชุดคำต่อด่าน ขนาด = เลขชุด (level n = n0, หมวด n = 1000 + n0) + ด่าน 1–3 · v = ผิดกี่ครั้ง + 1 (v ต้องมากกว่า 0)
+  var META = { note: 'ผิดน้อยกว่าอยู่สูงกว่า ถ้าเท่ากันดูเวลา', sizes: [], groups: [], load: load, last: function () { return S.set && S.set.id; },
+    cell: function (x) { return '<td class="u-r"><b>' + miss(x.v - 1) + '</b></td><td class="u-r">' + UI.clock(x.t) + '</td>'; }, say: function (x) { return miss(x.v - 1) + ' ' + UI.clock(x.t); } };
+  function size(o, st) { return o.no + st + 1; }
   var S = { v: 'pick', by: 'cat', set: null, st: 0, at: 0, sum: 0, iv: 0, t: 0, q: [], i: 0, bad: 0, log: [], msg: '', lock: false };
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -21,12 +25,14 @@
     c.sections.forEach(function (s) { sec[s.id] = s; s.sets = []; });
     c.categories.forEach(function (k) {
       var ws = c.words.filter(function (w) { return w.g.indexOf(k.id) >= 0; }).map(function (w) { var s = (w.s || {})[k.id] || {}; return { e: w.e, t: s.t || w.t, i: s.i || w.i || '' }; });
-      var o = { id: k.id, name: k.name, en: k.en, h: sec[k.section].hue, icon: k.icon, face: k.section === 'us' || k.section === 'basics', words: ws }; sec[k.section].sets.push(o); sets.cat.push(o);
+      var o = { id: k.id, no: 1000 + k.n * 10, name: k.name, en: k.en, h: sec[k.section].hue, icon: k.icon, face: k.section === 'us' || k.section === 'basics', words: ws }; sec[k.section].sets.push(o); sets.cat.push(o);
     });
     var lw = c.words.filter(function (w) { return !w.x; }).map(function (w) { return { e: w.e, t: w.t, i: w.i || '' }; });
-    for (var n = 0; n * per < lw.length; n++) sets.lv.push({ id: 'L' + (n + 1), lv: n + 1, name: 'Level ' + (n + 1), en: n ? '' : 'คำใกล้ตัวที่สุด', h: (200 + n * 37) % 360, words: lw.slice(n * per, n * per + per) });
+    for (var n = 0; n * per < lw.length; n++) sets.lv.push({ id: 'L' + (n + 1), no: (n + 1) * 10, lv: n + 1, name: 'Level ' + (n + 1), en: n ? '' : 'คำใกล้ตัวที่สุด', h: (200 + n * 37) % 360, words: lw.slice(n * per, n * per + per) });
     sets.cat.concat(sets.lv).forEach(function (o) { o.pics = pics(o); });
     BANK = sets;
+    META.sizes = []; sets.lv.concat(sets.cat).forEach(function (o) { ST.forEach(function (s, i) { META.sizes.push([size(o, i), s.name, o.name, o.id]); }); });
+    META.groups = [['ตาม level', sets.lv]].concat(c.sections.map(function (s) { return [s.name, s.sets]; }));
   }
   var FACE = /[\u{1F600}-\u{1F64F}\u{1F910}-\u{1F92F}\u{1F970}-\u{1F97A}]/u; // รูปหน้าคนไม่ใช้ตกแต่งหมวดที่ไม่เกี่ยว
   function pics(o) { var l = []; o.words.forEach(function (w) { if (w.i && w.i !== o.icon && (o.face || !FACE.test(w.i)) && l.indexOf(w.i) < 0) l.push(w.i); }); var k = Math.max(1, Math.floor(l.length / 7)); return l.filter(function (x, i) { return i % k === 0; }).slice(0, 7); }
@@ -57,18 +63,18 @@
   /* ---------- หน้าเลือกคำ ---------- */
   function stars(n) { return [1, 2, 3].map(function (i) { return i <= n ? '<span>★</span>' : '<s>★</s>'; }).join(''); }
   function card(o) {
-    var got = env.stars ? env.stars(o.id) : 0;
+    var got = ST.filter(function (s, i) { return env.mine(size(o, i)); }).length; // ดาว = เล่นจบแล้วกี่ด่าน
     return '<button type="button" class="wg-c" data-w="set:' + o.id + '"' + H(o.h) + '><span class="wg-pic">' + (o.lv ? '<span class="wg-num">' + o.lv + '</span>' : em(o.icon) + em(o.pics[0] || '') + em(o.pics[1] || '')) + '</span><b>' + esc(o.name) + '</b><small>' + (o.lv ? o.pics.slice(0, 3).map(em).join(' ') : esc(o.en)) + '</small>' +
-      (got ? '<span class="wg-stars" aria-label="ได้ ' + got + ' ดาว">' + stars(got) + '</span>' : '') + '</button>';
+      (got ? '<span class="wg-stars" aria-label="เล่นแล้ว ' + got + ' ด่าน">' + stars(got) + '</span>' : '') + '</button>';
   }
-  function pick() {
+  function pick(keep) {
     stop(); S.v = 'pick';
     var cat = S.by === 'cat';
     env.render('<div class="wg"><div><h1>ศัพท์อังกฤษ <span>Word Quest</span></h1><p class="u-mut">จำคำศัพท์ได้มากขึ้น อ่านออก และสะกดเองได้</p></div>' +
       '<div class="wg-tab" role="tablist"><button type="button" role="tab" data-w="by:cat" aria-selected="' + cat + '">ตามหมวด</button><button type="button" role="tab" data-w="by:lv" aria-selected="' + !cat + '">ตาม level</button></div>' +
       (cat ? '<div class="wg-jump">' + CFG.sections.map(function (s) { return '<button type="button" data-w="jump:' + s.id + '"' + H(s.hue) + '>' + em(s.sets[0].icon) + esc(s.name) + '</button>'; }).join('') + '</div>' +
         CFG.sections.map(function (s) { return '<section class="wg-sec" id="wg-' + s.id + '"><h2>' + esc(s.name) + ' <small>' + esc(s.en) + '</small></h2><div class="wg-cards">' + s.sets.map(card).join('') + '</div></section>'; }).join('')
-        : '<p class="u-mut u-sm">level ละ ' + CFG.perLevel + ' คำ level แรกเป็นคำใกล้ตัวที่สุด เลือกเล่น level ไหนก่อนก็ได้</p><div class="wg-cards">' + BANK.lv.map(card).join('') + '</div>') + '</div>');
+        : '<p class="u-mut u-sm">level ละ ' + CFG.perLevel + ' คำ level แรกเป็นคำใกล้ตัวที่สุด เลือกเล่น level ไหนก่อนก็ได้</p><div class="wg-cards">' + BANK.lv.map(card).join('') + '</div>') + '</div>', keep);
   }
   /* ---------- หน้าเลือกด่าน ---------- */
   var SPOT = [[50, 82, 46], [27, 90, 30], [74, 91, 32], [11, 78, 22], [90, 76, 22]];
@@ -82,10 +88,10 @@
     env.render('<div class="wg"><button type="button" class="wg-back" data-w="pick">' + UI.svg('go') + 'เลือกคำชุดอื่น</button>' + hero(o) +
       '<div class="wg-ttl"><h1>' + esc(o.name) + ' <span>' + esc(o.en) + '</span></h1><span class="u-mut">' + o.words.length + ' คำ สุ่มมารอบละ ' + CFG.round + ' คำ</span></div>' +
       '<div class="wg-stage">' + ST.map(function (s, i) {
-        var b = env.mine ? env.mine(o.id, i) : null;
-        return '<button type="button" class="wg-s" data-w="go:' + i + '"' + H(s.h) + '><span class="wg-art" aria-hidden="true">' + s.art + '</span><b>' + s.name + '</b><small>' + s.desc + '</small><span class="wg-best">' + (b ? 'ดีที่สุด: ' + miss(b.bad) + ' ' + UI.clock(b.t) : 'ยังไม่เคยเล่น') + '</span></button>';
+        var b = env.mine(size(o, i));
+        return '<button type="button" class="wg-s" data-w="go:' + i + '"' + H(s.h) + '><span class="wg-art" aria-hidden="true">' + (s.ic ? UI.svg(s.ic) : '') + s.art + '</span><b>' + s.name + '</b><small>' + s.desc + '</small><span class="wg-best">' + (b ? 'ดีที่สุด: ' + META.say(b) : 'ยังไม่เคยเล่น') + '</span></button>';
       }).join('') + '</div><div id="wgb"></div></div>');
-    env.board(o.id, S.st, document.getElementById('wgb'));
+    env.board(size(o, S.st), document.getElementById('wgb'));
   }
 
   /* ---------- เล่น ---------- */
@@ -182,7 +188,7 @@
       '<div class="wg-act"><button type="button" class="u-btn" data-w="go:' + S.st + '">เล่นอีกครั้ง</button><button type="button" class="u-btn u-p" data-w="go:' + nx + '">ด่าน' + ST[nx].name + '</button></div>' +
       '<div class="wg-2"><section class="u-card"><header><h2>คำที่เล่นรอบนี้</h2><small>แตะลำโพงเพื่อฟัง</small></header><div class="wg-rv">' + S.log.map(function (x, i) { return '<div>' + (x.w.i ? em(x.w.i) : '<i class="wg-em"></i>') + '<span><b lang="en">' + esc(x.w.e) + '</b><small>' + esc(x.w.t) + '</small></span>' + (x.bad ? '<em>ผิด ' + x.bad + '</em>' : '') + sp(i) + '</div>'; }).join('') + '</div></section><div id="wgb"></div></div>' +
       '<button type="button" class="wg-back" data-w="back">' + UI.svg('go') + 'กลับไปเลือกด่าน</button></div>');
-    env.best(o.id, S.st, S.bad, t).then(function (m) { var p = document.getElementById('wgr'); if (p && m) p.textContent = m; var b = document.getElementById('wgb'); if (b) env.board(o.id, S.st, b); });
+    env.best(size(o, S.st), S.bad + 1, t).then(function (m) { var p = document.getElementById('wgr'); if (p && m) p.textContent = m; var b = document.getElementById('wgb'); if (b) env.board(size(o, S.st), b); });
   }
 
   document.addEventListener('click', function (e) {
@@ -208,7 +214,24 @@
     if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); key(e.key.toLowerCase()); } else if (e.key === 'Backspace') { e.preventDefault(); key('-'); } else if (e.key === 'Enter' && S.in.length === S.gap.length) { e.preventDefault(); check(); }
   });
   window.Games = window.Games || {};
-  window.Games.words = function (el, e) { env = e; load(e.cfg); pick(); };
+  window.Games.words = function (el, e) { env = e; S.set = null; load(e.cfg); pick(); e.sync().then(function () { if (e.alive() && S.v === 'pick') pick(true); }); };
+  window.Games.words.board = META; // app.js ใช้วาด Score Board
   window.Games.words.ui = true;
+  window.Games.words.check = function (c) { // check-site.js: ลองสุ่มโจทย์ทุกชุดทุกด่าน คืนรายการที่ผิด
+    var bad = [], seen = {}, no = {};
+    c.words.forEach(function (w) { if (!/^[A-Za-z][A-Za-z '.-]*$/.test(w.e || '') || !w.t || !Array.isArray(w.g)) bad.push('คำ "' + w.e + '" ไม่ครบ (e, t, g)'); if (seen[w.e]) bad.push('คำ "' + w.e + '" ซ้ำ'); seen[w.e] = 1; });
+    c.categories.forEach(function (k) { if (!(k.n >= 1 && k.n < 900 && k.n % 1 === 0) || no[k.n]) bad.push('หมวด ' + k.id + ' ต้องมีเลข n 1–899 ไม่ซ้ำ (Score Board ผูกกับเลขนี้)'); no[k.n] = 1; if (!c.sections.some(function (s) { return s.id === k.section; })) bad.push('หมวด ' + k.id + ' ไม่มีกลุ่ม ' + k.section); });
+    if (bad.length) return bad;
+    load(c);
+    BANK.cat.concat(BANK.lv).forEach(function (o) {
+      S.set = o;
+      for (var r = 0; r < 20; r++) for (S.st = 0; S.st < 3; S.st++) {
+        var n = S.st ? draw10().length : boards().filter(function (b) { return b.length === c.pairs; }).length * c.pairs;
+        if (n !== c.round) { bad.push('ชุด ' + o.id + ' ด่าน ' + ST[S.st].name + ' ได้ ' + n + ' คำ ต้องได้ ' + c.round); r = 99; break; }
+      }
+    });
+    S.set = null; S.st = 0;
+    return bad;
+  };
   window.Games.words.test = { S: S, start: start, end: end, choose: choose, pick: pick, bank: function () { return BANK; }, typeable: typeable, ST: ST };
 })();

@@ -131,3 +131,4 @@
 @keyframes wgs{from{opacity:0;transform:scale(.2) rotate(-40deg)}}
 @keyframes wgf{to{transform:translateY(calc(24*var(--u))) rotate(540deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.wg *{animation:none!important;transition:none!important}.wg-cf{display:none}}
+.u-bset{margin-bottom:calc(.9*var(--u));max-width:calc(24*var(--u))}

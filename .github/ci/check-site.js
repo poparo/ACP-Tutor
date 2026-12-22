@@ -140,6 +140,34 @@ for (const [file, d] of Object.entries(fromJson)) {
   }
 }
 console.log(`✓ ตรวจไฟล์ช่วงสอบ ${periodCount} ไฟล์ + ตารางสอบ`);
+// ค่าของเกม data/games/<id>.json: ลองสุ่มโจทย์จริงทุกชั้นทุกระดับ ค่าไหนสุ่มไม่ได้หรือเลขหลุดจะรู้ก่อนขึ้นเว็บ
+const gw = { console };
+gw.window = gw; gw.document = { addEventListener() {} }; gw.location = { hash: '' };
+vm.createContext(gw);
+const games = Object.entries(fromJson).filter(([f]) => /^data\/games\//.test(f));
+if (games.length) for (const f of ['stepgame', 'sort', 'pack']) vm.runInContext(fs.readFileSync(path.join(root, 'assets', f + '.js'), 'utf8'), gw);
+for (const [file, d] of games) {
+  const id = file.match(/([^/]+)\.json$/)[1], G = gw.Games[id];
+  if (d.schema !== 2 || d.game !== id) { fail(`${file}: schema ต้องเป็น 2 และ game ต้องตรงกับชื่อไฟล์`); continue; }
+  if (!(cat.games || []).some((g) => g.id === id) || !G || !G.sample) { fail(`${file}: ไม่มีเกมนี้`); continue; }
+  for (const k of Object.keys(d.grades || {})) if (!catGrades.includes(k)) fail(`${file}: grades.${k} ไม่มีชั้นนี้`);
+  noHtml(d, file);
+  for (const g of catGrades) {
+    const c = gw.GameCfg(d, g), LV = ['easy', 'mid', 'hard'];
+    for (const k of id === 'sort' ? ['w', 'h'] : ['bag', 'lift']) LV.forEach((lv, i) => {
+      const at = `${file}: ${g} ${k} ${lv}`;
+      try {
+        for (let n = 0; n < 60; n++) {
+          const q = G.sample(c, k, id === 'sort' ? i : lv), l = q.items || q;
+          if (l.length < 3 || l.length > 5) throw new Error('ต้องมี 3–5 ชิ้น');
+          if (l.some((x) => !x.n || /undefined|NaN/.test(x.t) || !((x.v || x.g) > 0))) throw new Error('ชื่อหรือค่าผิด');
+          if (k === 'h' && l.some((x) => x.v < 60 || x.v > 146)) throw new Error('ส่วนสูงต้องอยู่ใน 60–146 ซม. (เกินแล้วรูปล้น)');
+        }
+      } catch (e) { fail(`${at}: ${e.message}`); }
+    });
+  }
+}
+console.log(`✓ ตรวจค่าของเกม ${games.length} ไฟล์`);
 try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-index.js'), '--check'], { stdio: 'pipe' }); console.log('✓ data/index.json ตรงกับ data/'); }
 catch (e) { fail('data/index.json ไม่ตรงกับไฟล์ใน data/ - รัน node .github/ci/build-index.js แล้ว commit'); }
 

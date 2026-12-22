@@ -18,10 +18,13 @@ function build() {
   }
   const ex = path.join(data, 'exams');
   if (fs.existsSync(ex)) for (const f of fs.readdirSync(ex).filter((x) => /^\d{4}\.json$/.test(x)).sort()) idx.exams[f.slice(0, 4)] = hash(path.join(ex, f));
+  const gm = path.join(data, 'games');
+  idx.games = {}; // ค่าของแต่ละเกม data/games/<id>.json
+  if (fs.existsSync(gm)) for (const f of fs.readdirSync(gm).filter((x) => /^[a-z]+\.json$/.test(x)).sort()) idx.games[f.replace('.json', '')] = hash(path.join(gm, f));
   idx.catalog = hash(path.join(data, 'catalog.json'));
   return idx;
 }
-const strip = (o) => JSON.stringify(['catalog', 'periods', 'source', 'exams'].map((k) => o[k]));
+const strip = (o) => JSON.stringify(['catalog', 'games', 'periods', 'source', 'exams'].map((k) => o[k]));
 const idx = build();
 let old = null;
 try { old = JSON.parse(fs.readFileSync(out, 'utf8')); } catch (e) { /* ยังไม่มี */ }
@@ -31,7 +34,7 @@ if (process.argv.includes('--check')) {
   console.log('✓ data/index.json ตรงกับ data/');
 } else {
   idx.generated = same ? old.generated : new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  const order = { generated: idx.generated, catalog: idx.catalog, periods: idx.periods, source: idx.source, exams: idx.exams };
+  const order = { generated: idx.generated, catalog: idx.catalog, games: idx.games, periods: idx.periods, source: idx.source, exams: idx.exams };
   fs.writeFileSync(out, JSON.stringify(order, null, 1) + '\n');
   console.log(same ? 'data/index.json ไม่เปลี่ยน' : 'เขียน data/index.json ใหม่');
 }

@@ -1,4 +1,4 @@
-// ACP-Tutor · Apps Script รุ่น 4 (จับเวลาในเกมจับคู่ภาพ + เกมหาเลข 1–25 ธ.ค. 2569)
+// ACP-Tutor · Apps Script รุ่น 5 (รุ่น 4 ทั้งหมด + สถิติเกมจัดแถว ธ.ค. 2569)
 // ผูกกับไฟล์ Kids Scores · วางทับโค้ดเดิมทั้งไฟล์ แล้ว Deploy > Manage deployments > แก้ deployment เดิม (...KPFd73w) > Version: New version
 // ห้ามสร้าง deployment ใหม่ เพราะเว็บใช้ URL เดิม
 //
@@ -10,6 +10,7 @@
 //    คอลัมน์ A–K เหมือนเดิม + L GradeId | M PeriodId | N SubjectId | O ChapterId
 //  - ไฟล์ Kids Scores แท็บ Games_<ปี> : Time | Kid | Grade | Game | Size | Value | Secs   (สถิติเกม เพิ่มแถวเมื่อทำสถิติใหม่ ไม่ลบของเก่า)
 //      match = จับคู่ภาพ: Value = เปิดกี่ครั้ง, Secs = วินาที (แถวเก่าไม่มี Secs = อยู่หลังคนที่เปิดเท่ากันและมีเวลา) · hunt = หาเลข 1–25: Value = วินาที
+//      sort = จัดแถว: Size 1–3 น้ำหนัก ง่าย/กลาง/ยาก, 4–6 ส่วนสูง · Value = กดตรวจกี่ครั้ง (5 = ไม่ผิดเลย), Secs = วินาที
 //  แท็บเดิม Kids / Scores เก็บไว้เหมือนเดิม ไม่ถูกแก้
 //
 // ลืมรหัส: Pyte กด "รีเซ็ต PIN" ในหน้า Admin (หรือลบช่อง PinHash ในแท็บ Students) เข้าครั้งหน้าจะให้ตั้งใหม่
@@ -20,7 +21,8 @@ var ADMIN = 'pyte';
 var GAME_HEAD = ['Time', 'Kid', 'Grade', 'Game', 'Size', 'Value', 'Secs'];
 var GAMES = { // Value น้อย = ดีกว่า ถ้าเท่ากันดู Secs · step = หน่วยละเอียดสุดของ Value
   match: { sizes: [8, 16, 24, 40, 60], min: function (n) { return n / 2; }, max: 9999, step: 1, secs: true },
-  hunt: { sizes: [25], min: function () { return 3; }, max: 86400, step: 0.1 }
+  hunt: { sizes: [25], min: function () { return 3; }, max: 86400, step: 0.1 },
+  sort: { sizes: [1, 2, 3, 4, 5, 6], min: function () { return 5; }, max: 9999, step: 1, secs: true }
 };
 var NICK_RE = /^[A-Za-z]{2,12}$/;
 var SC_HEAD = ['Time', 'Kid', 'Grade', 'Exam period', 'Subject', 'Type', 'Score', 'Total', 'Percent', 'Wrong question no.', 'Wrong questions', 'GradeId', 'PeriodId', 'SubjectId', 'ChapterId'];
@@ -130,7 +132,7 @@ function me_(k) {
   if (!e) enrollments_().forEach(function (x) { if (x.nick.toLowerCase() === k.nick.toLowerCase() && (!last || x.year > last.year)) last = x; });
   var admin = k.nick.toLowerCase() === ADMIN;
   return { r: 'ok', nick: k.nick, vip: k.vip || admin, admin: admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
-    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 4, show: k.show };
+    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 5, show: k.show };
 }
 
 function login_(p) {
@@ -310,7 +312,7 @@ function admin_(p) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || '';
   try {
-    if (a === 'hello') return json_({ r: 'ok', v: 4, year: acadYear_() });
+    if (a === 'hello') return json_({ r: 'ok', v: 5, year: acadYear_() });
     if (a === 'kids') return json_(students_().map(function (k) { return { nick: k.nick, hasPin: !!k.pin }; }));
     if (a === 'login') return json_(login_(p));
     if (a === 'setPin') return json_(setPin_(p));
@@ -327,7 +329,7 @@ function doGet(e) {
     if (a === 'gameScores') return json_(gameScores_(Number(p.year) || acadYear_()));
     if (a === 'robloxList') return json_(robloxList_(p));
     if (/^admin(List|Vip|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
-    return json_({ r: 'ok', v: 4, msg: 'ACP-Tutor ready' });
+    return json_({ r: 'ok', v: 5, msg: 'ACP-Tutor ready' });
   } catch (err) {
     return json_({ r: 'error', msg: String(err && err.message || err) });
   }

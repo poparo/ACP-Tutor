@@ -105,6 +105,7 @@
       '<circle cx="' + x + '" cy="' + cy + '" r="' + r + '" fill="' + sk + '"/><path d="M' + (x - r * 1.05) + ' ' + (cy + r * .05) + 'Q' + (x - r) + ' ' + t + ' ' + x + ' ' + t + 'Q' + (x + r) + ' ' + t + ' ' + (x + r * 1.05) + ' ' + (cy + r * .05) + 'Q' + (x + r * .3) + ' ' + (cy - r * .55) + ' ' + (x - r * 1.05) + ' ' + (cy + r * .05) + 'z" fill="' + k.hair + '"/>' +
       '<circle cx="' + (x - r * .38) + '" cy="' + (cy + r * .2) + '" r="' + r * .1 + '" fill="#222"/><circle cx="' + (x + r * .38) + '" cy="' + (cy + r * .2) + '" r="' + r * .1 + '" fill="#222"/><path d="M' + (x - r * .3) + ' ' + (cy + r * .5) + 'q' + r * .3 + ' ' + r * .28 + ' ' + r * .6 + ' 0" stroke="#B4533C" stroke-width="' + r * .1 + '" fill="none"/></g>';
   }
+  window.KidArt = { kids: KIDS, svg: kidSvg, yOf: yOf }; // ใช้ในเกมจัดแถว (sort.js) ด้วย
   function chart() {
     var s = '<rect x="26" y="' + (yOf(MAXH) - 4) + '" width="74" height="' + (MAXH * C + 4) + '" rx="6" fill="#FFE08A" stroke="#D9A514" stroke-width="2"/>';
     for (var c = 0; c <= MAXH; c++) s += '<path d="M100 ' + yOf(c) + 'h' + -(c % 10 === 0 ? 26 : c % 5 === 0 ? 19 : 12) + '" stroke="#3A2E05" stroke-width="' + (c % 10 === 0 ? 1.800 : .8) + '"/>';

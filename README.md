@@ -1,5 +1,6 @@
 
 ## เนื้อหาแบบรายบท (ธ.ค. 2569)
+- สเปกและ format ไฟล์ JSON ฉบับหลังปรับปรุงใหม่: [docs/content-spec.md](docs/content-spec.md)
 - แต่ละวิชาใน `data/<ชั้น>/<ช่วงสอบ>.json` มี `chapters` ได้ แต่ละบทมี 5 แท็บ: อธิบาย (`explain`), Mindmap (`mindmap`), สรุป (`summary`), แบบฝึกหัด (`quiz`), เฉลย
 - ข้อปรนัย: `{ "q": "...", "choices": [...], "answer": 0, "explain": "..." }`
 - ข้อเติมตัวเลข: `{ "q": "...", "type": "number", "answer": 24, "unit": "ชิ้น" }` (เศษส่วนใส่ `"answer": "5/8"`)

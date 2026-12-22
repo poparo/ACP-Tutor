@@ -1,7 +1,8 @@
 {
- "generated": "2026-12-22T16:01:19Z",
- "catalog": "3ae499a",
+ "generated": "2026-12-22T16:05:46Z",
+ "catalog": "398f43c",
  "games": {
+  "chef": "26af5e1",
   "detect": "175f2ab",
   "pack": "58a023f",
   "shop": "2a1d197",

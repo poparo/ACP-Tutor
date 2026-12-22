@@ -87,6 +87,7 @@ jobs:
       # เช็กซ้ำอีกรอบก่อนขึ้น prod (เวอร์ชันเก่าที่ยังไม่มีสคริปต์เช็กจะข้ามไป)
       - name: Check site
         run: |
+          if [ -f .github/ci/build-index.js ]; then node .github/ci/build-index.js; fi
           if [ -f .github/ci/check-site.js ]; then node .github/ci/check-site.js; else echo "ไม่มีสคริปต์เช็กในเวอร์ชันนี้ ข้าม"; fi
 
       # เตรียมไฟล์เว็บ: เอาทุกอย่างยกเว้นไฟล์ที่ไม่ใช่ตัวเว็บ

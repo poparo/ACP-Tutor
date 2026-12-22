@@ -572,6 +572,54 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .ar-side .score{padding:.8rem}
 .ar-side .actions{flex-wrap:wrap;gap:.5rem}
 @media (max-width:699px){.ar-play{grid-template-columns:1fr}.ar-side .keypad{max-width:none}}
+/* ---------- เกมทีละขั้น (stepgame.js): หารสั้น ชั่งน้ำหนัก ไม้บรรทัด ---------- */
+.sg-scene{min-width:0}
+.sg-svg{display:block;width:100%;height:auto;max-height:62vh;margin:0 auto;font-family:inherit}
+.sg-note{margin-top:1rem}
+.sg-sum{font-size:1.5rem}
+.sg-ch{display:grid;gap:.5rem;margin:.4rem 0}
+.sg-ch .btn{min-height:52px;font-size:1.15rem}
+.sg-fs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0}
+.sg-f{font:inherit;font-size:1.15rem;font-weight:700;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:12px;padding:.25rem .8rem;min-height:52px;cursor:pointer;flex:1 1 auto}
+.sg-f b{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.sg-f.on{background:#FFF3BF;border:3px dashed #FFB703;color:#7A5600}
+.hs-grid{align-items:center}
+.hs-top{border-bottom:4px solid #333;position:relative}
+.hs-car{position:absolute;left:-.45em;top:.05em;font-size:.45em;line-height:1.1;color:#E76F51;min-width:1em;padding:0 .15em}
+.hs-tail{font-size:.62em;white-space:nowrap;padding-left:.4em;color:#E76F51;text-align:left}
+.tap{cursor:pointer}
+.wg-t{fill:var(--ink)}
+.wg-dial{max-width:400px}
+.wg-two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;align-items:end}
+.wg-two .sg-svg{max-height:52vh}
+.wg-dim{opacity:.35}
+.wg-cap{text-align:center;font-weight:700;font-size:1.15rem;margin:.3rem 0 0}
+.wg-tray{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;margin:.4rem 0 0}
+.wg-w{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.25rem .5rem;cursor:pointer;line-height:0}
+.wg-w:active{transform:translateY(2px)}
+.wg-eq{display:grid;gap:.6rem;justify-items:center;padding:2rem 1rem;border-radius:18px;background:var(--card);box-shadow:var(--shadow);font-size:1.3rem}
+.wg-eq b{font-size:2.4rem}
+.rl-x{touch-action:pan-y}.rl-y{touch-action:none}
+.rl-x .rl-grab{cursor:ew-resize}.rl-y .rl-grab{cursor:ns-resize}
+.rl-svg{background:#fff;border-radius:18px;box-shadow:var(--shadow)}
+.hg-svg{background:#EAF6FF;border-radius:18px;box-shadow:var(--shadow);max-height:70vh}
+.hg-svg .wg-t{fill:#1F2937}
+.rl-nudge{display:flex;gap:.6rem;align-items:center;justify-content:center;margin:.6rem 0 0;font-size:.95rem;color:var(--muted)}
+.rl-nudge .btn{min-width:64px;min-height:48px;padding:.3rem .8rem}
+.rl-zoom{margin:.6rem auto 0;max-width:430px}
+.rl-zoom span{font-weight:700;font-size:.95rem}
+.rl-zoom svg{display:block;width:100%;background:#fff;border:4px solid #4C6EF5;border-radius:18px}
+.hg-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:.8rem;align-items:center}
+.hg-nudge{flex-direction:column}
+@media (max-width:899px){
+ .ar-play.sg-wide{grid-template-columns:1fr}
+ .sg-wide .sg-svg{max-height:46vh}
+ .sg-wide .ar-side .keypad{grid-template-columns:repeat(6,1fr);max-width:none}
+}
+@media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}.sg-wide .ar-side .keypad{grid-template-columns:repeat(4,1fr)}}
+:root[data-theme=dark] .hs-top{border-bottom-color:#C9CCD8}
+:root[data-theme=dark] .sg-f.on{background:#4A3E12;color:#FFE08A}
+
 /* ---------- หน้าเลือกคน: ปุ่มชื่อเล็กลง ให้เห็นครบทุกคนในจอเดียว ---------- */
 .kidgrid{grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.6rem}
 .kidgrid .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:.5rem;min-height:64px;padding:.5rem .75rem;border-width:2px;text-align:left}

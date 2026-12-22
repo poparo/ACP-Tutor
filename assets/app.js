@@ -1556,7 +1556,7 @@
     sheetRows(ctx).then(function (rows) {
       if (location.hash !== hash || quiz) return;
       var bs = prTable(ctx, rows, { subs: [s] }).boards, ok = bs.filter(function (b) { return passed(b.kids[mine]); }).length;
-      page('<div class="u-pg"><section class="u-card"><header class="u-sj"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2><small class="u-nw">ผ่านแล้ว ' + ok + '/' + bs.length + ' ชุด</small></header>' +
+      page('<div class="u-pg"><section class="u-card"><header class="u-sj u-sp"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2><small class="u-nw">ผ่านแล้ว ' + ok + '/' + bs.length + ' ชุด</small><a class="u-btn u-prt" href="#/print/' + s.id + '">' + UI.svg('print') + 'พิมพ์ / PDF</a></header>' +
         bs.map(function (b) {
           var e = b.kids[mine], L = isVip() && lastOf(ctx.g.id, ctx.p.id, b.id), p = tParts(b.title, b.topics), sub = [b.total + ' ข้อ'].concat(p.d).join(' • ');
           return '<div class="u-row u-lk"' + UI.sty(s.color) + '><span class="u-t u-one"><a href="' + b.href + '">' + esc(p.t) + '</a>' + (e && e.score >= e.total ? ' <span title="ได้ดาว 100%">⭐</span>' : '') +
@@ -1568,6 +1568,75 @@
         '<a class="u-btn" href="#/board/' + s.id + '">Score Board วิชานี้</a></div></div>');
       prCelebrate(prTable(ctx, rows), kid(), ctx);
     }).catch(failed);
+  }
+
+  /* ---------- พิมพ์ / PDF: ใช้โจทย์ชุดเดียวกับหน้าเว็บ (JSON) พิมพ์ผ่านเบราว์เซอร์ แล้วเลือก Save as PDF ได้ ---------- */
+  var PR_PICK = {}; // ข้อที่สุ่มได้ของข้อสอบรวม Lv1 จำไว้ระหว่างเปิดหน้านี้ เฉลยจะได้ตรงกับโจทย์
+  function printPicks(b, qs) {
+    var all = qs.map(function (_, i) { return i; });
+    if (!b.exam || b.total >= qs.length) return all;
+    var k = b.id + '|' + quizSig(qs);
+    if (!PR_PICK[k]) PR_PICK[k] = shuffle(all).slice(0, b.total).sort(function (a, c) { return a - c; }); // เรียงตามบท ข้อที่ใช้เรื่องเดียวกันจะได้อยู่ติดกัน
+    return PR_PICK[k];
+  }
+  function printQ(q, n, lang) {
+    var body;
+    if (isNum(q)) body = '<div class="pr-num">' + (lang === 'en' ? 'Answer' : 'ตอบ') + ' <i></i>' + (q.unit ? esc(q.unit) : '') + '</div>';
+    else {
+      var longest = Math.max.apply(null, q.choices.map(function (c) { return plain(c).length; }));
+      body = '<div class="pr-c' + (longest < 18 ? ' two' : '') + '">' + q.choices.map(function (c, j) { return '<div><span>' + keysFor(lang)[j] + '.</span><span>' + rich(c) + '</span></div>'; }).join('') + '</div>';
+    }
+    return '<div class="pr-q"><span class="pr-n">' + n + '.</span>' + figHtml(q).replace(/ loading="lazy"/g, '') + '<div>' + rich(q.q) + '</div>' + body + '</div>';
+  }
+  function printSheet(ctx, s, b, qs, key) {
+    var out = [], cols = [], n = qs.length;
+    function flush() { if (cols.length) out.push('<div class="pr-cols">' + cols.join('') + '</div>'); cols = []; }
+    qs.forEach(function (q, i) {
+      var prev = i ? qs[i - 1].passage : '';
+      if ((q.passage || '') !== (prev || '')) flush(); // เรื่องให้อ่านพิมพ์ครั้งเดียว เต็มความกว้าง
+      if (q.passage && q.passage !== prev) {
+        var to = i; while (to + 1 < n && qs[to + 1].passage === q.passage) to++;
+        out.push('<div class="pr-pass"><b class="pr-ph">' + (s.lang === 'en' ? 'Read and answer ' : 'อ่านแล้วตอบข้อ ') + (i + 1) + (to > i ? '–' + (to + 1) : '') + '</b>' + rich(q.passage) + '</div>');
+      }
+      if (q.img && [].concat(q.img).length > 2) { flush(); out.push('<div class="pr-full">' + printQ(q, i + 1, s.lang) + '</div>'); }
+      else cols.push(printQ(q, i + 1, s.lang));
+    });
+    flush();
+    var t = tParts(b.title), name = esc(s.name) + (t.t === s.name ? '' : ' • ' + esc(t.t));
+    return '<h1>' + name + (t.d.length ? ' (' + esc(t.d.join(' • ')) + ')' : '') + '</h1><p class="pr-sub">' + esc(lvName(ctx)) + ' • ' + n + ' ข้อ</p>' +
+      '<div class="pr-who"><span>ชื่อ <i></i></span><span>ห้อง <i></i></span><span>คะแนน <i></i>/ ' + n + '</span></div>' + out.join('') +
+      '<p class="pr-foot">ACP-Tutor • เนื้อหาอาจไม่ตรงกับที่สอบจริง เฉลยบางข้ออาจผิด</p>' +
+      (key ? '<section class="pr-key"><h2>เฉลย ' + name + '</h2><div class="pr-cols">' + qs.map(function (q, i) {
+        return '<div class="pr-q"><span class="pr-n">' + (i + 1) + '.</span><b>' + (isNum(q) ? '' : keysFor(s.lang)[q.answer] + '. ') + '</b>' + answerText(q) + (q.explain ? '<small>' + rich(q.explain) + '</small>' : '') + '</div>';
+      }).join('') + '</div></section>' : '');
+  }
+  function printPage(ctx, s, cid) {
+    var bs = prBoards(s), b = bs.filter(function (x) { return x.cid === cid; })[0] || bs[0];
+    if (!b) return notFound();
+    var pool = b.exam ? examSource(ctx, s).questions : b.c.quiz, key = !!lsGet('print-key', false);
+    setCrumbs(crumbsFor(ctx, s, [{ label: 'พิมพ์ / PDF' }]));
+    render('<div class="u pr-bar"><section class="u-card"><label class="pr-set">ชุด <select data-pset>' + bs.map(function (x) {
+      return '<option value="' + esc(x.cid) + '"' + (x === b ? ' selected' : '') + '>' + esc(tParts(x.title).t) + ' (' + x.total + ' ข้อ)</option>';
+    }).join('') + '</select></label><label><input type="checkbox" data-pkey' + (key ? ' checked' : '') + '> ใส่เฉลยหน้าสุดท้าย</label>' +
+      (b.exam && b.total < pool.length ? '<button type="button" class="u-btn" data-pmix>สุ่มชุดใหม่</button>' : '') +
+      '<button type="button" class="u-btn u-p" data-print>' + UI.svg('print') + 'พิมพ์ / PDF</button></section>' +
+      '<p class="u-mut u-sm">ถ้าอยากเก็บเป็นไฟล์ ให้เลือก Save as PDF หรือบันทึกเป็น PDF ในหน้าต่างพิมพ์</p></div>' +
+      '<div class="pr-view"><article class="pr"></article></div>');
+    var paper = app.querySelector('.pr'), view = app.querySelector('.pr-view');
+    function draw() { paper.innerHTML = printSheet(ctx, s, b, printPicks(b, pool).map(function (i) { return pool[i]; }), key); }
+    function fit() { if (!document.contains(paper)) return window.removeEventListener('resize', fit); paper.style.zoom = 1; paper.style.zoom = Math.min(1, view.clientWidth / (paper.offsetWidth || 1)) || 1; }
+    draw(); fit(); window.addEventListener('resize', fit);
+    app.querySelector('[data-pset]').onchange = function () { location.replace('#/print/' + s.id + '/' + this.value); };
+    app.querySelector('[data-pkey]').onchange = function () { key = this.checked; lsSet('print-key', key); draw(); };
+    var mix = app.querySelector('[data-pmix]'); if (mix) mix.onclick = function () { PR_PICK = {}; draw(); UI.toast('สุ่มชุดใหม่แล้ว'); };
+    app.querySelector('[data-print]').onclick = function () {
+      var old = document.title;
+      if (typeof window.print !== 'function') return UI.toast('เบราว์เซอร์นี้พิมพ์ไม่ได้ ลองเปิดใน Chrome หรือ Safari');
+      document.title = [s.name].concat(tParts(b.title).t === s.name ? [] : tParts(b.title).t, lvName(ctx)).join(' ').replace(/[\\/:*?"<>|]+/g, ' '); // เบราว์เซอร์ใช้เป็นชื่อไฟล์ PDF
+      function back() { document.title = old; window.removeEventListener('afterprint', back); }
+      window.addEventListener('afterprint', back);
+      window.print();
+    };
   }
 
   /* ---------- Score Board ---------- */
@@ -1916,6 +1985,7 @@
           if (parts[2] === 'c' && chapterOf(ls, parts[3])) return chapterPage(ctx, ls.id, parts[3], parts[4]);
           return notFound();
         }
+        if (top === 'print') { var ps = subjectOf(ctx, parts[1]); return ps ? printPage(ctx, ps, parts[2]) : notFound(); }
         if (top === 's') {
           var s = subjectOf(ctx, parts[1]); if (!s) return notFound();
           if (!parts[2]) return subjectPage(ctx, s);
@@ -1940,7 +2010,7 @@
   function topBar(v) {
     if (v == null) v = TOPV; else TOPV = v;
     document.documentElement.style.setProperty('--f', "'" + fontGet() + "'");
-    var tab = v === 's' || v === 'timetable' || v === 'scope' ? '' : v === 'game' ? 'games' : v, inn = !!me;
+    var tab = v === 's' || v === 'print' || v === 'timetable' || v === 'scope' ? '' : v === 'game' ? 'games' : v, inn = !!me;
     var o = { v: tab, inn: inn, lv: '', levels: [], dark: isDark(), speed: speedIdx(), fonts: FONTS, font: fontGet(),
       speeds: SPEEDS.map(function (x) { return [x.f + 'x', x.t.replace(/^\S+\s/, '')]; }),
       nav: [isVip() && ['lessons', 'ทบทวนบทเรียน'], ['', 'แบบฝึกหัด'], ['board', 'Score Board'], isVip() && ['weak', 'ข้อที่เคยผิด'], ['games', 'เกม', UI.svg('pad')], ['roblox', 'เพื่อน Roblox', UI.RBX], isAdmin() && ['admin', 'Admin']].filter(Boolean) };

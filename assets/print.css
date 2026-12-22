@@ -1,0 +1,50 @@
+/* หน้าพิมพ์ / PDF ของแบบฝึกหัด · กระดาษ .pr เป็นพื้นขาวเสมอ แม้เปิดโหมดมืด */
+.pr-bar{display:grid;gap:calc(.7*var(--u));margin-bottom:var(--u)}
+.pr-bar .u-card{padding:var(--u);display:flex;flex-wrap:wrap;align-items:center;gap:calc(.7*var(--u)) var(--u)}
+.pr-bar label{display:flex;align-items:center;gap:calc(.5*var(--u));font-size:calc(.95*var(--u))}
+.pr-bar .pr-set{flex:1 1 calc(18*var(--u))}
+.pr-set select{flex:1;width:100%;height:calc(2.5*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);color:var(--ink);font:inherit;padding:0 calc(.6*var(--u))}
+.pr-view{overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pr{width:210mm;box-sizing:border-box;padding:12mm;background:#fff;color:#111;color-scheme:light;font-size:12pt;line-height:1.42;--ink:#111;--line:#cfd4da;--muted:#555}
+.pr h1,.pr h2,.pr p{margin:0;color:#111}
+.pr h1{font-size:15pt;line-height:1.3;font-weight:700}
+.pr h2{font-size:14pt;font-weight:700;margin-bottom:3mm}
+.pr-sub{font-size:10pt;color:#555}
+.pr-who{display:flex;gap:5mm;margin:3mm 0 5mm;padding-bottom:3mm;border-bottom:1.2pt solid #111}
+.pr-who span{display:flex;align-items:flex-end;white-space:nowrap}
+.pr-who span:first-child{flex:1}
+.pr-who i{flex:none;width:16mm;margin:0 2mm;border-bottom:1pt dotted #555}
+.pr-who span:first-child i{flex:1;width:auto}
+.pr-cols{columns:2;column-gap:8mm;column-rule:.6pt solid #cfd4da}
+.pr-q{break-inside:avoid;padding:0 0 4.5mm 8mm;position:relative}
+.pr-full .pr-q{max-width:none}
+.pr-n{position:absolute;left:0;top:0;font-weight:700}
+.pr-c{display:grid;gap:.6mm 3mm;margin-top:1mm}
+.pr-c.two{grid-template-columns:1fr 1fr}
+.pr-c div{display:flex;gap:1.5mm;min-width:0;overflow-wrap:anywhere}
+.pr-c div>:first-child{flex:none}
+.pr-num{margin-top:2.5mm;display:flex;align-items:flex-end;gap:2mm}
+.pr-num i{width:32mm;border-bottom:1pt dotted #555}
+.pr-pass{border:.8pt solid #888;border-radius:2mm;padding:3mm 4mm;margin:0 0 4mm;break-inside:avoid;break-after:avoid;white-space:pre-line}
+.pr-pass b.pr-ph{display:block;font-size:10.5pt}
+.pr .fig{border:0;border-radius:0;padding:0;margin:1mm 0 1.5mm;text-align:left;break-inside:avoid;background:none}
+.pr .fig svg{display:block;width:100%;max-width:76mm;max-height:36mm;height:auto}
+.pr .fig.pics{gap:3mm;justify-content:flex-start}
+.pr .fig.pics img{max-height:34mm;border-radius:1mm}
+.pr .fig.pics figcaption{font-size:9.5pt;color:#444}
+.pr-key{break-before:page;padding-top:8mm;font-size:11pt}
+.pr-key .pr-q{padding-bottom:2.2mm;padding-left:8mm}
+.pr-key small{display:block;font-size:9.5pt;color:#444;line-height:1.35}
+.pr-foot{font-size:8.5pt;color:#666;margin-top:3mm}
+@page{size:A4;margin:12mm}
+@media print{
+  :root.pm,:root.pm[data-theme=dark]{color-scheme:light;--bg:#fff}
+  html,.pm body{background:#fff!important}
+  body>:not(main){display:none!important}
+  .pr-bar{display:none!important}
+  .pm main{margin:0!important;padding:0!important;max-width:none!important}
+  .pr-view{border:0;overflow:visible;border-radius:0}
+  .pr{width:auto;padding:0;zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr-key{padding-top:0}
+}
+@media screen and (max-width:560px){.u-card>header.u-sp{flex-wrap:wrap}.u-sp>h2{flex:1 1 auto}.u-sp>small{order:3;flex:1 0 100%}}

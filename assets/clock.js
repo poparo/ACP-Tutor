@@ -1,4 +1,5 @@
-/* นาฬิกาหมุนเล่น: ลากเข็มสั้นเข็มยาวได้ เวลาดิจิทัลขยับตาม เข็มยาวถึงเลข 12 มีเสียงระฆัง */
+/* นาฬิกาหมุนเล่น: ลากเข็มสั้นเข็มยาวได้ เวลาดิจิทัลขยับตาม เข็มยาวถึงเลข 12 มีเสียงระฆัง
+   window.Clock = หน้าปัด การลากเข็ม และคำอ่านเวลา ที่เกมนักสืบเวลา (detect.js) ใช้ด้วย */
 (function () {
   'use strict';
   window.Games = window.Games || {};
@@ -79,12 +80,61 @@
       s += '<text x="' + (C + 104 * Math.sin(b)).toFixed(1) + '" y="' + (C - 104 * Math.cos(b) + 9).toFixed(1) + '" font-size="27" font-weight="700" text-anchor="middle" fill="#212529">' + n + '</text>';
       if (showMin) s += '<text class="minlab" x="' + (C + 77 * Math.sin(b)).toFixed(1) + '" y="' + (C - 77 * Math.cos(b) + 5).toFixed(1) + '" font-size="13" text-anchor="middle" fill="#1971C2">' + (n === 12 ? '00' : n * 5) + '</text>';
     }
-    s += '<g id="hourHand" class="hand"><line x1="180" y1="180" x2="180" y2="112" stroke="#E03131" stroke-width="11" stroke-linecap="round"/><circle cx="180" cy="112" r="16" fill="transparent"/></g>' +
-      '<g id="minHand" class="hand"><line x1="180" y1="180" x2="180" y2="62" stroke="#1971C2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="66" r="18" fill="#1971C2" fill-opacity="0.18"/></g>' +
-      '<g id="secHand" style="pointer-events:none' + (showSec ? '' : ';display:none') + '"><line x1="180" y1="205" x2="180" y2="50" stroke="#F08C00" stroke-width="2.5" stroke-linecap="round"/><circle cx="180" cy="180" r="5" fill="#F08C00"/></g>' +
+    s += '<g class="hand hh"><line x1="180" y1="180" x2="180" y2="112" stroke="#E03131" stroke-width="11" stroke-linecap="round"/><circle cx="180" cy="112" r="16" fill="transparent"/></g>' +
+      '<g class="hand mh"><line x1="180" y1="180" x2="180" y2="62" stroke="#1971C2" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="66" r="18" fill="#1971C2" fill-opacity="0.18"/></g>' +
+      '<g class="sh" style="pointer-events:none' + (showSec ? '' : ';display:none') + '"><line x1="180" y1="205" x2="180" y2="50" stroke="#F08C00" stroke-width="2.5" stroke-linecap="round"/><circle cx="180" cy="180" r="5" fill="#F08C00"/></g>' +
       '<circle cx="180" cy="180" r="9" fill="#212529"/></svg>';
     return s;
   }
+
+  // หมุนเข็มสั้นกับเข็มยาวให้ตรงเวลา T (นาที)
+  function turn(svg, T) {
+    svg.querySelector('.hh').setAttribute('transform', 'rotate(' + (mod(T, 720) / 2).toFixed(2) + ' 180 180)');
+    svg.querySelector('.mh').setAttribute('transform', 'rotate(' + (mod(T, 60) * 6) + ' 180 180)');
+  }
+  /* ลากเข็มบนหน้าปัด o = { get() เวลาตอนนี้, set(เวลาใหม่), step() ทีละกี่นาที, off() ห้ามลาก, down() ตอนแตะ, on(กำลังลาก) } */
+  function drag(svg, o) {
+    var hand = null;
+    function at(e) {
+      var r = svg.getBoundingClientRect(), k = 360 / (r.width || 360);
+      var x = (e.clientX - r.left) * k - C, y = (e.clientY - r.top) * k - C;
+      return { deg: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), dist: Math.sqrt(x * x + y * y) };
+    }
+    function pick(e, p) {
+      if (e.target.closest && e.target.closest('.mh')) return 'min';
+      if (e.target.closest && e.target.closest('.hh')) return 'hour';
+      var diff = Math.abs(mod(p.deg - mod(o.get(), 720) / 2 + 180, 360) - 180);
+      return p.dist < 90 && diff < 35 ? 'hour' : 'min';
+    }
+    function move(p) {
+      var T = o.get(), step = o.step(), d;
+      if (hand === 'min') {
+        d = Math.round(p.deg / 6 / step) * step % 60 - T % 60;
+        if (d > 30) d -= 60; if (d < -30) d += 60;
+      } else {
+        d = Math.round(p.deg * 2 / step) * step % 720 - T % 720;
+        if (d > 360) d -= 720; if (d < -360) d += 720;
+      }
+      if (d) o.set(T + d);
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      if (o.down) o.down();
+      if (o.off && o.off()) return;
+      var p = at(e); if (p.dist > R + 20) return;
+      hand = pick(e, p); if (o.on) o.on(true);
+      svg.classList.add('dragging');
+      if (svg.setPointerCapture && e.pointerId !== undefined) try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+      move(p); e.preventDefault();
+    });
+    svg.addEventListener('pointermove', function (e) { if (hand) { move(at(e)); e.preventDefault(); } });
+    function end() { hand = null; if (o.on) o.on(false); svg.classList.remove('dragging'); }
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  }
+  function dur(d) { // 95 → 1 ชั่วโมง 35 นาที
+    var hh = Math.floor(d / 60), m = d % 60;
+    return (hh ? hh + ' ชั่วโมง' : '') + (hh && m ? ' ' : '') + (m ? m + ' นาที' : '');
+  }
+  window.Clock = { svg: faceSvg, turn: turn, drag: drag, spoken: spoken, dotted: dotted, dur: dur, bell: bell, period: period }; // เกมนักสืบเวลาใช้ด้วย
 
   window.Games.clock = function (app, h) {
     var T = 7 * 60, step = 1, mission = null;
@@ -136,14 +186,13 @@
       '<div class="actions"><a class="btn alt" href="javascript:history.back()">↩ กลับ</a></div>');
     var root = app.querySelector('.clockwrap');
 
-    var svg = app.querySelector('.clk'), hourHand, minHand, secHand;
-    function grabHands() { svg = app.querySelector('.clk'); hourHand = svg.querySelector('#hourHand'); minHand = svg.querySelector('#minHand'); secHand = svg.querySelector('#secHand'); bindDrag(); }
+    var svg = app.querySelector('.clk'), secHand;
+    function grabHands() { svg = app.querySelector('.clk'); secHand = svg.querySelector('.sh'); bindDrag(); }
 
     function draw() {
       checkMission();
       var m = T % 60, hh = Math.floor(T / 60);
-      hourHand.setAttribute('transform', 'rotate(' + ((mod(hh, 12) + m / 60) * 30).toFixed(2) + ' 180 180)');
-      minHand.setAttribute('transform', 'rotate(' + (m * 6) + ' 180 180)');
+      turn(svg, T);
       app.querySelector('#dig').textContent = pad(hh) + ':' + pad(m) + (showSec ? ':' + pad(S) : '');
       secHand.setAttribute('transform', 'rotate(' + (S * 6) + ' 180 180)');
       app.querySelector('#rFormal').textContent = formal(T);
@@ -168,45 +217,11 @@
       lastRing = now; bell(660);
     }
 
-    /* ---------- ลากเข็ม ---------- */
-    function angleAt(e) {
-      var r = svg.getBoundingClientRect(), k = 360 / (r.width || 360);
-      var x = (e.clientX - r.left) * k - C, y = (e.clientY - r.top) * k - C;
-      return { deg: mod(Math.atan2(x, -y) * 180 / Math.PI, 360), dist: Math.sqrt(x * x + y * y) };
+    function bindDrag() { // ลากเข็ม
+      drag(svg, { get: function () { return T; }, set: setT, step: function () { return step; }, off: locked, down: audio,
+        on: function (v) { dragging = v; } });
     }
-    var dragging = null;
-    function pickHand(e, p) {
-      if (e.target.closest && e.target.closest('#minHand')) return 'min';
-      if (e.target.closest && e.target.closest('#hourHand')) return 'hour';
-      var hDeg = (mod(Math.floor(T / 60), 12) + (T % 60) / 60) * 30;
-      var diff = Math.abs(mod(p.deg - hDeg + 180, 360) - 180);
-      return p.dist < 90 && diff < 35 ? 'hour' : 'min';
-    }
-    function moveTo(p) {
-      if (dragging === 'min') {
-        var m = Math.round(p.deg / 6 / step) * step % 60, d = m - T % 60;
-        if (d > 30) d -= 60; if (d < -30) d += 60;
-        if (d) setT(T + d);
-      } else {
-        var target = Math.round(p.deg * 2 / step) * step % 720, cur = T % 720, dd = target - cur;
-        if (dd > 360) dd -= 720; if (dd < -360) dd += 720;
-        if (dd) setT(T + dd);
-      }
-    }
-    function bindDrag() {
-      svg.addEventListener('pointerdown', function (e) {
-        audio();
-        if (locked()) return;
-        var p = angleAt(e); if (p.dist > R + 20) return;
-        dragging = pickHand(e, p);
-        svg.classList.add('dragging');
-        if (svg.setPointerCapture && e.pointerId !== undefined) try { svg.setPointerCapture(e.pointerId); } catch (x) {}
-        moveTo(p); e.preventDefault();
-      });
-      svg.addEventListener('pointermove', function (e) { if (dragging) { moveTo(angleAt(e)); e.preventDefault(); } });
-      function end() { dragging = null; svg.classList.remove('dragging'); }
-      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    }
+    var dragging = false;
 
     /* ---------- ภารกิจ 4 ระดับ ---------- */
     function rnd(n) { return Math.floor(Math.random() * n); }
@@ -215,10 +230,6 @@
       return step === 1 ? rnd(60) : rnd(12) * 5;
     }
     function randTime() { return (6 + rnd(16)) * 60 + randMin(); }
-    function dur(d) {
-      var hh = Math.floor(d / 60), m = d % 60;
-      return (hh ? hh + ' ชั่วโมง' : '') + (hh && m ? ' ' : '') + (m ? m + ' นาที' : '');
-    }
     function locked() { return !!(mission && mission.read && !mission.done); }
     function hideAns(on) { root.classList.toggle('hideans', !!on); }
     function stat() {
@@ -245,7 +256,7 @@
         T = st; S = 0;
         mission = { t: mod(st + d, 1440), done: false, start: st, d: d };
         html = '🎯 ตอนนี้ <b>' + dotted(st) + '</b> (' + spoken(st) + ')<br>อีก <b>' + dur(d) + '</b> จะเป็นกี่โมง หมุนเข็มให้ดู' +
-          '<div class="hint">นับต่อจากเวลาตอนนี้ ถ้าเกิน 60 นาที ชั่วโมงจะเพิ่มขึ้น 1</div>';
+          '<div class="hint">นับต่อจากเวลาตอนนี้ ถ้าเกิน 60 นาที ชั่วโมงจะเพิ่มขึ้น 1 · อยากแข่งจับเวลา เล่น <a href="#/game/detect">เกมนักสืบเวลา</a></div>';
       } else {
         t = randTime(); T = t; S = 0;
         var h12 = Math.floor(t / 60), m = t % 60, cand = [mod(t + 60, 1440), mod(t - 60, 1440), mod(t + 5, 1440), mod(t - 5, 1440)];

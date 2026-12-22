@@ -335,6 +335,6 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .cf-m path{stroke:var(--ink);stroke-width:2;opacity:.75}
 .cf-m text{fill:var(--ink);font:700 15px var(--f),sans-serif;stroke:var(--card);stroke-width:4;paint-order:stroke}
 .cf-b{display:flex;align-items:center;gap:calc(.8*var(--u))}.cf-b output{font-size:calc(1.4*var(--u));font-weight:700;font-variant-numeric:tabular-nums}
-@media (max-width:560px){.u .cf-jug{width:min(82%,calc(18*var(--u)))}.cf-cups button{padding-block:calc(.3*var(--u))}.u .cf-cups svg{width:calc(3.6*var(--u))}}
+@media (max-width:560px){.u .cf-jug{width:min(68%,calc(15*var(--u)))}.cf-cups button{padding-block:calc(.3*var(--u))}.u .cf-cups svg{width:calc(3.6*var(--u))}}
 .u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
 .u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

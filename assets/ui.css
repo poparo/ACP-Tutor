@@ -352,7 +352,7 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .so-ic{width:calc(4.2*var(--u));height:calc(4.2*var(--u))}
 @media (max-width:560px){.so-sky{height:calc(19*var(--u))}.so-bins{gap:calc(.35*var(--u))}.so-bins b{font-size:.86em}.u .so-got svg{width:calc(2.3*var(--u));height:calc(2.3*var(--u))}.so-ic{width:calc(3.4*var(--u));height:calc(3.4*var(--u))}}
 /* รถไฟมาตราตัวสะกด */
-.mt-ask b{color:var(--bad)}
+.u .u-sa .mt-ask{font-size:calc(1.6*var(--u));font-weight:600;line-height:1.4}.mt-ask b{color:var(--bad);font-weight:700}
 .mt-st{position:relative;display:grid;place-items:center;height:calc(11*var(--u));border-radius:calc(1*var(--u)) calc(1*var(--u)) 0 0;background:linear-gradient(var(--sel),var(--card));border:1px solid var(--line);border-bottom:calc(.5*var(--u)) solid var(--line);overflow:hidden}
 .mt-n{position:absolute;top:calc(.5*var(--u));left:calc(.8*var(--u));color:var(--muted)}.mt-n b{color:var(--ink)}
 .mt-sign{position:relative;display:flex;align-items:center;justify-content:center;gap:calc(.7*var(--u));min-width:calc(14*var(--u));margin-top:calc(1*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u));border:calc(.18*var(--u)) solid #1d2733;border-radius:calc(.5*var(--u));background:#fff;color:#1d2733;box-shadow:0 0 0 calc(.25*var(--u)) #fff,var(--sh)}

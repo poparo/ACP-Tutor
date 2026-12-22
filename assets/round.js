@@ -51,7 +51,11 @@
       S.iv = setInterval(function () { var t = document.getElementById('rgt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
     }
     function make() { var old = R.q && R.q.key; for (var n = 0, q; n < 20; n++) { q = def.make(R); if (q.key !== old) break; } return q; }
-    function next() { R.q = make(); R.tries = 0; R.num = ''; R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); auto(tell()); }
+    function next() { R.q = make(); R.tries = 0; R.num = ''; R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); top(); auto(tell()); }
+    function top() { // ข้อใหม่ต้องเห็นโจทย์ก่อนเสมอ ไม่ให้หลบอยู่ใต้เมนูตอนจอเลื่อนลงมา
+      var p = document.querySelector('.u-play .u-pls'), t = document.getElementById('top'); if (!p) return;
+      var d = p.getBoundingClientRect().top - Math.max(0, t ? t.getBoundingClientRect().bottom : 0) - 8; if (d < 0) window.scrollBy(0, d);
+    }
     function tell() { return def.tell ? def.tell(R.q, R) : [def.ask(R.q, R)]; }
     function draw() {
       var q = R.q, f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-ra'), btn = def.btn ? def.btn(q, R) : 'ตรวจคำตอบ';

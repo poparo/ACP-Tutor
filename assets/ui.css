@@ -309,7 +309,7 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .dt-l b{font-size:calc(1.5*var(--u));text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}.dt-l i{font-style:normal;color:var(--muted);text-align:right;grid-column:3;font-size:calc(.95*var(--u))}
 .dt-q b{color:var(--pri)}
 .dt-turn{display:grid;gap:calc(.4*var(--u));justify-items:center}
-.dt-face{width:min(100%,calc(19*var(--u)))}.u .dt-face .clk,.u .dt-pick .clk{display:block;width:100%;height:auto}
+.dt-face{width:min(100%,calc(19*var(--u)))}.u .dt-face .clk,.u .dt-pick .clk{display:block;width:100%;height:auto;stroke:none;stroke-linecap:butt}
 .dt-dig{font-size:calc(1.5*var(--u));font-weight:700;font-variant-numeric:tabular-nums}
 .dt-b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(.4*var(--u));width:100%}.dt-b .u-btn{padding-inline:0;height:calc(2.8*var(--u));justify-content:center;white-space:nowrap}
 .dt-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(.6*var(--u));max-width:calc(24*var(--u));width:100%;justify-self:center}

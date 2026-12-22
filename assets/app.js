@@ -1869,6 +1869,21 @@
   }
 
   /* ---------- เพื่อน Roblox ---------- */
+  // คัดลอกข้อความ: ใช้ clipboard ก่อน ถ้าเบราว์เซอร์ไม่ให้ใช้ execCommand ถ้ายังไม่ได้ เลือกข้อความไว้ให้กดคัดลอกเอง
+  function copyText(t, el) {
+    function old() {
+      var a = document.createElement('textarea'), ok = false;
+      a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length);
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      a.remove();
+      if (!ok) try { var g = window.getSelection(), n = document.createRange(); n.selectNodeContents(el); g.removeAllRanges(); g.addRange(n); } catch (e) { /* เลือกข้อความไม่ได้ก็ยังมีคำแนะนำบนจอ */ }
+      return ok;
+    }
+    if (!(navigator.clipboard && navigator.clipboard.writeText)) return Promise.resolve(old());
+    return navigator.clipboard.writeText(t).then(function () { return true; }, old);
+  }
+
   function robloxPage() {
     setCrumbs([]);
     loading();
@@ -1880,9 +1895,21 @@
       page('<div class="u-pg" style="max-width:calc(44*var(--u));margin:auto"><div class="u-hd"><h1 class="u-ih">' + UI.RBX + 'เพื่อน Roblox</h1><small>ชื่อของฉัน: <b>' + (me.rb ? '@' + esc(me.rb) : 'ยังไม่ได้ใส่') + '</b> <a href="#/me">แก้ไข</a></small></div>' +
         (r.r === 'locked' ? '<p class="u-note">ยังเปิดรายชื่อไม่ได้ กำลังอัปเดตระบบ ลองใหม่ภายหลัง</p>' : !list.length ? '<p class="u-note">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>' :
           '<section class="u-card">' + list.map(function (x) {
-            return '<div class="u-row"><span class="u-t">' + esc(x.nick) + (x.real && x.real.toLowerCase() !== x.nick.toLowerCase() ? ' <span class="u-rn">(' + esc(x.real) + ')</span>' : '') + '<small>@' + esc(x.rb) + '</small></span>' +
+            return '<div class="u-row u-rb"><span class="u-t">' + esc(x.nick) + (x.real && x.real.toLowerCase() !== x.nick.toLowerCase() ? ' <span class="u-rn">(' + esc(x.real) + ')</span>' : '') + '<small>@<span data-rb>' + esc(x.rb) + '</span></small></span>' +
+              '<button type="button" class="u-btn u-a u-cp" data-cp aria-label="Copy ID ' + esc(x.rb) + '">' + UI.svg('copy') + '<span>Copy ID</span></button>' +
               '<a class="u-btn u-a" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/profile?username=' + encodeURIComponent(x.rb) + '" aria-label="Add Friend ' + esc(x.nick) + '">' + UI.svg('add') + 'Add Friend</a></div>';
-          }).join('') + '</section><p class="u-mut u-sm">ปุ่ม Add Friend เปิดหน้าของเพื่อนใน Roblox แล้วกดเพิ่มเพื่อนที่นั่น</p>') + '</div>');
+          }).join('') + '</section><p class="u-mut u-sm">มือถือ/แท็บเล็ต: กด Copy ID แล้ววางในช่องค้นหาของแอป Roblox<br>คอมพิวเตอร์: กด Add Friend แล้วเพิ่มเพื่อนในหน้าเว็บ Roblox</p>') + '</div>');
+      app.querySelectorAll('[data-cp]').forEach(function (b) {
+        b.onclick = function () {
+          var el = b.parentNode.querySelector('[data-rb]'), t = el.textContent;
+          copyText(t, el).then(function (ok) {
+            app.querySelectorAll('.u-cp.u-ok').forEach(function (o) { o.classList.remove('u-ok'); o.innerHTML = UI.svg('copy') + '<span>Copy ID</span>'; });
+            if (!ok) return UI.toast('คัดลอกเองไม่ได้ กดค้างที่ชื่อ ' + t + ' แล้วเลือก Copy');
+            b.classList.add('u-ok'); b.innerHTML = UI.svg('check') + '<span>Copied</span>';
+            UI.toast('คัดลอก ' + t + ' แล้ว วางในช่องค้นหาของแอป Roblox');
+          });
+        };
+      });
     }).catch(failed);
   }
 

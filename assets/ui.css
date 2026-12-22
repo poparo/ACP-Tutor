@@ -70,6 +70,9 @@ h1 .u-rbx{width:calc(2*var(--u));height:calc(2*var(--u))}
 .u-btn.u-p{background:var(--pri);border-color:var(--pri);color:var(--on)}
 .u-btn.u-a{color:var(--pri)}
 .u-btn.u-d{color:var(--bad)}
+.u-rb .u-t{min-width:0;overflow-wrap:anywhere}
+.u-cp{min-width:calc(6.7*var(--u));justify-content:center}
+.u-cp.u-ok{border-color:var(--pri);background:var(--sel)}
 .u-bs{display:flex;flex-wrap:wrap;gap:calc(.5*var(--u))}
 .u-home{display:grid;gap:calc(1*var(--u));grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
 .u-card{border:1px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);box-shadow:var(--sh);overflow:clip}
@@ -199,6 +202,7 @@ body[data-v=match] .u-lv{display:none}}
 .u-brand{margin-right:auto}
 .u-lv{order:9;flex:0 0 100%}
 .u-fw .u-menu{right:calc(-.2*var(--u))}
+.u-rb{gap:calc(.4*var(--u))}.u-rb .u-btn{padding:0 calc(.6*var(--u));font-size:calc(.86*var(--u))}.u-rb .u-btn svg{display:none}.u-cp{min-width:calc(4.8*var(--u))}
 }
 @media (max-width:640px){.u-g3{grid-template-columns:minmax(0,1fr)}}
 /* ชนะกฎเดิมใน style.css ที่จับ input/select/button แบบกว้าง ๆ */

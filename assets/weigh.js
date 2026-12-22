@@ -54,7 +54,7 @@
     var s = '', cx = 160, cy = 262, gm = o.max === 1000, R = gm ? 114 : 104;
     function pt(v, r) { var a = v / o.max * 2 * Math.PI; return [(cx + r * Math.sin(a)).toFixed(1), (cy - r * Math.cos(a)).toFixed(1)]; }
     for (var v = 0; v < o.max; v += o.step) {
-      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - (gm ? 36 : 29)), b = pt(v, R - (big ? 54 : half ? 48 : 38) + (gm ? 0 : 7));
+      var big = v % o.major === 0, half = !big && v % (o.major / 2) === 0, a = pt(v, R - (gm ? 36 : 29)), b = pt(v, R - (big ? 47 : half ? 42 : 38) - (gm ? 7 : 0));
       s += '<path d="M' + a + 'L' + b + '" stroke="#1F2937" stroke-width="' + (big ? 4 : half ? 3 : 1.8) + '"/>';
       if (big) { var p = pt(v, R - (gm ? 17 : 15)); s += '<text x="' + p[0] + '" y="' + (+p[1] + (gm ? 5 : 8)) + '" font-size="' + (gm ? 14.5 : 25) + '" font-weight="700" fill="#1F2937" text-anchor="middle">' + o.lab(v) + '</text>'; }
     }

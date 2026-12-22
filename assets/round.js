@@ -29,7 +29,7 @@
         S.sum += Date.now() - S.at; S.at = 0; R.lock = true; R.msg = m; R.yes = true; draw(); auto(m);
         S.t = setTimeout(function () { if (!env.alive()) return stop(); if (++S.i < N) next(); else end(); }, ms || 1400);
       },
-      step: function (m) { R.tries = 0; R.num = ''; R.msg = m || ''; R.yes = !!m; draw(); auto([m, def.ask(R.q, R)]); },
+      step: function (m) { R.tries = 0; R.num = ''; R.msg = m || ''; R.yes = !!m; draw(); auto([m].concat(tell())); },
       wrong: function (m) { S.miss++; R.tries++; R.msg = m; R.yes = false; draw(); auto(m); } };
     function auto(l) { if (window.GameSay.on()) R.say(l); }
     function set() { R.mode = modes[S.m].id; R.cfg = CFG[R.mode] || CFG; R.L = R.cfg.levels[LV[S.lv][0]]; }
@@ -56,7 +56,7 @@
     function draw() {
       var q = R.q, f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-ra'), btn = def.btn ? def.btn(q, R) : 'ตรวจคำตอบ';
       env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="rgt">' + UI.clock(secs()) + '</b></span><span class="u-pl" style="--c:var(--ink)">ผิด <b>' + S.miss + '</b></span></div>' +
-        '<button type="button" class="u-btn" data-rg="set">เลือกใหม่</button></div>' +
+        '<button type="button" class="u-btn" data-rg="set">เลือก Level</button></div>' +
         '<div class="u-lu"><h1 class="u-sa"><button type="button" class="u-hb" data-rg="say" aria-label="อ่านให้ฟัง">' + UI.svg('sound') + '</button><span>' + def.ask(q, R) + '</span></h1>' + def.view(q, R) +
         '<p class="u-sg' + (R.yes ? ' u-yes' : R.msg ? ' rg-no' : '') + '" role="status">' + (R.msg || (def.tip ? def.tip(q, R) : '')) + '</p>' +
         (btn ? '<button type="button" class="u-btn u-p u-wide" data-rg="ok"' + (R.lock ? ' disabled' : '') + '>' + btn + '</button>' : '') + window.GameSay.box() + '</div></div>', true);

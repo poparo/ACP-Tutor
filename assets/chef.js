@@ -34,7 +34,7 @@
     var m = '';
     for (n = L.tick; n < L.jug; n += L.tick) {
       i = (BOT - n * k).toFixed(1); var big = n % L.mark === 0;
-      m += '<path d="M' + (big ? 150 : 162) + ' ' + i + 'H180"/>' + (big ? '<text x="144" y="' + (Number(i) + 5) + '" text-anchor="end">' + (n % 1000 === 0 && L.litre ? n / 1000 + ' ลิตร' : Rnd.th(n)) + '</text>' : '');
+      m += '<path d="M' + (big ? 146 : 158) + ' ' + i + 'H172"/>' + (big ? '<text x="140" y="' + (Number(i) + 5) + '" text-anchor="end">' + (n % 1000 === 0 && L.litre ? n / 1000 + ' ลิตร' : Rnd.th(n)) + '</text>' : '');
     }
     return '<svg class="cf-jug" viewBox="0 0 270 252" role="img" aria-label="เหยือก ' + (L.showSum ? 'มีน้ำ ' + amt(now(q), L) : 'อ่านขีดเอง') + '"><defs><clipPath id="cfc"><path d="M34 20H182L176 226a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12z"/></clipPath></defs>' +
       '<path class="cf-h" d="M182 62h22a30 30 0 0 1 30 30v44a34 34 0 0 1-34 34h-21"/><path class="cf-g" d="M34 20H182L176 226a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12z"/>' +

@@ -81,7 +81,7 @@
      "spare": 1,
      "jug": 2000,
      "tick": 50,
-     "mark": 500,
+     "mark": 250,
      "litre": true
     }
    }

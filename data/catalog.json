@@ -122,6 +122,16 @@
    "group": "lesson"
   },
   {
+   "id": "solid",
+   "name": "นักสำรวจรูปทรง",
+   "en": "Shape Explorer",
+   "icon": "solid",
+   "href": "#/game/solid",
+   "benefit": "รู้จักทรงกลม ทรงกระบอก กรวย จากของใกล้ตัว",
+   "grade": "p1",
+   "group": "lesson"
+  },
+  {
    "id": "sort",
    "name": "จัดแถว",
    "en": "Line Up",

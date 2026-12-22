@@ -7,14 +7,16 @@
 // ?g=weigh&m=m&l=easy  เล่นจริง | &all=1 แสดงทุกขั้นของทุกข้อเป็นตาราง | &hint=1 แบบตอบผิด | &i=ข้อที่ &s=ขั้นที่ | &t=dark
 var P = new URLSearchParams(location.search), app = document.getElementById('app'), G = Games[P.get('g') || 'weigh'];
 if (P.get('t')) document.documentElement.setAttribute('data-theme', P.get('t'));
+fetch('../data/games/' + (P.get('g')) + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (J) {
+var CF = J && GameCfg(J, P.get('gr') || 'p1');
 var bar = '<div class="gamebar"><a class="btn alt gb-back" href="#">↩ กลับหน้าเกม</a></div>';
-var env = { esc: function (t) { return String(t); }, speak: function (t) { console.log(t); }, render: function (h) { app.innerHTML = bar + h; } };
+var env = { cfg: CF, esc: function (t) { return String(t); }, speak: function (t) { console.log(t); }, render: function (h) { app.innerHTML = bar + h; } };
 var M = G.def && (G.def.modes.filter(function (m) { return m.id === P.get('m'); })[0] || G.def.modes[0]), L = M && M.levels[P.get('l') || 'easy'];
 if (P.get('g') === 'sort') {
   document.documentElement.className = 'pm'; document.body.className = ''; document.body.setAttribute('data-v', 'sort'); app.className = 'u';
-  G(app, { esc: String, speak: function (t) { console.log(t); }, alive: function () { return true; }, render: function (h) { app.innerHTML = h; }, best: function () { return Promise.resolve('สถิติใหม่ของหนู'); }, board: function (n, el) { el.innerHTML = '<p>(ตาราง)</p>'; } });
+  G(app, { cfg: CF, esc: String, speak: function (t) { console.log(t); }, alive: function () { return true; }, render: function (h) { app.innerHTML = h; }, best: function () { return Promise.resolve('สถิติใหม่ของหนู'); }, board: function (n, el) { el.innerHTML = '<p>(ตาราง)</p>'; } });
   if (P.get('l')) { app.querySelector('[data-so="k' + P.get('m') + '"]').click(); app.querySelector('[data-so="l' + P.get('l') + '"]').click(); app.querySelector('[data-so="go"]').click(); }
-} else if (P.get('all')) {
+} else if (P.get('all')) { if (CF) G(app, env);
   var out = '';
   for (var i = 0; i < 5; i++) { var q = L.make(i); q.steps.concat([null]).forEach(function (s, si) {
     if (P.get('i') && i !== +P.get('i')) return;
@@ -25,4 +27,5 @@ if (P.get('g') === 'sort') {
   if (P.get('i')) { var o = L.make, n0 = +P.get('i'); L.make = function (i, p) { return o((i + n0) % 5, p); }; }
   G(app, env); var b = app.querySelector('[data-go="' + (M && M.id) + ' ' + (P.get('l') || 'easy') + '"]'); if (b && P.get('l')) b.click();
 }
+});
 </script></body></html>

@@ -84,7 +84,7 @@
     if (s && s.at !== undefined && level !== 'easy') {
       var x = zs + s.at * K, c = Math.floor(s.at / 10), num = '', i, x1 = zs + c * 10 * K;
       if (st.hint && st.wrong) for (i = 1; i <= s.at % 10; i++) num += '<circle cx="' + (x1 + (i - .5) * K) + '" cy="' + (Y + 23) + '" r="2.300" fill="#FB8500"/><text x="' + (x1 + (i - .5) * K) + '" y="' + (Y + 24.200) + '" font-size="3.600" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
-      zoom = '<div class="rl-zoom"><span>🔍 แว่นขยาย</span><svg viewBox="' + (x1 - 14) + ' ' + (Y - 30) + ' 80 104" role="img" aria-label="แว่นขยายตรงปลาย">' + base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 30) + 'v72" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/></svg></div>';
+      zoom = '<div class="rl-zoom"><span>🔍 แว่นขยาย</span><svg viewBox="' + (x1 - 35) + ' ' + (Y - 14) + ' 120 86" role="img" aria-label="แว่นขยายตรงปลาย">' + base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 30) + 'v72" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/></svg></div>';
     }
     return '<svg class="sg-svg rl-svg' + (al ? ' rl-x' : '') + '" viewBox="0 0 ' + W * K + ' ' + H + '" role="img" aria-label="' + t.n + 'กับไม้บรรทัด">' + base + rl + gl + '</svg>' +
       (al ? '<div class="rl-nudge"><button class="btn alt" data-nudge="-1" aria-label="เลื่อนซ้าย 1 มิลลิเมตร">◀</button><span>เลื่อนทีละ 1 มม.</span><button class="btn alt" data-nudge="1" aria-label="เลื่อนขวา 1 มิลลิเมตร">▶</button></div>' : '') + zoom;

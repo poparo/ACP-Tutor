@@ -133,7 +133,7 @@ tr.u-meR td{background:var(--sel)}
 .u-mc span{font-size:62cqmin;line-height:1}
 @media (max-width:560px){.u-mh{flex-wrap:wrap}.u-mh .u-pls{width:100%}.u-mh .u-pl[style*="--p:"]{flex:1 1 auto;padding:calc(.25*var(--u)) 0}
 .u-play .u-mh{display:contents}.u-play .u-mh .u-btn{order:3;justify-self:center}
-body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-lv{display:none}}
+body[data-ng] .u-lv{display:none}}
 @keyframes mf{from{transform:scaleX(.2)}}
 /* หาเลข 1–25 */
 .u-nh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(.35*var(--u));margin:auto;width:min(100%,calc(38*var(--u)),max(calc(17*var(--u)),calc(100vh - var(--hd))));width:min(100%,calc(38*var(--u)),max(calc(17*var(--u)),calc(100dvh - var(--hd))))}
@@ -160,7 +160,7 @@ body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=word
 .u-lc.u-no{border-color:var(--bad)}
 .u-lc.u-ok{border-color:var(--ok);background:var(--okbg);cursor:default}
 .u-sg{text-align:center;min-height:3em;display:grid;place-items:center}
-body[data-v=sort] .ar-auto{justify-self:center}
+body[data-ng] .ar-auto{justify-self:center}
 @media (max-width:560px){.u-lc b{font-size:calc(.95*var(--u))}}
 /* อะไรมาต่อไป */
 .u-pick.u-three{grid-template-columns:repeat(3,minmax(0,1fr))}.u-three small{display:block;white-space:normal;padding:0 calc(.2*var(--u))}
@@ -243,8 +243,8 @@ body[data-v=sort] .ar-auto{justify-self:center}
 .u-brand{margin-right:auto}
 .u-lv{order:9;flex:0 0 100%}
 /* ไม่มีช่องเลือกระดับ (ก่อนเข้าสู่ระบบ และตอนเล่นเกม) = แถบหัวเหลือแถวเดียว */
-.u-top:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-top{top:calc(-3.5*var(--u))}
-.u-bar:not(:has(.u-lv)),body:is([data-v=match],[data-v=hunt],[data-v=pattern],[data-v=sort],[data-v=words]) .u-bar{height:calc(3.5*var(--u))}
+.u-top:not(:has(.u-lv)),body[data-ng] .u-top{top:calc(-3.5*var(--u))}
+.u-bar:not(:has(.u-lv)),body[data-ng] .u-bar{height:calc(3.5*var(--u))}
 .u-fw .u-menu{right:calc(-.2*var(--u))}
 .u-rb{gap:calc(.4*var(--u))}.u-rb .u-btn{padding:0 calc(.6*var(--u));font-size:calc(.86*var(--u))}.u-rb .u-btn svg{display:none}.u-cp{min-width:calc(4.8*var(--u))}
 }
@@ -266,3 +266,40 @@ body[data-v=sort] .ar-auto{justify-self:center}
 .u-lk .u-t>a::after{content:'';position:absolute;inset:0}
 .u-lk .u-last{position:relative;z-index:1;font-size:calc(.85*var(--u));color:var(--pri);text-decoration:underline;white-space:nowrap;padding:calc(.4*var(--u)) 0}
 .u-new{background:var(--sel);color:var(--pri);display:inline-block}
+/* เกมจับเวลาที่ใช้โครง round.js */
+.rg-no{color:var(--bad);font-weight:600}
+.rg-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:calc(.8*var(--u));align-items:start}
+.rg-ans{display:grid;gap:calc(.5*var(--u));justify-items:center}
+.rg-num{display:flex;align-items:baseline;justify-content:center;gap:calc(.4*var(--u));min-width:calc(9*var(--u));padding:0 calc(.8*var(--u));border:3px dashed var(--pri);border-radius:calc(.7*var(--u));background:var(--sel);font-size:calc(2.3*var(--u));font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums}
+.rg-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(.4*var(--u));width:min(100%,calc(17*var(--u)))}
+.rg-kp button{height:calc(3.2*var(--u));border:1px solid var(--line);border-radius:calc(.6*var(--u));background:var(--card);color:var(--ink);font:700 calc(1.45*var(--u))/1 var(--f),sans-serif;cursor:pointer;touch-action:manipulation}
+.rg-kp button:active{background:var(--sel)}.rg-kp .rg-x{color:var(--bad)}
+@media (max-width:560px){.rg-two{grid-template-columns:minmax(0,1fr)}.rg-kp{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}.rg-kp button{height:calc(2.9*var(--u))}}
+/* ร้านค้าทอนเงินไว */
+.sh-who{display:flex;align-items:center;gap:calc(.6*var(--u));padding:calc(.5*var(--u)) calc(.9*var(--u));background:var(--sel)}
+.sh-who span{font-size:calc(2.6*var(--u));line-height:1.15}
+.sh-who p{background:var(--card);border-radius:calc(.8*var(--u));padding:calc(.25*var(--u)) calc(.8*var(--u));font-weight:600}
+.sh-bill ul{list-style:none;margin:0;padding:calc(.3*var(--u)) calc(.9*var(--u))}
+.sh-bill li{display:grid;grid-template-columns:calc(2.4*var(--u)) minmax(0,1fr) auto;align-items:center;gap:calc(.5*var(--u));padding:calc(.2*var(--u)) 0;border-bottom:1px dashed var(--line);font-size:calc(1.1*var(--u))}
+.sh-bill li>b{white-space:nowrap}
+.sh-bill .sh-sum{grid-template-columns:minmax(0,1fr) auto;border:0;font-size:calc(1.3*var(--u));padding-top:calc(.35*var(--u))}.sh-sum b{color:var(--pri)}
+.sh-e{font-size:calc(1.9*var(--u));line-height:1.25;text-align:center}
+.sh-pay{padding:calc(.4*var(--u)) calc(.9*var(--u)) calc(.7*var(--u));background:var(--soft)}
+.sh-pay div,.sh-tray>div,.sh-drawer{display:flex;flex-wrap:wrap;gap:calc(.4*var(--u));align-items:center}
+.sh-till{display:grid;gap:calc(.7*var(--u))}
+.sh-tray header span b{color:var(--pri);font-size:calc(1.2*var(--u))}
+.sh-tray>div{min-height:calc(7.6*var(--u));padding:calc(.6*var(--u));align-content:flex-start;background:var(--soft)}
+.sh-tray p{margin:auto}
+.sh-drawer{justify-content:center;gap:calc(.55*var(--u))}
+.sh-c,.sh-n{font-family:inherit;padding:0;line-height:1;color:#2b2413;touch-action:manipulation}
+button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:active,button.sh-n:active{transform:scale(.93)}
+.sh-c{--d:3.1;width:calc(var(--d)*var(--u));height:calc(var(--d)*var(--u));border-radius:50%;border:2px solid #8b9099;background:radial-gradient(circle at 35% 30%,#fff,#d6dae0 45%,#aab0b9);display:inline-grid;place-items:center;font-size:calc(1.35*var(--u));box-shadow:0 2px 3px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.35)}
+.sh-2{--d:3.3;border-color:#a87f1c;background:radial-gradient(circle at 35% 30%,#fff3c2,#f0cc62 45%,#cf9f33)}
+.sh-5{--d:3.6}
+.sh-10{--d:3.9;background:radial-gradient(circle,#f0cc62 0 55%,#c0c5cd 57% 100%)}
+.sh-n{--g:#5aa469;width:calc(5.9*var(--u));height:calc(3.1*var(--u));border:2px solid color-mix(in srgb,var(--g) 70%,#000);border-radius:calc(.35*var(--u));background:linear-gradient(115deg,color-mix(in srgb,var(--g) 45%,#fff),color-mix(in srgb,var(--g) 75%,#fff));display:inline-flex;align-items:center;justify-content:center;gap:calc(.25*var(--u));font-size:calc(1.4*var(--u));box-shadow:0 2px 3px rgba(0,0,0,.2),inset 0 0 0 4px rgba(255,255,255,.35)}
+.sh-n i{font-style:normal;font-size:calc(.72*var(--u));font-weight:600}
+.sh-50{--g:#4d8fd6}.sh-100{--g:#df5a55}.sh-500{--g:#9b6bc4}.sh-1000{--g:#a98465}
+@media (max-width:560px){.sh-tray>div{min-height:calc(4.6*var(--u))}}
+.u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
+.u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

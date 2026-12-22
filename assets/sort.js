@@ -49,7 +49,7 @@
   function setup() {
     stop(); S.q = null;
     env.render('<div class="u-pg u-narrow"><h1>จัดแถว <span>Line Up</span></h1><section class="u-card"><div class="u-form">' +
-      '<div class="u-fld">เรียงตาม<div class="u-pick u-two">' + ['w', 'h'].map(function (k) { return '<button type="button" data-so="k' + k + '" aria-pressed="' + (k === S.k) + '"><b>' + (k === 'w' ? '⚖️ ' : '🧍 ') + KIND[k].name + '</b></button>'; }).join('') + '</div></div>' +
+      '<div class="u-fld">เรียงตาม<div class="u-pick u-p2">' + ['w', 'h'].map(function (k) { return '<button type="button" data-so="k' + k + '" aria-pressed="' + (k === S.k) + '"><b>' + (k === 'w' ? '⚖️ ' : '🧍 ') + KIND[k].name + '</b></button>'; }).join('') + '</div></div>' +
       '<div class="u-fld">ระดับ<div class="u-pick u-three">' + LV[S.k].map(function (l, i) { return '<button type="button" data-so="l' + i + '" aria-pressed="' + (i === S.lv) + '"><b>' + l[0] + '</b><small>' + l[1] + '</small></button>'; }).join('') + '</div></div>' +
       '<p class="u-mut" style="font-size:.9em">ลากการ์ดมาเรียงตามที่โจทย์บอก แล้วกดตรวจคำตอบ รอบละ ' + N + ' ข้อ เวลานับขึ้นไปเรื่อย ๆ ไม่มีหมดเวลา</p>' +
       '<button type="button" class="u-btn u-p u-wide" data-so="go">เริ่มเล่น</button></div></section>' +
@@ -75,10 +75,10 @@
     var e = ends(), q = S.q;
     env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="sot">' + UI.clock(secs()) + '</b></span><span class="u-pl" style="--c:var(--ink)">ผิด <b>' + (S.tries - S.i - (S.lock ? 1 : 0)) + '</b></span></div>' +
       '<button type="button" class="u-btn" data-so="set">เลือกใหม่</button></div>' +
-      '<div class="u-sw"><h1 class="u-sa"><button type="button" class="u-hb" data-so="say" aria-label="อ่านให้ฟัง">' + UI.svg('sound') + '</button><span>เรียงจาก <b>' + e[0] + '</b> ไป <b>' + e[1] + '</b></span></h1>' +
+      '<div class="u-lu"><h1 class="u-sa"><button type="button" class="u-hb" data-so="say" aria-label="อ่านให้ฟัง">' + UI.svg('sound') + '</button><span>เรียงจาก <b>' + e[0] + '</b> ไป <b>' + e[1] + '</b></span></h1>' +
       '<div class="u-sn"><span>' + e[0] + '</span><i></i><span>' + e[1] + '</span></div>' +
       '<div class="u-so" style="--n:' + q.list.length + '">' + q.list.map(function (x, i) {
-        return '<button type="button" class="u-sc' + (S.lock ? ' u-ok' : S.sel === i ? ' u-on' : S.bad.indexOf(i) >= 0 ? ' u-no' : '') + '" data-sc="' + i + '" aria-label="ที่ ' + (i + 1) + ' ' + x.n + ' ' + x.t + '"' + (S.lock ? ' disabled' : '') + '>' + face(x) + '<span class="u-sm2">' + x.n + '</span><b>' + x.t.replace(/ (กก\.|ขีด|กรัม|ซม\.|เมตร)/g, '\u00a0$1') + '</b></button>';
+        return '<button type="button" class="u-lc' + (S.lock ? ' u-ok' : S.sel === i ? ' u-on' : S.bad.indexOf(i) >= 0 ? ' u-no' : '') + '" data-sc="' + i + '" aria-label="ที่ ' + (i + 1) + ' ' + x.n + ' ' + x.t + '"' + (S.lock ? ' disabled' : '') + '>' + face(x) + '<span class="u-sm2">' + x.n + '</span><b>' + x.t.replace(/ (กก\.|ขีด|กรัม|ซม\.|เมตร)/g, '\u00a0$1') + '</b></button>';
       }).join('') + '</div><p class="u-sg' + (S.lock ? ' u-yes' : '') + '" role="status">' + (S.msg || 'ลากการ์ดไปวางที่ใหม่ หรือกดทีละ 2 ใบเพื่อสลับกัน') + '</p>' +
       '<button type="button" class="u-btn u-p u-wide" data-so="ok"' + (S.lock ? ' disabled' : '') + '>ตรวจคำตอบ</button>' + window.GameSay.box() + '</div></div>', true);
     var app = document.getElementById('app');

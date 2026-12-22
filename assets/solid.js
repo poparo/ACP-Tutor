@@ -171,7 +171,7 @@
       var it = q.items[q.at];
       return '<div class="so-sky"><span class="so-n">ชิ้นที่ <b>' + Math.min(q.at + 1, q.items.length) + '</b> จาก ' + q.items.length + '</span>' + (it ? '<div id="sot" class="so-it" role="img" aria-label="' + it.name + '">' + pic(it.shape, it) + '</div>' : '') + '</div>' +
         '<div class="so-bins" style="--n:' + q.bins.length + '">' + q.bins.map(function (b, i) {
-          return '<button type="button" data-ra="b' + i + '"' + (R.lock ? ' disabled' : '') + '><span class="so-got">' + b.got.map(function (x) { return pic(x.shape, x); }).join('') + '</span>' + (R.L.icon && !q.clue ? '<span class="so-ic">' + mark(b.s.id) + '</span>' : '') + '<b>' + (q.clue ? b.s.clue : b.s.name.replace('มุมฉาก', '<wbr>มุมฉาก')) + '</b></button>';
+          return '<button type="button" data-ra="b' + i + '"' + (R.lock ? ' disabled' : '') + '><span class="so-got">' + (b.got.map(function (x) { return pic(x.shape, x); }).join('') || (R.L.icon && !q.clue ? '' : '<i class="so-e">ยังว่าง</i>')) + '</span>' + (R.L.icon && !q.clue ? '<span class="so-ic">' + mark(b.s.id) + '</span>' : '') + '<b>' + (q.clue ? b.s.clue : b.s.name.replace('มุมฉาก', '<wbr>มุมฉาก')) + '</b></button>';
         }).join('') + '</div>';
     },
     bind: function (app, R) { place(R); if (!R.lock) { fall(R); drag(R); } }

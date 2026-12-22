@@ -27,6 +27,11 @@
    list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',
    play:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10.500 9v5l4-2.500z"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', pie:'<path d="M12 12V3.500A8.500 8.500 0 1 0 20.500 12zM15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'
   };
+  function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } // 65 → 1:05
+  function dur(s, dec) { // 65 → 1:05 นาที, dec = ทศนิยม 1 ตำแหน่ง
+    if (s < 60) return (dec ? s.toFixed(1) : String(s)) + ' วินาที';
+    return clock(s) + (dec ? '.' + Math.round(s * 10) % 10 : '') + ' นาที';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(s) { return document.querySelector(s); }
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[k] || '') + '</svg>'; }
@@ -96,5 +101,5 @@
   });
   top.addEventListener('change', function (e) { if (e.target.id === 'lv' && e.target.value) on.level(e.target.value); });
 
-  window.UI = { esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, header: header, on: on };
+  window.UI = { esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, clock: clock, dur: dur, header: header, on: on };
 })();

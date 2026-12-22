@@ -1,4 +1,4 @@
-// ACP-Tutor · Apps Script รุ่น 3 (หน้าเว็บใหม่ + Score Board ของเกม ธ.ค. 2569)
+// ACP-Tutor · Apps Script รุ่น 4 (จับเวลาในเกมจับคู่ภาพ + เกมหาเลข 1–25 ธ.ค. 2569)
 // ผูกกับไฟล์ Kids Scores · วางทับโค้ดเดิมทั้งไฟล์ แล้ว Deploy > Manage deployments > แก้ deployment เดิม (...KPFd73w) > Version: New version
 // ห้ามสร้าง deployment ใหม่ เพราะเว็บใช้ URL เดิม
 //
@@ -8,7 +8,8 @@
 //  - ไฟล์ Kids List แท็บ Enrollment : Nickname | Year | Grade | Room | UpdatedAt                (1 แถวต่อคนต่อปีการศึกษา)
 //  - ไฟล์ Kids Scores แท็บ Scores_<ปี>_T<ภาค> เช่น Scores_2569_T2 (คัดลอกแถวจากแท็บ Scores เดิม)
 //    คอลัมน์ A–K เหมือนเดิม + L GradeId | M PeriodId | N SubjectId | O ChapterId
-//  - ไฟล์ Kids Scores แท็บ Games_<ปี> : Time | Kid | Grade | Game | Size | Value   (สถิติเกม เพิ่มแถวเมื่อทำสถิติใหม่ ไม่ลบของเก่า)
+//  - ไฟล์ Kids Scores แท็บ Games_<ปี> : Time | Kid | Grade | Game | Size | Value | Secs   (สถิติเกม เพิ่มแถวเมื่อทำสถิติใหม่ ไม่ลบของเก่า)
+//      match = จับคู่ภาพ: Value = เปิดกี่ครั้ง, Secs = วินาที (แถวเก่าไม่มี Secs = อยู่หลังคนที่เปิดเท่ากันและมีเวลา) · hunt = หาเลข 1–25: Value = วินาที
 //  แท็บเดิม Kids / Scores เก็บไว้เหมือนเดิม ไม่ถูกแก้
 //
 // ลืมรหัส: Pyte กด "รีเซ็ต PIN" ในหน้า Admin (หรือลบช่อง PinHash ในแท็บ Students) เข้าครั้งหน้าจะให้ตั้งใหม่
@@ -16,8 +17,11 @@
 
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q';
 var ADMIN = 'pyte';
-var GAME_HEAD = ['Time', 'Kid', 'Grade', 'Game', 'Size', 'Value'];
-var GAMES = { match: { sizes: [8, 16, 24, 40, 60], min: function (n) { return n / 2; }, max: 9999 } }; // Value น้อย = ดีกว่า (จับคู่ภาพ = จำนวนครั้งที่เปิด)
+var GAME_HEAD = ['Time', 'Kid', 'Grade', 'Game', 'Size', 'Value', 'Secs'];
+var GAMES = { // Value น้อย = ดีกว่า ถ้าเท่ากันดู Secs · step = หน่วยละเอียดสุดของ Value
+  match: { sizes: [8, 16, 24, 40, 60], min: function (n) { return n / 2; }, max: 9999, step: 1, secs: true },
+  hunt: { sizes: [25], min: function () { return 3; }, max: 86400, step: 0.1 }
+};
 var NICK_RE = /^[A-Za-z]{2,12}$/;
 var SC_HEAD = ['Time', 'Kid', 'Grade', 'Exam period', 'Subject', 'Type', 'Score', 'Total', 'Percent', 'Wrong question no.', 'Wrong questions', 'GradeId', 'PeriodId', 'SubjectId', 'ChapterId'];
 
@@ -126,7 +130,7 @@ function me_(k) {
   if (!e) enrollments_().forEach(function (x) { if (x.nick.toLowerCase() === k.nick.toLowerCase() && (!last || x.year > last.year)) last = x; });
   var admin = k.nick.toLowerCase() === ADMIN;
   return { r: 'ok', nick: k.nick, vip: k.vip || admin, admin: admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
-    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 3, show: k.show };
+    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 4, show: k.show };
 }
 
 function login_(p) {
@@ -248,25 +252,34 @@ function gameTab_(year, create) {
   sh.appendRow(GAME_HEAD); sh.setFrozenRows(1);
   return sh;
 }
+function better_(a, b) { return a.v !== b.v ? a.v < b.v : (a.t || 1e9) < (b.t || 1e9); }
 function gameScores_(year) { // สถิติดีที่สุดของแต่ละคน ต่อเกม ต่อขนาด
   var sh = gameTab_(year, false); if (!sh || sh.getLastRow() < 2) return [];
   var live = {}, best = {}, out = [];
   students_().forEach(function (k) { live[k.nick.toLowerCase()] = k.nick; });
-  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
-    var kid = live[low_(r[1])], v = Number(r[5]); if (!kid || !(v > 0)) return;
+  var wide = sh.getMaxColumns() >= 7;
+  sh.getRange(2, 1, sh.getLastRow() - 1, wide ? 7 : 6).getValues().forEach(function (r) {
+    var kid = live[low_(r[1])], v = Number(r[5]), t = Number(r[6]) || 0; if (!kid || !(v > 0)) return;
     var key = low_(r[1]) + '|' + r[3] + '|' + r[4];
-    if (!best[key]) { best[key] = { kid: kid, game: str_(r[3]), size: Number(r[4]), v: v }; out.push(best[key]); }
-    if (v < best[key].v) best[key].v = v;
+    if (!best[key]) { best[key] = { kid: kid, game: str_(r[3]), size: Number(r[4]), v: v, t: t }; out.push(best[key]); }
+    if (better_({ v: v, t: t }, best[key])) { best[key].v = v; best[key].t = t; }
     best[key].gid = str_(r[2]);
   });
   return out;
 }
 function saveGame_(k, d) {
-  var g = GAMES[d.game], size = Number(d.size), v = Math.floor(Number(d.value)), y = acadYear_();
-  if (!g || g.sizes.indexOf(size) < 0 || !(v >= g.min(size)) || v > g.max) return 'bad';
+  var g = GAMES[d.game], size = Number(d.size), y = acadYear_(); if (!g) return 'bad';
+  var v = Math.round(Number(d.value) / g.step) * g.step, t = g.secs ? Math.round(Number(d.secs)) || 0 : 0;
+  v = Math.round(v * 10) / 10; if (t < 0 || t > 86400) t = 0;
+  if (g.sizes.indexOf(size) < 0 || !(v >= g.min(size)) || v > g.max) return 'bad';
   var e = enrollOf_(k.nick, y), low = k.nick.toLowerCase();
-  var had = gameScores_(y).some(function (x) { return x.kid.toLowerCase() === low && x.game === d.game && x.size === size && x.v <= v; });
-  if (!had) gameTab_(y, true).appendRow([new Date(), k.nick, e ? e.grade : '', d.game, size, v]);
+  var had = gameScores_(y).some(function (x) { return x.kid.toLowerCase() === low && x.game === d.game && x.size === size && !better_({ v: v, t: t }, x); });
+  if (!had) {
+    var sh = gameTab_(y, true);
+    if (sh.getMaxColumns() < 7) sh.insertColumnsAfter(sh.getMaxColumns(), 7 - sh.getMaxColumns());
+    if (!sh.getRange(1, 7).getValue()) sh.getRange(1, 7).setValue('Secs'); // แท็บที่สร้างจากรุ่น 3 ยังไม่มีหัวคอลัมน์นี้
+    sh.appendRow([new Date(), k.nick, e ? e.grade : '', d.game, size, v, t || '']);
+  }
   return 'ok';
 }
 
@@ -297,7 +310,7 @@ function admin_(p) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || '';
   try {
-    if (a === 'hello') return json_({ r: 'ok', v: 3, year: acadYear_() });
+    if (a === 'hello') return json_({ r: 'ok', v: 4, year: acadYear_() });
     if (a === 'kids') return json_(students_().map(function (k) { return { nick: k.nick, hasPin: !!k.pin }; }));
     if (a === 'login') return json_(login_(p));
     if (a === 'setPin') return json_(setPin_(p));
@@ -314,14 +327,14 @@ function doGet(e) {
     if (a === 'gameScores') return json_(gameScores_(Number(p.year) || acadYear_()));
     if (a === 'robloxList') return json_(robloxList_(p));
     if (/^admin(List|Vip|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
-    return json_({ r: 'ok', v: 3, msg: 'ACP-Tutor ready' });
+    return json_({ r: 'ok', v: 4, msg: 'ACP-Tutor ready' });
   } catch (err) {
     return json_({ r: 'error', msg: String(err && err.message || err) });
   }
 }
 
 // ส่งคะแนน: {kid, grade, period, subject, kind, score, total, wrong, wrongText, gid, pid, sid, cid}
-// หรือสถิติเกม: {type:'game', kid, pin, game, size, value}
+// หรือสถิติเกม: {type:'game', kid, pin, game, size, value, secs}
 // ลงแท็บ Scores_<ปีการศึกษาตอนนี้>_T<ภาคของเนื้อหา>
 function doPost(e) {
   return withLock_(function () {

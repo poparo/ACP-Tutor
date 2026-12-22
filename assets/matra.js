@@ -54,7 +54,7 @@
       var x = q.items[q.at];
       return '<div class="mt-st"><span class="mt-n">คำที่ <b>' + Math.min(q.at + 1, q.items.length) + '</b> จาก ' + q.items.length + '</span>' +
         '<div class="mt-sign">' + (x ? (R.L.pic && x.e ? '<i aria-hidden="true">' + x.e + '</i>' : '') + '<b>' + x.w + '</b>' : '<b>ออกเดินทาง</b>') + '</div></div>' +
-        '<div class="mt-tr' + (x ? '' : ' mt-go') + '" style="--n:' + (q.cars.length + 1) + '"><div class="mt-c">' + ENGINE + '</div>' + q.cars.map(function (c, i) {
+        '<div class="mt-tr' + (x ? '' : ' mt-go') + (q.cars.length === 3 ? ' mt-2' : '') + '" style="--n:' + (q.cars.length + 1) + '"><div class="mt-c">' + ENGINE + '</div>' + q.cars.map(function (c, i) {
           return '<button type="button" class="mt-c" data-ra="b' + i + '" style="--h:' + c.m.hue + '"' + (R.lock ? ' disabled' : '') + '><span class="mt-w">' + c.got.map(function (w, k) { return '<em' + (q.last === i && k === c.got.length - 1 ? ' class="mt-in"' : '') + '>' + w.w + '</em>'; }).join('') + '</span>' +
             '<b>' + c.m.name + '</b>' + (R.L.letter ? '<small>' + c.m.letter + '</small>' : '') + '</button>';
         }).join('') + '</div>';

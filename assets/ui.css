@@ -367,7 +367,7 @@ button.mt-c:active{transform:translateY(2px)}button.mt-c:disabled{cursor:default
 .mt-w em{font-style:normal;font-weight:700;color:#1d2733;font-size:calc(.95*var(--u));line-height:1.5}
 .mt-in{animation:mt-in .35s ease-out}@keyframes mt-in{from{transform:translateY(calc(-3*var(--u))) scale(1.4);opacity:0}}
 .mt-go .mt-c{animation:mt-go 1.6s .9s ease-in forwards}@keyframes mt-go{to{transform:translateX(calc(-70*var(--u)))}}
-@media (max-width:560px){.mt-tr{grid-template-columns:repeat(3,minmax(0,1fr))}.mt-st{height:calc(10*var(--u))}}
+@media (max-width:560px){.mt-tr{grid-template-columns:repeat(3,minmax(0,1fr))}.mt-2{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-st{height:calc(10*var(--u))}}
 @media (prefers-reduced-motion:reduce){.mt-in,.mt-go .mt-c{animation:none}}
 .u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
 .u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

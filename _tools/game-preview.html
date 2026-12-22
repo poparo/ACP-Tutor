@@ -2,7 +2,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/ui.css"></head>
 <body class="pm deep"><header id="top" class="u-top"></header><main id="app" class="gamemode"></main><div id="ov" hidden></div>
-<script src="../assets/stepgame.js"></script><script src="../assets/hanyao.js"></script><script src="../assets/hansan.js"></script><script src="../assets/weigh.js"></script><script src="../assets/ruler.js"></script><script src="../assets/pack.js"></script><script src="../assets/ui.js"></script><script src="../assets/sort.js"></script>
+<script src="../assets/stepgame.js"></script><script src="../assets/hanyao.js"></script><script src="../assets/hansan.js"></script><script src="../assets/weigh.js"></script><script src="../assets/ruler.js"></script><script src="../assets/pack.js"></script><script src="../assets/ui.js"></script><script src="../assets/sort.js"></script><script src="../assets/clock.js"></script><script src="../assets/round.js"></script><script>["shop","detect","chef","solid","matra"].forEach(function(g){if(new URLSearchParams(location.search).get("g")===g)document.write('<script src="../assets/'+g+'.js"><\/script>')})</script>
 <script>
 // ?g=weigh&m=m&l=easy  เล่นจริง | &all=1 แสดงทุกขั้นของทุกข้อเป็นตาราง | &hint=1 แบบตอบผิด | &i=ข้อที่ &s=ขั้นที่ | &t=dark
 var P = new URLSearchParams(location.search), app = document.getElementById('app'), G = Games[P.get('g') || 'weigh'];
@@ -12,7 +12,14 @@ var CF = J && GameCfg(J, P.get('gr') || 'p1');
 var bar = '<div class="gamebar"><a class="btn alt gb-back" href="#">↩ กลับหน้าเกม</a></div>';
 var env = { cfg: CF, esc: function (t) { return String(t); }, speak: function (t) { console.log(t); }, render: function (h) { app.innerHTML = bar + h; } };
 var M = G.def && (G.def.modes.filter(function (m) { return m.id === P.get('m'); })[0] || G.def.modes[0]), L = M && M.levels[P.get('l') || 'easy'];
-if (P.get('g') === 'sort') {
+if (G.kinds) {
+  document.documentElement.className = 'pm'; document.body.className = ''; document.body.setAttribute('data-v', P.get('g')); document.body.setAttribute('data-ng', ''); app.className = 'u';
+  document.getElementById('top').innerHTML = '<div class="u-bar">ACP-Tutor</div><nav class="u-nav"><a>เมนู</a></nav>';
+  G(app, { cfg: CF, esc: String, speak: function () {}, alive: function () { return true; }, render: function (h) { app.innerHTML = h; }, best: function () { return Promise.resolve('สถิติใหม่ของหนู'); }, board: function (n, el) { el.innerHTML = '<p>(ตาราง)</p>'; } });
+  if (P.get('l')) { if (P.get('m')) app.querySelector('[data-rg="m' + P.get('m') + '"]').click(); app.querySelector('[data-rg="l' + P.get('l') + '"]').click(); app.querySelector('[data-rg="go"]').click(); }
+  if (P.get('do')) P.get('do').split(',').forEach(function (a) { var b = app.querySelector(a.charAt(0) === '!' ? '[data-rg="' + a.slice(1) + '"]' : '[data-ra="' + a + '"]'); if (b) b.click(); });
+  if (P.get('x')) (new Function('R', 'q', P.get('x')))(G.test, G.test.q);
+} else if (P.get('g') === 'sort') {
   document.documentElement.className = 'pm'; document.body.className = ''; document.body.setAttribute('data-v', 'sort'); app.className = 'u';
   G(app, { cfg: CF, esc: String, speak: function (t) { console.log(t); }, alive: function () { return true; }, render: function (h) { app.innerHTML = h; }, best: function () { return Promise.resolve('สถิติใหม่ของหนู'); }, board: function (n, el) { el.innerHTML = '<p>(ตาราง)</p>'; } });
   if (P.get('l')) { app.querySelector('[data-so="k' + P.get('m') + '"]').click(); app.querySelector('[data-so="l' + P.get('l') + '"]').click(); app.querySelector('[data-so="go"]').click(); }

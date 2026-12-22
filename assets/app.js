@@ -1,18 +1,170 @@
-/* เว็บทบทวนบทเรียน — static SPA. เนื้อหาอยู่ใน data/*.json แก้ไฟล์ JSON ได้เลยโดยไม่ต้องแตะโค้ด
-   (แก้ JSON แล้วรัน python _tools/build_data.py เพื่อให้เปิดแบบดับเบิลคลิกได้ด้วย)
-
-   โครงข้อมูลวิชาแบบรายบท:
-   subject.chapters[] = { id, title, icon, explain:[หัวข้อ], mindmap:{label, children:[...]},
-                          summary:[ข้อความ], quiz:[ข้อ], links:[{label, href}] }
-   ข้อปรนัย  = { q, choices:[...], answer: index, explain }
-   ข้อเติมเลข = { q, type:'number', answer: 12 | '8.30' | [ค่าที่รับได้...], unit, explain }
-   subject.exam = { title, size }  → สอบรวมทุกบท สุ่ม size ข้อ (ข้ามบทที่ตั้ง chapter.inExam = false)
-   วิชาแบบเก่า (topics + quiz) ยังใช้ได้ตามเดิม */
+/* ACP-Tutor — static SPA (รุ่น 2 ธ.ค. 2569)
+   เนื้อหาโหลดจาก data/*.json ตอนเปิดเว็บ (ดู docs/content-spec.md) ไม่มีอะไรฝังในโค้ด
+   - data/index.json (GitHub Action สร้าง) บอกว่ามีไฟล์ไหน + hash ใช้ทำ ?v= ให้โหลดใหม่เฉพาะไฟล์ที่เปลี่ยน
+   - เข้าใช้ด้วยชื่อเล่นภาษาอังกฤษ + รหัส 4 หลัก ตรวจที่ Apps Script ทุกครั้งที่เปิดเว็บ (สิทธิ์ VIP มาจากชีต)
+   - เมนู VIP (บทเรียน ทบทวนข้อผิด ผลล่าสุด เกม) ตรวจสิทธิ์ก่อนเปิดทุกหน้า คนที่ไม่ใช่ VIP เข้าลิงก์ตรงก็กลับหน้าแรก
+   - Admin = ชื่อ Pyte (เห็นเฉลย ไม่ส่งคะแนน มีหน้า #/admin ติ๊ก VIP) */
 (function () {
   'use strict';
+  var CFG = window.SITE_CONFIG || { sheetUrl: '' };
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- เชื่อม Apps Script ---------- */
+  function api(action, params) {
+    if (!CFG.sheetUrl || !window.fetch) return Promise.reject(new Error('offline'));
+    var q = 'action=' + encodeURIComponent(action);
+    Object.keys(params || {}).forEach(function (k) { if (params[k] != null) q += '&' + k + '=' + encodeURIComponent(params[k]); });
+    return Promise.race([
+      fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + q).then(function (r) { return r.json(); }),
+      new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 15000); })
+    ]);
+  }
+  function postSheet(obj) {
+    if (!CFG.sheetUrl || !window.fetch) return;
+    try { fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }); } catch (e) {}
+  }
+  function pinHash(nick, pin) {
+    var txt = String(nick).trim().toLowerCase() + '|' + pin + '|acp-tutor';
+    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.reject(new Error('nocrypto'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  /* ---------- ผู้ใช้ (session ในเครื่อง ตรวจกับชีตทุกครั้งที่เปิดเว็บ) ---------- */
+  var SESS = 'acp:sess', me = lsGet(SESS, null), checked = false;
+  function kid() { return me ? me.nick : ''; }
+  function isVip() { return !!(me && (me.vip || me.admin)); }
+  function isAdmin() { return !!(me && me.admin); }
+  function isParent() { return isAdmin(); } // admin เห็นเฉลยทุกที่ และไม่ส่งคะแนน
+  function setMe(r, h) {
+    me = { nick: r.nick, h: h || (me && me.h), vip: !!r.vip, admin: !!r.admin, year: r.year, grade: r.grade || '', room: r.room || 0,
+      lastGrade: r.lastGrade || '', lastYear: r.lastYear || 0, needEnroll: !!r.needEnroll, needReal: !!r.needReal, rb: r.rb || '', real: r.real || '' };
+    lsSet(SESS, me); lsSet('acp:lastNick', me.nick);
+    return me;
+  }
+  function logout() { me = null; lsSet(SESS, null); scoreCache = {}; location.hash = '#/login'; }
+  function auth() { return { nick: me.nick, pin: me.h }; }
+  function withAuth(o) { var a = auth(); for (var k in o) a[k] = o[k]; return a; }
+  // ตรวจ session กับชีต (ครั้งแรกที่เปิดเว็บ) ออฟไลน์: ใช้ข้อมูลเดิมในเครื่อง
+  function checkMe() {
+    if (!me || checked) return Promise.resolve(me);
+    return api('login', auth()).then(function (r) {
+      checked = true;
+      if (r && r.r === 'ok') return setMe(r, me.h);
+      if (r && (r.r === 'bad' || r.r === 'nouser' || r.r === 'nopin')) { me = null; lsSet(SESS, null); }
+      return me;
+    }, function () { checked = true; return me; });
+  }
+  window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
+
+  /* ---------- ข้อมูลจาก JSON ---------- */
+  var cache = {};
+  function load(path, ver) {
+    var key = path + (ver ? '?v=' + ver : '');
+    if (cache[key]) return Promise.resolve(cache[key]);
+    return fetch(key, { cache: ver ? 'default' : 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(path + ' ' + r.status);
+      return r.json();
+    }).then(function (j) { cache[key] = j; return j; });
+  }
+  var IDX = null, CAT = null;
+  function boot() {
+    if (CAT) return Promise.resolve();
+    return load('data/index.json').then(function (idx) {
+      IDX = idx;
+      return load('data/catalog.json', idx.catalog);
+    }).then(function (cat) { CAT = cat; });
+  }
+  function gradeOf(id) { return (CAT.grades || []).filter(function (g) { return g.id === id; })[0] || { id: id, name: id, icon: '', color: '#4C6EF5' }; }
+  function periodOf(id) { return (CAT.periods || []).filter(function (p) { return p.id === id; })[0] || { id: id, name: id, icon: '' }; }
+  function hasContent(g, p) { var v = IDX.periods[g] && IDX.periods[g][p]; return !!v && v !== 'outline'; } // ไฟล์ที่มีแค่หัวข้อ build-index ใส่ค่า "outline"
+  function contentPeriods(g) { return (CAT.periods || []).map(function (p) { return p.id; }).filter(function (p) { return hasContent(g, p); }); }
+  function contentGrades() { return (CAT.grades || []).map(function (g) { return g.id; }).filter(function (g) { return contentPeriods(g).length; }); }
+
+  /* ปีการศึกษา (พ.ศ.): พ.ค.–ธ.ค. = ปีนี้, ม.ค.–เม.ย. = ปีที่แล้ว (ตรงกับ Code.gs) */
+  function bkk() { return new Date(Date.now() + 7 * 3600e3); } // เวลาไทย (อ่านด้วย getUTC*)
+  function acadYear() { var d = bkk(); return (d.getUTCMonth() >= 4 ? d.getUTCFullYear() : d.getUTCFullYear() - 1) + 543; }
+  function todayStr() { return bkk().toISOString().slice(0, 10); }
+  /* ตารางสอบ: ไฟล์ปี Y ใช้ได้ถึงสิ้น ก.พ. ของ ค.ศ. Y−543+1 มีหลายไฟล์ใช้ปีมากสุด */
+  function examsFile() {
+    var today = todayStr();
+    var ys = Object.keys(IDX.exams || {}).map(Number).filter(function (y) { return today < (y - 542) + '-03-01'; }).sort(function (a, b) { return b - a; });
+    if (!ys.length) return Promise.resolve(null);
+    return load('data/exams/' + ys[0] + '.json', IDX.exams[ys[0]]).catch(function () { return null; });
+  }
+  function examList(ex, g, p) { return (ex && ex[g] && ex[g][p]) || []; }
+  function examAt(x) { return Date.parse(x.date + 'T' + (x.time || '23:59') + ':00+07:00'); }
+  // ช่วงสอบเริ่มต้นของชั้น: ช่วงที่ยังสอบไม่เสร็จและใกล้ที่สุดตามตารางสอบ ไม่มีตาราง = เดาจากเดือน
+  function defaultPeriod(g, ex) {
+    var ps = contentPeriods(g); if (!ps.length) return '';
+    var today = todayStr(), best = null;
+    ps.forEach(function (p) {
+      var l = examList(ex, g, p); if (!l.length) return;
+      var last = l.reduce(function (a, x) { return x.date > a ? x.date : a; }, ''), first = l.reduce(function (a, x) { return !a || x.date < a ? x.date : a; }, '');
+      if (last >= today && (!best || first < best.first)) best = { p: p, first: first };
+    });
+    if (best) return best.p;
+    var d = bkk(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+    var guess = m >= 5 && m <= 7 ? 't1-mid' : m >= 8 && m <= 10 ? 't1-final' : (m === 11 || (m === 12 && day <= 25)) ? 't2-mid' : 't2-final';
+    var order = (CAT.periods || []).map(function (p) { return p.id; }), gi = order.indexOf(guess);
+    if (ps.indexOf(guess) >= 0) return guess;
+    var before = ps.filter(function (p) { return order.indexOf(p) <= gi; });
+    return before.length ? before[before.length - 1] : ps[0];
+  }
+  function lvlKey() { return 'acp:lvl:' + String(kid()).toLowerCase(); }
+  // ระดับที่กำลังดู {g, p}: เลือกเองใน #/level ไม่งั้นใช้ชั้นของปีนี้ + ช่วงสอบเริ่มต้น
+  function level(ex) {
+    var L = lsGet(lvlKey(), null);
+    if (L && L.y === acadYear() && hasContent(L.g, L.p)) return L;
+    var g = (me && (me.grade || me.lastGrade)) || '';
+    if (!contentPeriods(g).length) return { g: g, p: '', none: true };
+    return { g: g, p: defaultPeriod(g, ex) };
+  }
+  var UPD = {}; // บทที่แก้โจทย์: 'sid/cid' → เวลา (ms) จาก chapter.updated
+  function loadCtx(gid, pid) {
+    if (!hasContent(gid, pid)) return Promise.resolve(null);
+    return Promise.all([load('data/' + gid + '/' + pid + '.json', IDX.periods[gid][pid]), examsFile()]).then(function (res) {
+      var d = res[0], ex = res[1];
+      UPD = {};
+      (d.subjects || []).forEach(function (s) { (s.chapters || []).forEach(function (c) { if (c.updated) UPD[s.id + '/' + c.id] = Date.parse(c.updated) || 0; }); });
+      return { g: gradeOf(gid), p: periodOf(pid), d: d, ex: examList(ex, gid, pid), y: acadYear() };
+    });
+  }
+  function curCtx() {
+    return examsFile().then(function (ex) {
+      var L = level(ex);
+      if (L.none) return { none: true, g: gradeOf(L.g || 'p1') };
+      return loadCtx(L.g, L.p);
+    });
+  }
+  // วิชาเรียงตามวัน-เวลาสอบ (สอบก่อนอยู่ก่อน) ไม่มีตาราง = เรียงตามชื่อ
+  function orderedSubjects(ctx) {
+    var at = {};
+    (ctx.ex || []).forEach(function (x) { at[x.subject] = examAt(x); });
+    return (ctx.d.subjects || []).slice().sort(function (a, b) {
+      var x = at[a.id], y = at[b.id];
+      if (x != null && y != null && x !== y) return x - y;
+      if (x != null && y == null) return -1;
+      if (y != null && x == null) return 1;
+      return String(a.name).localeCompare(String(b.name), 'th');
+    });
+  }
+  function nextExam(ctx) {
+    var now = Date.now(), today = todayStr(), list = (ctx.ex || []).filter(function (x) { return x.date >= today; });
+    list.sort(function (a, b) { return examAt(a) - examAt(b); });
+    var x = list[0]; if (!x) return null;
+    var s = (ctx.d.subjects || []).filter(function (s) { return s.id === x.subject; })[0];
+    var days = Math.round((Date.parse(x.date + 'T00:00:00+07:00') - Date.parse(today + 'T00:00:00+07:00')) / 864e5);
+    return s ? { s: s, x: x, days: days, now: now } : null;
+  }
+  var TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function thDate(iso) { var p = String(iso).split('-'); return Number(p[2]) + ' ' + TH_MON[Number(p[1]) - 1]; }
+  function classText(g, room) { var G = gradeOf(g); return G.name + (room ? '/' + room : ''); }
+
   var app = document.getElementById('app');
   var crumbs = document.getElementById('crumbs');
-  var cache = {};
   var KEYS_TH = ['ก', 'ข', 'ค', 'ง', 'จ'], KEYS_EN = ['a', 'b', 'c', 'd', 'e'];
   function keysFor(lang) { return lang === 'en' ? KEYS_EN : KEYS_TH; }
   var TABS = [
@@ -49,18 +201,57 @@
   }
   function plain(s) { return String(s == null ? '' : s).replace(/\*\*/g, ''); }
 
-  function load(path) {
-    if (cache[path]) return Promise.resolve(cache[path]);
-    // opened by double-click (file://): use the bundled copy in assets/data.js
-    if (location.protocol === 'file:' && window.SITE_DATA && window.SITE_DATA[path]) {
-      cache[path] = window.SITE_DATA[path];
-      return Promise.resolve(cache[path]);
-    }
-    return fetch(path, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error(path + ' ' + r.status);
-      return r.json();
-    }).then(function (j) { cache[path] = j; return j; });
+
+  /* ---------- หน้าตา: ใช้หน้าตาเดียวกันทั้งเว็บ (ไปท์: style VIP กับฝึกทำแบบฝึกหัดไปทางเดียวกัน) ---------- */
+  function pmode() { return true; }
+  function ic() { return ''; }
+  function render(html) {
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+    fitBooks();
+    var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
+    if (first && matchMedia('(min-width:1600px)').matches) first.focus();
   }
+  function notFound() {
+    setCrumbs([]);
+    render('<div class="qintro"><h2>ไม่พบหน้านี้</h2><p class="sub">ลิงก์อาจเก่าแล้ว หรือยังไม่มีเนื้อหา</p><a class="btn" href="#/">กลับหน้าแรก</a></div>');
+  }
+  function loading(msg) { render('<p class="sub">' + esc(msg || 'กำลังโหลด…') + '</p>'); }
+  function failed(err) {
+    render('<div class="qintro"><h2>โหลดไม่สำเร็จ</h2><p class="sub">' + esc(err && err.message || 'ตรวจอินเทอร์เน็ตแล้วลองใหม่') + '</p><div class="actions" style="justify-content:center"><button class="btn" data-reload>ลองใหม่</button></div></div>');
+    var b = app.querySelector('[data-reload]'); if (b) b.onclick = function () { route(); };
+  }
+  // สีประจำวิชามาจาก JSON (subject.color) ใส่เป็นตัวแปร --sc ให้ CSS ใช้
+  function scStyle(s) { return ' style="--sc:' + esc((s && s.color) || '#4C6EF5') + '"'; }
+  function subjectOf(ctx, sid) { return (ctx.d.subjects || []).filter(function (s) { return s.id === sid; })[0] || null; }
+  function chapterOf(s, cid) { return (s.chapters || []).filter(function (c) { return c.id === cid; })[0] || null; }
+  // บทที่ inExam: false และบท level2 ไม่สุ่มเข้าข้อสอบรวม Lv1 (spec 4.4)
+  function examChapters(s) { return (s.chapters || []).filter(function (c) { return c.inExam !== false && !c.level2; }); }
+  function examQCount(s) { return examChapters(s).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
+  function crumbsFor(ctx, s, extra) {
+    return [{ label: 'หน้าแรก', href: '#/' }].concat(s ? [{ label: s.name, href: '#/s/' + s.id }] : [], extra || []);
+  }
+
+  /* ---------- คะแนน ---------- */
+  function logResult(rec) {
+    if (isParent() || !kid()) return; // admin ไม่บันทึกคะแนน
+    var h = lsGet('history', []); h.push(rec); if (h.length > 300) h = h.slice(-300); lsSet('history', h);
+    var out = {}; for (var k in rec) out[k] = rec[k];
+    // ใส่ ' นำหน้าเลขข้อที่ผิด ให้ชีตเก็บเป็นข้อความ ไม่งั้น "3, 12" จะกลายเป็นวันที่
+    if (out.wrong && String(out.wrong).charAt(0) !== "'") out.wrong = "'" + out.wrong;
+    out.pin = me && me.h; // Code.gs ตรวจว่าเป็นเจ้าของชื่อจริงก่อนบันทึก
+    postSheet(out);
+    scoreCache = {};
+  }
+  function scoreKey(g, p, s) { return 'score:' + String(kid()).toLowerCase() + ':' + acadYear() + ':' + g + ':' + p + ':' + s; }
+  function getScore(g, p, s) { return lsGet(scoreKey(g, p, s), null); }
+  function saveScore(g, p, s, right, total) {
+    var old = getScore(g, p, s);
+    lsSet(scoreKey(g, p, s), { last: right, best: old && old.best > right ? old.best : right, total: total, at: Date.now() });
+  }
+  /* บทที่แก้โจทย์ (chapter.updated ใน JSON): คนที่ทำก่อนเวลานั้นขึ้นป้าย "อัปเดตแบบฝึกหัด" จนกว่าจะทำใหม่ */
+  function updAt(id) { return UPD[id] || 0; }
+  function needRedo(id, t) { var u = updAt(id); return !!u && !(t >= u); }
 
   function setCrumbs(list) {
     crumbs.innerHTML = list.map(function (c, i) {
@@ -103,398 +294,6 @@
     var bk = bb.closest('.book'), tabs = document.querySelector('.ctabs'), top = tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.getBoundingClientRect().bottom : 0, r = bk.getBoundingClientRect();
     if (r.top < top - 2 || r.bottom > window.innerHeight + 2) window.scrollBy({ top: r.top - top - 6, behavior: 'smooth' });
   });
-
-  function render(html) {
-    app.innerHTML = parentBanner() + html;
-    window.scrollTo(0, 0);
-    fitBooks();
-    var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
-    if (first && matchMedia('(min-width:1600px)').matches) first.focus();
-  }
-
-  function badge(status) {
-    if (status === 'school') return '<span class="badge b-school">ตามโรงเรียน</span>';
-    if (status === 'starter') return '<span class="badge b-starter">เนื้อหาตั้งต้น</span>';
-    if (status === 'outline') return '<span class="badge b-empty">มีแค่หัวข้อ รอเนื้อหา</span>';
-    return '<span class="badge b-empty">ยังไม่มีเนื้อหา</span>';
-  }
-
-  var CFG = window.SITE_CONFIG || { sheetUrl: '', thNames: {} };
-  /* ลิงก์ฝึกสอบให้เพื่อนๆ (#/practice) ใช้หน้าตาแบบแอปสอบ คนละชื่อ/ธีมกับหน้าของลูก (ไป๊ 20 ธ.ค.) */
-  function pmode() { return /^#\/?practice(\/|$)/.test(location.hash); }
-  function ic(e) { return pmode() ? '' : e + ' '; } // อีโมจิในปุ่ม/หัวข้อ: ลิงก์ฝึกสอบไม่ใช้
-  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-
-  /* ---------- โหมดผู้ปกครอง (เห็นเฉลยทุกที่ และไม่ส่งคะแนน) ---------- */
-  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
-  function isParent() { return !pmode() && ssGet('parentMode') === '1'; }
-  function parentBanner() {
-    return isParent() ? '<div class="parentbar">👀 โหมดผู้ปกครอง: เห็นเฉลยทุกข้อ และไม่บันทึกคะแนน</div>' : '';
-  }
-  function parentToggle() {
-    var el = document.getElementById('parentbox');
-    if (!el) {
-      el = document.createElement('label');
-      el.id = 'parentbox'; el.className = 'parentbox';
-      el.innerHTML = '<input type="checkbox" id="parentchk"> <span>แสดงเฉลย (ผู้ปกครอง)</span>';
-      var bar = document.querySelector('.topbar');
-      if (bar) bar.appendChild(el);
-      var chk = el.querySelector('input');
-      chk.onchange = function () {
-        if (chk.checked) {
-          var pin = prompt('ใส่รหัสผู้ปกครอง 4 หลัก');
-          if (pin === null || String(pin).trim() !== String(CFG.parentPin == null ? '0000' : CFG.parentPin)) {
-            chk.checked = false;
-            if (pin !== null) alert('รหัสไม่ถูกต้อง');
-            return;
-          }
-          ssSet('parentMode', '1');
-        } else ssSet('parentMode', null);
-        if (quiz && app.querySelector('.qcard')) drawQuestion(); else route();
-      };
-    }
-    el.querySelector('input').checked = isParent();
-    el.style.display = pmode() ? 'none' : ''; // ลิงก์ฝึกสอบ: ไม่มีโหมดผู้ปกครอง
-  }
-
-  function kid() { return lsGet(pmode() ? 'pkid' : 'kid', null); }
-  /* ไป๊ 21 ธ.ค.: Pune ไม่ได้ฝังในโค้ดแล้ว รายชื่อทุกคนมาจากชีต Kids List (Pune มีแถวพร้อมรหัสอยู่แล้ว)
-     ชื่อไทยใน CFG.thNames ใช้แทนเฉพาะตอนชีตเก็บชื่อไทยเป็นชื่ออังกฤษ */
-  function kids() {
-    var out = [], seen = {}, th = CFG.thNames || {};
-    lsGet('kidsExtra', []).forEach(function (k) {
-      if (!k || !k.en || seen[k.en.toLowerCase()]) return;
-      seen[k.en.toLowerCase()] = 1;
-      var t = th[k.en.toLowerCase()];
-      out.push(t && (!k.th || k.th === k.en) ? { en: k.en, th: t, at: k.at } : k);
-    });
-    return out;
-  }
-  /* รายชื่อลูกเก็บใน Google Sheet "Kids List" ด้วย: เพิ่มชื่อในเครื่องไหน เครื่องอื่นก็เห็น */
-  function postSheet(obj) {
-    if (!CFG.sheetUrl) return;
-    try { fetch(CFG.sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(obj) }).catch(function () {}); } catch (e) {}
-  }
-  var kidsSynced = false, kidsSheetOk = false; // kidsSheetOk: สคริปต์ในชีตเป็นรุ่นใหม่ที่รับรายชื่อได้
-  function syncKids(onChange) {
-    if (kidsSynced || !CFG.sheetUrl || !window.fetch) return;
-    kidsSynced = true;
-    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=kids')
-      .then(function (r) { return r.json(); })
-      .then(function (list) {
-        if (!Array.isArray(list)) return;
-        kidsSheetOk = true;
-        var before = JSON.stringify(kids());
-        var remote = {}, ex = [], cls = [];
-        list.forEach(function (k) {
-          if (k && k.en && k.group === 'class') cls.push(String(k.en).trim().toLowerCase());
-          if (!k || !k.en || k.group === 'class') return; // เพื่อนที่เพิ่มชื่อจากลิงก์ฝึกสอบ ไม่ขึ้นในหน้าเลือกคนของลูก (แต่ขึ้นในกระดานคะแนน)
-          var en = String(k.en).trim().slice(0, 20), th = String(k.th || k.en).trim().slice(0, 20);
-          remote[en.toLowerCase()] = 1; ex.push({ en: en, th: th });
-        });
-        // ชีตคือรายชื่อจริง: ชื่อที่ลบในชีตจะหายจากทุกเครื่องหลังรีเฟรช
-        // เก็บไว้เฉพาะชื่อที่เพิ่งเพิ่มในเครื่องนี้ไม่เกิน 2 นาที (เผื่อชีตยังบันทึกไม่ทัน) และไม่ส่งซ้ำขึ้นชีต
-        lsGet('kidsExtra', []).forEach(function (k) {
-          if (k && k.en && !remote[k.en.toLowerCase()] && k.at && Date.now() - k.at < 120000) ex.push(k);
-        });
-        lsSet('kidsSeen', null);
-        lsSet('kidsExtra', ex);
-        lsSet('kidsClass', cls);
-        if (classGo()) return;
-        if (kid() && !kids().some(function (x) { return x.en === kid(); })) lsSet('kid', null);
-        if (JSON.stringify(kids()) !== before && onChange) onChange();
-      }).catch(function () {}); // ออฟไลน์หรือสคริปต์รุ่นเก่า: ใช้รายชื่อในเครื่องต่อไป
-  }
-  /* หน้าเดิม: เลือกชื่อต้องใส่รหัส 4 หลัก (เครื่องที่เคยใส่รหัสของชื่อนั้นแล้วไม่ต้องใส่ซ้ำ) */
-  function oldPick(en) {
-    pinFlow = OLD_FLOW;
-    var saved = lsGet(pinKey(en), null);
-    render('<p class="sub">กำลังตรวจรายชื่อ…</p>');
-    prKidsGet(true).then(function (K) {
-      var k = K.list.filter(function (x) { return x.en.toLowerCase() === String(en).toLowerCase(); })[0];
-      if (k) return prLogin(k);
-      var me = kids().filter(function (x) { return x.en === en; })[0];
-      oldAddKid(en, me ? me.th : en); // ยังไม่มีในชีต: เพิ่มชื่อพร้อมตั้งรหัส
-    }, function () {
-      if (saved) return OLD_FLOW.enter(en); // ออฟไลน์: เชื่อรหัสที่จำไว้ในเครื่อง
-      render('<div class="notice">เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</div><div class="actions"><a class="btn" href="#/" data-back>กลับ</a></div>');
-      app.querySelector('[data-back]').onclick = function (e) { e.preventDefault(); kidPicker(); };
-    });
-  }
-  // เพิ่มชื่อจากหน้าเดิม: ตั้งรหัส 2 ครั้ง แล้วส่งชื่อขึ้นชีต (ไม่ใส่กลุ่ม class) ตามด้วยรหัส
-  function oldAddKid(en, th) {
-    pinFlow = OLD_FLOW;
-    prPinPad({ title: 'ตั้งรหัสให้ ' + th, sub: 'รหัส 4 หลัก ใช้ทุกครั้งที่เลือกชื่อนี้จากเครื่องอื่น', note: PR.pinNote, onPin: function (first) {
-      prPinPad({ title: 'ใส่รหัสอีกครั้ง', sub: 'ใส่รหัสเดิมอีกครั้งเพื่อยืนยัน', note: PR.pinNote, onPin: function (pin, ui) {
-        if (pin !== first) return ui.err('รหัสไม่ตรงกับครั้งแรก กด ยกเลิก แล้วตั้งใหม่ หรือใส่ให้ตรง');
-        ui.wait('กำลังบันทึก…');
-        prHash(en, pin).then(function (h) {
-          postSheet({ type: 'addKid', en: en, th: th });
-          var tries = 0;
-          (function setPin() {
-            prGet('action=setPin&en=' + encodeURIComponent(en) + '&pin=' + h).then(function (r) {
-              r = String(r).trim();
-              if (r === 'nokid' && ++tries < 6) return setTimeout(setPin, 1500); // รอชีตบันทึกชื่อ
-              if (r === 'ok') {
-                var ex = lsGet('kidsExtra', []);
-                if (!ex.some(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })) ex.push({ en: en, th: th, at: Date.now() });
-                lsSet('kidsExtra', ex); lsSet(pinKey(en), h); prKids = null;
-                return OLD_FLOW.enter(en);
-              }
-              if (r === 'taken') return prAskPin(en);
-              ui.err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
-            }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-          })();
-        }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-      } });
-    } });
-  }
-  // เพื่อนที่เข้าหน้าฝึกสอบในเครื่องนี้ (กลุ่ม class) เปิดลิงก์เดิม: พาไปหน้าฝึกสอบ
-  function classGo() {
-    var p = String(lsGet('pkid', '') || '').toLowerCase();
-    if (!p || /^#\/practice/.test(location.hash) || lsGet('kidsClass', []).indexOf(p) < 0) return false;
-    location.replace(location.href.split('#')[0] + '#/practice');
-    return true;
-  }
-  function kidTh(en) { var k = kids().filter(function (x) { return x.en === en; })[0]; return k ? k.th : ((CFG.thNames || {})[String(en || '').toLowerCase()] || en); }
-  /* ปุ่มโลโก้ Roblox + ข้อความ บนแถบบน ข้างปุ่มมืด/สว่าง (ไป๊ 21 ธ.ค.): หน้าฝึกสอบ เข้าชื่อแล้วเท่านั้น
-     กดได้ทุกคน ไปหน้าเพื่อน Roblox ยังผ่านไม่ถึง 20 ปุ่มจาง และหน้านั้นบอกว่าต้องผ่านอีกกี่หัวข้อ */
-  function rbxSync() {
-    var b = document.getElementById('rbxbtn'); if (!b) return;
-    var k = kid(); b.hidden = !(pmode() && k); if (b.hidden) return;
-    var pn = prPass && prPass.who === String(k).toLowerCase() ? prPass.n : null, off = pn !== null && pn < PR.rbFriends;
-    b.classList.toggle('off', off);
-    b.title = off ? 'ผ่านครบ ' + PR.rbFriends + ' หัวข้อก่อน ถึงจะเห็นชื่อ Roblox ของเพื่อนๆ (ตอนนี้ผ่านแล้ว ' + pn + ')' : 'View Roblox friends';
-    if (!b.onclick) b.onclick = function () { location.hash = '#/practice/roblox'; };
-  }
-  function kidBar() {
-    rbxSync();
-    var el = document.getElementById('kidbar'); if (!el) return;
-    var k = kid();
-    if (pmode()) {
-      el.innerHTML = k ? '<span class="pm-who">' + esc(k) + '</span> ' + editBtnHtml(k) + '<button class="btn alt small" id="chgkid">ออก</button>' : '';
-      var o = document.getElementById('chgkid');
-      if (o) o.onclick = function () { clearNow(); lsSet('pkid', null); location.hash = '#/practice'; route(); };
-      wireEdit();
-      return;
-    }
-    el.innerHTML = k ? '<span>👦 ' + esc(kidTh(k)) + '</span> ' + editBtnHtml(k) + '<button class="btn alt small" id="chgkid">เปลี่ยนคน</button>' : '';
-    var b = document.getElementById('chgkid');
-    if (b) b.onclick = function () { clearNow(); lsSet('kid', null); location.hash = '#/'; route(); };
-    wireEdit();
-  }
-  /* ปุ่ม Edit (ไป๊ 20 ธ.ค.): คนที่เข้าชื่อแล้วเปลี่ยนชื่อหรือลบชื่อตัวเองได้ ทั้งสองลิงก์ ใช้ชื่อภาษาอังกฤษชื่อเดียว
-     - เปลี่ยนชื่อ: พิมพ์ชื่อใหม่ + รหัสเดิม Apps Script ตรวจรหัส แก้ชื่อในชีต Kids List (ทับทั้งสองคอลัมน์) และย้ายแถวคะแนนไปชื่อใหม่
-     - ลบชื่อ: พิมพ์ชื่อ + รหัส Apps Script ตรวจรหัสแล้วลบแถวใน Kids List คะแนนยังอยู่ในชีต แต่ Score Board ซ่อนชื่อที่ไม่อยู่ในรายชื่อ
-     - ไป๊ 21 ธ.ค.: Pune มีปุ่มนี้ด้วยแล้ว (ย้ายจากชื่อในโค้ดไปใช้แถวในชีตเหมือนคนอื่น) */
-  var EN_RE = /^[A-Za-z][A-Za-z .'-]{0,19}$/;
-  function editBtnHtml(k) { return CFG.sheetUrl ? '<button class="btn alt small" id="editkid">Edit</button> ' : ''; }
-  function wireEdit() { var d = document.getElementById('editkid'); if (d) d.onclick = editDialog; }
-  function afterNameChange() { prKids = null; weakRows = null; prRows = null; scoreCache = null; kidsSynced = false; }
-  function editDialog() {
-    var me = kid(); if (!me) return;
-    var ov = document.createElement('div');
-    ov.className = 'delov';
-    document.body.appendChild(ov);
-    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener('keydown', escKey); }
-    function escKey(e) { if (e.key === 'Escape') close(); }
-    document.addEventListener('keydown', escKey);
-    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-    function show(html, wire) {
-      ov.innerHTML = '<form class="delbox" role="dialog" aria-modal="true" aria-labelledby="deltitle">' + html + '</form>';
-      var f = ov.querySelector('form');
-      var c = f.querySelector('[data-cancel]'); if (c) c.onclick = close;
-      var b = f.querySelector('[data-back]'); if (b) b.onclick = menu;
-      wire(f);
-    }
-    var pinField = '<label>รหัส 4 หลัก<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></label>';
-    function nameField(lab) { return '<label>' + lab + '<input name="en" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20"></label>'; }
-    function menu() {
-      show('<h2 id="deltitle">Edit: ' + esc(me) + '</h2><p>เลือกสิ่งที่ต้องการทำ</p>' +
-        '<div class="delmenu"><button type="button" class="btn" data-ren>เปลี่ยนชื่อ</button>' + (pmode() ? '<button type="button" class="btn alt" data-rb>ชื่อ Roblox</button>' : '') +
-        '<button type="button" class="btn delgo" data-del>ลบชื่อ</button></div>' +
-        '<div class="delact"><button type="button" class="btn alt" data-cancel>ยกเลิก</button></div>', function (f) {
-        f.querySelector('[data-ren]').onclick = renameForm;
-        f.querySelector('[data-del]').onclick = deleteForm;
-        var rbb = f.querySelector('[data-rb]'); if (rbb) rbb.onclick = robloxForm;
-        f.onsubmit = function (e) { e.preventDefault(); };
-        f.querySelector('[data-ren]').focus();
-      });
-    }
-    function renameForm() {
-      show('<h2 id="deltitle">เปลี่ยนชื่อ</h2><p>ชื่อเดิม <b>' + esc(me) + '</b> คะแนนที่ทำไว้จะย้ายไปอยู่ใต้ชื่อใหม่ รหัสยังเหมือนเดิม</p>' +
-        '<p>พิมพ์ชื่อใหม่ภาษาอังกฤษและรหัส 4 หลักเดิมเพื่อยืนยัน</p>' + nameField('ชื่อใหม่ (ภาษาอังกฤษ)') + pinField +
-        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>เปลี่ยนชื่อ</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
-        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]');
-        f.elements.en.focus();
-        f.onsubmit = function (e) {
-          e.preventDefault();
-          var to = String(f.elements.en.value || '').trim().replace(/\s+/g, ' '), pin = String(f.elements.pin.value || '').trim();
-          var say = function (s) { msg.textContent = s; go.disabled = false; };
-          if (!EN_RE.test(to)) return say('ชื่อต้องเป็นภาษาอังกฤษ ไม่เกิน 20 ตัว');
-          if (to === me) return say('ชื่อใหม่ต้องไม่เหมือนชื่อเดิม');
-          if (!/^\d{4}$/.test(pin)) return say('รหัสไม่ถูกต้อง');
-          go.disabled = true; msg.textContent = 'กำลังเปลี่ยนชื่อ…';
-          Promise.all([prHash(me, pin), prHash(to, pin)]).then(function (h) {
-            return prGet('action=renameKid&en=' + encodeURIComponent(me) + '&pin=' + h[0] + '&to=' + encodeURIComponent(to) + '&npin=' + h[1]).then(function (r) {
-              r = String(r).trim();
-              if (r === 'ok') { close(); return renamedLocal(me, to, h[1]); }
-              if (r === 'exists') return say('ชื่อนี้มีคนใช้แล้ว');
-              if (r === 'bad' || r === 'nokid') return say('รหัสไม่ถูกต้อง');
-              say('ระบบเปลี่ยนชื่อยังไม่พร้อม ลองใหม่ภายหลัง'); // สคริปต์ในชีตยังเป็นรุ่นเก่า
-            });
-          }).catch(function () { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-        };
-      });
-    }
-    function deleteForm() {
-      show('<h2 id="deltitle">ลบชื่อออกจากเว็บ</h2>' +
-        '<p>ชื่อ <b>' + esc(me) + '</b> จะหายจากหน้าเลือกชื่อและ Score Board คะแนนที่ทำไว้ยังเก็บไว้ ถ้าเพิ่มชื่อเดิมกลับมา คะแนนจะกลับมาด้วย</p>' +
-        '<p>พิมพ์ชื่อภาษาอังกฤษและรหัส 4 หลักเพื่อยืนยัน</p>' + nameField('ชื่อภาษาอังกฤษ') + pinField +
-        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn delgo" data-go>ลบชื่อ</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
-        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]');
-        f.elements.en.focus();
-        f.onsubmit = function (e) {
-          e.preventDefault();
-          var en = String(f.elements.en.value || '').trim(), pin = String(f.elements.pin.value || '').trim();
-          var bad = function () { msg.textContent = 'ชื่อหรือรหัสไม่ถูกต้อง'; go.disabled = false; };
-          if (en.toLowerCase() !== String(me).toLowerCase() || !/^\d{4}$/.test(pin)) return bad();
-          go.disabled = true; msg.textContent = 'กำลังลบ…';
-          prHash(me, pin).then(function (h) {
-            return prGet('action=deleteKid&en=' + encodeURIComponent(me) + '&pin=' + h).then(function (r) {
-              r = String(r).trim();
-              if (r === 'ok') { close(); return deletedLocal(me); }
-              if (r === 'bad' || r === 'nokid') return bad();
-              msg.textContent = 'ระบบลบชื่อยังไม่พร้อม ลองใหม่ภายหลัง'; go.disabled = false;
-            });
-          }).catch(function () { msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; go.disabled = false; });
-        };
-      });
-    }
-    // ชื่อ Roblox (หน้าฝึกสอบเท่านั้น): ใส่/แก้/ลบ ต้องใส่รหัส 4 หลัก
-    function robloxForm() {
-      var cur = rbCache[String(me).toLowerCase()] || '';
-      // ไป๊ 21 ธ.ค.: ข้อความ 2 บรรทัด ปุ่ม View Roblox friends ย้ายไปแถบบนข้างปุ่มมืด/สว่าง (rbxSync)
-      show('<h2 id="deltitle">ชื่อ Roblox</h2><p>ใส่ชื่อ Roblox ได้เมื่อผ่าน ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป)</p>' +
-        '<p>เพื่อนที่ผ่าน ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อ Roblox นี้ และกดเพิ่มเป็นเพื่อนได้</p>' +
-        '<p class="muted">ถ้าไม่อยากให้เพื่อนๆ เห็น เว้นว่างแล้วกดบันทึก หรือกด ลบชื่อ Roblox</p>' +
-        '<label>Roblox username<input name="rb" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="21" value="' + esc(cur) + '"></label>' + RB_HINT + pinField +
-        '<p class="delmsg" role="alert"></p><div class="delact"><button type="submit" class="btn" data-go>บันทึก</button>' +
-        '<button type="button" class="btn alt" data-clear>ลบชื่อ Roblox</button><button type="button" class="btn alt" data-back>กลับ</button></div>', function (f) {
-        var msg = f.querySelector('.delmsg'), go = f.querySelector('[data-go]'), h0 = lsGet(pinKey(me), null);
-        f.elements.rb.focus();
-        if (!cur && h0) prGet('action=robloxGet&en=' + encodeURIComponent(me) + '&pin=' + h0, true).then(function (o) { // โชว์ชื่อที่ใส่ไว้ (เผื่อใส่จากเครื่องอื่น)
-          if (o && o.r === 'ok' && o.rb && !f.elements.rb.value) { f.elements.rb.value = o.rb; rbCache[String(me).toLowerCase()] = o.rb; }
-        }, function () {});
-        function save(rb) {
-          var pin = String(f.elements.pin.value || '').trim();
-          var say = function (t) { msg.textContent = t; go.disabled = false; };
-          if (rb && !RB_RE.test(rb)) return say(RB_BAD);
-          if (!/^\d{4}$/.test(pin)) return say('รหัสไม่ถูกต้อง');
-          go.disabled = true; msg.textContent = 'กำลังบันทึก…';
-          prHash(me, pin).then(function (h) {
-            return rbSave(me, h, rb).then(function (r) {
-              if (r === 'ok') { close(); if (pmode()) route(); return; }
-              if (r === 'locked') return say('ผ่านครบ ' + PR.rbGoal + ' หัวข้อ (ได้ 70% ขึ้นไป) ก่อน จึงใส่ชื่อ Roblox ได้');
-              if (r === 'bad' || r === 'nokid') return say(rb && !RB_RE.test(rb) ? RB_BAD : 'รหัสไม่ถูกต้อง');
-              say('ระบบชื่อ Roblox ยังไม่พร้อม ลองใหม่ภายหลัง');
-            });
-          }).catch(function () { say('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-        }
-        f.onsubmit = function (e) { e.preventDefault(); save(rbClean(f.elements.rb.value)); };
-        f.querySelector('[data-clear]').onclick = function () { f.elements.rb.value = ''; save(''); };
-      });
-    }
-    menu();
-  }
-  // ลบชื่อสำเร็จ: ล้างชื่อนี้ออกจากเครื่อง แล้วกลับหน้าเลือกชื่อ
-  function deletedLocal(me) {
-    clearNow();
-    var low = String(me).toLowerCase();
-    lsSet('kidsExtra', lsGet('kidsExtra', []).filter(function (x) { return x && String(x.en).toLowerCase() !== low; }));
-    lsSet('kidsClass', lsGet('kidsClass', []).filter(function (x) { return x !== low; }));
-    lsSet(pinKey(me), null); lsSet(pinKey(me) + ':ok', null);
-    afterNameChange();
-    if (pmode()) { lsSet('pkid', null); location.hash = '#/practice'; } else { lsSet('kid', null); location.hash = '#/'; }
-    route();
-  }
-  // เปลี่ยนชื่อสำเร็จ: ย้ายข้อมูลในเครื่อง (คะแนน ความคืบหน้า รหัสที่จำไว้) ไปชื่อใหม่ แล้วเข้าชื่อใหม่ต่อเลย
-  function renamedLocal(me, to, h) {
-    var low = String(me).toLowerCase(), tl = to.toLowerCase();
-    lsSet('kidsExtra', lsGet('kidsExtra', []).map(function (x) { return x && String(x.en).toLowerCase() === low ? { en: to, th: to, at: x.at } : x; }));
-    lsSet('kidsClass', lsGet('kidsClass', []).map(function (x) { return x === low ? tl : x; }));
-    try {
-      var keys = [];
-      for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
-      keys.forEach(function (k) {
-        if (!k || /^ppin:/.test(k)) return;
-        var parts = k.split(':');
-        if (parts.indexOf(me) < 0) return;
-        var nk = parts.map(function (x) { return x === me ? to : x; }).join(':');
-        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
-        localStorage.removeItem(k);
-      });
-    } catch (e) {}
-    lsSet(pinKey(me), null); lsSet(pinKey(me) + ':ok', null);
-    lsSet(pinKey(to), h); lsSet(pinKey(to) + ':ok', true);
-    lsSet(pmode() ? 'pkid' : 'kid', to);
-    afterNameChange(); kidBar(); route();
-  }
-  function kidPicker() {
-    setCrumbs([]);
-    var CS = ['c-en', 'c-ma', 'c-so', 'c-sc'];
-    var list = kids().map(function (n, i) { return '<button class="kid ' + CS[i % 4] + '" data-kid="' + esc(n.en) + '"><span class="av">' + esc(String(n.en).charAt(0).toUpperCase()) + '</span><span class="kt"><span class="nm">' + esc(n.th) + '</span>' + (n.th !== n.en ? '<span class="en">' + esc(n.en) + '</span>' : '') + '</span></button>'; }).join('');
-    render('<div class="kpick"><h1>ใครจะมาทบทวนบทเรียน?</h1><p class="sub">กดที่ชื่อของหนู</p>' +
-      '<div class="ksubj"><span class="sj c-en"><i></i>English</span><span class="sj c-ma"><i></i>Math</span><span class="sj c-so"><i></i>สังคมศึกษา</span><span class="sj c-sc"><i></i>วิทยาศาสตร์</span></div>' +
-      '<div class="kgrid">' + list +
-      '<button class="kid add" data-addkid><span class="av">+</span><span class="kt"><span class="nm">เพิ่มชื่อ</span><span class="en">ตั้งรหัส 4 หลัก</span></span></button></div></div>');
-    app.querySelectorAll('[data-kid]').forEach(function (b) { b.onclick = function () { oldPick(b.getAttribute('data-kid')); }; });
-    app.querySelector('[data-addkid]').onclick = function () {
-      var en = (prompt('ชื่อเล่นภาษาอังกฤษ') || '').trim().replace(/\s+/g, ' '); // ไป๊ 20 ธ.ค.: ใช้ชื่ออังกฤษชื่อเดียว
-      if (!en) return;
-      if (!EN_RE.test(en)) return alert('ชื่อต้องเป็นภาษาอังกฤษ ไม่เกิน 20 ตัว');
-      var found = kids().filter(function (x) { return x.en.toLowerCase() === en.toLowerCase(); })[0];
-      if (found) return oldPick(found.en);
-      oldAddKid(en, en);
-    };
-    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); });
-  }
-  function logResult(rec) {
-    if (isParent()) return; // โหมดผู้ปกครองไม่บันทึกคะแนน
-    var h = lsGet('history', []); h.push(rec); if (h.length > 500) h = h.slice(-500); lsSet('history', h);
-    // ใส่ ' นำหน้าเลขข้อที่ผิด ให้ชีตเก็บเป็นข้อความ ไม่งั้น "3, 12" จะกลายเป็นวันที่
-    var out = rec;
-    if (rec && rec.wrong && String(rec.wrong).charAt(0) !== "'") { out = {}; for (var k in rec) out[k] = rec[k]; out.wrong = "'" + rec.wrong; }
-    postSheet(out);
-    weakRows = null; prRows = null;
-  }
-  window.SiteLog = logResult; window.SiteKid = kid; window.SiteParent = isParent;
-
-  function scoreKey(g, p, s) { return 'score:' + (kid() || '') + ':' + g + ':' + p + ':' + s; }
-  /* บทที่แก้โจทย์แล้วล้างคะแนนในชีต (ไป๊ 21 ธ.ค. วิทย์ เรื่องดวงตาของเรา): คะแนนที่เครื่องจำไว้ก่อนเวลานี้ไม่นับ
-     ไม่งั้นการ์ดยังขึ้นคะแนนเก่าและไม่ขึ้นป้าย "อัปเดตแบบฝึกหัด" */
-  var SCORE_RESET = { 'science/eye': Date.parse('2026-12-21T11:06:00+07:00') };
-  function getScore(g, p, s) {
-    try {
-      var sc = JSON.parse(localStorage.getItem(scoreKey(g, p, s))), cut = SCORE_RESET[s];
-      return sc && cut && !(sc.at >= cut) ? null : sc;
-    } catch (e) { return null; }
-  }
-  /* บทที่แก้โจทย์: เวลาที่แก้ (ms) หรือ 0 ถ้าไม่ได้แก้ / ทำใหม่แล้วหรือยัง (t = เวลาที่ทำครั้งล่าสุด) */
-  function updAt(id) { var u = PR && PR.updated && PR.updated[id]; return u ? Date.parse(u) || 0 : 0; }
-  function needRedo(id, t) { var u = updAt(id); return !!u && !(t >= u); }
-  function saveScore(g, p, s, right, total) {
-    try {
-      var old = getScore(g, p, s);
-      var best = old && old.best > right ? old.best : right;
-      localStorage.setItem(scoreKey(g, p, s), JSON.stringify({ last: right, best: best, total: total, at: Date.now() }));
-    } catch (e) {}
-  }
-  // ตราผ่าน/ยังไม่ผ่านบนการ์ดบทของลิงก์เดิม ใช้คะแนนดีที่สุด เกณฑ์ 70% ไม่ติดถ้ายังไม่เคยทำ
-  function scStamp(sc) { return sc && sc.total ? '<span class="tstamp">' + stamp({ score: sc.best, total: sc.total }) + '</span>' : ''; }
-  function scoreText(sc) { return sc ? 'ล่าสุด ' + sc.last + '/' + sc.total + (sc.best !== sc.last ? ' • ดีที่สุด ' + sc.best + '/' + sc.total : '') + (sc.best === sc.total ? ' ⭐' : '') : ''; }
 
   var SPEECH_RATE = 0.9;
   /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
@@ -620,96 +419,6 @@
     if (isNum(q)) return esc(pick) + (q.unit ? ' ' + esc(q.unit) : '');
     return rich(q.choices[pick]);
   }
-
-  /* ---------- เกมฝึกทักษะ ----------
-     ปุ่มเล็กบนหน้าแรก และแถบบนสุดของทุกเกม (กลับหน้าแรก + เกมอื่นๆ) กดแล้วเข้าหน้าเกมเดิม (ใน ป.2 ยังมีลิงก์เดิมอยู่) */
-  var GAMES = [['add', '➕', 'บวกเลข', 'ป.1'], ['sub', '➖', 'ลบเลข', 'ป.1'], ['mul', '✖️', 'คูณเลข', 'ป.2'],
-    ['hanyao', '➗', 'หารยาว', 'ป.2'], ['clock', '🕒', 'นาฬิกา', 'ป.2'], ['fraction', '🍕', 'เศษส่วน', 'ป.2']];
-  function gameChip(x) {
-    return '<a class="chip" href="#/game/' + x[0] + '"><span class="ci">' + x[1] + '</span><span class="cn">' + x[2] + '</span><small>' + x[3] + '</small></a>';
-  }
-  function gameBar(id) {
-    return '<div class="gamebar"><a class="btn alt gb-back" href="#/">↩ กลับหน้าแรก</a>' +
-      '<details class="gb-more"><summary>🎮 เกมอื่นๆ</summary><div class="chips">' +
-      GAMES.filter(function (x) { return x[0] !== id; }).map(gameChip).join('') + '</div></details></div>';
-  }
-
-  /* ---------- pages ---------- */
-  function home(cat) {
-    setCrumbs([]);
-    var tiles = cat.grades.map(function (g) {
-      var n = g.periods.filter(function (p) { return p.status === 'school' || p.status === 'starter'; }).length;
-      /* locked: true ใน data/catalog.json = แสดงชั้นไว้แต่ยังกดเข้าไม่ได้ */
-      if (g.locked) return '<div class="tile disabled" title="ยังไม่เปิด" style="border-color:' + g.color + '">' +
-        '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
-        '<span class="meta">🔒 ยังไม่เปิด</span></div>';
-      return '<a class="tile" href="#/' + g.id + '" style="border-color:' + g.color + '">' +
-        '<span class="big">' + g.icon + '</span><span class="name">' + esc(g.name) + '</span>' +
-        '<span class="meta">' + (n ? 'มีเนื้อหา ' + n + ' จาก 4 ช่วงสอบ' : 'มีแค่หัวข้อ รอเนื้อหา') + '</span></a>';
-    }).join('');
-    var games = '<section class="skillbar" aria-label="เกมฝึกทักษะ"><h2>🎮 เกมฝึกทักษะ</h2><div class="chips">' + GAMES.map(gameChip).join('') + '</div></section>';
-    var board = '<h2>🏆 แข่งกัน</h2><div class="grid"><a class="tile" href="#/scores" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">อันดับรวมและรายบท</span></a></div>';
-    render(games + '<h1>เลือกชั้นเรียน</h1><p class="sub">กดที่ชั้นของหนู แล้วเลือกช่วงสอบ</p><div class="grid homegrid">' + tiles + '</div>' + board);
-  }
-
-  function gradePage(cat, gid) {
-    var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
-    if (!g || g.locked) return notFound();
-    setCrumbs([{ label: g.name }]);
-    /* จัดกลุ่มตามเทอม: t1-mid → เทอม 1 / Midterm */
-    var terms = [];
-    g.periods.forEach(function (p) {
-      var m = /^t(\d+)-(mid|final)$/.exec(p.id);
-      var key = m ? m[1] : p.id, t = terms.filter(function (x) { return x.key === key; })[0];
-      if (!t) { t = { key: key, name: m ? 'เทอม ' + m[1] : p.name, items: [] }; terms.push(t); }
-      t.items.push({ p: p, label: m ? (m[2] === 'mid' ? 'Midterm' : 'Final') : p.name });
-    });
-    var groups = terms.map(function (t) {
-      return '<section class="term"><h2>📘 ' + esc(t.name) + '</h2><div class="grid termgrid">' + t.items.map(function (it) {
-        var p = it.p, dis = p.status === 'empty';
-        return '<' + (dis ? 'div' : 'a href="#/' + g.id + '/' + p.id + '"') + ' class="tile' + (dis ? ' disabled' : '') + '" title="' + esc(p.name) + '">' +
-          '<span class="big">' + p.icon + '</span><span class="name">' + esc(it.label) + '</span>' +
-          '<span class="meta">' + badge(p.status) + esc(p.note || '') + '</span></' + (dis ? 'div' : 'a') + '>';
-      }).join('') + '</div></section>';
-    }).join('');
-    render('<h1>' + g.icon + ' ' + esc(g.name) + '</h1><p class="sub">เลือกเทอมและช่วงสอบ</p><div class="terms">' + groups + '</div>');
-  }
-
-  function periodData(cat, gid, pid) {
-    var g = cat.grades.filter(function (x) { return x.id === gid; })[0];
-    var p = g && g.periods.filter(function (x) { return x.id === pid; })[0];
-    if (!p || p.status === 'empty' || g.locked) return Promise.resolve(null);
-    return load('data/' + gid + '/' + pid + '.json').then(function (d) { return { g: g, p: p, d: d }; });
-  }
-
-  function chapterQCount(s) { return (s.chapters || []).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
-  // บทที่ตั้ง inExam: false (เช่น บทคำศัพท์) ฝึกในบทได้ แต่ไม่สุ่มเข้าข้อสอบรวม
-  function examChapters(s) { return (s.chapters || []).filter(function (c) { return c.inExam !== false; }); }
-  function examQCount(s) { return examChapters(s).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
-
-  function periodPage(ctx) {
-    var g = ctx.g, p = ctx.p, d = ctx.d;
-    setCrumbs([{ label: g.name, href: '#/' + g.id }, { label: p.name }]);
-    var tiles = d.subjects.map(function (s) {
-      var meta;
-      if (s.chapters && s.chapters.length) {
-        meta = s.chapters.length + ' บท • แบบฝึกหัด ' + chapterQCount(s) + ' ข้อ';
-      } else {
-        var sc = getScore(g.id, p.id, s.id);
-        meta = s.quiz && s.quiz.length ? 'แบบฝึกหัด ' + s.quiz.length + ' ข้อ' : (p.status === 'outline' ? 'หัวข้อ ' + (s.topics || []).length + ' เรื่อง' : 'มีแต่สรุป');
-        if (sc) meta += ' • ' + scoreText(sc);
-      }
-      if (s.examDay) meta = s.examDay + ' • ' + meta;
-      return '<a class="tile" href="#/' + g.id + '/' + p.id + '/' + s.id + '" style="border-color:' + (s.color || '#ddd') + '">' +
-        '<span class="big">' + s.icon + '</span><span class="name">' + esc(s.name) + '</span>' +
-        '<span class="meta">' + (s.status ? badge(s.status) : '') + esc(meta) + '</span></a>';
-    }).join('');
-    var note = d.notice ? '<div class="notice">' + rich(d.notice) + '</div>' : '';
-    render('<h1>' + esc(g.name) + ' ' + esc(p.name) + '</h1>' + note + '<p class="sub">เลือกวิชา</p><div class="grid">' + tiles + '</div>');
-  }
-
-  function subjectOf(ctx, sid) { return ctx.d.subjects.filter(function (s) { return s.id === sid; })[0]; }
-  function chapterOf(s, cid) { return (s.chapters || []).filter(function (c) { return c.id === cid; })[0]; }
 
   function topicHtml(t, color, lang) {
     var listen = t.listen && t.text;
@@ -911,31 +620,6 @@
     ps.forEach(function (p) { p.classList.add('hid'); io.observe(p); });
   }
 
-  function crumbsFor(ctx, s, extra) {
-    var g = ctx.g, p = ctx.p;
-    if (pmode()) return [{ label: 'หน้าหลัก', href: '#/practice' }].concat(s ? [{ label: s.name }] : [], (extra || []).filter(function (x) { return !x.href || /^#\/practice/.test(x.href); }));
-    var list = [{ label: g.name, href: '#/' + g.id }, { label: p.name, href: '#/' + g.id + '/' + p.id }];
-    if (s) list.push(extra ? { label: s.name, href: '#/' + g.id + '/' + p.id + '/' + s.id } : { label: s.name });
-    return list.concat(extra || []);
-  }
-
-  function subjectPage(ctx, sid) {
-    var s = subjectOf(ctx, sid); if (!s) return notFound();
-    if (s.chapters && s.chapters.length) return chapterListPage(ctx, s);
-    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
-    setCrumbs(crumbsFor(ctx, s));
-    var warn = (s.status === 'starter' || (!s.status && p.status === 'starter'))
-      ? '<div class="notice">เนื้อหาตั้งต้นจากหลักสูตรแกนกลาง ยังไม่ใช่เนื้อหาสอบของโรงเรียน ควรเทียบกับหนังสือเรียนก่อนใช้</div>' : '';
-    if (p.status === 'outline') warn = '<div class="notice">ตอนนี้มีแค่หัวข้อตามหลักสูตรแกนกลาง รอใส่เนื้อหาและแบบฝึกหัดเมื่อถึงชั้นนี้</div>';
-    var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
-    var quizBtn = s.quiz && s.quiz.length ? '<a class="btn green" href="' + base + '/quiz" data-autofocus>✏️ ทำแบบฝึกหัด ' + s.quiz.length + ' ข้อ</a>' + lastBtn(base + '/quiz/last', lastOf(ctx.g.id, ctx.p.id, s.id)) : '';
-    render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') + warn +
-      '<div class="actions">' + quizBtn + links + '</div>' +
-      (s.topics || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('') +
-      '<div class="actions">' + quizBtn + '<a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
-  }
-
-  /* สไลด์: ฝัง Google Slides ของวิชา (s.slides = [{title, id}]) */
   function slideSrc(id) { return 'https://docs.google.com/presentation/d/' + encodeURIComponent(id) + '/embed?start=false&loop=false&delayms=60000'; }
   function slidesHtml(s) {
     var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
@@ -965,44 +649,6 @@
       var fn = w.requestFullscreen || w.webkitRequestFullscreen;
       if (fn) fn.call(w);
     };
-  }
-  function subjectSlidesPage(ctx, s) {
-    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
-    setCrumbs(crumbsFor(ctx, s, [{ label: 'สไลด์' }]));
-    render('<h1>🎞️ สไลด์ ' + esc(s.name) + '</h1>' + slidesHtml(s) +
-      '<div class="actions"><a class="btn alt" href="' + base + '">📚 รายชื่อบท</a></div>');
-    bindSlides(s);
-  }
-
-  function chapterListPage(ctx, s) {
-    var g = ctx.g, p = ctx.p, base = '#/' + g.id + '/' + p.id + '/' + s.id;
-    setCrumbs(crumbsFor(ctx, s));
-    var tiles = s.chapters.map(function (c, i) {
-      var sc = getScore(g.id, p.id, s.id + '/' + c.id);
-      var meta = 'แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ' + scoreText(sc) : '');
-      return '<a class="tile" href="' + base + '/c/' + c.id + '" style="border-color:' + (s.color || '#ddd') + '"' + (i ? '' : ' data-autofocus') + '>' +
-        '<span class="big">' + (c.icon || '📘') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') + '<span class="meta">' + esc(meta) + '</span>' + (c.level2 && !sc ? '<span class="pm-upd pm-new">ใหม่</span>' : '') + (needRedo(s.id + '/' + c.id, sc && sc.at) ? '<span class="pm-upd">อัปเดตแบบฝึกหัด</span>' : '') + scStamp(sc) + '</a>';
-    }).join('');
-    var exam = '';
-    if (s.exam) {
-      var total = examQCount(s), size = Math.min(s.exam.size || total, total);
-      var esc2 = getScore(g.id, p.id, s.id + '/exam');
-      exam = '<h2>🏁 สอบรวมทุกบท</h2><div class="grid"><a class="tile" href="' + base + '/exam" style="border-color:#2F9E44">' +
-        '<span class="big">🏁</span><span class="name">' + esc(s.exam.title || 'ข้อสอบรวม') + '</span>' +
-        '<span class="meta">สุ่ม ' + size + ' ข้อ จากทุกบท' + (esc2 ? ' • ' + scoreText(esc2) : '') + '</span>' + scStamp(esc2) + '</a>' +
-        (function (L) { return L ? '<a class="tile" href="' + base + '/exam/last" style="border-color:#2F9E44"><span class="big">📋</span><span class="name">ดูผลสอบรวมครั้งล่าสุด</span><span class="meta">ได้ ' + L.right + '/' + L.items.length + ' • ดูข้อที่ผิด</span></a>' : ''; })(lastOf(g.id, p.id, s.id + '/exam')) + '</div>';
-    }
-    exam += '<h2>🎯 ทบทวนข้อที่เคยทำผิด</h2><div class="grid"><a class="tile" href="' + base + '/weak" style="border-color:#E8590C"><span class="big">🎯</span>' +
-      '<span class="name">ฝึกเฉพาะข้อที่เคยผิด</span><span class="meta">รวมข้อที่ผิดรอบแรกของทุกบทในวิชานี้</span></a></div>';
-    var links = (s.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
-    render('<h1>' + s.icon + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
-      (s.notice ? '<div class="notice">' + rich(s.notice) + '</div>' : '') +
-      (s.slides && s.slides.length || s.tools || CFG.sheetUrl ? '<div class="grid">' + (s.slides && s.slides.length ? '<a class="tile" href="' + base + '/slides" style="border-color:#7048E8"><span class="big">🎞️</span><span class="name">สไลด์สอน</span><span class="meta">' + s.slides.length + ' ชุด • เปิดบน TV ได้</span></a>' : '') +
-        (s.tools || []).map(function (t) { return '<a class="tile" href="' + esc(t.href) + '" style="border-color:#F08C00"><span class="big">' + esc(t.icon || '🧩') + '</span><span class="name">' + esc(t.name) + '</span><span class="meta">' + esc(t.meta || '') + '</span></a>'; }).join('') +
-        (CFG.sheetUrl ? '<a class="tile" href="#/scores/' + g.id + '/' + p.id + '/' + s.id + '" style="border-color:#E9C46A"><span class="big">🏆</span><span class="name">กระดานคะแนน</span><span class="meta">ดูอันดับวิชานี้</span></a>' : '') + '</div>' : '') +
-      '<p class="sub">เลือกบทที่จะทบทวน</p><div class="grid">' + tiles + '</div>' + exam +
-      (links ? '<div class="actions">' + links + '</div>' : '') +
-      '<div class="actions"><a class="btn alt" href="#/' + g.id + '/' + p.id + '">↩ เลือกวิชาอื่น</a></div>');
   }
 
   function doneKey(ctx, s, c) { return 'done:' + (kid() || '') + ':' + ctx.g.id + ':' + ctx.p.id + ':' + s.id + '/' + c.id; }
@@ -1045,8 +691,8 @@
     var s = subjectOf(ctx, sid); if (!s) return notFound();
     var c = chapterOf(s, cid); if (!c) return notFound();
     tab = tab || 'explain';
-    var g = ctx.g, p = ctx.p, sbase = '#/' + g.id + '/' + p.id + '/' + s.id, base = sbase + '/c/' + c.id;
-    setCrumbs(crumbsFor(ctx, s, [{ label: c.title }]));
+    var g = ctx.g, p = ctx.p, sbase = '#/lessons/' + s.id, base = sbase + '/c/' + c.id, qhref = '#/s/' + s.id + '/' + c.id;
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'บทเรียน', href: '#/lessons' }, { label: s.name, href: sbase }, { label: c.title }]));
     var idx = s.chapters.indexOf(c), prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
     var open = answersOpen(ctx, s, c);
     var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return (!t.need || (s[t.need] && s[t.need].length)) && (!t.chap || gamesOf(c).length); }).map(function (t) {
@@ -1076,12 +722,12 @@
       body = n ? '<div class="qintro"><div class="big">✏️</div><h2>แบบฝึกหัด ' + n + ' ข้อ</h2>' +
         '<p class="sub">ตอบให้ครบทุกข้อ แล้วกด "ส่งคำตอบ" จะเห็นคะแนนและเฉลยทันที' + (c.quiz.some(isNum) ? ' (บางข้อให้พิมพ์ตัวเลขคำตอบ)' : '') + '</p>' +
         (sc ? '<p>ครั้งล่าสุดได้ <b>' + sc.last + '/' + sc.total + '</b> • ดีที่สุด ' + sc.best + '/' + sc.total + '</p>' : '') +
-        '<div class="actions" style="justify-content:center"><a class="btn green" href="' + base + '/quiz/go" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a>' +
-        lastBtn(base + '/quiz/last', lastOf(g.id, p.id, s.id + '/' + c.id)) + '</div></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
+        '<div class="actions" style="justify-content:center"><a class="btn green" href="' + qhref + '" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a>' +
+        (isVip() ? lastBtn(qhref + '/last', lastOf(g.id, p.id, s.id + '/' + c.id)) : '') + '</div></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
     } else if (tab === 'answers') {
       body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c, s.lang)
         : '<div class="qintro"><div class="big">🔒</div><h2>เฉลยจะเปิดหลังส่งคำตอบ</h2><p class="sub">ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู</p>' +
-          '<a class="btn green" href="' + base + '/quiz">ไปทำแบบฝึกหัด ▶</a></div>';
+          '<a class="btn green" href="' + qhref + '">ไปทำแบบฝึกหัด ▶</a></div>';
     } else return notFound();
     var links = (c.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     var chNav = '<div class="actions">' +
@@ -1163,55 +809,51 @@
     drawResult(L.right);
   }
 
-  /* ---------- ทบทวนจุดอ่อน (รายวิชา) ----------
-     ไป๊ (20 ธ.ค.): แต่ละวิชามีแบบฝึกหัดที่รวมเฉพาะข้อที่ลูกคนนั้นทำผิดใน "รอบแรก" (รอบทำครบทั้งชุด) ของทุกบท
-     - แต่ละบทใช้รอบทำครบครั้งล่าสุดของบทนั้น จะเปลี่ยนก็ต่อเมื่อทำบทนั้นครบทั้งชุดใหม่
-     - ฝึกชุดนี้กี่รอบก็ไม่ลบข้อออก (บันทึกเป็นประเภท "ทบทวนจุดอ่อน" ไม่นับในกระดานคะแนน)
-     - ใช้ทั้งผลในเครื่องนี้ และคอลัมน์ "Wrong question no." ในชีต Kids Scores (ต้องใช้ Apps Script รุ่นที่ส่ง wrong มาด้วย) เลือกอันที่ใหม่กว่า */
-  var WEAK_NOTE = 'ชุดนี้รวมข้อที่หนูเคยตอบผิดตอนทำแบบฝึกหัดแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ' +
-    'ข้อจะอยู่ในชุดนี้ไปจนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ทำชุดนี้กี่รอบก็ไม่ลบข้อออก ฝึกได้เรื่อย ๆ จนจำได้';
-  var weakRows = null;
-  function sheetRows() {
-    if (!CFG.sheetUrl || !window.fetch) return Promise.resolve([]);
-    if (weakRows && Date.now() - weakRows.at < 60000) return Promise.resolve(weakRows.rows);
-    return Promise.race([
-      fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=scores').then(function (r) { return r.json(); }),
-      new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 10000); })
-    ]).then(function (rows) {
-      rows = normRows(Array.isArray(rows) ? rows : []);
-      return liveOnly(rows);
-    }).then(function (rows) {
-      weakRows = { rows: rows, at: Date.now() };
+  /* ---------- คะแนนจากชีต (แยกตามปีการศึกษา + เทอม) ----------
+     แถวใหม่มี gid/pid/sid/cid ตรงกับ JSON แถวเก่า (ก่อนปรับเว็บ) ใช้ชื่อ "วิชา › บท" (ตัด 60 ตัว) + ชื่อเดิมใน was */
+  var scoreCache = {};
+  function sheetRows(ctx) {
+    var key = ctx.y + '/' + ctx.p.id.charAt(1), c = scoreCache[key];
+    if (c && Date.now() - c.at < 60000) return Promise.resolve(c.rows);
+    return api('scores', { year: ctx.y, term: ctx.p.id.charAt(1) }).then(function (rows) {
+      rows = Array.isArray(rows) ? rows : [];
+      scoreCache[key] = { rows: rows, at: Date.now() };
       return rows;
-    }).catch(function () { return []; }); // ออฟไลน์: ใช้ผลในเครื่องอย่างเดียว
+    }).catch(function () { return c ? c.rows : []; }); // ออฟไลน์: ใช้ผลในเครื่องอย่างเดียว
   }
-  // Score Board โชว์เฉพาะชื่อที่ยังอยู่ในชีต Kids List (คนที่กด Delete user แล้วจะหายจากบอร์ด แต่แถวคะแนนยังอยู่)
-  // อ่านรายชื่อไม่ได้: โชว์ทุกแถวตามเดิม
-  function liveOnly(rows) {
-    return prKidsGet().then(function (K) {
-      if (!K.list.length) return rows;
-      var ok = {};
-      K.list.forEach(function (k) { ok[String(k.en).trim().toLowerCase()] = 1; });
-      return rows.filter(function (r) { return r && ok[String(r.kid).trim().toLowerCase()]; });
-    }, function () { return rows; });
+  function cutLike(v) { return String(v).trim().slice(0, 60); } // ชีตเก็บชื่อวิชา › บท ไว้ 60 ตัวอักษร
+  // ชื่อที่แถวเก่าในชีตอาจใช้: ชื่อปัจจุบัน + ชื่อเดิมใน was
+  function oldNames(s, c) {
+    return [c.title].concat(c.was ? [].concat(c.was) : []).map(function (t) { return cutLike(s.name + ' › ' + t); });
   }
-  // ข้อที่ผิดในรอบแรกล่าสุดของแต่ละบท: [{ c, qi: [...], at }]
+  function rowTime(r) { return typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0; }
+  // b = { s, cid, kind, names }
+  function rowIs(r, ctx, b) {
+    if (!r || r.gid !== ctx.g.id || r.pid !== ctx.p.id || r.kind !== b.kind) return false;
+    if (r.sid) return r.sid === b.s.id && String(r.cid || '') === b.cid;
+    return b.names.indexOf(cutLike(r.subject)) >= 0;
+  }
+
+  /* ---------- ทบทวนข้อที่เคยทำผิด (VIP) ----------
+     แต่ละวิชารวมเฉพาะข้อที่คนนั้นทำผิดใน "รอบทำครบทั้งชุด" ครั้งล่าสุดของแต่ละบท
+     ฝึกชุดนี้กี่รอบก็ไม่ลบข้อออก (บันทึกเป็น "ทบทวนจุดอ่อน" ไม่นับในกระดานคะแนน) */
+  var WEAK_NOTE = 'ชุดนี้รวมข้อที่เคยตอบผิดตอนทำแบบฝึกหัดแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ' +
+    'ข้อจะอยู่ในชุดนี้ไปจนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ทำชุดนี้กี่รอบก็ไม่ลบข้อออก ฝึกได้เรื่อย ๆ จนจำได้';
   function weakPool(ctx, s) {
-    return sheetRows().then(function (rows) {
-      var who = kid() || '';
+    return sheetRows(ctx).then(function (rows) {
+      var who = String(kid()).toLowerCase();
       return (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).map(function (c) {
-        var qs = c.quiz, best = null;
+        var qs = c.quiz, best = null, b = { s: s, cid: c.id, kind: 'แบบฝึกหัด', names: oldNames(s, c) };
         var L = lastOf(ctx.g.id, ctx.p.id, s.id + '/' + c.id);
         if (L && L.sig === quizSig(qs) && validItems(L.items, qs))
           best = { at: L.at || 0, qi: L.items.filter(function (x) { return !isRight(qs[x.qi], x.pick); }).map(function (x) { return x.qi; }) };
-        var subj = cutLike(s.name + ' › ' + c.title);
         rows.forEach(function (r) {
-          if (!r || r.kid !== who || r.kind !== 'แบบฝึกหัด' || r.grade !== ctx.g.name || r.period !== ctx.p.name || r.subject !== subj || r.wrong == null) return;
-          var t = typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0;
+          if (String(r.kid).toLowerCase() !== who || r.wrong == null || !rowIs(r, ctx, b)) return;
+          var t = rowTime(r);
           if (best && best.at >= t) return;
           if (needRedo(s.id + '/' + c.id, t)) return; // แถวก่อนแก้โจทย์ เลขข้อที่ผิดไม่ตรงกับโจทย์ใหม่
           var raw = String(r.wrong).replace(/^'/, '').trim();
-          if (raw && !/^\d+(\s*,\s*\d+)*\s*,?$/.test(raw)) return; // ชีตแปลงเป็นวันที่ไปแล้ว อ่านเลขข้อไม่ได้ ข้ามแถวนี้
+          if (raw && !/^\d+(\s*,\s*\d+)*\s*,?$/.test(raw)) return; // ชีตแปลงเป็นวันที่ไปแล้ว อ่านเลขข้อไม่ได้
           var w = raw ? raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
           if (raw.length >= 99) w.pop(); // ชีตตัดไว้ 100 ตัวอักษร ตัวท้ายอาจขาด
           best = { at: t, qi: w.map(function (x) { return parseInt(x, 10) - 1; }).filter(function (i) { return i >= 0 && i < qs.length; }) };
@@ -1220,94 +862,12 @@
       }).filter(Boolean);
     });
   }
-  /* คะแนนจากชีต: เปลี่ยนเครื่องแล้วยังเห็นคะแนนที่เคยทำ (เดิมเก็บแค่ในเครื่อง)
-     รวมกับคะแนนในเครื่อง: "ล่าสุด" เอาอันที่ใหม่กว่า "ดีที่สุด" เอาอันที่สูงกว่า และเปิดเฉลยบทที่เคยทำครบแล้ว */
-  function syncScores(ctx) {
-    var who = kid() || '';
-    if (!who || isParent()) return Promise.resolve(false);
-    return sheetRows().then(function (rows) {
-      if (!rows.length) return false;
-      var srcs = [];
-      (ctx.d.subjects || []).forEach(function (s) {
-        if (s.quiz && s.quiz.length) srcs.push(legacySource(ctx, s));
-        (s.chapters || []).forEach(function (c) { if (c.quiz && c.quiz.length) srcs.push(chapterSource(ctx, s, c)); });
-        if (s.chapters && s.chapters.length) srcs.push(examSource(ctx, s));
-      });
-      var changed = false;
-      srcs.forEach(function (src) {
-        var subj = cutLike(src.logSubject), kind = src.kind || 'แบบฝึกหัด', last = null, best = null;
-        rows.forEach(function (r) {
-          if (!r || r.kid !== who || r.kind !== kind || r.grade !== ctx.g.name || r.period !== ctx.p.name || r.subject !== subj || !(r.total > 0)) return;
-          var t = typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0;
-          if (!last || t >= last.t) last = { t: t, score: r.score, total: r.total };
-          if (!best || r.score > best.score) best = { score: r.score, total: r.total };
-        });
-        if (!last) return;
-        var key = scoreKey(ctx.g.id, ctx.p.id, src.scoreId), old = getScore(ctx.g.id, ctx.p.id, src.scoreId);
-        var nu = old && (old.at || 0) >= last.t ? { last: old.last, best: old.best, total: old.total, at: old.at }
-          : { last: last.score, best: Math.max(best.score, old ? old.best || 0 : 0), total: last.total, at: last.t };
-        if (old && old.best > nu.best) nu.best = old.best;
-        if (!old || old.last !== nu.last || old.best !== nu.best || old.total !== nu.total) {
-          try { localStorage.setItem(key, JSON.stringify(nu)); changed = true; } catch (e) {}
-        }
-        if (src.doneKey && !lsGet(src.doneKey, false)) { lsSet(src.doneKey, true); changed = true; }
-      });
-      return changed;
-    });
-  }
-  function cutLike(v) { return String(v).trim().slice(0, 60); } // ชีตเก็บชื่อวิชา › บท ไว้ 60 ตัวอักษร
-  /* บทที่เปลี่ยนชื่อ: ใน JSON ใส่ "was": "ชื่อเดิม" (หรือ ["ชื่อเดิม 1", "ชื่อเดิม 2"]) ไว้ที่บทหรือ exam
-     แถวในชีตที่บันทึกด้วยชื่อเดิมจะถูกนับเป็นชื่อใหม่ (ไม่ต้องแก้ชีต) */
-  var subjAlias = null;
-  function aliasMap() {
-    if (subjAlias) return subjAlias;
-    subjAlias = {};
-    var all = window.SITE_DATA || {};
-    Object.keys(all).forEach(function (f) {
-      ((all[f] && all[f].subjects) || []).forEach(function (s) {
-        (s.chapters || []).concat(s.exam ? [s.exam] : []).forEach(function (c) {
-          if (c && c.was && c.title) [].concat(c.was).forEach(function (w) { subjAlias[cutLike(s.name + ' › ' + w)] = cutLike(s.name + ' › ' + c.title); }); // was = ชื่อเดิม 1 ชื่อ หรือหลายชื่อ (array)
-        });
-      });
-    });
-    return subjAlias;
-  }
-  function normRows(rows) {
-    var A = aliasMap();
-    (rows || []).forEach(function (r) { if (r && r.subject != null && A[String(r.subject).trim()]) r.subject = A[String(r.subject).trim()]; });
-    return rows;
-  }
   function weakSource(ctx, s, pool) {
-    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id, qs = [], tags = [];
+    var qs = [], tags = [];
     pool.forEach(function (b) { b.qi.forEach(function (i) { qs.push(b.c.quiz[i]); tags.push(b.c.title); }); });
     return { ctx: ctx, s: s, title: s.name + ' • ทบทวนข้อที่เคยทำผิด', questions: qs, tags: tags, scoreId: s.id + '/weak', logSubject: s.name + ' › ทบทวนจุดอ่อน',
-      kind: 'ทบทวนจุดอ่อน', noKeep: true, note: WEAK_NOTE, crumbs: [{ label: '🎯 ทบทวนข้อที่เคยทำผิด', href: base + '/weak' }, { label: 'แบบฝึกหัด' }],
-      back: base + '/weak', backLabel: '🎯 กลับไปหน้าทบทวนข้อที่เคยทำผิด', again: base + '/weak/go' };
-  }
-  function weakPage(ctx, s, go) {
-    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
-    setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนข้อที่เคยทำผิด' }]));
-    var hash = location.hash;
-    render('<h1>🎯 ทบทวนข้อที่เคยทำผิด • ' + esc(s.name) + '</h1><p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p>');
-    weakPool(ctx, s).then(function (pool) {
-      if (location.hash !== hash) return; // เปลี่ยนหน้าไปแล้วระหว่างโหลด
-      var n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0);
-      if (go && n) return startQuiz(weakSource(ctx, s, pool));
-      setCrumbs(crumbsFor(ctx, s, [{ label: '🎯 ทบทวนข้อที่เคยทำผิด' }]));
-      var list = pool.filter(function (b) { return b.qi.length; }).map(function (b) {
-        return '<li>' + esc(b.c.title) + ' <b>' + b.qi.length + ' ข้อ</b></li>';
-      }).join('');
-      var clean = pool.filter(function (b) { return !b.qi.length; }).length;
-      var missing = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; }).length - pool.length;
-      render('<h1>🎯 ทบทวนข้อที่เคยทำผิด • ' + esc(s.name) + '</h1>' +
-        '<div class="notice">' + esc(WEAK_NOTE) + '</div>' +
-        (n ? '<div class="qintro"><div class="big">🎯</div><h2>มีข้อที่เคยผิด ' + n + ' ข้อ</h2><ul style="text-align:left;display:inline-block;margin:.4rem 0 1rem">' + list + '</ul><br>' +
-          '<a class="btn green" href="' + base + '/weak/go" data-autofocus>เริ่มฝึกข้อที่เคยทำผิด ▶</a></div>'
-          : '<div class="qintro"><div class="big">' + (pool.length ? '🌟' : '📋') + '</div><h2>' + (pool.length ? 'ยังไม่มีข้อที่ผิด เก่งมาก!' : 'ยังไม่มีข้อที่เคยผิด') + '</h2>' +
-            '<p class="sub">' + (pool.length ? 'บทที่ทำแล้วตอบถูกหมดทุกข้อ' : 'ทำแบบฝึกหัดแต่ละบทให้ครบทั้งชุดก่อน แล้วข้อที่ผิดจะมาอยู่ที่นี่') + '</p></div>') +
-        ((clean || missing > 0) ? '<p class="sub">' + (clean ? 'ทำครบแล้วไม่มีข้อผิด ' + clean + ' บท' : '') + (clean && missing > 0 ? ' • ' : '') + (missing > 0 ? 'ยังไม่ได้ทำครบทั้งชุด ' + missing + ' บท' : '') + '</p>' : '') +
-        '<div class="actions"><a class="btn alt" href="' + base + '">📚 กลับไปรายชื่อบท</a></div>');
-    });
+      sid: s.id, cid: 'weak', kind: 'ทบทวนจุดอ่อน', noKeep: true, note: WEAK_NOTE, crumbs: [{ label: 'ทบทวนข้อที่เคยทำผิด', href: '#/weak' }, { label: s.name }],
+      back: '#/weak', backLabel: 'กลับหน้าทบทวนข้อที่เคยทำผิด', again: '#/weak/' + s.id };
   }
 
   function startQuiz(src, onlyIdx, fresh) {
@@ -1388,7 +948,8 @@
     }
     var wrong = quiz.items.filter(function (x) { return !isRight(qs[x.qi], x.pick); })
       .map(function (x) { return x.qi + 1; }).sort(function (a, b) { return a - b; });
-    logResult({ time: new Date().toISOString(), kid: kid() || '', grade: ctx.g.name, period: ctx.p.name, subject: src.logSubject,
+    logResult({ time: new Date().toISOString(), kid: kid() || '', grade: ctx.g.name, period: ctx.p.name, subject: cutLike(src.logSubject),
+      gid: ctx.g.id, pid: ctx.p.id, sid: src.sid || src.s.id, cid: src.cid || '',
       kind: quiz.retry ? 'ทำข้อที่ผิดซ้ำ' : (src.kind || 'แบบฝึกหัด'), score: right, total: quiz.items.length,
       wrong: wrong.join(', '), wrongText: wrong.map(function (n) { return n + ') ' + plain(qs[n - 1].q).slice(0, 50); }).join(' | ') });
     quiz.done = true; quiz.right = right; saveNow();
@@ -1435,27 +996,21 @@
       };
     });
     if (quiz.viewAt && wrongIdx.length) app.querySelector('[data-filter="bad"]').click();
-    if (pmode() && !quiz.viewAt && kid()) { var h0 = location.hash; prRowsGet().then(function (rows) { if (location.hash === h0) prCelebrate(prTable(ctx, rows), kid()); }, function () {}); }
+    if (!quiz.viewAt && kid() && !isParent() && src.kind !== 'ทบทวนจุดอ่อน') { var h0 = location.hash; sheetRows(ctx).then(function (rows) { if (location.hash === h0) prCelebrate(prTable(ctx, rows), kid(), ctx); }, function () {}); }
   }
 
-  function legacySource(ctx, s) {
-    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
-    return { ctx: ctx, s: s, title: s.name, questions: s.quiz, scoreId: s.id, logSubject: s.name,
-      crumbs: [{ label: 'แบบฝึกหัด' }], back: base, again: base + '/quiz' };
-  }
   function chapterSource(ctx, s, c) {
-    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id + '/c/' + c.id;
-    return { ctx: ctx, s: s, title: c.title, questions: c.quiz, scoreId: s.id + '/' + c.id, logSubject: s.name + ' › ' + c.title,
-      crumbs: [{ label: c.title, href: base }, { label: 'แบบฝึกหัด' }], back: base + '/answers', backLabel: '🔑 ดูเฉลยทั้งบท',
-      again: base + '/quiz/go', doneKey: doneKey(ctx, s, c) };
+    var base = '#/s/' + s.id + '/' + c.id;
+    return { ctx: ctx, s: s, title: (c.level2 ? 'สอบรวม: ' : '') + c.title, topics: c.topics || '', questions: c.quiz, scoreId: s.id + '/' + c.id, logSubject: s.name + ' › ' + c.title,
+      sid: s.id, cid: c.id, crumbs: [{ label: tParts(c.title).t }], back: '#/s/' + s.id, backLabel: 'กลับรายการแบบฝึกหัด',
+      again: base, doneKey: doneKey(ctx, s, c) };
   }
   function examSource(ctx, s) {
-    var base = '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id;
     var pool = [];
     examChapters(s).forEach(function (c) { (c.quiz || []).forEach(function (q) { pool.push(q); }); });
     var title = (s.exam && s.exam.title) || 'ข้อสอบรวม';
-    return { ctx: ctx, s: s, title: s.name + ' • ' + title, questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
-      logSubject: s.name + ' › ' + title, kind: 'สอบรวม', crumbs: [{ label: title }], back: base, backLabel: '📚 กลับไปรายชื่อบท', again: base + '/exam' };
+    return { ctx: ctx, s: s, title: 'สอบรวม: ' + title, questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
+      logSubject: s.name + ' › ' + title, sid: s.id, cid: 'exam', kind: 'สอบรวม', crumbs: [{ label: 'สอบรวม' }], back: '#/s/' + s.id, backLabel: 'กลับรายการแบบฝึกหัด', again: '#/s/' + s.id + '/exam' };
   }
 
   app.addEventListener('click', function (e) {
@@ -1498,210 +1053,6 @@
     if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); e.preventDefault(); }
   });
 
-  function notFound() {
-    setCrumbs([]);
-    render('<h1>ไม่พบหน้านี้</h1><div class="actions"><a class="btn" href="#/">กลับหน้าแรก</a></div>');
-  }
-
-  /* ---------- กระดานคะแนนลิงก์เดิม #/scores ----------
-     ไป๊ 20 ธ.ค. (รอบ 2): ทำให้เหมือนหน้าฝึกสอบ เพราะดูรู้เรื่องกว่า
-     - อันดับรวม (คะแนนดีที่สุดของทุกบทและข้อสอบรวมในช่วงสอบนั้นรวมกัน) แล้วแท็บวิชา แล้วกระดานรายบท
-     - ใช้บทของลิงก์เดิมเอง ทุกวิชาที่มีแบบฝึกหัดรายบท โชว์ทุกคนรวม Pune ไม่มีเวลาเปิด
-     - หน้าตาแบบหน้าฝึกสอบ แต่ใช้สีประจำวิชาและอีโมจิของลิงก์เดิม
-     - เปิดจากหน้าวิชาได้ที่ #/scores/<ชั้น>/<ช่วงสอบ>/<วิชา> จะเปิดช่วงสอบและแท็บวิชานั้นให้เลย */
-  var scoreGrade = '', scorePer = '', scoreSub = '', scoreCache = null, scoreWant = null, scoreFrom = '';
-  function onScores() { return location.hash.replace(/^#\/?/, '').split('/')[0] === 'scores'; }
-  function sbStyle(s) { var c = s.color || '#4C6EF5'; return ' style="--sc:' + c + ';--sc2:' + c + '24"'; }
-  function sbRk(i) { return ['🥇', '🥈', '🥉'][i] || (i + 1); }
-  function sbOverallHtml(T) {
-    var me = String(kid() || '').toLowerCase(), list = T.overall;
-    if (!list.length) return '<p class="sub">ยังไม่มีใครทำแบบฝึกหัดในช่วงสอบนี้</p>';
-    return '<div class="tablewrap"><table class="table board"><tr><th>อันดับ</th><th>ชื่อ</th><th>คะแนนรวม</th><th>ผ่านแล้ว</th></tr>' +
-      tieRows(list, sbRk, kidTh, function (ks) { return '<td><b>' + pct(ks[0].pct) + '</b></td>' + doneCell(ks, T.boards.length); }) + '</table></div>';
-  }
-  function sbBoardHtml(b) {
-    var me = String(kid() || '').toLowerCase(), ic = b.exam ? '📝' : (b.c && b.c.icon) || b.s.icon || '📘';
-    return '<section class="sb-card"' + sbStyle(b.s) + '><h3><span class="sb-ic">' + esc(ic) + '</span><span>' + tHtml(b.title, b.topics) + '</span></h3>' + PASS_NOTE +
-      (b.list.length ? '<table class="table board">' + tieRows(b.list, sbRk, kidTh, chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
-  }
-  function sbChapHtml(T) {
-    if (!T.subs.some(function (s) { return s.id === scoreSub; })) scoreSub = T.subs[0] ? T.subs[0].id : '';
-    var tabs = '<div class="ctabs stabs sb-tabs" role="tablist">' + T.subs.map(function (s) {
-      var on = s.id === scoreSub;
-      return '<button role="tab" class="ctab' + (on ? ' on' : '') + '" aria-selected="' + on + '" data-ssub="' + esc(s.id) + '"' + sbStyle(s) + '>' + esc((s.icon || '📘') + ' ' + s.name) + '</button>';
-    }).join('') + '</div>';
-    var cur = T.subs.filter(function (s) { return s.id === scoreSub; })[0];
-    var boards = T.boards.filter(function (b) { return b.s.id === scoreSub; }).map(sbBoardHtml).join('');
-    return '<div class="sb-chap"><h2>อันดับรายบท</h2>' + tabs + (cur ? '<div class="sb-cards">' + boards + '</div>' : '') + '</div>';
-  }
-  function sbChapWire(T) {
-    app.querySelectorAll('[data-ssub]').forEach(function (b) {
-      b.onclick = function () {
-        scoreSub = b.getAttribute('data-ssub');
-        var box = app.querySelector('.sb-chap'); if (!box) return;
-        var tmp = document.createElement('div'); tmp.innerHTML = sbChapHtml(T);
-        box.replaceWith(tmp.querySelector('.sb-chap'));
-        sbChapWire(T);
-      };
-    });
-  }
-  // sub = [ชั้น, ช่วงสอบ, วิชา] จากลิงก์ในหน้าวิชา (ไม่ส่ง = วาดใหม่ตามที่เลือกอยู่)
-  function scoreBoard(sub) {
-    if (sub) {
-      var hash = sub.join('/');
-      if (sub.length !== 3) { scoreWant = null; scoreFrom = ''; }
-      else if (hash !== scoreFrom) {
-        scoreFrom = hash;
-        scoreWant = { gid: sub[0], pid: sub[1], sid: sub[2] };
-        scoreGrade = ''; scorePer = ''; scoreSub = sub[2];
-      }
-    }
-    var W = scoreWant;
-    function btn(attr, val, cur, label) { return '<button class="btn small' + (val === cur ? '' : ' alt') + '" ' + attr + '="' + esc(val) + '">' + esc(label) + '</button>'; }
-    var top = '<h1>🏆 กระดานคะแนน</h1>';
-    var rule = '<p class="sub">อันดับใช้คะแนน<b>ดีที่สุด</b>ของรอบที่ทำครบทั้งชุด ไม่นับรอบทำข้อที่ผิดซ้ำ ทบทวนจุดอ่อน และเกม คะแนนเท่ากันได้อันดับร่วม • เกณฑ์ผ่านแต่ละบท 70%</p>';
-    function crumbs(ctx) {
-      var s = W && ctx && subjectOf(ctx, W.sid);
-      setCrumbs(s && W.gid === ctx.g.id && W.pid === ctx.p.id ? [{ label: ctx.g.name, href: '#/' + ctx.g.id }, { label: ctx.p.name, href: '#/' + ctx.g.id + '/' + ctx.p.id },
-        { label: s.name, href: '#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id }, { label: 'กระดานคะแนน' }] : [{ label: 'กระดานคะแนน' }]);
-    }
-    function back(ctx) {
-      var s = W && ctx && W.gid === ctx.g.id && W.pid === ctx.p.id && subjectOf(ctx, W.sid);
-      return s ? '<div class="actions"><a class="btn alt" href="#/' + ctx.g.id + '/' + ctx.p.id + '/' + s.id + '">↩ กลับไปวิชา ' + esc(s.name) + '</a></div>' : '';
-    }
-    function draw(rows) {
-      if (!onScores()) return;
-      return load('data/catalog.json').then(function (cat) {
-        // ชั้น/ช่วงสอบที่มีบทเรียนรายบท และมีคะแนนในชีต (หรือเปิดมาจากหน้าวิชานั้น)
-        var cand = [];
-        (cat.grades || []).forEach(function (g) {
-          if (g.locked) return;
-          (g.periods || []).forEach(function (p) {
-            if (p.status === 'empty') return;
-            var has = rows.some(function (r) { return r && r.grade === g.name && r.period === p.name; }) || (W && W.gid === g.id && W.pid === p.id);
-            if (has) cand.push({ g: g, p: p });
-          });
-        });
-        // เอาเฉพาะช่วงสอบที่มีแบบฝึกหัดรายบท (ช่วงสอบที่มีแค่แบบฝึกหัดทั้งวิชาไม่มีกระดานรายบท)
-        return Promise.all(cand.map(function (o) {
-          return periodData(cat, o.g.id, o.p.id).then(function (ctx) {
-            return ctx && ctx.d.subjects.some(function (s) { return (s.chapters || []).some(function (c) { return c.quiz && c.quiz.length; }); }) ? o : null;
-          }, function () { return null; });
-        })).then(function (ok) { return pickAndDraw(cat, ok.filter(Boolean)); });
-      }, function () { render(top + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>'); });
-      function pickAndDraw(cat, opts) {
-        if (!onScores()) return;
-        if (!opts.length) { crumbs(null); render(top + '<p class="sub">ยังไม่มีคะแนน</p>'); return; }
-        if (W && !scoreGrade) {
-          var w = opts.filter(function (o) { return o.g.id === W.gid && o.p.id === W.pid; })[0];
-          if (w) { scoreGrade = w.g.id; scorePer = w.p.id; }
-        }
-        if (!opts.some(function (o) { return o.g.id === scoreGrade; })) {
-          var me = kid(), inOpt = rows.filter(function (r) { return r && opts.some(function (x) { return x.g.name === r.grade && x.p.name === r.period; }); }),
-            mine = inOpt.filter(function (r) { return r.kid === me; }), last = (mine.length ? mine : inOpt).slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); }).pop();
-          var o = last && opts.filter(function (x) { return x.g.name === last.grade && x.p.name === last.period; })[0] || opts[opts.length - 1];
-          scoreGrade = o.g.id; scorePer = o.p.id;
-        }
-        var pers = opts.filter(function (o) { return o.g.id === scoreGrade; });
-        if (!pers.some(function (o) { return o.p.id === scorePer; })) scorePer = pers[pers.length - 1].p.id;
-        var grades = []; opts.forEach(function (o) { if (!grades.some(function (g) { return g.id === o.g.id; })) grades.push(o.g); });
-        var pick = (grades.length > 1 ? '<div class="actions small">' + grades.map(function (g) { return btn('data-sgrade', g.id, scoreGrade, g.name); }).join('') + '</div>' : '') +
-          (pers.length > 1 ? '<div class="actions small">' + pers.map(function (o) { return btn('data-sper', o.p.id, scorePer, o.p.name); }).join('') + '</div>' : '');
-        return periodData(cat, scoreGrade, scorePer).then(function (ctx) {
-          if (!onScores()) return;
-          crumbs(ctx);
-          if (!ctx) { render(top + pick + '<p class="sub">ยังไม่มีคะแนน</p>'); return sbWire(); }
-          var subs = ctx.d.subjects.filter(function (s) { return (s.chapters || []).some(function (c) { return c.quiz && c.quiz.length; }); });
-          var T = prTable(ctx, rows, { subs: subs, all: true });
-          render('<div class="sb">' + top + pick + '<section class="sb-panel"><h2>อันดับรวม <span class="muted">' + esc(ctx.g.name + ' ' + ctx.p.name) + '</span></h2>' + sbOverallHtml(T) +
-            '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p></section>' +
-            sbChapHtml(T) + rule + back(ctx) + '</div>');
-          sbChapWire(T); sbWire();
-        });
-      }
-    }
-    function sbWire() {
-      app.querySelectorAll('[data-sgrade]').forEach(function (b) { b.onclick = function () { scoreGrade = b.getAttribute('data-sgrade'); scorePer = ''; scoreBoard(); }; });
-      app.querySelectorAll('[data-sper]').forEach(function (b) { b.onclick = function () { scorePer = b.getAttribute('data-sper'); scoreBoard(); }; });
-    }
-    if (!CFG.sheetUrl || !window.fetch) { setCrumbs([{ label: 'กระดานคะแนน' }]); render(top + '<p class="sub">ยังไม่ได้เชื่อมตารางคะแนน</p>'); return; }
-    if (scoreCache && Date.now() - scoreCache.at < 60000) return draw(scoreCache.rows);
-    setCrumbs([{ label: 'กระดานคะแนน' }]);
-    render(top + '<p class="sub">กำลังโหลดคะแนน…</p>');
-    fetch(CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + 'action=scores')
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        if (!Array.isArray(rows)) throw new Error('bad');
-        normRows(rows);
-        return liveOnly(rows);
-      })
-      .then(function (rows) { scoreCache = { rows: rows, at: Date.now() }; draw(rows); })
-      .catch(function () { if (onScores()) render(top + '<p class="sub">ยังโหลดคะแนนไม่ได้ ลองใหม่อีกครั้ง</p>' + rule); });
-  }
-
-  /* ---------- ลิงก์ฝึกสอบให้เพื่อนๆ: #/practice (ไป๊ 20 ธ.ค.) ----------
-     - แบบฝึกหัดอย่างเดียว (ไม่มีสไลด์) ป.2 เทอม 2 กลางภาค 4 วิชาที่สอบอังคาร 22 ธ.ค. ข้อสอบรวมของแต่ละวิชานับเป็นอีก 1 บท
-     - เพิ่มชื่อเป็นภาษาอังกฤษเท่านั้น ทุกคนมีรหัส 4 หลัก (เก็บเป็น hash ในชีต Kids List คอลัมน์ D) จำไว้ในเครื่อง
-       ลืมรหัส: ผู้ดูแลลบช่องรหัสในชีต แล้วเข้าครั้งหน้าจะให้ตั้งใหม่
-     - คะแนนส่งเข้าชีต Kids Scores เดียวกับหน้าของลูก อันดับ = คะแนนดีที่สุดของรอบทำครบทั้งชุด เท่ากันคนที่ทำได้ก่อนอยู่บน
-     - บอร์ดลิงก์นี้ซ่อน Pune ไว้ก่อน แล้วค่อยเปิดทีละวิชาตามเวลาใน PR.reveal (เวลาไทย) คนอื่นที่ไม่ใช่ Pune เห็นตามนั้น
-     - ไม่มีลิงก์กลับไปหน้าของลูก (แต่แก้ที่อยู่เว็บเองก็ยังเข้าได้ ไม่ใช่การล็อกจริง) */
-  var PR = {
-    grade: 'p2', period: 't2-mid', title: 'ฝึกสอบ ป.2 กลางภาค เทอม 2',
-    subjects: ['math-ep', 'social', 'english', 'science'],
-    hide: 'pune',
-    // ไป๊ 20 ธ.ค. 23:40: "เอาของ Pune ขึ้นไปเลย" เปิดทุกบอร์ดทันที
-    reveal: { 'math-ep': '2026-12-20T22:00:00+07:00', social: '2026-12-20T23:40:00+07:00', english: '2026-12-20T23:40:00+07:00',
-      science: '2026-12-20T23:40:00+07:00', all: '2026-12-20T23:40:00+07:00' },
-    pinNote: 'ตั้งรหัสง่ายๆ ที่จำได้ เช่น วันเดือนเกิด 01 กรกฎาคม ใส่ 0107',
-    /* ไป๊ 21 ธ.ค.: ป้าย "อัปเดตแบบฝึกหัด" บนการ์ดบทที่แก้โจทย์ ขึ้นจนกว่าคนนั้นจะทำบทนี้ใหม่หลังเวลาที่ตั้ง
-       คะแนนเก่ายังอยู่ (คณิต Lv2 ปรับให้ง่ายขึ้นเท่า Lv1: ไป๊ "ตามแนะนำ") */
-    updated: { 'science/eye': '2026-12-21T11:06:00+07:00', 'math-ep/exam2': '2026-12-21T16:45:00+07:00' },
-    rbGoal: 10, rbFriends: 20 // ไป๊ 21 ธ.ค.: ครบ 10 หัวข้อใส่ชื่อ Roblox ได้ ครบ 20 เห็นชื่อ Roblox ของเพื่อน (ต้องตรงกับ Code.gs)
-  };
-  var prRows = null, prKids = null, prTab = '', prPass = null; // prPass: ผ่านกี่หัวข้อ ของชื่อไหน (ใช้ในปุ่ม View Roblox friends)
-  function prGoHome() { if (location.hash === '#/practice') route(); else location.hash = '#/practice'; }
-  function prUrl(q) { return CFG.sheetUrl + (CFG.sheetUrl.indexOf('?') < 0 ? '?' : '&') + q; }
-  function prGet(q, json) {
-    if (!CFG.sheetUrl || !window.fetch) return Promise.reject(new Error('offline'));
-    return Promise.race([
-      fetch(prUrl(q)).then(function (r) { return json ? r.json() : r.text(); }),
-      new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 15000); })
-    ]);
-  }
-  function prCtx() { return load('data/catalog.json').then(function (cat) { return periodData(cat, PR.grade, PR.period); }); }
-  function prSubjects(ctx) { return PR.subjects.map(function (id) { return subjectOf(ctx, id); }).filter(Boolean); }
-  function prSubjName(s) { return s.id === 'math-ep' ? 'Mathematics' : s.name; }
-  /* บอร์ด = บทที่มีแบบฝึกหัด + ข้อสอบรวมของวิชา + Exam Level 2 (ไปท์ 21 ธ.ค.)
-     บทที่ตั้ง level2: true ต่อท้ายหลังข้อสอบรวม นับเป็นบทหนึ่งเหมือนบทอื่น (เกณฑ์ 70% บอร์ด ฉลอง 10/20/ผ่านครบ) */
-  function prBoards(s) {
-    var chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
-    function board(c) {
-      return { id: s.id + '/' + c.id, s: s, c: c, lv2: !!c.level2, title: (c.level2 ? 'สอบรวม: ' : '') + c.title /* ชื่อแบบเดียวกับข้อสอบรวม "สอบรวม: ข้อสอบกลางภาค (Lv2)" (ไปท์ 21 ธ.ค.) */, topics: c.topics || '', subj: cutLike(s.name + ' › ' + c.title), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/practice/' + s.id + '/' + c.id };
-    }
-    var out = chs.filter(function (c) { return !c.level2; }).map(board), lv2 = chs.filter(function (c) { return c.level2; }).map(board);
-    if (s.chapters && s.chapters.length) {
-      var t = (s.exam && s.exam.title) || 'ข้อสอบรวม', pool = examQCount(s);
-      out.push({ id: s.id + '/exam', s: s, exam: true, title: 'สอบรวม: ' + t, subj: cutLike(s.name + ' › ' + t), kind: 'สอบรวม',
-        total: Math.min((s.exam && s.exam.size) || pool, pool), href: '#/practice/' + s.id + '/exam' });
-    }
-    return out.concat(lv2);
-  }
-  function prRowsGet() { return sheetRows(); } // ใช้แคชเดียวกับทบทวนจุดอ่อน (ล้างทุกครั้งที่ส่งคะแนน)
-  function prKidsGet(force) {
-    if (prKids && !force && Date.now() - prKids.at < 60000) return Promise.resolve(prKids);
-    return prGet('action=kids', true).then(function (list) {
-      list = Array.isArray(list) ? list.filter(function (k) { return k && k.en; }) : [];
-      // สคริปต์ในชีตรุ่นใหม่ส่ง hasPin มาด้วย ถ้าไม่มี = ยังไม่ได้อัปเดต Apps Script
-      prKids = { list: list, ready: !list.length || list.some(function (k) { return 'hasPin' in k; }), at: Date.now() };
-      return prKids;
-    });
-  }
-  function prSeen(name, key) { // ซ่อน Pune จากคนอื่นจนถึงเวลาที่ตั้งไว้
-    if (String(name).toLowerCase() !== PR.hide || String(kid() || '').toLowerCase() === PR.hide) return true;
-    return Date.now() >= Date.parse(PR.reveal[key] || PR.reveal.all);
-  }
-  /* อันดับร่วม (ไป๊ 20 ธ.ค.): คะแนนเท่ากันได้เลขอันดับเดียวกัน แบบ 1, 1, 3 และชื่อคนที่ได้อันดับร่วมอยู่แถวเดียวกัน (ช่องชื่อเดียวกัน คนละบรรทัด เรียงชื่ออังกฤษ A–Z) ไม่ให้เด็กน้อยใจ */
   function prRank(list, val) { list.forEach(function (k, i) { k.rank = i && val(k) === val(list[i - 1]) ? list[i - 1].rank : i + 1; }); }
   // แถวของกระดาน: รวมคนอันดับเดียวกันเป็นแถวเดียว rkFn = เหรียญ/เลขอันดับ, name = ชื่อที่โชว์, cells = ช่องคะแนนของกลุ่ม
   function tieRows(list, rkFn, name, cells) {
@@ -1723,12 +1074,28 @@
   var PASS_NOTE = '<p class="passnote">เกณฑ์ผ่าน 70%</p>';
   function stamp(e) { return passed(e) ? '<span class="stamp ok">ผ่าน</span>' : '<span class="stamp no">ยังไม่ผ่าน</span>'; }
   function chapCells(ks) { var k = ks[0]; return '<td>' + k.score + '/' + k.total + '</td><td class="muted">' + Math.round(k.pct * 100) + '%</td><td>' + stamp(k) + '</td>'; }
-  // ตารางคะแนนดีที่สุดของทุกคนในทุกบอร์ด
-  // o.subs = วิชาที่จะใช้ (ไม่ส่ง = 4 วิชาของหน้าฝึกสอบ), o.all = โชว์ทุกคน ไม่ซ่อน Pune (กระดานคะแนนลิงก์เดิม)
+  /* บอร์ด = บทที่มีแบบฝึกหัด + ข้อสอบรวม Lv1 + บท level2 (Lv2) ต่อท้าย ทุกชุดนับเกณฑ์ผ่าน 70% และฉลองผ่านครบ */
+  function prBoards(s) {
+    var chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
+    function board(c) {
+      return { id: s.id + '/' + c.id, s: s, c: c, cid: c.id, lv2: !!c.level2, title: (c.level2 ? 'สอบรวม: ' : '') + c.title, topics: c.topics || '',
+        names: oldNames(s, c), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/s/' + s.id + '/' + c.id };
+    }
+    var out = chs.filter(function (c) { return !c.level2; }).map(board), lv2 = chs.filter(function (c) { return c.level2; }).map(board);
+    var pool = examQCount(s);
+    if (pool) {
+      var t = (s.exam && s.exam.title) || 'ข้อสอบรวม';
+      out.push({ id: s.id + '/exam', s: s, cid: 'exam', exam: true, title: 'สอบรวม: ' + t, names: oldNames(s, { title: t, was: s.exam && s.exam.was }), kind: 'สอบรวม',
+        total: Math.min((s.exam && s.exam.size) || pool, pool), href: '#/s/' + s.id + '/exam' });
+    }
+    return out.concat(lv2);
+  }
+  function prSubjects(ctx) { return orderedSubjects(ctx).filter(function (s) { return prBoards(s).length; }); }
+  // ตารางคะแนนดีที่สุดของทุกคนในทุกบอร์ด (o.subs = เฉพาะบางวิชา)
   function prTable(ctx, rows, o) {
     o = o || {};
-    var subs = o.subs || prSubjects(ctx), seen = o.all ? function () { return true; } : prSeen, boards = [], idx = {};
-    subs.forEach(function (s) { prBoards(s).forEach(function (b) { if (!(b.total > 0)) return; b.kids = {}; boards.push(b); idx[b.kind + '|' + b.subj] = b; }); });
+    var subs = o.subs || prSubjects(ctx), boards = [];
+    subs.forEach(function (s) { prBoards(s).forEach(function (b) { if (!(b.total > 0)) return; b.kids = {}; boards.push(b); }); });
     function add(b, name, score, total, t) {
       if (!(total > 0)) return;
       var key = String(name).trim().toLowerCase(), pct = Math.min(1, score / total), cur = b.kids[key];
@@ -1736,16 +1103,13 @@
       else if (t > cur.last) cur.last = t; // เวลาที่ทำครั้งล่าสุด (ใช้กับป้าย "อัปเดตแบบฝึกหัด")
     }
     (rows || []).forEach(function (r) {
-      if (!r || !r.kid || r.grade !== ctx.g.name || r.period !== ctx.p.name) return;
-      var b = idx[r.kind + '|' + r.subject]; if (!b) return;
-      add(b, r.kid, Number(r.score) || 0, Number(r.total) || 0, typeof r.t === 'number' ? r.t : Date.parse(r.t) || 0);
+      if (!r || !r.kid) return;
+      for (var i = 0; i < boards.length; i++) if (rowIs(r, ctx, boards[i])) { add(boards[i], r.kid, Number(r.score) || 0, Number(r.total) || 0, rowTime(r)); break; }
     });
-    var me = kid();
+    var me = isParent() ? '' : kid();
     if (me) boards.forEach(function (b) { var sc = getScore(ctx.g.id, ctx.p.id, b.id); if (sc && sc.best != null) add(b, me, sc.best, sc.total || b.total, sc.at || Date.now()); });
     boards.forEach(function (b) {
-      b.list = Object.keys(b.kids).map(function (k) { return b.kids[k]; })
-        .filter(function (k) { return seen(k.kid, b.s.id); })
-        .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
+      b.list = Object.keys(b.kids).map(function (k) { return b.kids[k]; }).sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
       prRank(b.list, function (k) { return k.pct; });
     });
     var all = 0, people = {};
@@ -1757,19 +1121,17 @@
       });
     });
     var overall = Object.keys(people).map(function (k) { var p = people[k]; p.pct = all ? p.got / all : 0; return p; })
-      .filter(function (p) { return seen(p.kid, 'all'); })
       .sort(function (a, c) { return c.pct - a.pct || a.t - c.t; });
-    prRank(overall, function (p) { return p.pct; }); // ไป๊: % ต้องเท่ากันเป๊ะ ไม่ปัด
-    var champ = {}; // ถ้วยแชมป์: ผ่าน (70%+) ครบทุกบท
+    prRank(overall, function (p) { return p.pct; }); // % ต้องเท่ากันเป๊ะ ไม่ปัด
+    var champ = {}; // ถ้วยแชมป์: ผ่าน (70%+) ครบทุกชุด
     Object.keys(people).forEach(function (k) { if (boards.length && people[k].pass === boards.length) champ[k] = true; });
     return { subs: subs, boards: boards, overall: overall, all: all, champ: champ, mine: me ? people[String(me).toLowerCase()] : null };
   }
   function pct(v) { return Math.round(v * 1000) / 10 + '%'; }
   var ART = window.PM_ART || { icon: function () { return ''; }, art: function () { return ''; }, hero: function () { return ''; }, medal: null };
   function rk(i) { return i < 3 && ART.medal ? '<span class="rkm" title="อันดับ ' + (i + 1) + '">' + ART.medal(i + 1) + '</span>' : '<span class="rk' + (i < 3 ? ' rk' + (i + 1) : '') + '">' + (i + 1) + '</span>'; }
-  // สีประจำวิชา: class sj-<id> ตั้งตัวแปร --sc (สีหลัก) และ --sc2 (สีอ่อน) ใน style.css
-  function sj(s) { return ' sj-' + (s && s.id || s); }
-  function sjName(s) { return '<span class="sjn">' + ART.icon(s.id) + '<span>' + esc(prSubjName(s)) + '</span></span>'; }
+  // ชื่อวิชาเต็มตาม JSON เสมอ (วิชาไทยกับ EP เป็นคนละวิชา ห้ามย่อหรือรวม)
+  function sjName(s) { return '<span class="sjn">' + '<span class="sji" aria-hidden="true">' + esc(s.icon || '') + '</span>' + '<span>' + esc(s.name) + '</span></span>'; }
   /* ชื่อบทหน้าฝึกสอบ: ส่วนในวงเล็บ / Units x–y / หัวข้อย่อย (คั่นด้วย •) ขึ้นบรรทัดใหม่ทีละบรรทัด ตัวเล็ก (ไป๊ 20 ธ.ค.)
      แสดงผลอย่างเดียว ไม่เปลี่ยน c.title เพราะชีตคะแนนใช้ชื่อเต็มเป็นคีย์ */
   function tParts(title, topics) {
@@ -1793,277 +1155,36 @@
   }
   function champName(ch) { return function (en) { return en + (ch && ch[String(en).toLowerCase()] ? ' 🏆' : ''); }; }
   function prBoardHtml(b, T) {
-    return '<section class="pm-card pm-bcard' + sj(b.s) + '"><h3>' + tHtml(b.title, b.topics) + '</h3>' + PASS_NOTE + (b.list.length ? '<table class="table pm-board">' + tieRows(b.list, rk, champName(T && T.champ), chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
+    return '<section class="pm-card pm-bcard"' + scStyle(b.s) + '><h3>' + tHtml(b.title, b.topics) + '</h3>' + PASS_NOTE + (b.list.length ? '<table class="table pm-board">' + tieRows(b.list, rk, champName(T && T.champ), chapCells) + '</table>' : '<p class="sub">ยังไม่มีใครทำ</p>') + '</section>';
   }
 
   // หน้าแรก: เลือกชื่อ + อันดับรวม
-  function prLanding(ctx) {
-    setCrumbs([]);
-    render('<h1>' + esc(PR.title) + '</h1><p class="sub">' + prSubjects(ctx).map(prSubjName).map(esc).join(' • ') + '</p><p class="sub">กำลังโหลดรายชื่อ…</p>');
-    var hash = location.hash;
-    Promise.all([prKidsGet().catch(function () { return null; }), prRowsGet()]).then(function (res) {
-      if (location.hash !== hash || kid()) return;
-      var K = res[0], T = prTable(ctx, res[1]);
-      var names = K ? K.list.slice().sort(function (a, b) { return a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1; }) : [];
-      var pick = !K ? '<div class="notice">โหลดรายชื่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</div>' :
-        !K.ready ? '<div class="notice">ระบบรหัสกำลังเตรียมอยู่ ยังเข้าใช้ไม่ได้ ลองใหม่อีกครั้งในภายหลัง</div>' :
-        '<div class="pm-names">' + names.map(function (k, i) { return '<button class="btn alt" data-pk="' + i + '">' + esc(k.en) + '</button>'; }).join('') +
-        '<button class="btn" data-padd>+ เพิ่มชื่อ</button></div>';
-      render('<div class="pm-home"><section class="pm-hero"><div class="pm-hero-t"><h1>' + esc(PR.title) + '</h1><p class="sub">สอบวันอังคาร 22 ธ.ค. • ทำแบบฝึกหัดทีละบท แล้วดูอันดับกับเพื่อน</p>' +
-        '<div class="pm-chips">' + prSubjects(ctx).map(function (s) { return '<span class="pm-chip' + sj(s) + '">' + sjName(s) + '</span>'; }).join('') + '</div></div>' + ART.hero() + '</section>' +
-        '<section class="pm-panel"><h2>เลือกชื่อของคุณ</h2>' + pick + '</section><section class="pm-panel"><h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) +
-        '<p class="sub">คะแนนรวม = คะแนนดีที่สุดของทุกบทและข้อสอบรวม ' + T.boards.length + ' ชุด รวมกัน (ชุดที่ยังไม่ทำนับเป็น 0)</p></section>' + prChapHtml(T) + '</div>');
-      prChapWire(T);
-      app.querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { pinFlow = PR_FLOW; prLogin(names[+b.getAttribute('data-pk')]); }; });
-      var add = app.querySelector('[data-padd]'); if (add) add.onclick = function () { pinFlow = PR_FLOW; prAddName(''); };
-    });
-  }
-  function prHash(en, pin) {
-    var txt = String(en).trim().toLowerCase() + '|' + pin + '|acp-tutor';
-    if (!window.crypto || !crypto.subtle || !window.TextEncoder) return Promise.reject(new Error('nocrypto'));
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function pinKey(en) { return 'ppin:' + String(en).trim().toLowerCase(); }
-  function prEnter(en) { lsSet(pinKey(en) + ':ok', true); lsSet('pkid', en); kidBar(); prGoHome(); }
-  /* แป้นรหัสใช้ได้ทั้งหน้าฝึกสอบและหน้าเดิม: pinFlow บอกว่าเข้าแล้วไปไหน กดยกเลิกแล้วกลับไหน */
-  var PR_FLOW = { enter: prEnter, home: prGoHome, href: '#/practice' };
-  var OLD_FLOW = { enter: function (en) { lsSet(pinKey(en) + ':ok', true); lsSet('kid', en); kidBar(); if (location.hash === '#/' || !location.hash) route(); else location.hash = '#/'; },
-    home: function () { kidPicker(); }, href: '#/' };
-  var pinFlow = PR_FLOW;
-  function prLogin(k) {
-    var saved = lsGet(pinKey(k.en), null);
-    if (saved) {
-      render('<p class="sub">กำลังเข้าสู่ระบบ…</p>');
-      prGet('action=checkPin&en=' + encodeURIComponent(k.en) + '&pin=' + saved).then(function (r) {
-        r = String(r).trim();
-        if (r === 'ok') return pinFlow.enter(k.en);
-        lsSet(pinKey(k.en), null);
-        if (r === 'none') return prSetPin(k.en, null); // ผู้ดูแลลบรหัสในชีต: ตั้งใหม่
-        prAskPin(k.en);
-      }, function () { pinFlow.enter(k.en); }); // ออฟไลน์: เชื่อรหัสที่จำไว้ในเครื่อง
-      return;
-    }
-    if (k.hasPin) prAskPin(k.en); else prSetPin(k.en, null);
-  }
-  /* แป้นใส่รหัส 4 หลัก: opt = { title, sub, note, onPin(pin, ui) } ui.err(msg) ล้างช่องแล้วขึ้นข้อความ */
-  function prPinPad(opt) {
-    setCrumbs(pinFlow === PR_FLOW ? [{ label: 'หน้าหลัก', href: '#/practice' }] : []);
-    render('<div class="pm-pin"><h2>' + esc(opt.title) + '</h2>' + (opt.sub ? '<p class="sub">' + esc(opt.sub) + '</p>' : '') +
-      '<div class="pinboxes"><span></span><span></span><span></span><span></span></div><p class="pinmsg" role="alert"></p>' +
-      '<div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="pk" data-d="' + n + '">' + n + '</button>'; }).join('') +
-      '<span></span><button class="pk" data-d="0">0</button><button class="pk alt" data-del aria-label="ลบ">ลบ</button></div>' +
-      (opt.note ? '<p class="pinnote">' + esc(opt.note) + '</p>' : '') +
-      '<div class="actions" style="justify-content:center"><a class="btn alt" href="' + pinFlow.href + '" data-pcancel>ยกเลิก</a></div></div>');
-    var pin = '', busy = false, root = app.querySelector('.pm-pin');
-    function show() { root.querySelectorAll('.pinboxes span').forEach(function (b, i) { b.className = i < pin.length ? 'on' : ''; }); }
-    var ui = { err: function (m) { busy = false; pin = ''; show(); root.querySelector('.pinmsg').textContent = m; root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); },
-      wait: function (m) { root.querySelector('.pinmsg').textContent = m || 'กำลังตรวจ…'; } };
-    function press(d) {
-      if (busy) return;
-      if (d === 'del') pin = pin.slice(0, -1); else if (pin.length < 4) pin += d;
-      root.querySelector('.pinmsg').textContent = '';
-      show();
-      if (pin.length === 4) { busy = true; setTimeout(function () { opt.onPin(pin, ui); }, 120); }
-    }
-    root.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { press(b.getAttribute('data-d')); }; });
-    root.querySelector('[data-del]').onclick = function () { press('del'); };
-    var cancel = root.querySelector('[data-pcancel]'), flow = pinFlow;
-    cancel.onclick = function (e) { e.preventDefault(); flow.home(); };
-    prPinKeys = function (e) {
-      if (!document.body.contains(root)) { prPinKeys = null; return; }
-      if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); } else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
-    };
-  }
-  var prPinKeys = null;
-  document.addEventListener('keydown', function (e) { if (prPinKeys) prPinKeys(e); });
-  function prAskPin(en) {
-    prPinPad({ title: 'สวัสดี ' + en, sub: 'ใส่รหัส 4 หลักของคุณ', onPin: function (pin, ui) {
-      ui.wait();
-      prHash(en, pin).then(function (h) {
-        return prGet('action=checkPin&en=' + encodeURIComponent(en) + '&pin=' + h).then(function (r) {
-          r = String(r).trim();
-          if (r === 'ok') { lsSet(pinKey(en), h); return pinFlow.enter(en); }
-          if (r === 'none') return prSetPin(en, null);
-          ui.err(r === 'bad' ? 'รหัสไม่ถูกต้อง ลองใหม่ (ถ้าลืมรหัส ให้บอกผู้ดูแลล้างรหัส)' : 'ไม่พบชื่อนี้ ลองกลับไปเลือกชื่อใหม่');
-        });
-      }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-    } });
-  }
-  // ตั้งรหัสใหม่ (ใส่ 2 ครั้ง) newName = ชื่อที่เพิ่งเพิ่ม (ยังไม่อยู่ในชีต)
-  function prSetPin(en, newName) {
-    prPinPad({ title: 'ตั้งรหัสให้ ' + en, sub: 'รหัส 4 หลัก ใช้ทุกครั้งที่เข้ามาจากเครื่องอื่น', note: PR.pinNote, onPin: function (first) {
-      prPinPad({ title: 'ใส่รหัสอีกครั้ง', sub: 'ใส่รหัสเดิมอีกครั้งเพื่อยืนยัน', note: PR.pinNote, onPin: function (pin, ui) {
-        if (pin !== first) return ui.err('รหัสไม่ตรงกับครั้งแรก กด ยกเลิก แล้วตั้งใหม่ หรือใส่ให้ตรง');
-        ui.wait('กำลังบันทึก…');
-        prHash(en, pin).then(function (h) {
-          var q = newName ? 'action=addKid&en=' + encodeURIComponent(en) + '&pin=' + h : 'action=setPin&en=' + encodeURIComponent(en) + '&pin=' + h;
-          return prGet(q).then(function (r) {
-            r = String(r).trim();
-            if (r === 'ok') { lsSet(pinKey(en), h); prKids = null; return pinFlow.enter(en); }
-            if (r === 'exists') return prAddName(en, 'มีชื่อ ' + en + ' อยู่แล้ว ถ้าไม่ใช่คุณ ให้เติมตัวอักษรต่อท้าย เช่น ' + en + ' K.');
-            if (r === 'taken') return prAskPin(en);
-            ui.err('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
-          });
-        }).catch(function () { ui.err('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'); });
-      } });
-    } });
-  }
-  function prAddName(val, msg) {
-    setCrumbs([{ label: 'หน้าหลัก', href: '#/practice' }]);
-    render('<div class="pm-form"><h2>เพิ่มชื่อ</h2><p class="sub">ใส่ชื่อเล่นภาษาอังกฤษเท่านั้น เช่น Tom หรือ Tom K. ชื่อนี้จะขึ้นใน Score Board</p>' +
-      '<input id="pname" class="pm-input" type="text" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="English name" value="' + esc(val || '') + '">' +
-      '<p class="pinmsg" role="alert">' + esc(msg || '') + '</p>' +
-      '<div class="actions"><button class="btn" data-pnext>ถัดไป</button><a class="btn alt" href="#/practice" data-pcancel>ยกเลิก</a></div></div>');
-    var inp = app.querySelector('#pname'), out = app.querySelector('.pinmsg');
-    try { inp.focus(); } catch (e) {}
-    inp.oninput = function () {
-      var v = inp.value.replace(/[^A-Za-z .'-]/g, '');
-      if (v !== inp.value) { inp.value = v; out.textContent = 'ใช้ตัวอักษรภาษาอังกฤษเท่านั้น'; } else out.textContent = '';
-    };
-    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } };
-    app.querySelector('[data-pcancel]').onclick = function (e) { e.preventDefault(); prGoHome(); };
-    function next() {
-      var en = inp.value.trim().replace(/\s+/g, ' ');
-      if (!/^[A-Za-z][A-Za-z .'-]{0,19}$/.test(en)) { out.textContent = 'ใส่ชื่อภาษาอังกฤษ ขึ้นต้นด้วยตัวอักษร'; return; }
-      en = en.charAt(0).toUpperCase() + en.slice(1);
-      out.textContent = 'กำลังตรวจชื่อ…';
-      prKidsGet(true).then(function (K) {
-        var dup = K.list.filter(function (k) { return k.en.toLowerCase() === en.toLowerCase(); })[0];
-        if (dup) { out.textContent = 'มีชื่อ ' + dup.en + ' อยู่แล้ว ถ้าไม่ใช่คุณ ให้เติมตัวอักษรต่อท้าย เช่น ' + dup.en + ' K.'; return; }
-        prSetPin(en, true);
-      }, function () { out.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; });
-    }
-    app.querySelector('[data-pnext]').onclick = next;
-  }
 
-  /* ชื่อ Roblox (ไป๊ 21 ธ.ค.) หน้าฝึกสอบเท่านั้น
-     - หัวข้อ = บท/ข้อสอบรวมที่ทำครบทั้งชุดแล้ว (ไม่นับซ้ำ) ครบ 10: ยินดีด้วย + ช่องใส่ชื่อ Roblox (ไม่ใส่ก็ได้ กดไม่กรอก)
-     - ครบ 20: แท็บ เพื่อน Roblox เห็นชื่อ Roblox ของเพื่อนที่ใส่ไว้ + ปุ่ม Add this friend (เปิดหน้าค้นหาชื่อนั้นใน Roblox ให้กดเพิ่มเพื่อนเอง)
-     - ชื่อ Roblox เก็บในชีต Kids List คอลัมน์ F Apps Script ส่งให้เฉพาะคนที่ส่งชื่อ + รหัสถูก และครบ 20 หัวข้อ ไม่ขึ้นบอร์ด
-     - แก้/ลบได้ในปุ่ม Edit (ต้องใส่รหัส) */
-  var RB_RE = /^[A-Za-z0-9_]{3,20}$/, RB_BAD = 'ชื่อ Roblox ใช้ A–Z, 0–9 และ _ ยาว 3–20 ตัว', rbCache = {};
-  // ไป๊ 21 ธ.ค.: บอกว่าเอาชื่อจากไหน ชื่อที่มี @ นำหน้า แต่ตอนใส่ไม่ต้องมี @ (ถ้าพิมพ์ @ มา ระบบตัดให้เอง)
-  var RB_HINT = '<p class="muted rb-hint">ดูชื่อได้ในเกม Roblox ที่หน้าโปรไฟล์ของตัวเอง ใช้ชื่อที่มี @ นำหน้า เช่น @Player_123 แต่ตอนใส่ไม่ต้องพิมพ์ @ พิมพ์แค่ <b>Player_123</b></p>';
-  function rbClean(v) { return String(v || '').trim().replace(/^[@\uFF20]+/, ''); }
-  function rbKey(me) { return 'rbx:' + String(me).toLowerCase(); } // 'set' = ใส่แล้ว, 'skip' = กดไม่กรอก (ไม่ถามอีก)
-  function rbUrl(name) { return 'https://www.roblox.com/search/users?keyword=' + encodeURIComponent(name); }
-  function rbSave(me, h, rb) {
-    return prGet('action=setRoblox&en=' + encodeURIComponent(me) + '&pin=' + h + '&rb=' + encodeURIComponent(rb)).then(function (r) {
-      r = String(r).trim();
-      if (r === 'ok') { rbCache[String(me).toLowerCase()] = rb; lsSet(rbKey(me), rb ? 'set' : 'skip'); }
-      return r;
-    });
-  }
-  function rbAsk(me) { // ถามเฉพาะคนที่ยังไม่เคยใส่/ไม่เคยกดไม่กรอก (เช็กชีตด้วย เผื่อใส่ไว้จากเครื่องอื่น)
-    var h = lsGet(pinKey(me), null);
-    if (lsGet(rbKey(me), null) || !h) return Promise.resolve(false);
-    return prGet('action=robloxGet&en=' + encodeURIComponent(me) + '&pin=' + h, true).then(function (o) {
-      if (!o || o.r !== 'ok') return false;
-      rbCache[String(me).toLowerCase()] = o.rb || '';
-      if (o.rb) { lsSet(rbKey(me), 'set'); return false; }
-      return true;
-    }, function () { return false; });
-  }
-  function rbCardHtml(n) {
-    return '<div class="pm-rb"><p>ถ้าเล่นเกม Roblox ใส่ username ไว้ได้ ' + (n >= PR.rbFriends ? 'เพื่อนที่ผ่านครบ ' + PR.rbFriends + ' หัวข้อจะเห็นชื่อนี้' :
-        'ผ่านครบ ' + PR.rbFriends + ' หัวข้อ จะเห็น username Roblox ของเพื่อนๆ ที่ใส่ไว้ และกด Add this friend ได้') + '</p>' +
-      '<p class="muted">ถ้าไม่ได้เล่น Roblox หรือไม่อยากให้เพื่อนๆ เห็น ไม่ต้องกรอกก็ได้ แก้หรือลบได้ทีหลังที่ปุ่ม Edit</p>' +
-      RB_HINT + '<input class="pm-input" data-rbin maxlength="21" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Roblox username (ไม่ต้องใส่ @)">' +
-      '<p class="pinmsg" role="alert"></p><div class="actions"><button type="button" class="btn" data-rbsave>บันทึก</button><button type="button" class="btn alt" data-rbskip>ไม่กรอก</button></div></div>';
-  }
-  function rbCardWire(me, root) {
-    var box = (root || app).querySelector('.pm-rb'); if (!box) return;
-    var inp = box.querySelector('[data-rbin]'), msg = box.querySelector('.pinmsg'), go = box.querySelector('[data-rbsave]');
-    inp.oninput = function () {
-      var a = inp.value.replace(/^\s*[@\uFF20]+/, ''), v = a.replace(/[^A-Za-z0-9_]/g, '');
-      if (v !== inp.value) inp.value = v;
-      msg.textContent = v !== a ? RB_BAD : '';
-    };
-    box.querySelector('[data-rbskip]').onclick = function () { lsSet(rbKey(me), 'skip'); box.innerHTML = '<p class="muted">ไม่กรอกก็ได้ ถ้าเปลี่ยนใจ ใส่ได้ที่ปุ่ม Edit</p>'; };
-    function save() {
-      var rb = rbClean(inp.value), h = lsGet(pinKey(me), null);
-      if (!RB_RE.test(rb)) { msg.textContent = RB_BAD; return; }
-      if (!h) { msg.textContent = 'ใส่ชื่อ Roblox ผ่านปุ่ม Edit ด้านบนแทน'; return; }
-      go.disabled = true; msg.textContent = 'กำลังบันทึก…';
-      rbSave(me, h, rb).then(function (r) {
-        go.disabled = false;
-        if (r === 'ok') { box.innerHTML = '<p><b>บันทึกชื่อ Roblox แล้ว: ' + esc(rb) + '</b></p><p class="muted">แก้หรือลบได้ที่ปุ่ม Edit</p>'; return; }
-        msg.textContent = r === 'locked' ? 'ระบบยังนับได้ไม่ครบ ' + PR.rbGoal + ' หัวข้อ ลองใหม่ภายหลัง' : r === 'bad' ? 'บันทึกไม่ได้ ลองใส่ผ่านปุ่ม Edit' : 'ระบบชื่อ Roblox ยังไม่พร้อม ลองใหม่ภายหลัง';
-      }, function () { go.disabled = false; msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; });
-    }
-    go.onclick = save;
-    inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } };
-  }
-  function prRobloxTab(head, T, me, hash) {
-    var n = T.mine ? T.mine.pass : 0;
-    if (n < PR.rbFriends) return render('<div class="pm-home">' + head + '<div class="notice">ต้องผ่านครบ ' + PR.rbFriends + ' หัวข้อ (ได้ 70% ขึ้นไป) ถึงจะเห็นชื่อ Roblox ของเพื่อนๆ ตอนนี้ผ่านแล้ว ' + n + ' หัวข้อ อีก ' + (PR.rbFriends - n) + ' หัวข้อ</div></div>');
-    render('<div class="pm-home">' + head + '<p class="sub">กำลังโหลด…</p></div>');
-    var h = lsGet(pinKey(me), null);
-    (h ? prGet('action=robloxList&en=' + encodeURIComponent(me) + '&pin=' + h, true) : Promise.reject(new Error('nopin'))).then(function (o) {
-      if (location.hash !== hash) return;
-      if (!o || o.r !== 'ok') {
-        return render('<div class="pm-home">' + head + '<div class="notice">' + (o && o.r === 'locked' ? 'ระบบนับว่าผ่าน ' + o.n + ' หัวข้อ ต้องครบ ' + PR.rbFriends + ' หัวข้อ (คะแนนที่ส่งไม่สำเร็จจะไม่ถูกนับ)' : 'โหลดชื่อ Roblox ไม่ได้ ลองออกแล้วเข้าชื่อใหม่') + '</div></div>');
-      }
-      if (typeof o.me === 'string') rbCache[String(me).toLowerCase()] = o.me;
-      var list = (o.list || []).slice().sort(function (a, b) { return a.en.toLowerCase() < b.en.toLowerCase() ? -1 : 1; });
-      var rows = list.map(function (x) {
-        return '<div class="pm-row pm-rbrow"><span class="t"><b>' + esc(x.en) + '</b><br><span class="muted">Roblox: @' + esc(x.rb) + '</span></span>' +
-          '<a class="btn small" href="' + esc(rbUrl(x.rb)) + '" target="_blank" rel="noopener noreferrer">Add this friend</a></div>';
-      }).join('');
-      render('<div class="pm-home">' + head + '<div class="notice">ยินดีด้วย! คุณผ่านครบ ' + PR.rbFriends + ' หัวข้อแล้ว นี่คือชื่อ Roblox ของเพื่อนๆ ที่ใส่ไว้ ' +
-        'กด Add this friend จะเปิดหน้า Roblox ให้ค้นหาชื่อนั้น แล้วกดเพิ่มเพื่อนเองในเกม</div>' +
-        '<section class="pm-card">' + (rows || '<p class="sub" style="padding:0 1rem">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>') + '</section>' +
-        '<p class="sub">ชื่อ Roblox ของคุณ' + (rbCache[String(me).toLowerCase()] ? ': <b>@' + esc(rbCache[String(me).toLowerCase()]) + '</b>' : '') + ' แก้หรือลบได้ที่ปุ่ม Edit</p></div>');
-    }, function () { if (location.hash === hash) render('<div class="pm-home">' + head + '<div class="notice">เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง</div></div>'); });
-  }
-
-  /* ฉลอง (ไป๊ 21 ธ.ค.): พลุ + เสียงปรบมือ แล้วกล่องรางวัล ขึ้นครั้งเดียวต่อชื่อ (จำในเครื่อง) 4 จังหวะ
-     1) ผ่าน 10 หัวข้อ: ปลดล็อกใส่ชื่อ Roblox  2) ผ่าน 20: ดูชื่อ Roblox ของเพื่อน  3) ผ่านทุกบท: ถ้วยแชมป์ 🏆 ข้างชื่อบน Score Board
-     4) ได้ 100% บทไหนครั้งแรก: ดาว ⭐ ที่การ์ดบทนั้น  ถ้าได้หลายอย่างพร้อมกัน พลุครั้งเดียว กล่องรางวัลรวมทุกอย่าง */
+  /* ---------- ฉลอง ----------
+     ผ่าน (70%+) ครบทุกชุดของช่วงสอบ = พลุ + ถ้วยแชมป์ · ได้ 100% ชุดใหม่ = ปาร์ตี้ป๊อปเปอร์ + ดาว
+     จำว่าฉลองอะไรไปแล้ว แยกตามคน ปี ชั้น และช่วงสอบ */
   var celebrating = false;
-  function prCelebrate(T, me) {
-    if (!me || !T || !T.mine || celebrating || document.querySelector('.cel-ov,.cel-box')) return;
-    var low = String(me).toLowerCase(), key = 'cel:' + low, first = !lsGet(key, null), seen = lsGet(key, null) || { stars: {} }, n = T.mine.pass, all = T.boards.length;
+  function prCelebrate(T, me, ctx) {
+    if (!me || !T || !T.mine || isParent() || celebrating || document.querySelector('.cel-ov,.cel-box')) return;
+    var low = String(me).toLowerCase(), key = 'cel:' + low + ':' + ctx.y + ':' + ctx.g.id + '/' + ctx.p.id, first = !lsGet(key, null), seen = lsGet(key, null) || { stars: {} };
     seen.stars = seen.stars || {};
-    // ครั้งแรกที่เปิดหลังฟีเจอร์นี้ขึ้น (ไป๊ "ใช่"): ดาวของบทที่เคยได้ 100% มาก่อนขึ้นที่การ์ดเลย ไม่ยิงพลุทีละบท
+    // ครั้งแรก: ดาวของชุดที่เคยได้ 100% มาก่อนขึ้นที่การ์ดเลย ไม่ฉลองย้อนหลัง
     if (first) T.boards.forEach(function (b) { var e = b.kids[low]; if (e && e.score >= e.total) seen.stars[b.id] = 1; });
-    var got = [];
-    if (all && n >= all && !seen.all) got.push('all');
-    if (n >= PR.rbFriends && !seen.g20) got.push('g20');
-    if (n >= PR.rbGoal && !seen.g10) got.push('g10');
+    var all = T.boards.length, champ = all && T.mine.pass >= all && !seen.all;
     var stars = T.boards.filter(function (b) { var e = b.kids[low]; return e && e.score >= e.total && !seen.stars[b.id]; });
-    if (!got.length && !stars.length) {
-      if (first) lsSet(key, seen);
-      // ไป๊ 21 ธ.ค.: คนที่ผ่าน 10 แล้วแต่ช่องชื่อ Roblox ไม่ขึ้นในกล่องรางวัล (ยังไม่ใส่ ยังไม่กด ไม่กรอก) เห็นกล่องอีกครั้งเดียว ไม่มีพลุ
-      if (seen.g10 && !seen.rbAgain && n >= PR.rbGoal) rbAsk(me).then(function (ask) {
-        if (!ask || celebrating || document.querySelector('.cel-ov,.cel-box') || String(kid() || '').toLowerCase() !== low) return;
-        var s2 = lsGet(key, null) || seen; s2.rbAgain = 1; lsSet(key, s2);
-        rewardBox(T, me, ['g10'], [], n, true);
-      });
-      return;
-    }
-    // กล่องรางวัลรอบนี้มีช่องชื่อ Roblox (ผ่าน 10 รอบนี้ หรือเคยผ่านแล้วแต่ยังไม่ได้ใส่/กด ไม่กรอก)
-    var box = got.slice();
-    if (box.indexOf('g10') < 0 && seen.g10 && !seen.rbAgain && n >= PR.rbGoal && !lsGet(rbKey(me), null)) box.push('g10');
-    if (box.indexOf('g10') >= 0) seen.rbAgain = 1;
-    got.forEach(function (g) { seen[g] = 1; }); stars.forEach(function (b) { seen.stars[b.id] = 1; });
+    if (champ) seen.all = 1;
+    stars.forEach(function (b) { seen.stars[b.id] = 1; });
     lsSet(key, seen);
-    var lv = got.indexOf('all') >= 0 ? 3 : got.length ? 2 : 1;
-    // ผ่านหลายขั้นพร้อมกัน (เช่นเปิดครั้งแรกหลังขึ้นเว็บ): พลุครั้งเดียวของขั้นสูงสุด แล้วกล่องรางวัลรวมทุกอย่าง
-    var title = lv === 3 ? 'สุดยอด! ผ่านครบทุกบทแล้ว' : got.indexOf('g20') >= 0 ? 'เก่งมาก! ผ่านครบ ' + PR.rbFriends + ' บทแล้ว' :
-      got.length ? 'ยินดีด้วย! ผ่านครบ ' + PR.rbGoal + ' บทแล้ว' : 'เต็ม 100% บทนี้!';
+    if (!champ && !stars.length) return;
+    var lv = champ ? 3 : 1, title = champ ? 'สุดยอด! ผ่านครบทุกชุดแล้ว' : 'เต็ม 100% ชุดนี้!';
     celebrating = true;
-    fireworks(lv, title, function () { celebrating = false; rewardBox(T, me, box, stars, n); });
+    fireworks(lv, title, function () { celebrating = false; rewardBox(champ, stars); });
   }
-  function rewardBox(T, me, got, stars, n, ready) {
+  function rewardBox(champ, stars) {
     var parts = [];
-    if (got.indexOf('all') >= 0) parts.push('<li><b>ได้ถ้วยแชมป์ 🏆</b><br><span class="muted">ถ้วยจะขึ้นข้างชื่อของคุณใน Score Board</span></li>');
-    if (got.indexOf('g20') >= 0) parts.push('<li><b>ปลดล็อกแล้ว: ดูชื่อ Roblox ของเพื่อนๆ</b><br><a class="btn small" href="#/practice/roblox" data-rbgo>ไปดูชื่อ Roblox ของเพื่อน</a></li>');
-    if (got.indexOf('g10') >= 0) parts.push('<li><b>ปลดล็อกแล้ว: ใส่ชื่อ Roblox ให้เพื่อนเห็นได้</b><div data-rbslot><p class="muted">กำลังโหลด…</p></div></li>');
-    if (stars.length) parts.push('<li><b>ได้ดาว ⭐ ' + (stars.length === 1 ? 'บทนี้' : stars.length + ' บท') + '</b><br><span class="muted">' +
-      stars.map(function (b) { return esc(prSubjName(b.s) + ' • ' + tParts(b.title).t); }).join('<br>') + '</span><br><span class="muted">ดาวจะขึ้นที่การ์ดบทนั้นในหน้าแบบฝึกหัด</span></li>');
+    if (champ) parts.push('<li><b>ได้ถ้วยแชมป์ 🏆</b><br><span class="muted">ถ้วยจะขึ้นข้างชื่อของคุณในกระดานอันดับ</span></li>');
+    if (stars.length) parts.push('<li><b>ได้ดาว ⭐ ' + (stars.length === 1 ? 'ชุดนี้' : stars.length + ' ชุด') + '</b><br><span class="muted">' +
+      stars.map(function (b) { return esc(b.s.name + ' • ' + tParts(b.title).t); }).join('<br>') + '</span><br><span class="muted">ดาวจะขึ้นที่ชุดนั้นในหน้าแบบฝึกหัด</span></li>');
     var ov = document.createElement('div');
     ov.className = 'delov cel-box';
     ov.innerHTML = '<div class="delbox" role="dialog" aria-modal="true" aria-labelledby="rwtitle"><h2 id="rwtitle">รางวัลที่ได้รับ</h2><ul class="rwlist">' + parts.join('') + '</ul>' +
@@ -2073,22 +1194,6 @@
     function esck(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', esck);
     ov.querySelector('[data-rwclose]').onclick = close;
-    var go = ov.querySelector('[data-rbgo]'); if (go) go.onclick = function () { close(); };
-    var slot = ov.querySelector('[data-rbslot]');
-    // ไป๊ 21 ธ.ค.: ช่องพิมพ์ชื่อ Roblox ขึ้นทันที ไม่รอชีต แล้วค่อยเช็กชีตเบื้องหลัง ถ้าใส่ไว้แล้วจากเครื่องอื่นค่อยเปลี่ยนเป็นข้อความ
-    function done(msg) { slot.innerHTML = '<p class="muted">' + msg + 'ใส่ แก้ หรือลบชื่อ Roblox ได้ที่ปุ่ม Edit</p>'; }
-    if (slot) {
-      var st = lsGet(rbKey(me), null);
-      if (st === 'set') done('คุณใส่ชื่อ Roblox ไว้แล้ว ');
-      else if (st || !lsGet(pinKey(me), null)) done('');
-      else {
-        slot.innerHTML = rbCardHtml(n); rbCardWire(me, slot);
-        if (!ready) rbAsk(me).then(function () {
-          var rb = rbCache[String(me).toLowerCase()], inp = slot.querySelector('[data-rbin]');
-          if (rb && inp && !inp.value) done('คุณใส่ชื่อ Roblox ไว้แล้ว: <b>' + esc(rb) + '</b> ');
-        });
-      }
-    }
     try { ov.querySelector('[data-rwclose]').focus(); } catch (e) {}
   }
   // ฉลอง: canvas เต็มจอ lv 3 = ครบทุกบท พลุยิงจนกดปิด, lv 2 = ปลดล็อก และ lv 1 = ดาว ใช้ปาร์ตี้ป๊อปเปอร์จากมุมล่าง
@@ -2175,197 +1280,8 @@
     } catch (e) {}
   }
 
-  // หน้าของเด็ก: แท็บ แบบฝึกหัด | Score Board | ทบทวนข้อที่เคยทำผิด
-  function prHome(ctx, tab) {
-    setCrumbs([]);
-    var hash = location.hash, me = kid();
-    function tabsHtml(T) {
-      var ts = [['', 'แบบฝึกหัด'], ['board', 'Score Board'], ['weak', 'ทบทวนข้อที่เคยทำผิด']];
-      if (tab === 'roblox' || (T && T.mine && T.mine.pass >= PR.rbFriends)) ts.push(['roblox', 'เพื่อน Roblox']);
-      return '<div class="ctabs pm-tabs" role="tablist">' + ts.map(function (t) {
-        return '<a role="tab" class="ctab' + (t[0] === tab ? ' on' : '') + '" aria-selected="' + (t[0] === tab) + '" href="#/practice' + (t[0] ? '/' + t[0] : '') + '">' + t[1] + '</a>';
-      }).join('') + '</div>';
-    }
-    function head(T) {
-      var p = T && T.mine ? T.mine.pct : 0, tabs = tabsHtml(T);
-      return '<div class="pm-head"><div><div class="pm-name">' + esc(me) + '</div><div class="sub">' + esc(PR.title) + ' • สอบวันอังคาร 22 ธ.ค.</div></div>' +
-        '<div class="pm-total"><span>คะแนนรวม</span><b>' + (T ? pct(p) : '…') + '</b></div></div>' +
-        '<div class="pbar pm-bar"><span style="width:' + Math.round(p * 100) + '%"></span></div>' + tabs;
-    }
-    render('<div class="pm-home">' + head(null) + '<p class="sub">กำลังโหลด…</p></div>');
-    prRowsGet().then(function (rows) {
-      if (location.hash !== hash || quiz) return;
-      var T = prTable(ctx, rows);
-      prPass = { who: String(me).toLowerCase(), n: T.mine ? T.mine.pass : 0 };
-      rbxSync();
-      if (tab !== '') prCelebrate(T, me);
-      if (tab === 'board') return prBoardTab(head(T), T);
-      if (tab === 'weak') return prWeakTab(head(T), ctx, T, hash);
-      if (tab === 'roblox') return prRobloxTab(head(T), T, me, hash);
-      var mine = String(me).toLowerCase();
-      var cards = T.subs.map(function (s) {
-        var bs = T.boards.filter(function (b) { return b.s === s; });
-        var done = bs.filter(function (b) { return b.kids[mine]; }).length;
-        return '<section class="pm-card pm-scard' + sj(s) + '"><header class="pm-sh"><div><h3>' + sjName(s) + '</h3><span class="pm-sn">ทำแล้ว ' + done + '/' + bs.length + ' ชุด</span></div>' + ART.art(s.id) + '</header>' + bs.map(function (b) {
-          var e = b.kids[mine], L = lastOf(ctx.g.id, ctx.p.id, b.id);
-          var star = e && e.score >= e.total ? '<span class="pm-star" title="ได้ดาว 100%">⭐</span> ' : '';
-          var need = e && !passed(e) ? '<small class="pm-need">ได้ 70% ขึ้นไปถึงจะนับเป็นรางวัล</small>' : '';
-          // ตราผ่าน/ยังไม่ผ่าน เฉพาะบทที่ทำแล้ว (ไป๊ 21 ธ.ค.) บทที่ยังไม่ทำไม่ติดตรา
-          var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
-          if (needRedo(b.id, e && e.last)) cst = '<span class="pm-cst">' + (e ? stamp(e) : '') + '<span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
-          else if (!e && b.lv2) cst = '<span class="pm-cst"><span class="pm-upd pm-new">ใหม่</span></span>'; // ป้าย "ใหม่" หายเมื่อคนนี้ทำแล้ว
-          return '<div class="pm-row' + (b.exam || b.lv2 ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + need + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
-            '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
-            (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
-        }).join('') + '</section>';
-      }).join('');
-      var n = T.mine ? T.mine.pass : 0, all = T.boards.length;
-      var hint = '<p class="sub pm-rbhint">ผ่านแล้ว ' + n + '/' + all + ' หัวข้อ (ได้ 70% ขึ้นไป) • ' + (n < PR.rbGoal ? 'ผ่าน ' + PR.rbGoal + ' หัวข้อ ใส่ชื่อ Roblox ให้เพื่อนเห็นได้' :
-        n < PR.rbFriends ? 'ผ่าน ' + PR.rbFriends + ' หัวข้อ จะเห็นชื่อ Roblox ของเพื่อนๆ' : n < all ? 'ผ่านครบทุกหัวข้อ ได้ถ้วยแชมป์ 🏆' : 'ได้ถ้วยแชมป์แล้ว 🏆') + '</p>';
-      render('<div class="pm-home">' + head(T) + hint + '<div class="pm-cards">' + cards + '</div><p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุดของคุณ (นับเฉพาะรอบที่ทำครบทั้งชุด)</p></div>');
-      prCelebrate(T, me);
-    });
-  }
-  // อันดับรายบท: แท็บวิชา + บอร์ดทุกบทของวิชานั้น (กดแท็บแล้ววาดใหม่เฉพาะส่วนนี้)
-  function prChapHtml(T) {
-    if (!T.subs.some(function (s) { return s.id === prTab; })) prTab = T.subs[0] ? T.subs[0].id : '';
-    var stabs = '<div class="actions small pm-stabs">' + T.subs.map(function (s) {
-      return '<button class="btn small stab' + sj(s) + (s.id === prTab ? ' on' : ' alt') + '" data-ptab="' + esc(s.id) + '">' + sjName(s) + '</button>';
-    }).join('') + '</div>';
-    var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(function (b) { return prBoardHtml(b, T); }).join('');
-    return '<div class="pm-chap"><h2>อันดับรายบท</h2>' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
-  }
-  function prChapWire(T) {
-    app.querySelectorAll('[data-ptab]').forEach(function (b) {
-      b.onclick = function () {
-        prTab = b.getAttribute('data-ptab');
-        var box = app.querySelector('.pm-chap'); if (!box) return;
-        var tmp = document.createElement('div'); tmp.innerHTML = prChapHtml(T);
-        box.replaceWith(tmp.querySelector('.pm-chap'));
-        prChapWire(T);
-      };
-    });
-  }
-  function prBoardTab(head, T) {
-    render('<div class="pm-home">' + head + '<section class="pm-panel"><h2>อันดับรวม 4 วิชา</h2>' + prOverallHtml(T) + '</section>' + prChapHtml(T) +
-      '<p class="sub">อันดับใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากันได้อันดับร่วม • เกณฑ์ผ่านแต่ละบท 70%</p></div>');
-    prChapWire(T);
-  }
-  var PR_WEAK = 'รวมข้อที่คุณเคยตอบผิดตอนทำแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ข้อจะอยู่ในชุดนี้จนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ฝึกกี่รอบก็ได้';
-  function prWeakTab(head, ctx, T, hash) {
-    render('<div class="pm-home">' + head + '<p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p></div>');
-    Promise.all(T.subs.map(function (s) { return weakPool(ctx, s); })).then(function (pools) {
-      if (location.hash !== hash) return;
-      var rows = T.subs.map(function (s, i) {
-        var pool = pools[i], n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0), chs = pool.filter(function (b) { return b.qi.length; }).length;
-        return '<div class="pm-row pm-wrow' + sj(s) + '"><span class="t"><b>' + sjName(s) + '</b><br><span class="muted">' +
-          (n ? 'ข้อที่เคยผิด ' + n + ' ข้อ จาก ' + chs + ' บท' : pool.length ? 'ยังไม่มีข้อที่ผิด' : 'ยังไม่ได้ทำบทไหนครบทั้งชุด') + '</span></span>' +
-          (n ? '<a class="btn small" href="#/practice/' + s.id + '/weak">เริ่มฝึก</a>' : '') + '</div>';
-      }).join('');
-      render('<div class="pm-home">' + head + '<div class="notice">' + esc(PR_WEAK) + '</div><section class="pm-card">' + rows + '</section></div>');
-    });
-  }
-  function prSrc(src, extra) {
-    for (var k in extra) src[k] = extra[k];
-    return src;
-  }
-  function practiceRoute(parts) {
-    prCtx().then(function (ctx) {
-      if (!ctx) return notFound();
-      document.title = PR.title;
-      if (!kid()) return prLanding(ctx);
-      if (!parts.length) return prHome(ctx, '');
-      if (parts.length === 1 && (parts[0] === 'board' || parts[0] === 'weak' || parts[0] === 'roblox')) return prHome(ctx, parts[0]);
-      var s = PR.subjects.indexOf(parts[0]) >= 0 && subjectOf(ctx, parts[0]);
-      if (!s || !s.chapters) return notFound();
-      var last = parts[2] === 'last';
-      if (parts[1] === 'exam') {
-        var es = prSrc(examSource(ctx, s), { crumbs: [{ label: 'สอบรวม' }], back: '#/practice', backLabel: 'กลับหน้าแบบฝึกหัด', again: '#/practice/' + s.id + '/exam' });
-        return last ? showLast(es) : startQuiz(es);
-      }
-      if (parts[1] === 'weak') {
-        var hash = location.hash;
-        render('<p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p>');
-        return weakPool(ctx, s).then(function (pool) {
-          if (location.hash !== hash) return;
-          if (!pool.some(function (b) { return b.qi.length; })) {
-            setCrumbs(crumbsFor(ctx, s, [{ label: 'ทบทวนข้อที่เคยทำผิด' }]));
-            return render('<div class="qintro"><h2>ยังไม่มีข้อที่เคยผิดใน ' + esc(prSubjName(s)) + '</h2><p class="sub">' + esc(PR_WEAK) + '</p><a class="btn" href="#/practice/weak">กลับ</a></div>');
-          }
-          startQuiz(prSrc(weakSource(ctx, s, pool), { title: prSubjName(s) + ' • ทบทวนข้อที่เคยทำผิด', note: PR_WEAK, crumbs: [{ label: 'ทบทวนข้อที่เคยทำผิด' }],
-            back: '#/practice/weak', backLabel: 'กลับหน้าทบทวนข้อที่เคยทำผิด', again: '#/practice/' + s.id + '/weak' }));
-        });
-      }
-      var c = chapterOf(s, parts[1]);
-      if (!c || !c.quiz || !c.quiz.length) return notFound();
-      var cs = prSrc(chapterSource(ctx, s, c), { topics: c.topics || '', crumbs: [{ label: tParts(c.title).t }], back: '#/practice', backLabel: 'กลับหน้าแบบฝึกหัด', again: '#/practice/' + s.id + '/' + c.id });
-      return last ? showLast(cs) : startQuiz(cs);
-    }).catch(function (err) {
-      render('<h1>โหลดไม่สำเร็จ</h1><p class="sub">' + esc(err.message) + '</p><div class="actions"><a class="btn" href="#/practice">ลองใหม่</a></div>');
-    });
-  }
-  // หัว/ท้ายเว็บ ธีม และปุ่มเสียง ตามโหมด (ลิงก์ฝึกสอบ หรือหน้าของลูก)
-  var chromeWas = null;
-  function prChrome() {
-    var pm = pmode(), brand = document.querySelector('.brand'), foot = document.querySelector('.foot');
-    if (chromeWas === pm) return;
-    if (!prChrome.orig) prChrome.orig = { brand: brand && brand.innerHTML, foot: foot && foot.innerHTML, title: document.title };
-    document.documentElement.classList.toggle('pm', pm);
-    if (brand) { brand.innerHTML = pm ? esc(PR.title) : prChrome.orig.brand; brand.setAttribute('href', pm ? '#/practice' : '#/'); }
-    if (foot) foot.innerHTML = pm ? 'แบบฝึกหัดทบทวนก่อนสอบ<span class="footnote">เนื้อหาเรียบเรียงจากเอกสารเสริม เฉลยบางข้ออาจคลาดเคลื่อน</span>' : prChrome.orig.foot;
-    if (!pm) document.title = prChrome.orig.title;
-    chromeWas = pm;
-    applyTheme(savedTheme() || (pm ? 'light' : (darkMq && darkMq.matches ? 'dark' : 'light')));
-    speedShow();
-  }
-
-  function route() {
-    stopSpeech();
-    var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean), pm = parts[0] === 'practice';
-    var inQuiz = pm ? parts.length >= 3 : ((parts.length === 4 || (parts.length === 5 && parts[4] === 'last')) && (parts[3] === 'quiz' || parts[3] === 'exam')) || (parts[3] === 'c' && parts[5] === 'quiz' && (parts[6] === 'go' || parts[6] === 'last')) || (parts[3] === 'weak' && parts[4] === 'go');
-    if (!inQuiz) { quiz = null; clearNow(); }
-    app.classList.toggle('gamemode', parts[0] === 'game'); // หน้าเกม: ปุ่มเล็กลง ให้พอดีจอแท็บเล็ต
-    prChrome(); kidBar(); parentToggle();
-    if (pm) return practiceRoute(parts.slice(1));
-    if (classGo()) return;
-    syncKids(function () { if (!kid() && app.querySelector('[data-addkid]')) kidPicker(); }); // syncKids ทำครั้งเดียวต่อการเปิดหน้าอยู่แล้ว
-    if (parts[0] === 'scores') return scoreBoard(parts.slice(1));
-    if (!kid()) return kidPicker();
-    if (parts[0] === 'game') {
-      var gm = window.Games && window.Games[parts[1]];
-      if (!gm) return notFound();
-      setCrumbs([{ label: gm.label || 'เกมฝึก' }]);
-      var gid = parts[1];
-      return gm(app, { esc: esc, speak: speak, render: function (html) { render(gameBar(gid) + html); } });
-    }
-    load('data/catalog.json').then(function (cat) {
-      if (!parts.length) return home(cat);
-      if (parts.length === 1) return gradePage(cat, parts[0]);
-      return periodData(cat, parts[0], parts[1]).then(function (ctx) {
-        if (!ctx) return notFound();
-        if (!inQuiz) { var here = location.hash; syncScores(ctx).then(function (ch) { if (ch && location.hash === here && !quiz) route(); }); }
-        if (parts.length === 2) return periodPage(ctx);
-        if (parts.length === 3) return subjectPage(ctx, parts[2]);
-        var s = subjectOf(ctx, parts[2]); if (!s) return notFound();
-        if (parts[3] === 'quiz' && s.quiz) return parts[4] === 'last' ? showLast(legacySource(ctx, s)) : startQuiz(legacySource(ctx, s));
-        if (parts[3] === 'exam' && s.chapters) return parts[4] === 'last' ? showLast(examSource(ctx, s)) : startQuiz(examSource(ctx, s));
-        if (parts[3] === 'weak' && s.chapters) return weakPage(ctx, s, parts[4] === 'go');
-        if (parts[3] === 'slides' && s.slides && s.slides.length) return subjectSlidesPage(ctx, s);
-        if (parts[3] === 'c') {
-          var c = chapterOf(s, parts[4]); if (!c) return notFound();
-          if (parts[5] === 'quiz' && parts[6] === 'go' && c.quiz && c.quiz.length) return startQuiz(chapterSource(ctx, s, c));
-          if (parts[5] === 'quiz' && parts[6] === 'last' && c.quiz && c.quiz.length) return showLast(chapterSource(ctx, s, c));
-          return chapterPage(ctx, s.id, c.id, parts[5]);
-        }
-        notFound();
-      });
-    }).catch(function (err) {
-      render('<h1>โหลดไม่สำเร็จ</h1><p class="sub">' + esc(err.message) + '</p><div class="actions"><a class="btn" href="#/">ลองใหม่</a></div>');
-    });
-  }
   /* ---------- โหมดมืด ---------- */
-  var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function themeKey() { return pmode() ? 'ptheme' : 'theme'; } // ลิงก์ฝึกสอบจำโหมดแยก เปิดครั้งแรกเป็นสว่างเสมอ
+  function themeKey() { return 'theme'; } // เปิดครั้งแรกเป็นโหมดสว่างเสมอ
   function savedTheme() { var t = null; try { t = localStorage.getItem(themeKey()); } catch (e) {} return (t === 'dark' || t === 'light') ? t : null; }
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
@@ -2376,7 +1292,7 @@
       b.title = b.getAttribute('aria-label');
     }
   }
-  applyTheme(savedTheme() || (!pmode() && darkMq && darkMq.matches ? 'dark' : 'light'));
+  applyTheme(savedTheme() || 'light');
   (function () {
     var b = document.getElementById('themebtn');
     if (b) b.onclick = function () {
@@ -2384,10 +1300,6 @@
       try { localStorage.setItem(themeKey(), t); } catch (e) {}
       applyTheme(t);
     };
-    if (darkMq) {
-      var onSys = function (e) { if (!pmode() && !savedTheme()) applyTheme(e.matches ? 'dark' : 'light'); };
-      if (darkMq.addEventListener) darkMq.addEventListener('change', onSys); else if (darkMq.addListener) darkMq.addListener(onSys);
-    }
   })();
 
   /* ---------- ปุ่มความเร็วเสียง ---------- */
@@ -2408,6 +1320,552 @@
     speedShow();
   })();
 
+
+  /* ---------- แป้นรหัส 4 หลัก ----------
+     opt = { title, sub, note, cancel (href), onPin(pin, ui) } ui.err(msg) ล้างช่องแล้วขึ้นข้อความ */
+  var pinKeys = null;
+  document.addEventListener('keydown', function (e) { if (pinKeys) pinKeys(e); });
+  function pinPad(opt) {
+    render('<div class="pm-pin"><h2>' + esc(opt.title) + '</h2>' + (opt.sub ? '<p class="sub">' + esc(opt.sub) + '</p>' : '') +
+      '<div class="pinboxes"><span></span><span></span><span></span><span></span></div><p class="pinmsg" role="alert"></p>' +
+      '<div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="pk" data-d="' + n + '">' + n + '</button>'; }).join('') +
+      '<span></span><button class="pk" data-d="0">0</button><button class="pk alt" data-del aria-label="ลบ">ลบ</button></div>' +
+      (opt.note ? '<p class="pinnote">' + esc(opt.note) + '</p>' : '') +
+      '<div class="actions" style="justify-content:center"><a class="btn alt" href="' + (opt.cancel || '#/') + '" data-pcancel>ยกเลิก</a></div></div>');
+    var pin = '', busy = false, root = app.querySelector('.pm-pin');
+    function show() { root.querySelectorAll('.pinboxes span').forEach(function (b, i) { b.className = i < pin.length ? 'on' : ''; }); }
+    var ui = { err: function (m) { busy = false; pin = ''; show(); root.querySelector('.pinmsg').textContent = m; root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); },
+      wait: function (m) { root.querySelector('.pinmsg').textContent = m || 'กำลังตรวจ…'; } };
+    function press(d) {
+      if (busy) return;
+      if (d === 'del') pin = pin.slice(0, -1); else if (pin.length < 4) pin += d;
+      root.querySelector('.pinmsg').textContent = '';
+      show();
+      if (pin.length === 4) { busy = true; ui.wait(); setTimeout(function () { opt.onPin(pin, ui); }, 120); }
+    }
+    root.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { press(b.getAttribute('data-d')); }; });
+    root.querySelector('[data-del]').onclick = function () { press('del'); };
+    var cancel = root.querySelector('[data-pcancel]');
+    cancel.onclick = function (e) { e.preventDefault(); if (location.hash === cancel.getAttribute('href')) route(); else location.hash = cancel.getAttribute('href'); };
+    pinKeys = function (e) {
+      if (!document.body.contains(root)) { pinKeys = null; return; }
+      if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); } else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
+    };
+  }
+  // ตั้งรหัสใหม่: ใส่ 2 รอบให้ตรงกัน แล้วเรียก done(pin)
+  function newPin(title, sub, cancel, done) {
+    pinPad({ title: title, sub: sub, cancel: cancel, note: 'จำรหัสนี้ไว้ ใช้ทุกครั้งที่เข้าเว็บ ลืมรหัสให้บอกครู/ผู้ปกครองล้างรหัสให้', onPin: function (p1) {
+      pinPad({ title: 'ใส่รหัสเดิมอีกครั้ง', sub: 'เพื่อยืนยันว่าจำได้', cancel: cancel, onPin: function (p2, ui) {
+        if (p2 !== p1) return newPin(title, 'รหัสสองครั้งไม่ตรงกัน ตั้งใหม่อีกครั้ง', cancel, done);
+        done(p1, ui);
+      } });
+    } });
+  }
+  var NICK_RE = /^[A-Za-z]{2,12}$/;
+  function netErr(ui) { ui.err('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+  function afterLogin() { pinKeys = null; if (location.hash === '#/') route(); else location.hash = '#/'; }
+
+  /* ---------- เข้าสู่ระบบ ---------- */
+  function loginPage(msg) {
+    setCrumbs([]);
+    var last = lsGet('acp:lastNick', '');
+    render('<div class="pm-auth"><section class="pm-hero"><div class="pm-hero-t"><h1>ACP-Tutor</h1><p class="sub">ฝึกทำแบบฝึกหัดทบทวนก่อนสอบ ป.1–ป.6</p></div>' + ART.hero() + '</section>' +
+      '<form class="pm-panel pm-form" data-login><h2>เข้าสู่ระบบ</h2>' + (msg ? '<div class="notice">' + esc(msg) + '</div>' : '') +
+      '<label>ชื่อเล่นภาษาอังกฤษ<input name="nick" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="12" value="' + esc(last) + '" placeholder="เช่น Pune" required></label>' +
+      '<p class="fmsg" role="alert"></p><div class="actions"><button class="btn green" type="submit">ต่อไป</button></div>' +
+      '<p class="sub">ยังไม่มีชื่อ? <a href="#/register">สมัครใหม่</a></p></form></div>');
+    var f = app.querySelector('[data-login]');
+    if (!last) try { f.nick.focus(); } catch (e) {}
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var nick = f.nick.value.trim();
+      if (!NICK_RE.test(nick)) { f.querySelector('.fmsg').textContent = 'ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค'; return; }
+      askPin(nick);
+    };
+  }
+  function askPin(nick) {
+    pinPad({ title: 'รหัส 4 หลักของ ' + nick, cancel: '#/login', onPin: function (pin, ui) {
+      pinHash(nick, pin).then(function (h) {
+        return api('login', { nick: nick, pin: h }).then(function (r) {
+          if (r.r === 'ok') { checked = true; setMe(r, h); return afterLogin(); }
+          if (r.r === 'nouser') return loginPage('ไม่พบชื่อ ' + nick + ' ตรวจตัวสะกด หรือกดสมัครใหม่');
+          if (r.r === 'nopin') { // ชื่อเดิมที่ยังไม่มีรหัส หรือผู้ดูแลล้างรหัสให้: ตั้งรหัสใหม่
+            return pinPad({ title: 'ตั้งรหัสใหม่ของ ' + nick, sub: 'ชื่อนี้ยังไม่มีรหัส ใส่รหัสเดิมอีกครั้งเพื่อตั้งเป็นรหัสใหม่', cancel: '#/login', onPin: function (p2, ui2) {
+              if (p2 !== pin) return ui2.err('รหัสไม่ตรงกับครั้งแรก ลองใหม่');
+              api('setPin', { nick: nick, pin: h }).then(function (s) {
+                if (s.r !== 'ok') return ui2.err('ตั้งรหัสไม่สำเร็จ ลองใหม่');
+                return api('login', { nick: nick, pin: h }).then(function (r2) { if (r2.r !== 'ok') return ui2.err('เข้าไม่ได้ ลองใหม่'); checked = true; setMe(r2, h); afterLogin(); });
+              }, function () { netErr(ui2); });
+            } });
+          }
+          ui.err('รหัสไม่ถูก ลองใหม่');
+        });
+      }).catch(function () { netErr(ui); });
+    } });
+  }
+
+  /* ---------- สมัครใหม่ / ยืนยันชั้นปีใหม่ ---------- */
+  function gradeSel(val) {
+    return '<select name="grade" required><option value="">เลือกชั้น</option>' + (CAT.grades || []).map(function (g) {
+      return '<option value="' + esc(g.id) + '"' + (g.id === val ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    }).join('') + '</select>';
+  }
+  function roomSel(val) {
+    var o = '<select name="room" required><option value="">เลือกห้อง</option>';
+    for (var i = 1; i <= 10; i++) o += '<option value="' + i + '"' + (Number(val) === i ? ' selected' : '') + '>ห้อง ' + i + '</option>';
+    return o + '</select>';
+  }
+  var RB_RE = /^[A-Za-z0-9_]{3,20}$/;
+  var REG = null; // ค่าที่กรอกค้างไว้ ตอนกลับมาแก้
+  function registerPage(msg) {
+    setCrumbs([{ label: 'เข้าสู่ระบบ', href: '#/login' }, { label: 'สมัครใหม่' }]);
+    var v = REG || {};
+    render('<form class="pm-panel pm-form" data-reg><h2>สมัครใหม่</h2>' + (msg ? '<div class="notice">' + esc(msg) + '</div>' : '') +
+      '<label>ชื่อเล่นภาษาอังกฤษ (ใช้เข้าเว็บ และขึ้นในกระดานอันดับ)<input name="nick" maxlength="12" autocapitalize="words" spellcheck="false" value="' + esc(v.nick || '') + '" placeholder="A–Z 2–12 ตัว" required></label>' +
+      '<label>ชื่อจริง (เห็นเฉพาะผู้ดูแล)<input name="real" maxlength="60" value="' + esc(v.real || '') + '" placeholder="ชื่อ นามสกุล" required></label>' +
+      '<div class="row2"><label>ชั้น' + gradeSel(v.grade) + '</label><label>ห้อง' + roomSel(v.room) + '</label></div>' +
+      '<label>ชื่อใน Roblox (ไม่ใส่ก็ได้)<input name="rb" maxlength="20" spellcheck="false" value="' + esc(v.rb || '') + '" placeholder="เช่น Pune_2018"></label>' +
+      '<p class="fmsg" role="alert"></p><div class="actions"><button class="btn green" type="submit">ต่อไป: ตั้งรหัส 4 หลัก</button><a class="btn alt" href="#/login">ยกเลิก</a></div></form>');
+    var f = app.querySelector('[data-reg]');
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var r = { nick: f.nick.value.trim(), real: f.real.value.trim(), grade: f.grade.value, room: f.room.value, rb: f.rb.value.trim().replace(/^@+/, '') };
+      var bad = !NICK_RE.test(r.nick) ? 'ชื่อเล่นต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค' : r.nick.toLowerCase() === 'pyte' ? 'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น' :
+        !r.real ? 'ใส่ชื่อจริงด้วย' : !r.grade || !r.room ? 'เลือกชั้นและห้อง' : r.rb && !RB_RE.test(r.rb) ? 'ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว' : '';
+      if (bad) { f.querySelector('.fmsg').textContent = bad; return; }
+      REG = r;
+      newPin('ตั้งรหัส 4 หลักของ ' + r.nick, '', '#/register', function (pin, ui) {
+        pinHash(r.nick, pin).then(function (h) {
+          return api('register', { nick: r.nick, pin: h, real: r.real, grade: r.grade, room: r.room, rb: r.rb }).then(function (res) {
+            if (res.r === 'ok') { REG = null; checked = true; setMe(res, h); return afterLogin(); }
+            registerPage(res.r === 'exists' ? 'มีคนใช้ชื่อ ' + r.nick + ' แล้ว ลองชื่ออื่น (ถ้าเป็นชื่อของคุณ ให้กลับไปเข้าสู่ระบบ)' : res.r === 'reserved' ? 'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น' : 'ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง');
+          });
+        }).catch(function () { netErr(ui); });
+      });
+    };
+  }
+  // ต้นปีการศึกษาใหม่ (หรือชื่อเดิมที่ยังไม่มีชื่อจริง): ยืนยันชั้น/ห้องปีนี้ ประวัติปีก่อนยังอยู่
+  function nextGrade(g) { var ids = (CAT.grades || []).map(function (x) { return x.id; }), i = ids.indexOf(g); return i >= 0 && ids[i + 1] ? ids[i + 1] : g; }
+  function welcomePage() {
+    setCrumbs([]);
+    var g = me.grade || (me.lastGrade ? (me.lastYear < me.year ? nextGrade(me.lastGrade) : me.lastGrade) : '');
+    render('<form class="pm-panel pm-form" data-wel><h2>สวัสดี ' + esc(me.nick) + '</h2>' +
+      (me.needEnroll ? '<p class="sub">ปีการศึกษา ' + me.year + ' เรียนชั้นไหน ห้องอะไร</p>' + (me.lastGrade ? '<p class="sub">ปีที่แล้ว: ' + esc(classText(me.lastGrade)) + '</p>' : '') +
+        '<div class="row2"><label>ชั้น' + gradeSel(g) + '</label><label>ห้อง' + roomSel(me.room) + '</label></div>' : '') +
+      (me.needReal ? '<label>ชื่อจริง (เห็นเฉพาะผู้ดูแล)<input name="real" maxlength="60" placeholder="ชื่อ นามสกุล" required></label>' : '') +
+      '<p class="fmsg" role="alert"></p><div class="actions"><button class="btn green" type="submit">บันทึก</button><button class="btn alt" type="button" data-out>ไม่ใช่ฉัน</button></div></form>');
+    var f = app.querySelector('[data-wel]');
+    f.querySelector('[data-out]').onclick = logout;
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var q = {};
+      if (me.needEnroll) { q.grade = f.grade.value; q.room = f.room.value; if (!q.grade || !q.room) { f.querySelector('.fmsg').textContent = 'เลือกชั้นและห้อง'; return; } }
+      if (me.needReal) { q.real = f.real.value.trim(); if (!q.real) { f.querySelector('.fmsg').textContent = 'ใส่ชื่อจริงด้วย'; return; } }
+      f.querySelector('.fmsg').textContent = 'กำลังบันทึก…';
+      api('profile', withAuth(q)).then(function (r) {
+        if (r.r !== 'ok') { f.querySelector('.fmsg').textContent = 'บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'; return; }
+        setMe(r); lsSet(lvlKey(), null); afterLogin();
+      }, function () { f.querySelector('.fmsg').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่'; });
+    };
+  }
+
+
+  /* ---------- หน้าแรก ---------- */
+  var VIP = '<span class="vipb" title="เฉพาะสมาชิก VIP">👑</span>';
+  function headHtml(ctx) {
+    var cls = me.grade ? classText(me.grade, me.room) : '';
+    return '<div class="pm-head"><div><div class="pm-name">' + esc(me.nick) + (cls ? ' <span class="pm-cls">' + esc(cls) + '</span>' : '') + '</div>' +
+      (ctx && !ctx.none ? '<div class="sub">' + esc(ctx.g.name + ' • ' + ctx.p.name) + '</div>' : '') + '</div>' +
+      '<div class="pm-hbtn">' + (isAdmin() ? '<a class="btn small alt" href="#/admin" title="ผู้ดูแล">⚙️ ผู้ดูแล</a>' : '') +
+      '<a class="btn small alt" href="#/me">ข้อมูลของฉัน</a></div></div>';
+  }
+  function levelBar(ctx) {
+    var mine = me.grade && ctx.g.id === me.grade;
+    return '<div class="pm-level"><span>' + (mine ? 'ชั้นของฉัน' : 'กำลังดู') + ': <b>' + esc(ctx.g.name) + '</b> • ' + esc(ctx.p.name) + '</span>' +
+      '<a class="btn small alt" href="#/level">เปลี่ยนระดับ</a></div>';
+  }
+  function countdownHtml(ctx) {
+    var n = nextExam(ctx); if (!n) return '';
+    var when = n.days === 0 ? 'วันนี้' : n.days === 1 ? 'พรุ่งนี้' : 'อีก ' + n.days + ' วัน';
+    return '<div class="pm-count"' + scStyle(n.s) + '><b>' + esc(when) + '</b> สอบ ' + esc(n.s.name) + ' • ' + esc(thDate(n.x.date)) + (n.x.time ? ' ' + esc(n.x.time) + ' น.' : '') + '</div>';
+  }
+  function homePage() {
+    setCrumbs([]);
+    loading();
+    var hash = location.hash;
+    curCtx().then(function (ctx) {
+      if (location.hash !== hash) return;
+      if (!ctx || ctx.none) {
+        return render('<div class="pm-home">' + headHtml(null) + '<div class="notice">ยังไม่มีเนื้อหาของ ' + esc(ctx ? ctx.g.name : 'ชั้นนี้') + ' เลือกดูชั้นอื่นได้</div>' +
+          '<div class="actions"><a class="btn" href="#/level">เปลี่ยนระดับ</a></div>' + vipCards() + '</div>');
+      }
+      var subs = orderedSubjects(ctx).filter(function (s) { return prBoards(s).length; });
+      var exAt = {}; (ctx.ex || []).forEach(function (x) { exAt[x.subject] = x; });
+      var btns = subs.map(function (s) {
+        var x = exAt[s.id];
+        return '<a class="pm-sbtn" href="#/s/' + s.id + '"' + scStyle(s) + '>' + sjName(s) +
+          (x ? '<small>สอบ ' + esc(thDate(x.date)) + (x.time ? ' ' + esc(x.time) : '') + '</small>' : '') + '</a>';
+      }).join('');
+      var lessons = isVip() && (ctx.d.subjects || []).some(function (s) { return (s.chapters || []).some(function (c) { return !c.level2; }) || (s.slides || []).length; })
+        ? '<a class="pm-card pm-big" href="#/lessons"><h2>บทเรียน</h2><p class="sub">สไลด์ อธิบาย สรุป และเกมในบท ของ ' + esc(ctx.g.name + ' ' + ctx.p.name) + '</p></a>' : '';
+      render('<div class="pm-home">' + headHtml(ctx) + levelBar(ctx) + countdownHtml(ctx) + lessons +
+        '<section class="pm-panel"><h2>ฝึกทำแบบฝึกหัด</h2>' + (ctx.d.notice ? '<div class="notice">' + rich(ctx.d.notice) + '</div>' : '') +
+        (btns ? '<div class="pm-sbtns">' + btns + '</div>' : '<p class="sub">ช่วงนี้ยังไม่มีแบบฝึกหัด</p>') +
+        '<div class="actions">' + (isVip() ? '<a class="btn alt" href="#/weak">ทบทวนข้อที่เคยทำผิด ' + VIP + '</a>' : '') +
+        '<a class="btn alt" href="#/board">🏆 กระดานอันดับ</a><a class="btn alt" href="#/roblox">เพื่อน Roblox</a></div></section>' + vipCards() + '</div>');
+    }).catch(failed);
+  }
+  function vipCards() {
+    if (!isVip() || !(CAT.games || []).length) return '';
+    return '<a class="pm-card pm-big" href="#/games"><h2>เกม ' + VIP + '</h2><p class="sub">' + esc((CAT.games || []).map(function (g) { return g.name; }).slice(0, 4).join(' • ')) + '</p></a>';
+  }
+
+  /* ---------- เปลี่ยนระดับ (เฉพาะชั้น/ช่วงที่มีเนื้อหา) ---------- */
+  function levelPage() {
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'เปลี่ยนระดับ' }]);
+    loading();
+    examsFile().then(function (ex) {
+      var L = level(ex), gs = contentGrades();
+      render('<div class="pm-home"><h1>เปลี่ยนระดับ</h1><p class="sub">เลือกชั้นและช่วงสอบที่จะฝึก คะแนนแยกตามชั้นและช่วงสอบ</p>' +
+        (me.grade ? '<div class="actions"><button class="btn green" data-mine>กลับไปชั้นของฉัน (' + esc(gradeOf(me.grade).name) + ')</button></div>' : '') +
+        gs.map(function (g) {
+          var G = gradeOf(g);
+          return '<section class="pm-panel"><h2>' + esc(G.icon ? G.icon + ' ' : '') + esc(G.name) + '</h2><div class="pm-sbtns">' + contentPeriods(g).map(function (p) {
+            var P = periodOf(p), on = L.g === g && L.p === p;
+            return '<button class="pm-sbtn' + (on ? ' on' : '') + '" data-lv="' + g + '|' + p + '"' + scStyle({ color: G.color }) + '><span>' + esc(P.name) + '</span>' + (on ? '<small>กำลังดู</small>' : '') + '</button>';
+          }).join('') + '</div></section>';
+        }).join('') + '</div>');
+      app.querySelectorAll('[data-lv]').forEach(function (b) {
+        b.onclick = function () { var v = b.getAttribute('data-lv').split('|'); lsSet(lvlKey(), { y: acadYear(), g: v[0], p: v[1] }); location.hash = '#/'; };
+      });
+      var m = app.querySelector('[data-mine]'); if (m) m.onclick = function () { lsSet(lvlKey(), null); location.hash = '#/'; };
+    }).catch(failed);
+  }
+
+  /* ---------- หน้าวิชา: รายการแบบฝึกหัด ---------- */
+  function subjectPage(ctx, s) {
+    setCrumbs(crumbsFor(ctx, null, [{ label: s.name }]));
+    var hash = location.hash, mine = String(kid()).toLowerCase();
+    render('<div class="pm-home"><p class="sub">กำลังโหลดคะแนน…</p></div>');
+    sheetRows(ctx).then(function (rows) {
+      if (location.hash !== hash || quiz) return;
+      var T = prTable(ctx, rows, { subs: [s] }), bs = T.boards;
+      var done = bs.filter(function (b) { return b.kids[mine]; }).length;
+      var list = bs.map(function (b) {
+        var e = b.kids[mine], L = isVip() && lastOf(ctx.g.id, ctx.p.id, b.id);
+        var star = e && e.score >= e.total ? '<span class="pm-star" title="ได้ดาว 100%">⭐</span> ' : '';
+        var cst = e ? '<span class="pm-cst">' + stamp(e) + '</span>' : '';
+        if (needRedo(b.id, e && e.last)) cst = '<span class="pm-cst">' + (e ? stamp(e) : '') + '<span class="pm-upd">อัปเดตแบบฝึกหัด</span></span>';
+        return '<div class="pm-row' + (b.exam || b.lv2 ? ' exam' : '') + '"><a href="' + b.href + '"><span class="t">' + star + tHtml(b.title, b.topics) + cst + '</span><span class="n">' + b.total + ' ข้อ</span></a>' +
+          '<span class="sc">' + (e ? e.score + '/' + e.total : '–') + miniBar(e && e.pct) + '</span>' +
+          (L ? '<a class="lastl" href="' + b.href + '/last" title="ดูผลครั้งล่าสุด">ผลล่าสุด</a>' : '<span class="lastl"></span>') + '</div>';
+      }).join('');
+      render('<div class="pm-home"><section class="pm-card pm-scard"' + scStyle(s) + '><header class="pm-sh"><div><h3>' + sjName(s) + '</h3><span class="pm-sn">ทำแล้ว ' + done + '/' + bs.length + ' ชุด • ' + esc(ctx.g.name + ' ' + ctx.p.name) + '</span></div>' + ART.art(s.id) + '</header>' + list + '</section>' +
+        '<p class="sub">ตัวเลขด้านขวาคือคะแนนดีที่สุด (นับเฉพาะรอบที่ทำครบทั้งชุด) • เกณฑ์ผ่าน 70%</p>' +
+        '<div class="actions">' + (isVip() ? '<a class="btn alt" href="#/weak/' + s.id + '">ทบทวนข้อที่เคยทำผิด ' + VIP + '</a>' : '') +
+        (isVip() && (s.chapters || []).some(function (c) { return !c.level2; }) ? '<a class="btn alt" href="#/lessons/' + s.id + '">บทเรียน ' + esc(s.name) + '</a>' : '') +
+        '<a class="btn alt" href="#/board/' + s.id + '">กระดานอันดับวิชานี้</a><a class="btn alt" href="#/">กลับหน้าแรก</a></div></div>');
+      prCelebrate(prTable(ctx, rows), kid(), ctx);
+    });
+  }
+
+  /* ---------- กระดานอันดับ (ชื่อเล่นเท่านั้น) ---------- */
+  var prTab = '';
+  function prChapHtml(T) {
+    if (!T.subs.some(function (s) { return s.id === prTab; })) prTab = T.subs[0] ? T.subs[0].id : '';
+    var stabs = '<div class="actions small pm-stabs">' + T.subs.map(function (s) {
+      return '<button class="btn small stab' + (s.id === prTab ? ' on' : ' alt') + '"' + scStyle(s) + ' data-ptab="' + esc(s.id) + '">' + sjName(s) + '</button>';
+    }).join('') + '</div>';
+    var boards = T.boards.filter(function (b) { return b.s.id === prTab; }).map(function (b) { return prBoardHtml(b, T); }).join('');
+    return '<div class="pm-chap"><h2>อันดับรายชุด</h2>' + stabs + '<div class="pm-cards">' + boards + '</div></div>';
+  }
+  function prChapWire(T) {
+    app.querySelectorAll('[data-ptab]').forEach(function (b) {
+      b.onclick = function () {
+        prTab = b.getAttribute('data-ptab');
+        var box = app.querySelector('.pm-chap'); if (!box) return;
+        var tmp = document.createElement('div'); tmp.innerHTML = prChapHtml(T);
+        box.replaceWith(tmp.querySelector('.pm-chap'));
+        prChapWire(T);
+      };
+    });
+  }
+  function boardPage(ctx, sid) {
+    if (sid) prTab = sid;
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'กระดานอันดับ' }]));
+    var hash = location.hash;
+    render('<div class="pm-home"><h1>กระดานอันดับ</h1><p class="sub">กำลังโหลด…</p></div>');
+    sheetRows(ctx).then(function (rows) {
+      if (location.hash !== hash) return;
+      var T = prTable(ctx, rows);
+      render('<div class="pm-home"><h1>กระดานอันดับ</h1><p class="sub">' + esc(ctx.g.name + ' • ' + ctx.p.name) + ' • ปีการศึกษา ' + ctx.y + '</p>' +
+        '<section class="pm-panel"><h2>อันดับรวม ' + T.subs.length + ' วิชา</h2>' + prOverallHtml(T) + '</section>' + prChapHtml(T) +
+        '<p class="sub">ใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด ไม่นับรอบทำเฉพาะข้อที่ผิด คะแนนเท่ากันได้อันดับเดียวกัน 🏆 = ผ่าน 70% ครบทุกชุด</p></div>');
+      prChapWire(T);
+    });
+  }
+
+  /* ---------- ทบทวนข้อที่เคยทำผิด (VIP) ---------- */
+  function weakPage(ctx) {
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'ทบทวนข้อที่เคยทำผิด' }]));
+    var hash = location.hash, subs = prSubjects(ctx);
+    render('<div class="pm-home"><h1>ทบทวนข้อที่เคยทำผิด</h1><p class="sub">กำลังรวบรวมข้อที่เคยผิด…</p></div>');
+    Promise.all(subs.map(function (s) { return weakPool(ctx, s); })).then(function (pools) {
+      if (location.hash !== hash) return;
+      var rows = subs.map(function (s, i) {
+        var pool = pools[i], n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0), chs = pool.filter(function (b) { return b.qi.length; }).length;
+        return '<div class="pm-row pm-wrow"' + scStyle(s) + '><span class="t"><b>' + sjName(s) + '</b><br><span class="muted">' +
+          (n ? 'ข้อที่เคยผิด ' + n + ' ข้อ จาก ' + chs + ' ชุด' : pool.length ? 'ยังไม่มีข้อที่ผิด' : 'ยังไม่ได้ทำชุดไหนครบ') + '</span></span>' +
+          (n ? '<a class="btn small" href="#/weak/' + s.id + '">เริ่มฝึก</a>' : '') + '</div>';
+      }).join('');
+      render('<div class="pm-home"><h1>ทบทวนข้อที่เคยทำผิด</h1><div class="notice">' + esc(WEAK_NOTE) + '</div><section class="pm-card">' + rows + '</section></div>');
+    });
+  }
+  function weakGo(ctx, s) {
+    var hash = location.hash;
+    loading('กำลังรวบรวมข้อที่เคยผิด…');
+    weakPool(ctx, s).then(function (pool) {
+      if (location.hash !== hash) return;
+      if (!pool.some(function (b) { return b.qi.length; })) {
+        setCrumbs(crumbsFor(ctx, null, [{ label: 'ทบทวนข้อที่เคยทำผิด', href: '#/weak' }, { label: s.name }]));
+        return render('<div class="qintro"><h2>ยังไม่มีข้อที่เคยผิดใน ' + esc(s.name) + '</h2><p class="sub">' + esc(WEAK_NOTE) + '</p><a class="btn" href="#/weak">กลับ</a></div>');
+      }
+      startQuiz(weakSource(ctx, s, pool));
+    });
+  }
+
+
+  /* ---------- บทเรียน (VIP) ---------- */
+  function lessonChapters(s) { return (s.chapters || []).filter(function (c) { return !c.level2; }); }
+  function lessonsPage(ctx) {
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'บทเรียน' }]));
+    var subs = orderedSubjects(ctx).filter(function (s) { return lessonChapters(s).length || (s.slides || []).length; });
+    render('<div class="pm-home"><h1>บทเรียน</h1><p class="sub">' + esc(ctx.g.name + ' • ' + ctx.p.name) + '</p>' +
+      (subs.length ? '<div class="pm-sbtns">' + subs.map(function (s) {
+        return '<a class="pm-sbtn" href="#/lessons/' + s.id + '"' + scStyle(s) + '>' + sjName(s) + '<small>' + lessonChapters(s).length + ' บท' + ((s.slides || []).length ? ' • สไลด์' : '') + '</small></a>';
+      }).join('') + '</div>' : '<p class="sub">ช่วงนี้ยังไม่มีบทเรียน</p>') + '</div>');
+  }
+  function lessonSubjectPage(ctx, s) {
+    var base = '#/lessons/' + s.id;
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'บทเรียน', href: '#/lessons' }, { label: s.name }]));
+    var tiles = lessonChapters(s).map(function (c, i) {
+      var sc = getScore(ctx.g.id, ctx.p.id, s.id + '/' + c.id);
+      return '<a class="tile" href="' + base + '/c/' + c.id + '"' + scStyle(s) + (i ? '' : ' data-autofocus') + '>' +
+        '<span class="big">' + esc(c.icon || s.icon || '') + '</span><span class="name">' + esc(c.title) + '</span>' + (c.topics ? '<span class="topics">' + esc(c.topics) + '</span>' : '') +
+        '<span class="meta">แบบฝึกหัด ' + (c.quiz || []).length + ' ข้อ' + (sc ? ' • ดีที่สุด ' + sc.best + '/' + sc.total : '') + '</span></a>';
+    }).join('');
+    var extra = ((s.slides || []).length ? '<a class="tile"' + scStyle(s) + ' href="' + base + '/slides"><span class="big">🎞️</span><span class="name">สไลด์ทั้งวิชา</span><span class="meta">' + s.slides.length + ' ชุด</span></a>' : '') +
+      (s.tools || []).map(function (t) { return '<a class="tile"' + scStyle(s) + ' href="' + esc(t.href) + '"><span class="big">' + esc(t.icon || '🧩') + '</span><span class="name">' + esc(t.name) + '</span>' + (t.desc ? '<span class="meta">' + esc(t.desc) + '</span>' : '') + '</a>'; }).join('');
+    var links = (s.links || []).map(function (l) { return '<a class="btn alt" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
+    render('<h1>' + esc(s.icon || '') + ' ' + esc(s.name) + '</h1>' + (s.scope ? '<p class="sub">' + rich(s.scope) + '</p>' : '') +
+      (s.notice ? '<div class="notice">' + rich(s.notice) + '</div>' : '') +
+      (extra ? '<div class="grid">' + extra + '</div>' : '') + (tiles ? '<h2>เลือกบท</h2><div class="grid">' + tiles + '</div>' : '') +
+      '<div class="actions">' + links + '<a class="btn" href="#/s/' + s.id + '">ไปทำแบบฝึกหัด ' + esc(s.name) + '</a><a class="btn alt" href="#/lessons">เลือกวิชาอื่น</a></div>');
+  }
+  function lessonSlidesPage(ctx, s) {
+    setCrumbs(crumbsFor(ctx, null, [{ label: 'บทเรียน', href: '#/lessons' }, { label: s.name, href: '#/lessons/' + s.id }, { label: 'สไลด์' }]));
+    render('<h1>สไลด์ ' + esc(s.name) + '</h1>' + slidesHtml(s) + '<div class="actions"><a class="btn alt" href="#/lessons/' + s.id + '">รายชื่อบท</a></div>');
+    bindSlides(s);
+  }
+
+  /* ---------- เกม (VIP) ---------- */
+  function gamesList() { return (CAT.games || []).filter(function (g) { return !g.vip || isVip(); }); }
+  function gamesPage() {
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'เกม' }]);
+    render('<div class="pm-home"><h1>เกม</h1><div class="grid">' + gamesList().map(function (g) {
+      return '<a class="tile" href="' + esc(g.href) + '"><span class="big">' + esc(g.icon || '🎮') + '</span><span class="name">' + esc(g.name) + '</span>' + (g.desc ? '<span class="meta">' + esc(g.desc) + '</span>' : '') + '</a>';
+    }).join('') + '</div></div>');
+  }
+  function gameBar(id) {
+    var others = gamesList().filter(function (g) { return g.href !== '#/game/' + id; });
+    return '<div class="gamebar"><a class="btn alt gb-back" href="#/games">↩ กลับหน้าเกม</a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
+      others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc((g.icon ? g.icon + ' ' : '') + g.name) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
+  }
+  function gamePage(id) {
+    var gm = window.Games && window.Games[id];
+    if (!gm) return notFound();
+    var info = (CAT.games || []).filter(function (g) { return g.href === '#/game/' + id; })[0];
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'เกม', href: '#/games' }, { label: (info && info.name) || gm.label || 'เกม' }]);
+    gm(app, { esc: esc, speak: speak, render: function (html) { render(gameBar(id) + html); } });
+  }
+
+  /* ---------- ข้อมูลของฉัน ---------- */
+  function mePage(msg) {
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'ข้อมูลของฉัน' }]);
+    render('<div class="pm-home"><h1>ข้อมูลของฉัน</h1>' + (msg ? '<div class="notice">' + esc(msg) + '</div>' : '') +
+      '<form class="pm-panel pm-form" data-prof><h2>' + esc(me.nick) + (isVip() ? ' ' + VIP : '') + '</h2>' +
+      (isAdmin() ? '' : '<label>ชื่อจริง (เห็นเฉพาะผู้ดูแล)<input name="real" maxlength="60" value="' + esc(me.real) + '"></label>' +
+        '<div class="row2"><label>ชั้น (ปี ' + me.year + ')' + gradeSel(me.grade) + '</label><label>ห้อง' + roomSel(me.room) + '</label></div>') +
+      '<label>ชื่อใน Roblox (เว้นว่าง = ไม่แสดง)<input name="rb" maxlength="20" spellcheck="false" value="' + esc(me.rb) + '"></label>' +
+      '<p class="fmsg" role="alert"></p><div class="actions"><button class="btn green" type="submit">บันทึก</button></div></form>' +
+      (isAdmin() ? '' : '<section class="pm-panel"><h2>เปลี่ยนชื่อเล่น</h2><p class="sub">คะแนนเดิมย้ายตามไปด้วย ต้องใส่รหัส 4 หลักใหม่ (ใช้รหัสเดิมก็ได้)</p>' +
+        '<form class="pm-form" data-ren><label>ชื่อใหม่<input name="to" maxlength="12" spellcheck="false" placeholder="A–Z 2–12 ตัว"></label><p class="fmsg" role="alert"></p>' +
+        '<div class="actions"><button class="btn" type="submit">ต่อไป</button></div></form></section>') +
+      '<div class="actions"><button class="btn alt" data-out>ออกจากระบบ</button>' + (isAdmin() ? '' : '<button class="btn alt danger" data-del>ลบชื่อของฉัน</button>') + '</div></div>');
+    var f = app.querySelector('[data-prof]');
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var q = { rb: f.rb.value.trim().replace(/^@+/, '') };
+      if (q.rb && !RB_RE.test(q.rb)) { f.querySelector('.fmsg').textContent = 'ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว'; return; }
+      if (!isAdmin()) {
+        q.real = f.real.value.trim(); q.grade = f.grade.value; q.room = f.room.value;
+        if (!q.real || !q.grade || !q.room) { f.querySelector('.fmsg').textContent = 'ใส่ชื่อจริง ชั้น และห้องให้ครบ'; return; }
+      }
+      f.querySelector('.fmsg').textContent = 'กำลังบันทึก…';
+      api('profile', withAuth(q)).then(function (r) {
+        if (r.r !== 'ok') { f.querySelector('.fmsg').textContent = 'บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'; return; }
+        var gChanged = r.grade !== me.grade; setMe(r); if (gChanged) lsSet(lvlKey(), null);
+        mePage('บันทึกแล้ว');
+      }, function () { f.querySelector('.fmsg').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่'; });
+    };
+    var ren = app.querySelector('[data-ren]');
+    if (ren) ren.onsubmit = function (e) {
+      e.preventDefault();
+      var to = ren.to.value.trim();
+      if (!NICK_RE.test(to)) { ren.querySelector('.fmsg').textContent = 'ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว'; return; }
+      newPin('รหัส 4 หลักสำหรับชื่อ ' + to, '', '#/me', function (pin, ui) {
+        pinHash(to, pin).then(function (np) {
+          return api('rename', withAuth({ to: to, npin: np })).then(function (r) {
+            if (r.r === 'ok') { var oldLvl = lsGet(lvlKey(), null); setMe(r, np); lsSet(lvlKey(), oldLvl); scoreCache = {}; return mePage('เปลี่ยนชื่อเป็น ' + r.nick + ' แล้ว'); }
+            mePage(r.r === 'exists' ? 'มีคนใช้ชื่อ ' + to + ' แล้ว' : 'เปลี่ยนชื่อไม่สำเร็จ');
+          });
+        }).catch(function () { netErr(ui); });
+      });
+    };
+    app.querySelector('[data-out]').onclick = logout;
+    var del = app.querySelector('[data-del]');
+    if (del) del.onclick = function () {
+      if (!confirm('ลบชื่อ ' + me.nick + ' ออกจากเว็บ? ชื่อจะหายจากกระดานอันดับ และต้องสมัครใหม่ถ้าจะใช้อีก')) return;
+      api('deleteSelf', auth()).then(function (r) { if (r.r === 'ok') logout(); else alert('ลบไม่สำเร็จ'); }, function () { alert('เชื่อมต่อไม่ได้'); });
+    };
+  }
+
+  /* ---------- เพื่อน Roblox (ผ่าน 20 ชุดในปีการศึกษานี้) ---------- */
+  function robloxPage() {
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'เพื่อน Roblox' }]);
+    loading();
+    var hash = location.hash;
+    api('robloxList', auth()).then(function (r) {
+      if (location.hash !== hash) return;
+      if (r.r === 'locked') return render('<div class="qintro"><h2>เพื่อน Roblox</h2><p class="sub">ผ่าน (ได้ 70% ขึ้นไป) ครบ 20 ชุดในปีการศึกษานี้ จะเห็นชื่อ Roblox ของเพื่อนๆ</p>' +
+        '<p><b>ตอนนี้ผ่านแล้ว ' + (r.n || 0) + '/20 ชุด</b></p><div class="actions" style="justify-content:center"><a class="btn" href="#/">ไปทำแบบฝึกหัด</a></div></div>');
+      if (r.r !== 'ok') return failed(new Error('อ่านรายชื่อไม่ได้'));
+      var list = (r.list || []).slice().sort(function (a, b) { return a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1; });
+      render('<div class="pm-home"><h1>เพื่อน Roblox</h1><p class="sub">ชื่อของคุณ: ' + (r.me ? '<b>' + esc(r.me) + '</b>' : 'ยังไม่ได้ใส่') + ' • <a href="#/me">แก้ไข</a></p>' +
+        (list.length ? '<div class="tablewrap"><table class="table"><tr><th>ชื่อเล่น</th><th>ชื่อใน Roblox</th></tr>' + list.map(function (x) {
+          return '<tr><td>' + esc(x.nick) + '</td><td><b>' + esc(x.rb) + '</b></td></tr>';
+        }).join('') + '</table></div>' : '<p class="sub">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>') + '</div>');
+    }, failed);
+  }
+
+  /* ---------- ผู้ดูแล (Pyte) ---------- */
+  function adminPage(msg) {
+    setCrumbs([{ label: 'หน้าแรก', href: '#/' }, { label: 'ผู้ดูแล' }]);
+    loading();
+    var hash = location.hash;
+    api('adminList', auth()).then(function (r) {
+      if (location.hash !== hash) return;
+      if (r.r !== 'ok') return failed(new Error('อ่านรายชื่อไม่ได้'));
+      var list = r.list.slice().sort(function (a, b) { return (a.grade + a.room + a.nick.toLowerCase()) < (b.grade + b.room + b.nick.toLowerCase()) ? -1 : 1; });
+      render('<div class="pm-home"><h1>ผู้ดูแล</h1><p class="sub">ปีการศึกษา ' + r.year + ' • ' + list.length + ' คน • ติ๊ก VIP = เห็นบทเรียน ทบทวนข้อผิด ผลล่าสุด และเกม</p>' +
+        (msg ? '<div class="notice">' + esc(msg) + '</div>' : '') +
+        '<label class="pm-filter">ค้นหา<input data-q placeholder="ชื่อเล่น หรือชื่อจริง"></label>' +
+        '<div class="tablewrap"><table class="table pm-admin"><tr><th>ชื่อเล่น</th><th>ชื่อจริง</th><th>ชั้น/ห้อง</th><th>VIP</th><th></th></tr>' + list.map(function (k, i) {
+          var adm = k.nick.toLowerCase() === 'pyte';
+          return '<tr data-row="' + i + '" data-text="' + esc((k.nick + ' ' + k.real).toLowerCase()) + '"><td><b>' + esc(k.nick) + '</b>' + (k.hasPin ? '' : ' <small class="muted">(ยังไม่มีรหัส)</small>') +
+            (k.rb ? '<br><small class="muted">Roblox: ' + esc(k.rb) + '</small>' : '') + '</td><td>' + esc(k.real) + '</td>' +
+            '<td>' + (k.grade ? esc(classText(k.grade, k.room)) : '<small class="muted">ยังไม่ยืนยัน</small>') + '</td>' +
+            '<td>' + (adm ? '–' : '<input type="checkbox" data-vip="' + i + '"' + (k.vip ? ' checked' : '') + ' aria-label="VIP ' + esc(k.nick) + '">') + '</td>' +
+            '<td class="pm-acts">' + (adm ? '' : '<button class="btn small alt" data-cls="' + i + '">ชั้น/ห้อง</button>' + (k.hasPin ? '<button class="btn small alt" data-reset="' + i + '">ล้างรหัส</button>' : '') +
+              '<button class="btn small alt danger" data-kdel="' + i + '">ลบ</button>') + '</td></tr>';
+        }).join('') + '</table></div></div>');
+      function act(a, k, extra, ok) {
+        var q = withAuth({ who: k.nick }); for (var x in extra) q[x] = extra[x];
+        return api(a, q).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); }).catch(function (e) { alert('ไม่สำเร็จ: ' + e.message); adminPage(); });
+      }
+      app.querySelector('[data-q]').oninput = function () {
+        var v = this.value.trim().toLowerCase();
+        app.querySelectorAll('[data-row]').forEach(function (tr) { tr.style.display = !v || tr.getAttribute('data-text').indexOf(v) >= 0 ? '' : 'none'; });
+      };
+      app.querySelectorAll('[data-vip]').forEach(function (b) {
+        b.onchange = function () { var k = list[+b.getAttribute('data-vip')]; b.disabled = true; act('adminVip', k, { vip: b.checked ? '1' : '0' }).then(function () { b.disabled = false; }); };
+      });
+      app.querySelectorAll('[data-reset]').forEach(function (b) {
+        b.onclick = function () { var k = list[+b.getAttribute('data-reset')]; if (confirm('ล้างรหัสของ ' + k.nick + '? เข้าครั้งถัดไปจะตั้งรหัสใหม่')) act('adminResetPin', k, {}, 'ล้างรหัสของ ' + k.nick + ' แล้ว'); };
+      });
+      app.querySelectorAll('[data-kdel]').forEach(function (b) {
+        b.onclick = function () { var k = list[+b.getAttribute('data-kdel')]; if (confirm('ลบชื่อ ' + k.nick + '? คะแนนยังอยู่ในชีต แต่ชื่อจะหายจากกระดาน')) act('adminDelete', k, {}, 'ลบ ' + k.nick + ' แล้ว'); };
+      });
+      app.querySelectorAll('[data-cls]').forEach(function (b) {
+        b.onclick = function () {
+          var k = list[+b.getAttribute('data-cls')], g = prompt('ชั้นของ ' + k.nick + ' ปี ' + r.year + ' (เช่น p2)', k.grade || ''); if (g == null) return;
+          var rm = prompt('ห้อง (1–10)', k.room || ''); if (rm == null) return;
+          act('adminClass', k, { grade: g.trim().toLowerCase(), room: rm.trim() }, 'ตั้งชั้นของ ' + k.nick + ' แล้ว');
+        };
+      });
+    }, failed);
+  }
+
+  /* ---------- เส้นทาง ----------
+     ทุกหน้า (ยกเว้น login/register) ต้องเข้าสู่ระบบ · หน้า VIP ตรวจสิทธิ์ก่อนเปิดเสมอ คนที่ไม่ใช่ VIP กลับหน้าแรก */
+  var VIP_ROUTES = { lessons: 1, weak: 1, games: 1, game: 1 };
+  function route() {
+    stopSpeech(); pinKeys = null;
+    var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean), top = parts[0] || '';
+    var inQuiz = top === 's' && parts.length >= 3 || top === 'weak' && parts.length === 2;
+    if (!inQuiz) { quiz = null; clearNow(); }
+    app.classList.toggle('gamemode', top === 'game');
+    topBar();
+    boot().then(checkMe).then(function () {
+      topBar();
+      if (top === 'register') return me ? location.replace('#/') : registerPage();
+      if (top === 'login') return me ? location.replace('#/') : loginPage();
+      if (!me) return location.replace('#/login');
+      if ((me.needEnroll || me.needReal) && !isAdmin()) return welcomePage();
+      if (VIP_ROUTES[top] && !isVip()) return location.replace('#/');
+      if (parts[1] === 'last' || parts[3] === 'last') { if (!isVip()) return location.replace('#/' + parts.slice(0, parts.length - 1).join('/')); }
+      if (top === 'admin') return isAdmin() ? adminPage() : location.replace('#/');
+      if (top === 'me') return mePage();
+      if (top === 'roblox') return robloxPage();
+      if (top === 'level') return levelPage();
+      if (top === 'games') return gamesPage();
+      if (top === 'game') return gamePage(parts[1]);
+      if (!top) return homePage();
+      return curCtx().then(function (ctx) {
+        if (!ctx || ctx.none) return location.replace('#/');
+        if (top === 'board') return boardPage(ctx, parts[1]);
+        if (top === 'weak') {
+          if (!parts[1]) return weakPage(ctx);
+          var ws = subjectOf(ctx, parts[1]); return ws ? weakGo(ctx, ws) : notFound();
+        }
+        if (top === 'lessons') {
+          if (!parts[1]) return lessonsPage(ctx);
+          var ls = subjectOf(ctx, parts[1]); if (!ls) return notFound();
+          if (!parts[2]) return lessonSubjectPage(ctx, ls);
+          if (parts[2] === 'slides') return lessonSlidesPage(ctx, ls);
+          if (parts[2] === 'c' && chapterOf(ls, parts[3])) return chapterPage(ctx, ls.id, parts[3], parts[4]);
+          return notFound();
+        }
+        if (top === 's') {
+          var s = subjectOf(ctx, parts[1]); if (!s) return notFound();
+          if (!parts[2]) return subjectPage(ctx, s);
+          var last = parts[3] === 'last';
+          if (parts[2] === 'exam' && examQCount(s)) return last ? showLast(examSource(ctx, s)) : startQuiz(examSource(ctx, s));
+          var c = chapterOf(s, parts[2]);
+          if (c && c.quiz && c.quiz.length) return last ? showLast(chapterSource(ctx, s, c)) : startQuiz(chapterSource(ctx, s, c));
+          return notFound();
+        }
+        notFound();
+      });
+    }).catch(failed);
+  }
+  // แถบบน: ชื่อคนที่เข้าอยู่ + ปุ่ม Roblox (ถ้ามี) — ปุ่มเสียงและโหมดมืดอยู่ใน index.html
+  function topBar() {
+    var kb = document.getElementById('kidbar');
+    if (kb) kb.innerHTML = me ? '<a class="kidname" href="#/me" title="ข้อมูลของฉัน">' + esc(me.nick) + (isVip() ? ' ' + VIP : '') + '</a>' : '';
+    var rb = document.getElementById('rbxbtn'); if (rb) { rb.hidden = !me; rb.onclick = function () { location.hash = '#/roblox'; }; }
+  }
   window.addEventListener('hashchange', route);
   route();
+
 })();

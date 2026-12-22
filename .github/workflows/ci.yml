@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # syntax JS, data.js ตรงกับ data/, ข้อสอบครบ, รูปมีจริง (ดูรายละเอียดในไฟล์)
+      # syntax JS, ไฟล์ข้อมูลตาม spec, data/index.json ไม่ค้าง, ข้อสอบครบ, รูปมีจริง (ดูรายละเอียดในไฟล์)
       - name: Check site files and questions
         run: node .github/ci/check-site.js
 

@@ -50,7 +50,7 @@ h1 .u-rbx{width:calc(2*var(--u));height:calc(2*var(--u))}
 .u-bar,.u-nav{max-width:calc(68*var(--u));margin:auto;padding:0 calc(1*var(--u));display:flex;align-items:center;gap:calc(.5*var(--u))}
 .u-bar{height:calc(3.5*var(--u))}
 .u-brand{flex:none;display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:700;font-size:calc(1.1*var(--u));margin-right:auto;white-space:nowrap}
-.u-brand svg{width:calc(1.6*var(--u));height:calc(1.6*var(--u));color:var(--pri)}
+.u-brand img{width:calc(2.25*var(--u));height:calc(2.25*var(--u));display:block}
 .u-hb{flex:none;height:calc(2.5*var(--u));min-width:calc(2.5*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:calc(.4*var(--u));font-size:calc(.92*var(--u));font-weight:500;white-space:nowrap}
 .u-hb:hover{background:var(--soft)}
 .u-me{padding:0 calc(.8*var(--u))}
@@ -177,6 +177,7 @@ body[data-v=match] .u-lv{display:none}}
 .u-dlg .u-bs{justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:calc(1.2*var(--u));transform:translateX(-50%);background:#1f2933;color:#fff;border-radius:calc(.6*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));z-index:60;font-size:calc(.92*var(--u));width:max-content;max-width:calc(100vw - calc(2*var(--u)))}
 .u-login{max-width:calc(25*var(--u));margin:calc(1.5*var(--u)) auto}
+.u-ban{display:block;width:100%;height:auto;aspect-ratio:65/16;object-fit:cover}
 @media (max-width:760px){
 .u-home,.u-split,.u-g2{grid-template-columns:minmax(0,1fr)}
 .u-g3{grid-template-columns:repeat(2,minmax(0,1fr))}

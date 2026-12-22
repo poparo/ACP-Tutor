@@ -69,7 +69,7 @@
   function header(o) {
     cur = o;
     var nv = top.querySelector('.u-nav'), sx = nv ? nv.scrollLeft : 0, was = nv && nv.getAttribute('data-v');
-    top.innerHTML = '<div class="u-bar"><a class="u-brand" href="' + (o.inn ? '#/' : '#/login') + '" aria-label="หน้าแรก">' + svg('book') + '<span>ACP-Tutor</span></a>' +
+    top.innerHTML = '<div class="u-bar"><a class="u-brand" href="' + (o.inn ? '#/' : '#/login') + '" aria-label="หน้าแรก"><img src="assets/logo/logo-96.png" alt="" width="36" height="36"><span>ACP-Tutor</span></a>' +
       (o.inn && o.levels.length ? '<label class="u-lv"><select id="lv" aria-label="เปลี่ยนระดับ">' + (o.lv ? '' : '<option value="" selected>เลือกระดับ</option>') + o.levels.map(function (g) {
         return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === o.lv ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</optgroup>';
       }).join('') + '</select>' + svg('down') + '</label>' : '<span style="flex:1"></span>') +

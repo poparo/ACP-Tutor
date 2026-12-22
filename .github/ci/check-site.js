@@ -22,6 +22,12 @@ for (const u of refs) {
   if (!fs.existsSync(path.join(root, u))) fail(`index.html อ้างถึงไฟล์ที่ไม่มี: ${u}`);
 }
 console.log(`✓ index.html อ้างถึง ${refs.length} ไฟล์`);
+// manifest (ติดตั้งเป็นแอป): JSON ถูก, ไอคอนมีจริง, มี 192 กับ 512
+try {
+  const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  for (const i of man.icons || []) if (!fs.existsSync(path.join(root, i.src))) fail(`manifest อ้างถึงไอคอนที่ไม่มี: ${i.src}`);
+  for (const z of ['192x192', '512x512']) if (!(man.icons || []).some((i) => i.sizes === z && i.purpose === 'any')) fail(`manifest ไม่มีไอคอน ${z}`);
+} catch (e) { fail(`manifest.webmanifest: ${e.message}`); }
 
 // ---------- 2) syntax ของ assets/*.js ----------
 const jsFiles = fs.readdirSync(path.join(root, 'assets')).filter((f) => f.endsWith('.js'));

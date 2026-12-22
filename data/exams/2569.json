@@ -1,0 +1,40 @@
+{
+ "schema": 2,
+ "year": 2569,
+ "p2": {
+  "t2-mid": [
+   {
+    "subject": "math",
+    "date": "2026-12-18"
+   },
+   {
+    "subject": "history",
+    "date": "2026-12-18"
+   },
+   {
+    "subject": "thai",
+    "date": "2026-12-18"
+   },
+   {
+    "subject": "science-ep",
+    "date": "2026-12-18"
+   },
+   {
+    "subject": "science",
+    "date": "2026-12-22"
+   },
+   {
+    "subject": "social",
+    "date": "2026-12-22"
+   },
+   {
+    "subject": "english",
+    "date": "2026-12-22"
+   },
+   {
+    "subject": "math-ep",
+    "date": "2026-12-22"
+   }
+  ]
+ }
+}

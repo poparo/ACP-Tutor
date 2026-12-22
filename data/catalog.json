@@ -1,208 +1,113 @@
 {
- "updated": "2026-12-15",
+ "schema": 2,
  "grades": [
   {
    "id": "p1",
    "name": "ป.1",
    "icon": "🐣",
-   "color": "#FF8FA3",
-   "locked": true,
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "school",
-     "note": " 6 วิชา"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "school",
-     "note": " 3 วิชา"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "school",
-     "note": " 7 วิชา"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "school",
-     "note": " 7 วิชา"
-    }
-   ]
+   "color": "#FF8FA3"
   },
   {
    "id": "p2",
    "name": "ป.2",
    "icon": "🐥",
-   "color": "#FFB703",
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "school",
-     "note": " สังคม (พระพุทธศาสนา)"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "outline"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "school",
-     "note": " 8 วิชา"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "starter"
-    }
-   ]
+   "color": "#FFB703"
   },
   {
    "id": "p3",
    "name": "ป.3",
    "icon": "🦊",
-   "color": "#FB8500",
-   "locked": true,
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "outline"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "outline"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "outline"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "outline"
-    }
-   ]
+   "color": "#FB8500"
   },
   {
    "id": "p4",
    "name": "ป.4",
    "icon": "🐬",
-   "color": "#219EBC",
-   "locked": true,
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "outline"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "outline"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "outline"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "outline"
-    }
-   ]
+   "color": "#219EBC"
   },
   {
    "id": "p5",
    "name": "ป.5",
    "icon": "🦉",
-   "color": "#8E7DBE",
-   "locked": true,
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "outline"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "outline"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "outline"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "outline"
-    }
-   ]
+   "color": "#8E7DBE"
   },
   {
    "id": "p6",
    "name": "ป.6",
    "icon": "🦁",
-   "color": "#2A9D8F",
-   "locked": true,
-   "periods": [
-    {
-     "id": "t1-mid",
-     "name": "เทอม 1 กลางภาค",
-     "icon": "🌱",
-     "status": "outline"
-    },
-    {
-     "id": "t1-final",
-     "name": "เทอม 1 ปลายภาค",
-     "icon": "🌳",
-     "status": "outline"
-    },
-    {
-     "id": "t2-mid",
-     "name": "เทอม 2 กลางภาค",
-     "icon": "🌼",
-     "status": "outline"
-    },
-    {
-     "id": "t2-final",
-     "name": "เทอม 2 ปลายภาค",
-     "icon": "🏆",
-     "status": "outline"
-    }
-   ]
+   "color": "#2A9D8F"
+  }
+ ],
+ "periods": [
+  {
+   "id": "t1-mid",
+   "name": "ภาคเรียนที่ 1 · กลางภาค",
+   "icon": "🌱"
+  },
+  {
+   "id": "t1-final",
+   "name": "ภาคเรียนที่ 1 · ปลายภาค",
+   "icon": "🌳"
+  },
+  {
+   "id": "t2-mid",
+   "name": "ภาคเรียนที่ 2 · กลางภาค",
+   "icon": "🌼"
+  },
+  {
+   "id": "t2-final",
+   "name": "ภาคเรียนที่ 2 · ปลายภาค",
+   "icon": "🏆"
+  }
+ ],
+ "games": [
+  {
+   "id": "add",
+   "name": "บวกเลข",
+   "icon": "➕",
+   "href": "#/game/add",
+   "desc": "บวกตั้งหลัก ทีละหลัก (ป.1)",
+   "vip": true
+  },
+  {
+   "id": "sub",
+   "name": "ลบเลข",
+   "icon": "➖",
+   "href": "#/game/sub",
+   "desc": "ลบตั้งหลัก มีกระจาย (ป.1)",
+   "vip": true
+  },
+  {
+   "id": "mul",
+   "name": "คูณเลข",
+   "icon": "✖️",
+   "href": "#/game/mul",
+   "desc": "คูณตั้งหลัก (ป.2)",
+   "vip": true
+  },
+  {
+   "id": "hanyao",
+   "name": "หารยาว",
+   "icon": "➗",
+   "href": "#/game/hanyao",
+   "desc": "หารยาวทีละขั้น (ป.2)",
+   "vip": true
+  },
+  {
+   "id": "clock",
+   "name": "นาฬิกา",
+   "icon": "🕒",
+   "href": "#/game/clock",
+   "desc": "หมุนเข็ม อ่านเวลา (ป.2)",
+   "vip": true
+  },
+  {
+   "id": "fraction",
+   "name": "เศษส่วน",
+   "icon": "🍕",
+   "href": "#/game/fraction",
+   "desc": "แบ่งพิซซ่า เทียบเศษส่วน (ป.2)",
+   "vip": true
   }
  ]
 }

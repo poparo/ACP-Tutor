@@ -1,7 +1,7 @@
 // ตรวจเว็บทบทวนก่อน merge (รันใน GitHub Actions และรันเองในเครื่องได้: node .github/ci/check-site.js)
 // 1) ไฟล์ที่ index.html เรียก (script/css) ต้องมีจริง
 // 2) assets/*.js ทุกไฟล์ต้อง syntax ถูก
-// 3) assets/data.js ต้องตรงกับ data/**/*.json (ลืมรัน _tools/build_data.py จะไม่ผ่าน)
+// 3) ไฟล์ข้อมูลถูกตาม docs/content-spec.md และ data/index.json ไม่ค้าง
 // 4) ข้อสอบทุกข้อต้องครบ: มีโจทย์ มีตัวเลือก/เฉลยที่ถูกต้อง
 // 5) รูปที่ข้อสอบอ้างถึง (fig, img) ต้องมีจริง
 'use strict';
@@ -32,7 +32,7 @@ for (const f of jsFiles) {
 }
 console.log(`✓ ตรวจ syntax ${jsFiles.length} ไฟล์ JS`);
 
-// ---------- 3) data.js ตรงกับ JSON ----------
+// ---------- 3) ไฟล์ข้อมูล schema 2 (docs/content-spec.md หัวข้อ 7) + data/index.json ----------
 function listJson(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = path.join(dir, d.name);
@@ -45,16 +45,96 @@ for (const f of jsonFiles) {
   try { fromJson[rel(f)] = JSON.parse(fs.readFileSync(f, 'utf8')); }
   catch (e) { fail(`${rel(f)}: JSON เสีย - ${e.message}`); }
 }
-const ctx = { window: {} };
-vm.createContext(ctx);
-try { vm.runInContext(fs.readFileSync(path.join(root, 'assets/data.js'), 'utf8'), ctx); } catch (e) { /* แจ้งในข้อ 2 แล้ว */ }
-const bundled = ctx.window.SITE_DATA || {};
-const sameKeys = JSON.stringify(Object.keys(bundled).sort()) === JSON.stringify(Object.keys(fromJson).sort());
-if (!sameKeys || Object.keys(fromJson).some((k) => JSON.stringify(bundled[k]) !== JSON.stringify(fromJson[k]))) {
-  fail('assets/data.js ไม่ตรงกับไฟล์ใน data/ - รัน python _tools/build_data.py แล้ว commit ใหม่');
-} else {
-  console.log(`✓ assets/data.js ตรงกับ data/ (${jsonFiles.length} ไฟล์)`);
+const warns = [];
+const warn = (m) => warns.push(m);
+const ID = /^[a-z0-9-]+$/, COLOR = /^#[0-9A-Fa-f]{6}$/, SUBJECTS = ['thai', 'math', 'math-ep', 'science', 'science-ep', 'social', 'history', 'english'];
+function noHtml(x, where) {
+  if (typeof x === 'string') { if (/<\/?[a-z][^>]*>/i.test(x)) fail(`${where}: มี HTML ในข้อความ`); }
+  else if (Array.isArray(x)) x.forEach((v, i) => noHtml(v, `${where}[${i}]`));
+  else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'svg') noHtml(v, `${where}.${k}`);
 }
+const cat = fromJson['data/catalog.json'] || {};
+if (cat.schema !== 2) fail('data/catalog.json: schema ต้องเป็น 2');
+const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods || []).map((p) => p.id);
+(cat.grades || []).forEach((g, i) => { if (!/^p[1-6]$/.test(g.id) || !g.name || !g.icon || !COLOR.test(g.color || '')) fail(`data/catalog.json: grades[${i}] ไม่ครบหรือผิดรูปแบบ`); });
+(cat.games || []).forEach((g, i) => { if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
+const periodSubjects = {};
+let periodCount = 0;
+for (const [file, d] of Object.entries(fromJson)) {
+  const m = file.match(/^data\/(p[1-6])\/(t[12]-(?:mid|final))\.json$/);
+  if (!m) continue;
+  periodCount++;
+  const E = (msg) => fail(`${file}: ${msg}`);
+  if (d.schema !== 2) E('schema ต้องเป็น 2');
+  if (d.grade !== m[1] || d.period !== m[2]) E('grade/period ไม่ตรงกับชื่อไฟล์');
+  if (!catGrades.includes(d.grade) || !catPeriods.includes(d.period)) E('grade/period ไม่มีใน catalog');
+  if (!d.title) E('ไม่มี title');
+  if (!['school', 'starter', 'outline'].includes(d.source)) E('source ต้องเป็น school/starter/outline');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.updated || '')) E('updated ต้องเป็น YYYY-MM-DD');
+  if (!Array.isArray(d.subjects) || !d.subjects.length) { E('ไม่มี subjects'); continue; }
+  noHtml(d, file);
+  const sids = new Set();
+  periodSubjects[`${d.grade}/${d.period}`] = sids;
+  d.subjects.forEach((s, si) => {
+    const w = `subjects[${si}] ${s.id}`;
+    if (!ID.test(s.id || '') || s.id === 'exam') E(`${w}: id ผิดรูปแบบ`);
+    else if (!SUBJECTS.includes(s.id)) E(`${w}: id วิชาไม่อยู่ในตาราง 4.2`);
+    if (sids.has(s.id)) E(`${w}: id ซ้ำ`);
+    sids.add(s.id);
+    if (!s.name || !s.icon) E(`${w}: ไม่มี name/icon`);
+    if (!COLOR.test(s.color || '')) E(`${w}: color ต้องเป็น #RRGGBB`);
+    if (!['th', 'en'].includes(s.lang)) E(`${w}: lang ต้องเป็น th หรือ en`);
+    (s.slides || []).forEach((x, i) => { if (!/^[A-Za-z0-9_-]+$/.test(x.id || '') || !x.title) E(`${w}: slides[${i}] ต้องมี title และ id ของไฟล์`); });
+    [].concat(s.links || [], s.tools || []).forEach((x) => { if (!/^#\//.test(x.href || '')) E(`${w}: ลิงก์ ${x.href} ต้องขึ้นต้น #/`); });
+    if (d.source === 'outline') { if (!Array.isArray(s.topics) && !Array.isArray(s.chapters)) E(`${w}: ไม่มี topics`); return; }
+    if (!Array.isArray(s.chapters) || !s.chapters.length) { E(`${w}: ไม่มี chapters`); return; }
+    const cids = new Set();
+    let lv2 = 0, pool = 0;
+    s.chapters.forEach((c, ci) => {
+      const cw = `${w} › chapters[${ci}] ${c.id}`;
+      if (!ID.test(c.id || '') || c.id === 'exam') E(`${cw}: id ผิดรูปแบบ`);
+      if (cids.has(c.id)) E(`${cw}: id ซ้ำ`);
+      cids.add(c.id);
+      if (!c.title) E(`${cw}: ไม่มี title`);
+      if (!c.icon) warn(`${file}: ${cw}: ไม่มี icon`);
+      if (!Array.isArray(c.quiz) || !c.quiz.length) E(`${cw}: ไม่มี quiz`);
+      if (c.level2) lv2++;
+      else if (c.inExam !== false) pool += (c.quiz || []).length;
+      if (c.updated && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?\+07:00$/.test(c.updated)) E(`${cw}: updated ต้องเป็นเวลา ISO +07:00`);
+      if (c.updated && Date.parse(c.updated) > Date.now() + 864e5) E(`${cw}: updated อยู่ในอนาคต`);
+      const seen = new Set();
+      (c.quiz || []).forEach((q) => { const k = JSON.stringify([q.q, q.passage, q.choices]); if (seen.has(k)) E(`${cw}: ข้อซ้ำ "${String(q.q).slice(0, 40)}"`); seen.add(k); });
+    });
+    if (lv2 > 1) E(`${w}: มีบท level2 เกิน 1 บท`);
+    if (s.exam && s.exam.size > pool) E(`${w}: exam.size ${s.exam.size} มากกว่าข้อที่สุ่มได้ (${pool})`);
+  });
+}
+for (const [file, d] of Object.entries(fromJson)) {
+  const m = file.match(/^data\/exams\/(\d{4})\.json$/);
+  if (!m) continue;
+  const E = (msg) => fail(`${file}: ${msg}`), Y = Number(m[1]) - 543;
+  if (d.schema !== 2 || d.year !== Number(m[1])) E('schema ต้องเป็น 2 และ year ตรงกับชื่อไฟล์');
+  for (const [g, ps] of Object.entries(d)) {
+    if (!/^p[1-6]$/.test(g)) continue;
+    for (const [p, list] of Object.entries(ps)) {
+      const have = periodSubjects[`${g}/${p}`], seen = new Set();
+      (list || []).forEach((x, i) => {
+        const w = `${g}.${p}[${i}] ${x.subject}`;
+        const t = Date.parse(`${x.date}T00:00:00Z`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') || isNaN(t) || new Date(t).toISOString().slice(0, 10) !== x.date) E(`${w}: date ผิด`);
+        else if (x.date < `${Y}-05-01` || x.date > `${Y + 1}-02-29`) E(`${w}: date อยู่นอกปีการศึกษา`);
+        if (x.time != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)) E(`${w}: time ต้องเป็น HH:MM`);
+        if (seen.has(x.subject)) E(`${w}: วิชาซ้ำในช่วงสอบเดียว`);
+        seen.add(x.subject);
+        if (!have) warn(`${file}: ${w}: ยังไม่มีไฟล์ data/${g}/${p}.json`);
+        else if (!have.has(x.subject)) E(`${w}: ไม่มีวิชานี้ใน data/${g}/${p}.json`);
+      });
+    }
+  }
+}
+console.log(`✓ ตรวจไฟล์ช่วงสอบ ${periodCount} ไฟล์ + ตารางสอบ`);
+try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'build-index.js'), '--check'], { stdio: 'pipe' }); console.log('✓ data/index.json ตรงกับ data/'); }
+catch (e) { fail('data/index.json ไม่ตรงกับไฟล์ใน data/ - รัน node .github/ci/build-index.js แล้ว commit'); }
 
 // ---------- 5 เตรียม) โหลดรูปวาด SVG จาก figs*.js ----------
 const figCtx = { window: {}, console };
@@ -127,4 +207,5 @@ if (errors.length) {
   if (process.env.GITHUB_ACTIONS) for (const e of errors.slice(0, 50)) console.log(`::error::${e}`);
   process.exit(1);
 }
+if (warns.length) { console.log(`\n⚠ เตือน ${warns.length} จุด`); for (const w of warns.slice(0, 30)) console.log('  - ' + w); }
 console.log('\nทุกอย่างผ่าน ✅');

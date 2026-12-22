@@ -1,0 +1,83 @@
+{
+ "generated": "2026-12-22T05:38:50Z",
+ "catalog": "32ba996",
+ "periods": {
+  "p1": {
+   "t1-final": "be5b327",
+   "t1-mid": "b24408e",
+   "t2-final": "0cd37a7",
+   "t2-mid": "72453ec"
+  },
+  "p2": {
+   "t1-final": "06b4e50",
+   "t1-mid": "4cde0b5",
+   "t2-final": "ad48553",
+   "t2-mid": "9a615ed"
+  },
+  "p3": {
+   "t1-final": "f1de562",
+   "t1-mid": "64f7930",
+   "t2-final": "596dfed",
+   "t2-mid": "69817d1"
+  },
+  "p4": {
+   "t1-final": "65a2649",
+   "t1-mid": "bf9a489",
+   "t2-final": "bbd0ab1",
+   "t2-mid": "7d879de"
+  },
+  "p5": {
+   "t1-final": "5318846",
+   "t1-mid": "0da1492",
+   "t2-final": "a733432",
+   "t2-mid": "0961f15"
+  },
+  "p6": {
+   "t1-final": "482e653",
+   "t1-mid": "25b99f3",
+   "t2-final": "80b31ff",
+   "t2-mid": "1fe27ec"
+  }
+ },
+ "source": {
+  "p1": {
+   "t1-final": "school",
+   "t1-mid": "school",
+   "t2-final": "school",
+   "t2-mid": "school"
+  },
+  "p2": {
+   "t1-final": "outline",
+   "t1-mid": "school",
+   "t2-final": "starter",
+   "t2-mid": "school"
+  },
+  "p3": {
+   "t1-final": "outline",
+   "t1-mid": "outline",
+   "t2-final": "outline",
+   "t2-mid": "outline"
+  },
+  "p4": {
+   "t1-final": "outline",
+   "t1-mid": "outline",
+   "t2-final": "outline",
+   "t2-mid": "outline"
+  },
+  "p5": {
+   "t1-final": "outline",
+   "t1-mid": "outline",
+   "t2-final": "outline",
+   "t2-mid": "outline"
+  },
+  "p6": {
+   "t1-final": "outline",
+   "t1-mid": "outline",
+   "t2-final": "outline",
+   "t2-mid": "outline"
+  }
+ },
+ "exams": {
+  "2569": "087c544"
+ }
+}

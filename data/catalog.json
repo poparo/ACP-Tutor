@@ -112,6 +112,16 @@
    "group": "lesson"
   },
   {
+   "id": "chef",
+   "name": "เชฟนักตวง",
+   "en": "Measuring Chef",
+   "icon": "jug",
+   "href": "#/game/chef",
+   "benefit": "ตวงลิตรกับมิลลิลิตรให้พอดี",
+   "grade": "p1",
+   "group": "lesson"
+  },
+  {
    "id": "sort",
    "name": "จัดแถว",
    "en": "Line Up",

@@ -301,3 +301,5 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .sh-n i{font-style:normal;font-size:calc(.72*var(--u));font-weight:600}
 .sh-50{--g:#4d8fd6}.sh-100{--g:#df5a55}.sh-500{--g:#9b6bc4}.sh-1000{--g:#a98465}
 @media (max-width:560px){.sh-tray>div{min-height:calc(4.6*var(--u))}}
+.u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
+.u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

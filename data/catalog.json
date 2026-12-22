@@ -129,6 +129,24 @@
    "href": "#/game/match",
    "benefit": "ฝึกสมาธิและความจำ",
    "group": "skill"
+  },
+  {
+   "id": "pattern",
+   "name": "อะไรมาต่อไป",
+   "en": "Patterns",
+   "icon": "shape",
+   "href": "#/game/pattern",
+   "benefit": "ฝึกสังเกตและคิดเป็นเหตุเป็นผล",
+   "group": "skill"
+  },
+  {
+   "id": "hunt",
+   "name": "หาเลข 1–25",
+   "en": "Number Hunt",
+   "icon": "25",
+   "href": "#/game/hunt",
+   "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข",
+   "group": "skill"
   }
  ]
 }

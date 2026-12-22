@@ -1644,7 +1644,8 @@
   function railBtn(href, on, color, icon, name, extra) {
     return '<a class="u-row" href="' + href + '"' + (on ? ' aria-current="true"' : '') + color + '>' + icon + '<span class="u-t">' + esc(name) + '</span>' + (extra || '') + '</a>';
   }
-  function boardGames() { return gamesList().filter(function (g) { return g.id === 'match'; }); } // เกมที่มี Score Board
+  function boardGames() { return gamesList().filter(function (g) { return bdOf(g.id); }); } // เกมที่มี Score Board
+  function bdOf(id) { var g = window.Games && window.Games[id]; return g && g.board; } // { note, sizes: [[ค่า, หัวตาราง, คำเสริม]], cell(แถว), say(แถว) }
   function boardPage(ctx, sid) {
     setCrumbs([]);
     if (!app.querySelector('.u-split')) loading();
@@ -1653,11 +1654,11 @@
       if (location.hash !== hash) return;
       var T = prTable(ctx, r[0]), N = r[1], s = T.subs.filter(function (x) { return x.id === sid; })[0];
       function draw(keep) {
-        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + (gm ? 'เกม' + esc(gm.name) + ' ' + esc(ctx.g.name) : esc(lvName(ctx))) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + (gm ? 'เล่นคนเดียว เปิดน้อยครั้งกว่าอยู่อันดับสูงกว่า' : 'ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด') + '</small></div>' +
+        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + (gm ? 'เกม' + esc(gm.name) + ' ' + esc(ctx.g.name) : esc(lvName(ctx))) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + (gm ? bdOf(gm.id).note : 'ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด') + '</small></div>' +
           '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือก Score Board">' + railBtn('#/board', !s && !gm, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', 'รวมทุกวิชา') +
           T.subs.map(function (x) { return railBtn('#/board/' + x.id, x === s, UI.sty(x.color), sic(x), x.name); }).join('') +
           boardGames().map(function (g) { return railBtn('#/board/g-' + g.id, g === gm, UI.PRI, UI.icon(g.icon), g.name); }).join('') + '</nav>' +
-          (gm ? '<div class="u-g2">' + window.MATCH_SIZES.map(function (m) { return gameCard(m, r[2], ctx.g.id, N); }).join('') + '</div>' :
+          (gm ? '<div class="u-g2">' + bdOf(gm.id).sizes.map(function (m) { return gameCard(gm.id, m, r[2], ctx.g.id, N); }).join('') + '</div>' :
             !s ? '<section class="u-card">' + overallHtml(T, N) + '</section>' :
             '<div class="u-g2">' + T.boards.filter(function (b) { return b.s === s; }).map(function (b) {
               return boardCard(b.id, '<h2>' + esc(tParts(b.title).t) + '</h2><small class="u-nw">' + b.total + ' ข้อ</small>', b.list, N, T.champ, function (ks) {
@@ -1678,37 +1679,48 @@
     });
   }
 
-  /* ---------- สถิติเกม: เก็บค่าที่ดีที่สุด (น้อย = ดี) แยกจากคะแนนวิชา ไม่นับถ้วย ---------- */
-  var GR = null, SENT = {};
+  /* ---------- สถิติเกม: เก็บค่าที่ดีที่สุดแยกจากคะแนนวิชา ไม่นับถ้วย ----------
+     v = ค่าหลัก (น้อย = ดี: จับคู่ภาพ = เปิดกี่ครั้ง, หาเลข = วินาที) t = วินาที ใช้ตัดสินเมื่อ v เท่ากัน (สถิติเก่าไม่มี t = อยู่หลังคนที่มี) */
+  var GR = null, SENT = {}, HELLO = null;
   function gmKey() { return 'gm:' + String(kid()).toLowerCase() + ':' + acadYear(); }
-  function sendGame(size, v) {
-    var k = kid() + size + ':' + v; if (SENT[k] || !(me && me.v >= 3)) return;
-    SENT[k] = 1; postSheet({ type: 'game', kid: me.nick, pin: me.h, game: 'match', size: size, value: v });
+  function cmpG(a, b) { return a.v - b.v || (a.t || 1e9) - (b.t || 1e9); }
+  function serverV() { return HELLO || (HELLO = api('hello').then(function (r) { return Number(r && r.v) || 0; }).catch(function () { HELLO = null; return 0; })); } // รุ่นของ Apps Script ที่ Deploy อยู่
+  function onSheet(game, sv) { return sv >= (game === 'match' ? 3 : 4); }
+  function sendGame(game, size, o) {
+    var k = [kid(), game, size, o.v, o.t].join(':'); if (SENT[k]) return;
+    SENT[k] = 1; postSheet({ type: 'game', kid: me.nick, pin: me.h, game: game, size: size, value: o.v, secs: o.t || '' });
+  }
+  function myGames() { // ในเครื่องเก็บ { เกม: { ขนาด: [v, t] } } แบบเก่าเก็บเป็นเลข v อย่างเดียว
+    var o = lsGet(gmKey(), {}), out = [];
+    Object.keys(o).forEach(function (g) { Object.keys(o[g] || {}).forEach(function (n) { var x = [].concat(o[g][n]); if (x[0] > 0) out.push({ game: g, size: Number(n), v: x[0], t: x[1] || 0 }); }); });
+    return out;
   }
   // แถวของทุกคน (จากชีต) รวมกับสถิติของฉันในเครื่อง ถ้าในเครื่องดีกว่า = ส่งขึ้นชีตอีกครั้ง
   function gameRows() {
-    var ok = me && me.v >= 3, p = !ok ? Promise.resolve([]) : GR && Date.now() - GR.at < 60000 ? Promise.resolve(GR.rows) :
-      api('gameScores', { year: acadYear() }).then(function (r) { r = Array.isArray(r) ? r : []; GR = { at: Date.now(), rows: r }; return r; }).catch(function () { return GR ? GR.rows : null; });
-    return p.then(function (net) {
-      var rows = (net || []).filter(function (x) { return x.game === 'match'; }).map(function (x) { return { kid: String(x.kid), size: Number(x.size), v: Number(x.v), gid: x.gid }; });
+    var p = !me || !(me.v >= 3) ? Promise.resolve([[], 0]) : Promise.all([GR && Date.now() - GR.at < 60000 ? GR.rows :
+      api('gameScores', { year: acadYear() }).then(function (r) { r = Array.isArray(r) ? r : []; GR = { at: Date.now(), rows: r }; return r; }).catch(function () { return GR ? GR.rows : null; }), serverV()]);
+    return p.then(function (a) {
+      var net = a[0], sv = a[1], rows = (net || []).map(function (x) { return { game: String(x.game), kid: String(x.kid), size: Number(x.size), v: Number(x.v), t: Number(x.t) || 0, gid: x.gid }; });
+      rows.sv = net ? sv : 0;
       if (isAdmin() || !me) return rows;
-      var low = me.nick.toLowerCase(), mine = lsGet(gmKey(), {}).match || {};
-      Object.keys(mine).forEach(function (sz) {
-        var n = Number(sz), h = rows.filter(function (x) { return x.size === n && x.kid.toLowerCase() === low; })[0];
-        if (h && h.v <= mine[sz]) return;
-        if (h) h.v = mine[sz]; else rows.push({ kid: me.nick, size: n, v: mine[sz], gid: me.grade });
-        if (ok && net) sendGame(n, mine[sz]);
+      myGames().forEach(function (m) {
+        var h = mineIn(rows, m.game, m.size);
+        if (h && cmpG(h, m) <= 0) return;
+        var send = net && onSheet(m.game, sv) && (!h || sv >= 4 || m.v < h.v);
+        if (h) { h.v = m.v; h.t = m.t; } else rows.push({ game: m.game, kid: me.nick, size: m.size, v: m.v, t: m.t, gid: me.grade });
+        if (send) sendGame(m.game, m.size, m);
       });
       return rows;
     });
   }
-  function gameList(rows, size, gid) {
-    var l = rows.filter(function (x) { return x.size === size && x.gid === gid; }).sort(function (a, b) { return a.v - b.v; });
-    prRank(l, function (x) { return x.v; });
+  function mineIn(rows, game, size) { var low = me.nick.toLowerCase(); return rows.filter(function (x) { return x.game === game && x.size === size && x.kid.toLowerCase() === low; })[0]; }
+  function gameList(rows, game, size, gid) {
+    var l = rows.filter(function (x) { return x.game === game && x.size === size && x.gid === gid; }).sort(cmpG);
+    prRank(l, function (x) { return x.v + ':' + (x.t || 0); });
     return l;
   }
-  function gameCard(m, rows, gid, N) {
-    return boardCard('match' + m[0], '<h2>' + m[0] + ' ภาพ</h2><small class="u-nw">' + esc(m[1]) + '</small>', gameList(rows, m[0], gid), N, null, function (ks) { return '<td class="u-r"><b>' + ks[0].v + '</b> <small>ครั้ง</small></td>'; }, UI.PRI);
+  function gameCard(game, m, rows, gid, N) {
+    return boardCard(game + m[0], '<h2>' + esc(m[1]) + '</h2><small class="u-nw">' + esc(m[2]) + '</small>', gameList(rows, game, m[0], gid), N, null, function (ks) { return bdOf(game).cell(ks[0]); }, UI.PRI);
   }
   function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
@@ -1718,21 +1730,22 @@
       alive: function () { return location.hash === hash; },
       board: function (size, el) {
         Promise.all([gameRows(), getNames(), gameGrade()]).then(function (r) {
-          var m = window.MATCH_SIZES.filter(function (x) { return x[0] === size; })[0];
-          (function draw() { if (!document.contains(el)) return; el.innerHTML = gameCard(m, r[0], r[2], r[1]); wireOpen(draw, el); })();
+          var m = bdOf(id).sizes.filter(function (x) { return x[0] === size; })[0];
+          (function draw() { if (!document.contains(el)) return; el.innerHTML = gameCard(id, m, r[0], r[2], r[1]); wireOpen(draw, el); })();
         });
       },
-      best: function (size, v) {
+      best: function (size, v, t) {
         if (isAdmin()) return Promise.resolve('Admin ไม่บันทึกคะแนน');
-        var low = me.nick.toLowerCase();
+        var now = { v: v, t: t || 0 }, say = bdOf(id).say;
         return gameRows().then(function (rows) {
-          var h = rows.filter(function (x) { return x.size === size && x.kid.toLowerCase() === low; })[0], old = h && h.v, win = !old || v < old;
+          var h = mineIn(rows, id, size), old = h && { v: h.v, t: h.t }, win = !old || cmpG(now, old) < 0;
           if (win) {
-            var o = lsGet(gmKey(), {}); o.match = o.match || {}; o.match[size] = v; lsSet(gmKey(), o); sendGame(size, v);
-            if (h) { h.v = v; h.gid = me.grade; } else rows.push({ kid: me.nick, size: size, v: v, gid: me.grade });
+            var o = lsGet(gmKey(), {}); o[id] = o[id] || {}; o[id][size] = t ? [v, t] : [v]; lsSet(gmKey(), o);
+            if (onSheet(id, rows.sv)) sendGame(id, size, now);
+            if (h) { h.v = v; h.t = now.t; h.gid = me.grade; } else rows.push({ game: id, kid: me.nick, size: size, v: v, t: now.t, gid: me.grade });
           }
-          var r = gameList(rows, size, me.grade).filter(function (x) { return x.kid.toLowerCase() === low; })[0];
-          return (!old ? 'บันทึกสถิติแล้ว' : win ? 'สถิติใหม่! ครั้งก่อนเปิด ' + old + ' ครั้ง' : 'สถิติของฉันยังเป็น ' + old + ' ครั้ง') + (r && me.v >= 3 ? ' อันดับ ' + r.rank + ' ของ ' + gradeOf(me.grade).name : '');
+          var r = mineIn(gameList(rows, id, size, me.grade), id, size);
+          return (!old ? 'บันทึกสถิติแล้ว' : win ? 'สถิติใหม่! ครั้งก่อน' + say(old) : 'ครั้งที่ดีที่สุดของฉัน: ' + say(old)) + (r && onSheet(id, rows.sv) ? ' อันดับ ' + r.rank + ' ของ ' + gradeOf(me.grade).name : '');
         });
       } };
   }

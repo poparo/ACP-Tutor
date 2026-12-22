@@ -631,13 +631,14 @@
   }
 
   function slideSrc(id) { return 'https://docs.google.com/presentation/d/' + encodeURIComponent(id) + '/embed?start=false&loop=false&delayms=60000'; }
+  // sandbox ไม่มี allow-popups และ allow-top-navigation: ลิงก์ Google Slides ในกรอบจะเปิดหน้ารวมไฟล์ของบัญชีในเครื่องไม่ได้
   function slidesHtml(s) {
     var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
     if (!decks.length) return '<p class="sub">วิชานี้ยังไม่มีสไลด์</p>';
     var pick = decks.length > 1 ? '<div class="actions deckpick">' + decks.map(function (d, i) {
       return '<button class="btn' + (i ? ' alt' : '') + '" data-deck="' + i + '">🎞️ ' + esc(d.title) + '</button>';
     }).join('') + '</div>' : '<p class="sub">🎞️ ' + esc(decks[0].title) + '</p>';
-    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="สไลด์" src="' + slideSrc(decks[0].id) + '" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
+    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="สไลด์" src="' + slideSrc(decks[0].id) + '" sandbox="allow-scripts allow-same-origin" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
       '<div class="actions"><button class="btn" data-slidefull>⛶ เต็มจอ</button>' +
       '<a class="btn alt" id="slideopen" href="https://docs.google.com/presentation/d/' + encodeURIComponent(decks[0].id) + '/present" target="_blank" rel="noopener">เปิดใน Google Slides ↗</a></div>' +
       '<p class="sub slidehint">ถ้าสไลด์ไม่ขึ้น ให้เข้าสู่ระบบ Google ด้วยบัญชีที่ดูไฟล์นี้ได้ หรือให้ผู้ปกครองเปิดสิทธิ์ดูไฟล์</p>';

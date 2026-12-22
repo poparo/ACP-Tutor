@@ -68,7 +68,10 @@
   function say(l) { env.speak(window.GameSay.list([].concat(l))); }
   function face(x) {
     if (!x.kid) return '<span class="u-se">' + x.e + '</span>';
-    var A = window.KidArt, s = ''; for (var c = 0; c <= 150; c += 10) s += '<path d="M0 ' + A.yOf(c) + 'h130" stroke="#B9D7EA" stroke-width="' + (c % 50 ? 1 : 2.5) + '"/>';
+    var A = window.KidArt, s = '';
+    if (S.lv === 2 && !S.lock) return '<svg class="u-sk" viewBox="0 60 130 386" aria-hidden="true"><rect y="60" width="130" height="386" fill="#EAF6FF"/><text x="65" y="170" font-size="64" font-weight="700" fill="#7FB3D5" text-anchor="middle">?</text>' +
+      '<svg x="5" y="200" width="120" height="120" style="width:120px;height:120px;fill:#000;stroke:none" viewBox="15 ' + (A.yOf(120) - 8) + ' 100 100">' + A.svg(x.kid, 120, 65, 0) + '</svg></svg>'; // ยาก: เห็นแค่หน้า ต้องเทียบจากตัวเลข ตอบถูกแล้วค่อยเห็นตัวจริง
+    for (var c = 0; c <= 150; c += 10) s += '<path d="M0 ' + A.yOf(c) + 'h130" stroke="#B9D7EA" stroke-width="' + (c % 50 ? 1 : 2.5) + '"/>';
     return '<svg class="u-sk" viewBox="0 60 130 386" aria-hidden="true"><rect y="60" width="130" height="386" fill="#EAF6FF"/>' + s + '<rect y="440" width="130" height="8" fill="#C9A36B"/>' + A.svg(x.kid, x.v, 65, 0) + '</svg>';
   }
   function draw(focus) {

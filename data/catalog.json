@@ -82,6 +82,16 @@
    "group": "lesson"
   },
   {
+   "id": "weigh",
+   "name": "ชั่งน้ำหนัก",
+   "en": "Weighing",
+   "icon": "scale",
+   "href": "#/game/weigh",
+   "benefit": "รู้ว่าอะไรหนักกว่า อ่านกิโลกรัม ขีด กรัม",
+   "grade": "p1",
+   "group": "lesson"
+  },
+  {
    "id": "mul",
    "name": "คูณเลข",
    "en": "Multiplication",
@@ -98,6 +108,26 @@
    "icon": "÷",
    "href": "#/game/hanyao",
    "benefit": "ฝึกหารทีละขั้นไม่ข้ามขั้น",
+   "grade": "p2",
+   "group": "lesson"
+  },
+  {
+   "id": "hansan",
+   "name": "หารสั้น",
+   "en": "Short Division",
+   "icon": "sdiv",
+   "href": "#/game/hansan",
+   "benefit": "หารทีละหลักจากซ้ายไปขวา",
+   "grade": "p2",
+   "group": "lesson"
+  },
+  {
+   "id": "ruler",
+   "name": "ไม้บรรทัด",
+   "en": "Measuring",
+   "icon": "ruler",
+   "href": "#/game/ruler",
+   "benefit": "วัดความยาวและส่วนสูง อ่าน ซม. กับ มม.",
    "grade": "p2",
    "group": "lesson"
   },

@@ -46,7 +46,7 @@
   }
 
   window.Games.hanyao = function (app, h) {
-    var esc = h.esc, st = null;
+    var esc = h.esc, st = null, Say = window.GameSay; // Say = เสียงอ่านเอง (stepgame.js)
 
     function menu() {
       var tiles = Object.keys(LEVELS).map(function (k) {
@@ -171,9 +171,12 @@
       h.render('<div class="ar-top"><div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + ' • ' + LEVELS[st.level].name + '</span></div>' + levelBar() + '</div>' +
         '<div class="ar-play"><div class="ld-layout"><div>' + gridHtml() + '</div>' + tableHtml() + '</div><div class="ar-side">' +
         '<div class="ld-prompt"><button class="speak" data-speak>🔊</button> ' + esc(text) + '</div>' +
-        (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s) + '</div></div>');
+        (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + padHtml(s) + Say.box() + '</div></div>');
       bind();
+      // อ่านเองขั้นละครั้ง (draw ถูกเรียกทุกครั้งที่กดตัวเลข)
+      if (st.said !== s) { st.said = s; if (Say.on()) sayAll(); }
     }
+    function sayAll() { h.speak(Say.list([st.hint, prompt(step())])); }
 
     function drawDone() {
       var p = st.p, q = Math.floor(p.x / p.d), r = p.x % p.d, ok = st.mistakes === 0;
@@ -181,7 +184,7 @@
       var last = st.idx === ROUND - 1;
       h.render('<div class="ar-top"><div class="qhead"><h1>➗ ' + p.x + ' ÷ ' + p.d + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + ROUND + '</span></div>' + levelBar() + '</div>' +
         '<div class="ar-play"><div class="ld-layout"><div>' + gridHtml() + '</div></div><div class="ar-side">' +
-        '<div class="score"><div class="num">' + p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : '') + '</div>' +
+        (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + '<div class="score"><div class="num">' + p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : '') + '</div>' +
         '<div>ตรวจคำตอบ: ' + q + ' × ' + p.d + (r ? ' + ' + r : '') + ' = ' + p.x + ' ✔</div>' +
         '<div>' + (ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.mistakes + ' ครั้ง ไม่เป็นไรนะ') + '</div></div>' +
         '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อต่อไป ▶') + '</button></div></div></div>');
@@ -191,6 +194,7 @@
         st.idx++; newProblem();
       };
       bindLevels();
+      if (Say.on()) h.speak(Say.list([st.hint, p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : ''), ok ? 'เก่งมาก ไม่ผิดเลย' : 'ทำเสร็จแล้ว ไม่เป็นไรนะ']));
     }
 
     function drawRound() {
@@ -202,13 +206,15 @@
         '<div class="actions"><button class="btn green" data-again data-autofocus>🔁 เล่นอีกรอบ</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div>');
       app.querySelector('[data-again]').onclick = function () { startRound(st.level); };
       app.querySelector('[data-menu]').onclick = menu;
+      if (Say.on()) h.speak(Say.list(['จบรอบแล้ว ทำถูกโดยไม่ผิดเลย ' + st.perfect + ' ข้อ จาก ' + ROUND + ' ข้อ']));
     }
 
     function bind() {
       var s = step();
       bindLevels();
       var sp = app.querySelector('[data-speak]');
-      if (sp) sp.onclick = function () { h.speak(prompt(s)); };
+      if (sp) sp.onclick = sayAll;
+      Say.bind(app, sayAll);
       var tg = app.querySelector('[data-toggle]');
       if (tg) tg.onclick = function () { st.showTable = !st.showTable; draw(); };
       var ok = app.querySelector('[data-ok]');
@@ -271,6 +277,7 @@
       }
       st.typed = '';
       draw();
+      if (Say.on()) h.speak(Say.list(['ยังไม่ถูก ลองใหม่นะ', st.hint]));
     }
 
     // keyboard: digits, Enter, Backspace

@@ -1,0 +1,98 @@
+// ส่วนกลางของหน้าเว็บแบบใหม่: ไอคอน สีวิชา หน้าต่างลอย ข้อความสั้น และแถบหัวเว็บ
+(function () {
+  'use strict';
+  var P = {
+   book:'<path d="M3 5.5c3-1 6-1 9 .8v13c-3-1.7-6-1.7-9-.7zM21 5.5c-3-1-6-1-9 .8v13c3-1.7 6-1.7 9-.7z"/>',
+   english:'<path d="M3 19L8 6l5 13M4.7 14.7h6.6M21 12v7M21 15.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>',
+   'math-ep':'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8.5h4M9 6.5v4M14 8.5h3.5M7.3 14l3.4 3.4M10.7 14l-3.4 3.4M14 14.5h3.5M14 17h3.5"/>',
+   math:'<path d="M4 20L20 20 4 5z"/><path d="M8 16h3l-3-3z"/>',
+   social:'<path d="M3 11l6-5 6 5M5 9.5V19h8V9.5M8 19v-4h2v4M15 19h6v-7l-3-2.5-3 2.5"/>',
+   science:'<path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2.2h5.2c0-1 .4-1.7 1-2.2A6 6 0 0 0 12 3.5z"/>',
+   'science-ep':'<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+   history:'<path d="M3 9l9-5 9 5zM5 9v9M9.7 9v9M14.3 9v9M19 9v9M3 20h18"/>',
+   thai:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/>',
+   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-6.500 8-6.500s7.200 2 8 6.500"/>',
+   users:'<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20c.6-4 3.200-5.700 6.500-5.700s5.900 1.700 6.500 5.700M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.800c2 .7 3.200 2.500 3.600 5.200"/>',
+   pad:'<path d="M7.500 7h9a5 5 0 0 1 4.900 4.100l.9 4.700a2.600 2.600 0 0 1-4.500 2.200L15.600 15.500H8.400L6.200 18a2.600 2.600 0 0 1-4.500-2.200l.9-4.700A5 5 0 0 1 7.500 7zM8 9.500v3.500M6.250 11.250h3.500M15 12.500h.01M17.500 10h.01"/>',
+   cards:'<rect x="3" y="5" width="8" height="12" rx="1.500"/><rect x="13" y="7" width="8" height="12" rx="1.500"/><path d="M7 9.500v3M17 11.500v3"/>',
+   shape:'<circle cx="6" cy="12" r="3"/><rect x="11" y="9" width="6" height="6" rx="1"/><path d="M20 12h2"/>',
+   sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+   moon:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
+   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/>',
+   star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>',
+   add:'<circle cx="9.500" cy="8" r="3.700"/><path d="M2.500 20c.6-4 3.500-6 7-6s6.400 2 7 6M19 7v6M16 10h6"/>',
+   down:'<path d="M6 9l6 6 6-6"/>', go:'<path d="M9 5l7 7-7 7"/>', cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+   list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',
+   play:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10.500 9v5l4-2.500z"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', pie:'<path d="M12 12V3.500A8.500 8.500 0 1 0 20.500 12zM15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s) { return document.querySelector(s); }
+  function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (P[k] || '') + '</svg>'; }
+  // สีวิชาในโหมดมืด: ผสมขาวให้อ่านออก
+  function lift(h) { return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(parseInt(h.substr(i, 2), 16) * 0.55 + 255 * 0.45).toString(16)).slice(-2); }).join(''); }
+  function sty(color) { var c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#1d5bbf'; return ' style="--c:' + c + ';--cd:' + lift(c) + ';--t:' + c + '26"'; }
+  var PRI = ' style="--c:var(--pri);--cd:var(--pri);--t:var(--sel)"'; // ใช้สีหลักของเว็บแทนสีวิชา
+  function icon(k, name) { return '<span class="u-ic">' + (P[k] ? svg(k) : esc(name == null ? k : String(name).charAt(0))) + '</span>'; }
+  var RBX = '<img class="u-rbx" alt="" src="assets/roblox.png">';
+
+  /* ---------- หน้าต่างลอย + ข้อความสั้น ---------- */
+  var ov = $('#ov'), back = null, canClose = true;
+  function dlg(html, must) { // must = ต้องกดปุ่มในหน้าต่าง ปิดด้วย Esc ไม่ได้
+    if (ov.hidden) back = document.activeElement;
+    canClose = !must; ov.innerHTML = '<div class="u-dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">' + html + '</div>'; ov.hidden = false;
+    var b = ov.querySelector('.u-p') || ov.querySelector('button'); if (b) b.focus({ preventScroll: true });
+    return ov;
+  }
+  function close() { if (ov.hidden) return; ov.hidden = true; ov.innerHTML = ''; if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true }); back = null; }
+  document.addEventListener('keydown', function (e) {
+    if (ov.hidden) { if (e.key === 'Escape' && pop) popOff(true); return; }
+    if (e.key === 'Escape' && canClose) { e.preventDefault(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var l = ov.querySelectorAll('button,a[href],input,select'); if (!l.length) return;
+    var a = l[0], z = l[l.length - 1], f = document.activeElement;
+    if (!ov.contains(f)) { e.preventDefault(); a.focus(); }
+    else if (e.shiftKey && f === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && f === z) { e.preventDefault(); a.focus(); }
+  });
+  var tt; function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2600); }
+
+  /* ---------- แถบหัวเว็บ ----------
+     o = { v, inn, home, nav: [[route, ชื่อ, ไอคอน html]], levels: [{ label, items: [[ค่า, ชื่อ]] }], lv, speeds: [[ตัวคูณ, คำ]], speed, dark, fonts: [[family, ชื่อ]], font }
+     UI.on = { level(ค่า), speed(i), theme(), font(family) } */
+  var top = $('#top'), pop = '', cur = null, on = {};
+  function popBtn(id, tip, face, head, items) {
+    return '<span class="u-fw"><button type="button" class="u-hb" id="' + id + '" data-pop="' + id + '" aria-label="' + esc(tip) + '" title="' + esc(tip) + '" aria-haspopup="true" aria-expanded="' + (pop === id) + '">' + face + '</button>' +
+      (pop === id ? '<span class="u-menu"><b>' + head + '</b>' + items.join('') + '</span>' : '') + '</span>';
+  }
+  function popOff(focus) { var id = pop; pop = ''; if (cur) header(cur); var b = id && document.getElementById(id); if (focus && b) b.focus(); }
+  function header(o) {
+    cur = o;
+    var nv = top.querySelector('.u-nav'), sx = nv ? nv.scrollLeft : 0, was = nv && nv.getAttribute('data-v');
+    top.innerHTML = '<div class="u-bar"><a class="u-brand" href="' + (o.inn ? '#/' : '#/login') + '" aria-label="หน้าแรก">' + svg('book') + '<span>ACP-Tutor</span></a>' +
+      (o.inn && o.levels.length ? '<label class="u-lv"><select id="lv" aria-label="เปลี่ยนระดับ">' + (o.lv ? '' : '<option value="" selected>เลือกระดับ</option>') + o.levels.map(function (g) {
+        return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === o.lv ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select>' + svg('down') + '</label>' : '<span style="flex:1"></span>') +
+      (o.inn ? '<a class="u-hb u-me" href="#/me" aria-label="ข้อมูลของฉัน" title="ข้อมูลของฉัน">' + svg('user') + '<span>ข้อมูลของฉัน</span></a>' : '') +
+      popBtn('snd', 'ความเร็วเสียงอ่าน ' + o.speeds[o.speed][1], svg('sound') + o.speeds[o.speed][0], 'ความเร็วเสียงอ่าน', o.speeds.map(function (x, i) { return '<button type="button" data-sp="' + i + '" aria-pressed="' + (o.speed === i) + '">' + x[1] + ' <small>' + x[0] + '</small></button>'; })) +
+      '<button type="button" class="u-hb" id="thm" aria-label="' + (o.dark ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด') + '" title="' + (o.dark ? 'โหมดสว่าง' : 'โหมดมืด') + '">' + svg(o.dark ? 'sun' : 'moon') + '</button>' +
+      popBtn('fnt', 'เลือก font', 'Aa', 'Font ของฉัน', o.fonts.map(function (f) { return '<button type="button" data-ft="' + f[0] + '" aria-pressed="' + (o.font === f[0]) + '" style="font-family:\'' + f[0] + '\',sans-serif">กขค Abc <small>' + f[1] + '</small></button>'; })) + '</div>' +
+      (o.inn ? '<nav class="u-nav" data-v="' + o.v + '" aria-label="เมนู">' + o.nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (n[0] === o.v ? ' aria-current="page"' : '') + '>' + (n[2] || '') + esc(n[1]) + '</a>'; }).join('') + '</nav>' : '');
+    nv = top.querySelector('.u-nav'); if (!nv) return;
+    nv.scrollLeft = sx;
+    var a = nv.querySelector('[aria-current]');
+    if (a && was !== o.v) { var r = a.getBoundingClientRect(), n = nv.getBoundingClientRect(); if (r.left < n.left || r.right > n.right) nv.scrollLeft += r.left - n.left - 16; }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (pop && !(e.target.closest && e.target.closest('.u-fw'))) popOff();
+    if (!b || !top.contains(b)) return;
+    if (b.id === 'thm') { on.theme(); $('#thm').focus(); return; }
+    var id = b.getAttribute('data-pop'), sp = b.getAttribute('data-sp'), ft = b.getAttribute('data-ft');
+    if (id) { pop = pop === id ? '' : id; header(cur); document.getElementById(id).focus(); return; }
+    if (sp != null) { pop = ''; on.speed(Number(sp)); $('#snd').focus(); }
+    if (ft) { pop = ''; on.font(ft); $('#fnt').focus(); }
+  });
+  top.addEventListener('change', function (e) { if (e.target.id === 'lv' && e.target.value) on.level(e.target.value); });
+
+  window.UI = { esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, header: header, on: on };
+})();

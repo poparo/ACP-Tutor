@@ -3,27 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ACP-Tutor ทบทวนบทเรียน</title>
+<title>ACP-Tutor</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark'&&t!=='light')t='light';d.setAttribute('data-theme',t);d.className+=' pm'})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Mali:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ui.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
 </head>
 <body>
-<header class="topbar">
-  <a href="#/" class="brand" data-nav>📚 ทบทวนบทเรียน</a>
-  <nav id="crumbs" class="crumbs" aria-label="ตำแหน่ง"></nav>
-  <div id="kidbar" class="kidbar"></div>
-  <button id="speedbtn" class="themebtn speedbtn" type="button" aria-label="ความเร็วเสียงอ่าน">🔈 ปกติ</button>
-  <button id="rbxbtn" class="themebtn rbxbtn" type="button" hidden><img src="assets/roblox.png" alt="" width="22" height="22"><span>View Roblox friends</span></button>
-  <button id="themebtn" class="themebtn" type="button" aria-label="สลับโหมดมืด">🌙</button>
-</header>
+<header class="u-top" id="top"></header>
+<nav id="crumbs" class="crumbs" aria-label="ตำแหน่ง"></nav>
 <main id="app" tabindex="-1"><p class="loading">กำลังโหลด...</p></main>
-<footer class="foot">ทำไว้ให้ลูก ๆ ทบทวนที่บ้าน<span class="footnote">⚠️ เนื้อหาเรียบเรียงจากเอกสารเสริม เฉลยบางข้ออาจคลาดเคลื่อน ขอให้ผู้ปกครองช่วยตรวจทานอีกครั้งก่อนให้ลูกทบทวน</span></footer>
+<div id="ov" hidden></div>
+<div id="toast" role="status" hidden></div>
+<footer class="foot" id="u-foot">ACP-Tutor · เนื้อหาอาจไม่ตรงกับที่สอบจริง เฉลยบางข้ออาจผิด</footer>
 <script src="assets/config.js"></script>
 <script src="assets/hanyao.js"></script>
 <script src="assets/arith.js"></script>
@@ -38,6 +35,8 @@
 <script src="assets/clock.js"></script>
 <script src="assets/fraction.js"></script>
 <script src="assets/pm-art.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/match.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

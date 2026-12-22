@@ -27,7 +27,7 @@
     var o = L(), st = o.step, f, k, u = units(o.count), v = draws(function () {
       f = mix(cfg('w').items[o.items]).slice(0, o.count); k = 0;
       var l = f.map(function (x, i) {
-        var a = o.min || x.min, b = o.max || x.max, g = rnd(Math.ceil(a / st), Math.floor(b / st)) * st;
+        var a = Math.max(o.min || 0, x.min), b = Math.min(o.max || x.max, x.max), g = rnd(Math.ceil(a / st), Math.floor(b / st)) * st;
         if (i && i < (o.sameKg || 0)) g = k + g % 1000; else if (!i) k = g - g % 1000;
         return g < a || g > b || st < 1000 && g % 1000 === 0 ? -1 : g;
       });

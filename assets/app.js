@@ -1645,12 +1645,21 @@
     return '<a class="u-row" href="' + href + '"' + (on ? ' aria-current="true"' : '') + color + '>' + icon + '<span class="u-t">' + esc(name) + '</span>' + (extra || '') + '</a>';
   }
   function boardGames() { return gamesList().filter(function (g) { return bdOf(g.id); }); } // เกมที่มี Score Board
-  function bdOf(id) { var g = window.Games && window.Games[id]; return g && g.board; } // { note, sizes: [[ค่า, หัวตาราง, คำเสริม]], cell(แถว), say(แถว) }
+  function bdOf(id) { var g = window.Games && window.Games[id]; return g && g.board; } // { note, sizes: [[ค่า, หัวตาราง, คำเสริม, ชุด]], cell(แถว), say(แถว) } เกมที่มีหลายชุด (words) มี load(ค่าจาก JSON) groups: [[กลุ่ม, [{id,name}]]] last() ด้วย
+  var BSET = {}; // ชุดที่เลือกดูบน Score Board ของแต่ละเกม
+  function boardSets(gm, rows, gid) { // ช่องเลือกชุด + ตารางของชุดนั้น
+    var bd = bdOf(gm.id), has = {}; if (!bd.groups) return '<div class="u-g2">';
+    rows.forEach(function (x) { if (x.game === gm.id && x.gid === gid) bd.sizes.forEach(function (m) { if (m[0] === x.size) has[m[3]] = 1; }); });
+    var all = bd.groups.reduce(function (a, g) { return a.concat(g[1]); }, []), hot = all.filter(function (o) { return has[o.id]; }), on = BSET[gm.id] || (BSET[gm.id] = bd.last() || (hot[0] || all[0]).id);
+    function opts(l, sel) { return l.map(function (o) { return '<option value="' + esc(o.id) + '"' + (sel && o.id === on ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join(''); }
+    return '<label class="u-fld u-bset">ชุดคำ<select class="u-in" data-bset>' + (hot.length ? '<optgroup label="มีคนเล่นแล้ว">' + opts(hot, true) + '</optgroup>' : '') +
+      bd.groups.map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + opts(g[1], !has[on]) + '</optgroup>'; }).join('') + '</select></label><div class="u-g2">';
+  }
   function boardPage(ctx, sid) {
     setCrumbs([]);
     if (!app.querySelector('.u-split')) loading();
     var hash = location.hash, gm = boardGames().filter(function (g) { return 'g-' + g.id === sid; })[0];
-    Promise.all([sheetRows(ctx), getNames(), gm ? gameRows() : null]).then(function (r) {
+    Promise.all([sheetRows(ctx), getNames(), gm ? gameRows() : null, gm && bdOf(gm.id).load ? cfgOf(gm.id).then(bdOf(gm.id).load) : null]).then(function (r) {
       if (location.hash !== hash) return;
       var T = prTable(ctx, r[0]), N = r[1], s = T.subs.filter(function (x) { return x.id === sid; })[0];
       function draw(keep) {
@@ -1658,7 +1667,7 @@
           '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือก Score Board">' + railBtn('#/board', !s && !gm, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', 'รวมทุกวิชา') +
           T.subs.map(function (x) { return railBtn('#/board/' + x.id, x === s, UI.sty(x.color), sic(x), x.name); }).join('') +
           boardGames().map(function (g) { return railBtn('#/board/g-' + g.id, g === gm, UI.PRI, UI.icon(g.icon), g.name); }).join('') + '</nav>' +
-          (gm ? '<div class="u-g2">' + bdOf(gm.id).sizes.map(function (m) { return gameCard(gm.id, m, r[2], ctx.g.id, N); }).join('') + '</div>' :
+          (gm ? '<div>' + boardSets(gm, r[2], ctx.g.id) + bdOf(gm.id).sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, m, r[2], ctx.g.id, N); }).join('') + '</div></div>' :
             !s ? '<section class="u-card">' + overallHtml(T, N) + '</section>' :
             '<div class="u-g2">' + T.boards.filter(function (b) { return b.s === s; }).map(function (b) {
               return boardCard(b.id, '<h2>' + esc(tParts(b.title).t) + '</h2><small class="u-nw">' + b.total + ' ข้อ</small>', b.list, N, T.champ, function (ks) {
@@ -1666,6 +1675,7 @@
               }, UI.sty(s.color));
             }).join('') + '</div>') + '</div></div>', keep);
         wireOpen(function () { draw(true); });
+        var bs = app.querySelector('[data-bset]'); if (bs) bs.onchange = function () { BSET[gm.id] = bs.value; draw(true); var n = app.querySelector('[data-bset]'); if (n) n.focus({ preventScroll: true }); };
       }
       draw(!!app.querySelector('.u-split'));
     }).catch(failed);
@@ -1728,6 +1738,14 @@
     return { esc: esc, speak: speak,
       render: function (h, keep) { page(h, keep); },
       alive: function () { return location.hash === hash; },
+      sync: gameRows,
+      mine: function (size) { // สถิติของฉัน (ในเครื่อง หรือจากชีตที่โหลดแล้ว อันที่ดีกว่า) ยังไม่เคยเล่น = null
+        if (!me || isAdmin()) return null;
+        var x = [].concat((lsGet(gmKey(), {})[id] || {})[size] || []), a = x[0] > 0 ? { v: x[0], t: x[1] || 0 } : null, low = me.nick.toLowerCase(),
+          n = ((GR && GR.rows) || []).filter(function (r) { return Number(r.size) === size && r.game === id && String(r.kid).toLowerCase() === low; })[0];
+        n = n && { v: Number(n.v), t: Number(n.t) || 0 };
+        return n && (!a || cmpG(n, a) < 0) ? n : a;
+      },
       board: function (size, el) {
         Promise.all([gameRows(), getNames(), gameGrade()]).then(function (r) {
           var m = bdOf(id).sizes.filter(function (x) { return x[0] === size; })[0];
@@ -1827,11 +1845,13 @@
     var ver = (IDX.games || {})[id], hash = location.hash;
     if (!ver) return go(null);
     loading();
-    return Promise.all([load('data/games/' + id + '.json', ver), gameGrade()]).then(function (r) { if (location.hash === hash) { clearTimeout(loadT); go(window.GameCfg(r[0], r[1])); } });
+    return cfgOf(id).then(function (c) { if (location.hash === hash) { clearTimeout(loadT); go(c); } });
   }
+  function cfgOf(id) { return Promise.all([load('data/games/' + id + '.json', IDX.games[id]), gameGrade()]).then(function (r) { return window.GameCfg(r[0], r[1]); }); }
   function gamePage(id) {
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
     if (!gm || !info) return notFound();
+    delete BSET[id];
     if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
     setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
     return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { render(gameBar(id) + html); } }); });

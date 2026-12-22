@@ -1,0 +1,133 @@
+{
+ "schema": 2,
+ "game": "pack",
+ "tries": 3,
+ "bag": {
+  "items": {
+   "big": [
+    { "icon": "👟", "name": "รองเท้า", "min": 1000, "max": 2000 },
+    { "icon": "🧸", "name": "ตุ๊กตา", "min": 1000, "max": 3000 },
+    { "icon": "📷", "name": "กล้อง", "min": 1000, "max": 3000 },
+    { "icon": "💻", "name": "คอมพิวเตอร์", "min": 2000, "max": 4000 },
+    { "icon": "👕", "name": "เสื้อผ้า", "min": 2000, "max": 6000 },
+    { "icon": "📚", "name": "หนังสือ", "min": 2000, "max": 8000 },
+    { "icon": "🎸", "name": "กีตาร์", "min": 3000, "max": 6000 },
+    { "icon": "🍉", "name": "แตงโม", "min": 3000, "max": 7000 },
+    { "icon": "🎁", "name": "ของขวัญ", "min": 1000, "max": 9000 },
+    { "icon": "⛺", "name": "เต็นท์", "min": 4000, "max": 9000 }
+   ],
+   "small": [
+    { "icon": "👟", "name": "รองเท้า", "min": 400, "max": 1000 },
+    { "icon": "🧸", "name": "ตุ๊กตา", "min": 200, "max": 900 },
+    { "icon": "📷", "name": "กล้อง", "min": 400, "max": 1200 },
+    { "icon": "💻", "name": "คอมพิวเตอร์", "min": 1200, "max": 2500 },
+    { "icon": "👕", "name": "เสื้อผ้า", "min": 300, "max": 900 },
+    { "icon": "📚", "name": "หนังสือ", "min": 300, "max": 1900 },
+    { "icon": "⚽", "name": "ลูกบอล", "min": 400, "max": 600 },
+    { "icon": "🥥", "name": "มะพร้าว", "min": 800, "max": 1800 },
+    { "icon": "🎁", "name": "ของขวัญ", "min": 300, "max": 2500 }
+   ]
+  },
+  "levels": {
+   "easy": {
+    "desc": "ไม่เกิน 10 กก. ใส่ได้พอดี",
+    "items": "big",
+    "count": 4,
+    "step": 1000,
+    "limit": { "min": 6000, "max": 10000, "step": 1000 },
+    "labels": ["kg"],
+    "exact": true,
+    "bar": 1000
+   },
+   "mid": {
+    "desc": "ไม่เกิน 20 กก.",
+    "items": "big",
+    "count": 5,
+    "step": 1000,
+    "limit": { "min": 11000, "max": 20000, "step": 1000 },
+    "labels": ["kg"]
+   },
+   "hard": {
+    "desc": "กก. ขีด กรัม ปนกัน",
+    "items": "small",
+    "count": 5,
+    "step": 100,
+    "limit": { "min": 2000, "max": 5000, "step": 1000 },
+    "labels": ["khit", "kg+khit", "g"],
+    "trap": true
+   }
+  }
+ },
+ "lift": {
+  "items": {
+   "animals": [
+    { "icon": "🐱", "name": "แมว", "min": 3000, "max": 7000 },
+    { "icon": "🦊", "name": "จิ้งจอก", "min": 5000, "max": 10000 },
+    { "icon": "🐒", "name": "ลิง", "min": 6000, "max": 14000 },
+    { "icon": "🐧", "name": "เพนกวิน", "min": 8000, "max": 20000 },
+    { "icon": "🐶", "name": "หมา", "min": 8000, "max": 30000 },
+    { "icon": "🐐", "name": "แพะ", "min": 20000, "max": 45000 },
+    { "icon": "🐑", "name": "แกะ", "min": 30000, "max": 60000 },
+    { "icon": "🐷", "name": "หมู", "min": 40000, "max": 75000 },
+    { "icon": "🐼", "name": "แพนด้า", "min": 60000, "max": 90000 }
+   ]
+  },
+  "levels": {
+   "easy": {
+    "desc": "เลขลงตัวที่ 5 กับ 10",
+    "items": "animals",
+    "count": 4,
+    "step": 5000,
+    "limit": { "min": 40000, "max": 60000, "step": 10000 },
+    "labels": ["kg"],
+    "exact": true,
+    "bar": 5000
+   },
+   "mid": {
+    "desc": "ไม่เกิน 100 กก.",
+    "items": "animals",
+    "count": 5,
+    "step": 1000,
+    "limit": { "min": 50000, "max": 100000, "step": 10000 },
+    "labels": ["kg"]
+   },
+   "hard": {
+    "desc": "เกิน 100 กก.",
+    "items": "animals",
+    "count": 5,
+    "step": 1000,
+    "limit": { "min": 110000, "max": 160000, "step": 10000 },
+    "labels": ["kg"],
+    "trap": true
+   }
+  }
+ },
+ "grades": {
+  "p2": {
+   "bag": {
+    "levels": {
+     "easy": {
+      "desc": "ไม่เกิน 15 กก. ใส่ได้พอดี",
+      "count": 5,
+      "limit": { "min": 10000, "max": 15000, "step": 1000 }
+     },
+     "mid": {
+      "desc": "ไม่เกิน 20 กก. ลองสลับ",
+      "trap": true
+     }
+    }
+   },
+   "lift": {
+    "levels": {
+     "easy": {
+      "count": 5,
+      "limit": { "min": 50000, "max": 80000, "step": 10000 }
+     },
+     "mid": {
+      "trap": true
+     }
+    }
+   }
+  }
+ }
+}

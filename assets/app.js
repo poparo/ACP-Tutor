@@ -1822,12 +1822,19 @@
     return '<div class="gamebar"><a class="btn alt gb-back" href="#/games">↩ กลับหน้าเกม</a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
       others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc(g.name) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
   }
+  // เกมที่ตั้งค่าใน data/games/<id>.json โหลดก่อนเริ่ม (ตามชั้นของเด็ก) เกมที่ไม่มีไฟล์เริ่มได้เลย
+  function gameCfg(id, go) {
+    var ver = (IDX.games || {})[id], hash = location.hash;
+    if (!ver) return go(null);
+    loading();
+    return Promise.all([load('data/games/' + id + '.json', ver), gameGrade()]).then(function (r) { if (location.hash === hash) { clearTimeout(loadT); go(window.GameCfg(r[0], r[1])); } });
+  }
   function gamePage(id) {
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
     if (!gm || !info) return notFound();
-    if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gm(app, gameEnv(id)); }
+    if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
     setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
-    gm(app, { esc: esc, speak: speak, render: function (html) { render(gameBar(id) + html); } });
+    return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { render(gameBar(id) + html); } }); });
   }
 
   /* ---------- ข้อมูลของฉัน ---------- */

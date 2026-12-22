@@ -1,0 +1,122 @@
+{
+ "schema": 2,
+ "game": "sort",
+ "weight": {
+  "items": {
+   "animals": [
+    { "icon": "🐰", "name": "กระต่าย", "min": 2000, "max": 5000 },
+    { "icon": "🐱", "name": "แมว", "min": 3000, "max": 7000 },
+    { "icon": "🦊", "name": "จิ้งจอก", "min": 5000, "max": 10000 },
+    { "icon": "🐒", "name": "ลิง", "min": 6000, "max": 14000 },
+    { "icon": "🐧", "name": "เพนกวิน", "min": 8000, "max": 20000 },
+    { "icon": "🐶", "name": "หมา", "min": 8000, "max": 30000 },
+    { "icon": "🐐", "name": "แพะ", "min": 20000, "max": 45000 },
+    { "icon": "🐑", "name": "แกะ", "min": 30000, "max": 60000 },
+    { "icon": "🐷", "name": "หมู", "min": 50000, "max": 95000 }
+   ],
+   "foods": [
+    { "icon": "🍉", "name": "แตงโม", "min": 300, "max": 4900 },
+    { "icon": "🍍", "name": "สับปะรด", "min": 300, "max": 4900 },
+    { "icon": "🎃", "name": "ฟักทอง", "min": 300, "max": 4900 },
+    { "icon": "🥥", "name": "มะพร้าว", "min": 300, "max": 4900 },
+    { "icon": "🐟", "name": "ปลา", "min": 300, "max": 4900 },
+    { "icon": "🍇", "name": "องุ่น", "min": 300, "max": 4900 },
+    { "icon": "🥬", "name": "ผักกาด", "min": 300, "max": 4900 },
+    { "icon": "🍞", "name": "ขนมปัง", "min": 300, "max": 4900 }
+   ]
+  },
+  "levels": {
+   "easy": {
+    "desc": "3 ตัว กิโลกรัม",
+    "items": "animals",
+    "count": 3,
+    "step": 1000,
+    "labels": ["kg"]
+   },
+   "mid": {
+    "desc": "4 อย่าง กก. กับขีด",
+    "items": "foods",
+    "count": 4,
+    "min": 1100,
+    "max": 4900,
+    "step": 100,
+    "labels": ["kg+khit"],
+    "sameKg": 2
+   },
+   "hard": {
+    "desc": "4 อย่าง คนละหน่วย",
+    "items": "foods",
+    "count": 4,
+    "min": 300,
+    "max": 2900,
+    "step": 100,
+    "labels": ["g", "khit", "kg+khit"]
+   }
+  }
+ },
+ "height": {
+  "kids": [
+   { "name": "มะลิ", "hair": "#3B2A20", "long": true, "top": "#F28B9B", "low": "#5B6EE1" },
+   { "name": "ต้นกล้า", "hair": "#2B2B2B", "long": false, "top": "#4CA6A8", "low": "#3F4A5A" },
+   { "name": "ข้าวปั้น", "hair": "#5A3A22", "long": false, "top": "#F4B400", "low": "#2F6FB5" },
+   { "name": "น้ำหวาน", "hair": "#2B1D16", "long": true, "top": "#C77DDB", "low": "#8A5FBF" },
+   { "name": "ภูผา", "hair": "#1F1F1F", "long": false, "top": "#E76F51", "low": "#4A5568" },
+   { "name": "ใบบัว", "hair": "#6B4226", "long": true, "top": "#7CC464", "low": "#2A7F62" }
+  ],
+  "levels": {
+   "easy": {
+    "desc": "3 คน เลขลงตัว",
+    "count": 3,
+    "min": 85,
+    "max": 140,
+    "step": 5,
+    "labels": ["cm"]
+   },
+   "mid": {
+    "desc": "4 คน เลขใกล้กัน",
+    "count": 4,
+    "min": 90,
+    "max": 142,
+    "step": 1,
+    "labels": ["cm"],
+    "near": 4
+   },
+   "hard": {
+    "desc": "4 คน เมตรกับ ซม.",
+    "count": 4,
+    "min": 101,
+    "max": 146,
+    "step": 1,
+    "labels": ["m+cm", "cm"],
+    "trap": true,
+    "hide": true
+   }
+  }
+ },
+ "grades": {
+  "p2": {
+   "weight": {
+    "levels": {
+     "easy": {
+      "desc": "4 ตัว กิโลกรัม",
+      "count": 4
+     },
+     "mid": {
+      "sameKg": 3
+     }
+    }
+   },
+   "height": {
+    "levels": {
+     "easy": {
+      "desc": "4 คน เลขลงตัว",
+      "count": 4
+     },
+     "mid": {
+      "near": 2
+     }
+    }
+   }
+  }
+ }
+}

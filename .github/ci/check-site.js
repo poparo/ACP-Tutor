@@ -149,9 +149,10 @@ if (games.length) for (const f of new Set(['stepgame', 'round', ...games.map(([f
 for (const [file, d] of games) {
   const id = file.match(/([^/]+)\.json$/)[1], G = gw.Games[id];
   if (d.schema !== 2 || d.game !== id) { fail(`${file}: schema ต้องเป็น 2 และ game ต้องตรงกับชื่อไฟล์`); continue; }
-  if (!(cat.games || []).some((g) => g.id === id) || !G || !G.sample) { fail(`${file}: ไม่มีเกมนี้`); continue; }
+  if (!(cat.games || []).some((g) => g.id === id) || !G || !(G.sample || G.check)) { fail(`${file}: ไม่มีเกมนี้`); continue; }
   for (const k of Object.keys(d.grades || {})) if (!catGrades.includes(k)) fail(`${file}: grades.${k} ไม่มีชั้นนี้`);
   noHtml(d, file);
+  if (G.check) { for (const g of catGrades) for (const e of G.check(gw.GameCfg(d, g))) fail(`${file}: ${g} ${e}`); continue; } // เกมที่ตรวจค่าของตัวเอง
   for (const g of catGrades) {
     const c = gw.GameCfg(d, g), LV = ['easy', 'mid', 'hard'];
     if (G.kinds) { // เกมที่ใช้โครง round.js: เกมตรวจโจทย์ของตัวเอง (def.bad)

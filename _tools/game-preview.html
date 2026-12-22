@@ -1,0 +1,24 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/ui.css"></head>
+<body class="pm deep"><header class="u-top"></header><main id="app" class="gamemode"></main>
+<script src="../assets/stepgame.js"></script><script src="../assets/hanyao.js"></script><script src="../assets/hansan.js"></script><script src="../assets/weigh.js"></script><script src="../assets/ruler.js"></script>
+<script>
+// ?g=weigh&m=m&l=easy  เล่นจริง | &all=1 แสดงทุกขั้นของทุกข้อเป็นตาราง | &hint=1 แบบตอบผิด | &i=ข้อที่ &s=ขั้นที่ | &t=dark
+var P = new URLSearchParams(location.search), app = document.getElementById('app'), G = Games[P.get('g') || 'weigh'];
+if (P.get('t')) document.documentElement.setAttribute('data-theme', P.get('t'));
+var bar = '<div class="gamebar"><a class="btn alt gb-back" href="#">↩ กลับหน้าเกม</a></div>';
+var env = { esc: function (t) { return String(t); }, speak: function (t) { console.log(t); }, render: function (h) { app.innerHTML = bar + h; } };
+var M = G.def && (G.def.modes.filter(function (m) { return m.id === P.get('m'); })[0] || G.def.modes[0]), L = M && M.levels[P.get('l') || 'easy'];
+if (P.get('all')) {
+  var out = '';
+  for (var i = 0; i < 5; i++) { var q = L.make(i); q.steps.concat([null]).forEach(function (s, si) {
+    if (P.get('i') && i !== +P.get('i')) return;
+    var st = { q: q, si: si, vals: s && s.fields ? s.fields.map(function () { return ''; }) : [], hint: P.get('hint') ? 'x' : '', wrong: P.get('hint') ? 1 : 0 };
+    out += '<div style="border:1px solid #8885;border-radius:10px;padding:6px"><small>' + (i + 1) + '.' + (si + 1) + ' ' + (s ? s.text : q.sum) + '</small>' + q.view(s, st) + '</div>'; if (s && s.solve) s.solve(); }); }
+  app.innerHTML = '<div style="display:grid;grid-template-columns:repeat(' + (P.get('c') || 3) + ',minmax(0,1fr));gap:8px">' + out + '</div>'; app.style.maxWidth = 'none';
+} else {
+  if (P.get('i')) { var o = L.make, n0 = +P.get('i'); L.make = function (i, p) { return o((i + n0) % 5, p); }; }
+  G(app, env); var b = app.querySelector('[data-go="' + (M && M.id) + ' ' + (P.get('l') || 'easy') + '"]'); if (b && P.get('l')) b.click();
+}
+</script></body></html>

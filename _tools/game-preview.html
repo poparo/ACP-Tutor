@@ -11,7 +11,7 @@ fetch('../data/games/' + (P.get('g')) + '.json').then(function (r) { return r.ok
 var CF = J && GameCfg(J, P.get('gr') || 'p1');
 var bar = '<div class="gamebar"><a class="btn alt gb-back" href="#">↩ กลับหน้าเกม</a></div>';
 var env = { cfg: CF, esc: function (t) { return String(t); }, speak: function (t) { console.log(t); }, render: function (h) { app.innerHTML = bar + h; } };
-var M = G.def && (G.def.modes.filter(function (m) { return m.id === P.get('m'); })[0] || G.def.modes[0]), L = M && M.levels[P.get('l') || 'easy'];
+var M = !G.kinds && G.def && (G.def.modes.filter(function (m) { return m.id === P.get('m'); })[0] || G.def.modes[0]), L = M && M.levels[P.get('l') || 'easy'];
 if (G.kinds) {
   document.documentElement.className = 'pm'; document.body.className = ''; document.body.setAttribute('data-v', P.get('g')); document.body.setAttribute('data-ng', ''); app.className = 'u';
   document.getElementById('top').innerHTML = '<div class="u-bar">ACP-Tutor</div><nav class="u-nav"><a>เมนู</a></nav>';

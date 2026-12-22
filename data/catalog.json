@@ -64,50 +64,71 @@
   {
    "id": "add",
    "name": "บวกเลข",
-   "icon": "➕",
+   "en": "Addition",
+   "icon": "+",
    "href": "#/game/add",
-   "desc": "บวกตั้งหลัก ทีละหลัก (ป.1)",
-   "vip": true
+   "benefit": "ฝึกตั้งหลักและทดเลขให้ถูก",
+   "grade": "p1",
+   "group": "lesson"
   },
   {
    "id": "sub",
    "name": "ลบเลข",
-   "icon": "➖",
+   "en": "Subtraction",
+   "icon": "−",
    "href": "#/game/sub",
-   "desc": "ลบตั้งหลัก มีกระจาย (ป.1)",
-   "vip": true
+   "benefit": "ฝึกยืมเลขข้ามหลักไม่ให้พลาด",
+   "grade": "p1",
+   "group": "lesson"
   },
   {
    "id": "mul",
    "name": "คูณเลข",
-   "icon": "✖️",
+   "en": "Multiplication",
+   "icon": "×",
    "href": "#/game/mul",
-   "desc": "คูณตั้งหลัก (ป.2)",
-   "vip": true
+   "benefit": "ฝึกสูตรคูณและการทดเลข",
+   "grade": "p2",
+   "group": "lesson"
   },
   {
    "id": "hanyao",
    "name": "หารยาว",
-   "icon": "➗",
+   "en": "Long Division",
+   "icon": "÷",
    "href": "#/game/hanyao",
-   "desc": "หารยาวทีละขั้น (ป.2)",
-   "vip": true
+   "benefit": "ฝึกหารทีละขั้นไม่ข้ามขั้น",
+   "grade": "p2",
+   "group": "lesson"
   },
   {
    "id": "clock",
    "name": "นาฬิกา",
-   "icon": "🕒",
+   "en": "Telling Time",
+   "icon": "clock",
    "href": "#/game/clock",
-   "desc": "หมุนเข็ม อ่านเวลา (ป.2)",
-   "vip": true
+   "benefit": "ฝึกอ่านเวลาจากเข็มสั้นเข็มยาว",
+   "grade": "p2",
+   "group": "lesson"
   },
   {
    "id": "fraction",
    "name": "เศษส่วน",
-   "icon": "🍕",
+   "en": "Fractions",
+   "icon": "pie",
    "href": "#/game/fraction",
-   "desc": "แบ่งพิซซ่า เทียบเศษส่วน (ป.2)",
-   "vip": true
+   "benefit": "เห็นภาพว่าเศษส่วนไหนมากกว่า",
+   "grade": "p2",
+   "group": "lesson"
+  },
+  {
+   "id": "match",
+   "name": "จับคู่ภาพ",
+   "en": "Memory Match",
+   "icon": "cards",
+   "href": "#/game/match",
+   "benefit": "ฝึกสมาธิและความจำ",
+   "group": "skill"
   }
  ]
 }

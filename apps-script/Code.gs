@@ -1,12 +1,14 @@
-// ACP-Tutor · Apps Script รุ่น 2 (ปรับปรุงใหม่ ธ.ค. 2569)
+// ACP-Tutor · Apps Script รุ่น 3 (หน้าเว็บใหม่ + Score Board ของเกม ธ.ค. 2569)
 // ผูกกับไฟล์ Kids Scores · วางทับโค้ดเดิมทั้งไฟล์ แล้ว Deploy > Manage deployments > แก้ deployment เดิม (...KPFd73w) > Version: New version
 // ห้ามสร้าง deployment ใหม่ เพราะเว็บใช้ URL เดิม
 //
 // ข้อมูล (สร้างให้เองครั้งแรกที่มีคนเรียก ไม่ลบ/ไม่แก้ของเดิม):
-//  - ไฟล์ Kids List แท็บ Students   : Nickname | RealName | PinHash | VIP | Roblox | CreatedAt   (คัดลอกจากแท็บ Kids เดิม)
+//  - ไฟล์ Kids List แท็บ Students   : Nickname | RealName | PinHash | VIP | Roblox | CreatedAt | ShowName   (คัดลอกจากแท็บ Kids เดิม)
+//      ShowName = วันที่กดรับทราบว่าเพื่อนเห็นชื่อจริงได้ (ว่าง = เพื่อนเห็นแค่ชื่อเล่น)
 //  - ไฟล์ Kids List แท็บ Enrollment : Nickname | Year | Grade | Room | UpdatedAt                (1 แถวต่อคนต่อปีการศึกษา)
 //  - ไฟล์ Kids Scores แท็บ Scores_<ปี>_T<ภาค> เช่น Scores_2569_T2 (คัดลอกแถวจากแท็บ Scores เดิม)
 //    คอลัมน์ A–K เหมือนเดิม + L GradeId | M PeriodId | N SubjectId | O ChapterId
+//  - ไฟล์ Kids Scores แท็บ Games_<ปี> : Time | Kid | Grade | Game | Size | Value   (สถิติเกม เพิ่มแถวเมื่อทำสถิติใหม่ ไม่ลบของเก่า)
 //  แท็บเดิม Kids / Scores เก็บไว้เหมือนเดิม ไม่ถูกแก้
 //
 // ลืมรหัส: Pyte กด "รีเซ็ต PIN" ในหน้า Admin (หรือลบช่อง PinHash ในแท็บ Students) เข้าครั้งหน้าจะให้ตั้งใหม่
@@ -14,7 +16,8 @@
 
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q';
 var ADMIN = 'pyte';
-var RB_FRIENDS = 20; // ผ่าน (70%+) ครบ 20 ชุดในปีการศึกษานี้ = เห็นชื่อ Roblox ของเพื่อน
+var GAME_HEAD = ['Time', 'Kid', 'Grade', 'Game', 'Size', 'Value'];
+var GAMES = { match: { sizes: [8, 16, 24, 40, 60], min: function (n) { return n / 2; }, max: 9999 } }; // Value น้อย = ดีกว่า (จับคู่ภาพ = จำนวนครั้งที่เปิด)
 var NICK_RE = /^[A-Za-z]{2,12}$/;
 var SC_HEAD = ['Time', 'Kid', 'Grade', 'Exam period', 'Subject', 'Type', 'Score', 'Total', 'Percent', 'Wrong question no.', 'Wrong questions', 'GradeId', 'PeriodId', 'SubjectId', 'ChapterId'];
 
@@ -33,6 +36,11 @@ function periodId_(t) {
   t = String(t || ''); if (/^t[12]-(mid|final)$/.test(t)) return t;
   var m = t.match(/(?:เทอม|ภาคเรียนที่)\s*([12])/); if (!m) return '';
   return 't' + m[1] + (/ปลาย|final/i.test(t) ? '-final' : '-mid');
+}
+// ชื่อจริงคำแรก ไม่มีคำนำหน้า ไม่มีนามสกุล (เพื่อนเห็นได้แค่นี้)
+function first_(real) {
+  var t = str_(real).replace(/^(เด็กชาย|เด็กหญิง|ด\.?\s?ช\.?\s|ด\.\s?ช\.|ด\.?\s?ญ\.?\s|ด\.\s?ญ\.|นางสาว|น\.\s?ส\.|นาย\s|นาง\s|(master|miss|mr|mrs|ms)[.\s])\s*/i, '').trim();
+  return t.split(/\s+/)[0].slice(0, 20);
 }
 function withLock_(fn) { var l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { l.releaseLock(); } }
 
@@ -53,6 +61,8 @@ function setup_() {
     if (rows.length) st.getRange(2, 1, rows.length, 6).setValues(rows);
     st.setFrozenRows(1);
   }
+  if (st.getMaxColumns() < 7) st.insertColumnsAfter(st.getMaxColumns(), 7 - st.getMaxColumns());
+  if (!str_(st.getRange(1, 7).getValue())) st.getRange(1, 7).setValue('ShowName');
   var en = ss.getSheetByName('Enrollment');
   if (!en) {
     en = ss.insertSheet('Enrollment');
@@ -89,8 +99,8 @@ function students_() {
   setup_();
   var sh = kidsSS_().getSheetByName('Students'), n = sh.getLastRow();
   if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, 6).getValues().map(function (r, i) {
-    return { row: i + 2, nick: str_(r[0]), real: str_(r[1]), pin: str_(r[2]), vip: r[3] === true || /^(true|1|yes|vip)$/i.test(str_(r[3])), rb: str_(r[4]) };
+  return sh.getRange(2, 1, n - 1, 7).getValues().map(function (r, i) {
+    return { row: i + 2, nick: str_(r[0]), real: str_(r[1]), pin: str_(r[2]), vip: r[3] === true || /^(true|1|yes|vip)$/i.test(str_(r[3])), rb: str_(r[4]), show: !!r[6] };
   }).filter(function (k) { return k.nick; });
 }
 function findStudent_(nick) { nick = low_(nick); return students_().filter(function (k) { return k.nick.toLowerCase() === nick; })[0] || null; }
@@ -116,7 +126,7 @@ function me_(k) {
   if (!e) enrollments_().forEach(function (x) { if (x.nick.toLowerCase() === k.nick.toLowerCase() && (!last || x.year > last.year)) last = x; });
   var admin = k.nick.toLowerCase() === ADMIN;
   return { r: 'ok', nick: k.nick, vip: k.vip || admin, admin: admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
-    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real };
+    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 3, show: k.show };
 }
 
 function login_(p) {
@@ -142,7 +152,7 @@ function register_(p) {
     if (!NICK_RE.test(nick) || !isHash_(h) || !real || !okGrade_(p.grade) || !okRoom_(p.room) || (rb && !/^[A-Za-z0-9_]{3,20}$/.test(rb))) return { r: 'bad' };
     if (nick.toLowerCase() === ADMIN) return { r: 'reserved' };
     if (findStudent_(nick)) return { r: 'exists' };
-    kidsSS_().getSheetByName('Students').appendRow([nick, cut_(real, 60), 'h' + h, '', rb, new Date()]);
+    kidsSS_().getSheetByName('Students').appendRow([nick, cut_(real, 60), 'h' + h, '', rb, new Date(), p.ok === '1' ? new Date() : '']);
     setEnroll_(nick, acadYear_(), p.grade, Number(p.room));
     return me_(findStudent_(nick));
   });
@@ -152,6 +162,7 @@ function profile_(p) { // ยืนยันชั้น/ห้องปีน�
     var k = auth_(p); if (!k) return { r: 'bad' };
     var sh = kidsSS_().getSheetByName('Students');
     if (p.real != null && str_(p.real)) sh.getRange(k.row, 2).setValue(cut_(str_(p.real), 60));
+    if (p.ok === '1' && !k.show) sh.getRange(k.row, 7).setValue(new Date());
     if (p.rb != null) {
       var rb = str_(p.rb).replace(/^@+/, '');
       if (rb && !/^[A-Za-z0-9_]{3,20}$/.test(rb)) return { r: 'bad' };
@@ -164,6 +175,19 @@ function profile_(p) { // ยืนยันชั้น/ห้องปีน�
     return me_(findStudent_(k.nick));
   });
 }
+function accept_(p) { // กดรับทราบใน popup = เพื่อนเห็นชื่อจริง (ไม่มีนามสกุล) ได้
+  return withLock_(function () {
+    var k = auth_(p); if (!k) return { r: 'bad' };
+    if (!k.show) kidsSS_().getSheetByName('Students').getRange(k.row, 7).setValue(new Date());
+    return { r: 'ok' };
+  });
+}
+function names_(p) { // ชื่อจริงคำแรกของคนที่กดรับทราบแล้วเท่านั้น
+  if (!auth_(p)) return { r: 'bad' };
+  var o = {};
+  students_().forEach(function (k) { var f = k.show ? first_(k.real) : ''; if (f && f.toLowerCase() !== k.nick.toLowerCase()) o[k.nick.toLowerCase()] = f; });
+  return { r: 'ok', names: o };
+}
 function rename_(p) { // เปลี่ยนชื่อเล่น: ต้องส่ง PIN hash ของชื่อใหม่มาด้วย (hash ผูกกับชื่อ)
   return withLock_(function () {
     var k = auth_(p), to = str_(p.to), np = String(p.npin || '').toLowerCase();
@@ -175,7 +199,7 @@ function rename_(p) { // เปลี่ยนชื่อเล่น: ต้�
     var esh = kidsSS_().getSheetByName('Enrollment');
     enrollments_().forEach(function (e) { if (e.nick.toLowerCase() === k.nick.toLowerCase()) esh.getRange(e.row, 1).setValue(to); });
     scoreSS_().getSheets().forEach(function (sh) { // ย้ายคะแนนในแท็บรุ่นใหม่ (แท็บ Scores เดิมไม่แตะ)
-      if (!/^Scores_\d{4}_T[12]$/.test(sh.getName()) || sh.getLastRow() < 2) return;
+      if (!/^(Scores_\d{4}_T[12]|Games_\d{4})$/.test(sh.getName()) || sh.getLastRow() < 2) return;
       var rg = sh.getRange(2, 2, sh.getLastRow() - 1, 1), v = rg.getValues(), hit = false;
       v.forEach(function (r) { if (low_(r[0]) === k.nick.toLowerCase()) { r[0] = to; hit = true; } });
       if (hit) rg.setValues(v);
@@ -210,24 +234,40 @@ function readScores_(year, term) {
         gid: str_(r[11]) || gradeId_(r[2]), pid: str_(r[12]) || periodId_(r[3]), sid: str_(r[13]), cid: str_(r[14]) };
     });
 }
-// จำนวนชุดที่ผ่าน 70% ในปีการศึกษานี้ (ไม่นับซ้ำ)
-function passCount_(nick) {
-  var y = acadYear_(), seen = {}, n = 0;
-  [1, 2].forEach(function (t) {
-    readScores_(y, t).forEach(function (r) {
-      if (r.kid.toLowerCase() !== nick.toLowerCase()) return;
-      var key = [r.gid, r.pid, r.kind, r.sid ? r.sid + '/' + r.cid : r.subject].join('|');
-      if (!seen[key] && r.total > 0 && r.score * 10 >= r.total * 7) { seen[key] = 1; n++; }
-    });
-  });
-  return n;
-}
 function robloxList_(p) {
   var k = auth_(p); if (!k) return { r: 'bad' };
-  var n = passCount_(k.nick);
-  if (n < RB_FRIENDS) return { r: 'locked', n: n };
-  var list = students_().filter(function (x) { return x.rb && x.row !== k.row; }).map(function (x) { return { nick: x.nick, rb: x.rb }; });
-  return { r: 'ok', n: n, me: k.rb, list: list };
+  var list = students_().filter(function (x) { return x.rb && x.row !== k.row; }).map(function (x) { return { nick: x.nick, rb: x.rb, real: x.show ? first_(x.real) : '' }; });
+  return { r: 'ok', me: k.rb, list: list };
+}
+
+// ---------- สถิติเกม (แยกจากคะแนนวิชา ไม่นับถ้วย) ----------
+function gameTab_(year, create) {
+  var ss = scoreSS_(), sh = ss.getSheetByName('Games_' + year);
+  if (sh || !create) return sh;
+  sh = ss.insertSheet('Games_' + year);
+  sh.appendRow(GAME_HEAD); sh.setFrozenRows(1);
+  return sh;
+}
+function gameScores_(year) { // สถิติดีที่สุดของแต่ละคน ต่อเกม ต่อขนาด
+  var sh = gameTab_(year, false); if (!sh || sh.getLastRow() < 2) return [];
+  var live = {}, best = {}, out = [];
+  students_().forEach(function (k) { live[k.nick.toLowerCase()] = k.nick; });
+  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
+    var kid = live[low_(r[1])], v = Number(r[5]); if (!kid || !(v > 0)) return;
+    var key = low_(r[1]) + '|' + r[3] + '|' + r[4];
+    if (!best[key]) { best[key] = { kid: kid, game: str_(r[3]), size: Number(r[4]), v: v }; out.push(best[key]); }
+    if (v < best[key].v) best[key].v = v;
+    best[key].gid = str_(r[2]);
+  });
+  return out;
+}
+function saveGame_(k, d) {
+  var g = GAMES[d.game], size = Number(d.size), v = Math.floor(Number(d.value)), y = acadYear_();
+  if (!g || g.sizes.indexOf(size) < 0 || !(v >= g.min(size)) || v > g.max) return 'bad';
+  var e = enrollOf_(k.nick, y), low = k.nick.toLowerCase();
+  var had = gameScores_(y).some(function (x) { return x.kid.toLowerCase() === low && x.game === d.game && x.size === size && x.v <= v; });
+  if (!had) gameTab_(y, true).appendRow([new Date(), k.nick, e ? e.grade : '', d.game, size, v]);
+  return 'ok';
 }
 
 // ---------- Admin (Pyte) ----------
@@ -257,7 +297,7 @@ function admin_(p) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || '';
   try {
-    if (a === 'hello') return json_({ r: 'ok', v: 2, year: acadYear_() });
+    if (a === 'hello') return json_({ r: 'ok', v: 3, year: acadYear_() });
     if (a === 'kids') return json_(students_().map(function (k) { return { nick: k.nick, hasPin: !!k.pin }; }));
     if (a === 'login') return json_(login_(p));
     if (a === 'setPin') return json_(setPin_(p));
@@ -269,21 +309,26 @@ function doGet(e) {
       var y = Number(p.year) || acadYear_(), t = Number(p.term) === 1 ? 1 : 2;
       return json_(readScores_(y, t));
     }
+    if (a === 'accept') return json_(accept_(p));
+    if (a === 'names') return json_(names_(p));
+    if (a === 'gameScores') return json_(gameScores_(Number(p.year) || acadYear_()));
     if (a === 'robloxList') return json_(robloxList_(p));
     if (/^admin(List|Vip|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
-    return json_({ r: 'ok', v: 2, msg: 'ACP-Tutor ready' });
+    return json_({ r: 'ok', v: 3, msg: 'ACP-Tutor ready' });
   } catch (err) {
     return json_({ r: 'error', msg: String(err && err.message || err) });
   }
 }
 
 // ส่งคะแนน: {kid, grade, period, subject, kind, score, total, wrong, wrongText, gid, pid, sid, cid}
+// หรือสถิติเกม: {type:'game', kid, pin, game, size, value}
 // ลงแท็บ Scores_<ปีการศึกษาตอนนี้>_T<ภาคของเนื้อหา>
 function doPost(e) {
   return withLock_(function () {
     var d = JSON.parse(e.postData.contents);
     var k = auth_({ nick: d.kid, pin: d.pin }); // บันทึกได้เฉพาะเจ้าของชื่อ (รหัสตรงกับชีต)
     if (!k) return ContentService.createTextOutput('auth');
+    if (d.type === 'game') return ContentService.createTextOutput(saveGame_(k, d));
     d.kid = k.nick;
     var pid = periodId_(d.pid || d.period), term = pid && pid.charAt(1) === '1' ? 1 : 2;
     var sh = scoreTab_(acadYear_(), term, true);

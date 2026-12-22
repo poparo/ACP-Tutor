@@ -57,7 +57,7 @@ const cat = fromJson['data/catalog.json'] || {};
 if (cat.schema !== 2) fail('data/catalog.json: schema ต้องเป็น 2');
 const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods || []).map((p) => p.id);
 (cat.grades || []).forEach((g, i) => { if (!/^p[1-6]$/.test(g.id) || !g.name || !g.icon || !COLOR.test(g.color || '')) fail(`data/catalog.json: grades[${i}] ไม่ครบหรือผิดรูปแบบ`); });
-(cat.games || []).forEach((g, i) => { if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
+(cat.games || []).forEach((g, i) => { if (g.group && !['lesson', 'skill'].includes(g.group)) fail(`data/catalog.json: games[${i}] group ต้องเป็น lesson หรือ skill`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
 const periodSubjects = {};
 let periodCount = 0;
 for (const [file, d] of Object.entries(fromJson)) {
@@ -69,6 +69,7 @@ for (const [file, d] of Object.entries(fromJson)) {
   if (d.grade !== m[1] || d.period !== m[2]) E('grade/period ไม่ตรงกับชื่อไฟล์');
   if (!catGrades.includes(d.grade) || !catPeriods.includes(d.period)) E('grade/period ไม่มีใน catalog');
   if (!d.title) E('ไม่มี title');
+  if (d.year !== undefined && !(Number.isInteger(d.year) && d.year >= 2560 && d.year <= 2599)) E('year ต้องเป็นปี พ.ศ. เช่น 2569');
   if (!['school', 'starter', 'outline'].includes(d.source)) E('source ต้องเป็น school/starter/outline');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.updated || '')) E('updated ต้องเป็น YYYY-MM-DD');
   if (!Array.isArray(d.subjects) || !d.subjects.length) { E('ไม่มี subjects'); continue; }

@@ -16,7 +16,7 @@
     stop(); S.n = 1; S.miss = 0;
     var l = []; for (var i = 1; i <= N; i++) l.push(i);
     env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" role="status" style="--c:var(--pri)">หาเลข <b id="nx">1</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="nt">0:00</b></span></div>' +
-      '<button type="button" class="u-btn" data-nh="set">เลือกใหม่</button></div><div class="u-nh">' + mix(l).map(function (n) { return '<button type="button" data-nh="' + n + '"><span>' + n + '</span></button>'; }).join('') + '</div></div>', true);
+      '<button type="button" class="u-btn" data-nh="set">เลือก Level</button></div><div class="u-nh">' + mix(l).map(function (n) { return '<button type="button" data-nh="' + n + '"><span>' + n + '</span></button>'; }).join('') + '</div></div>', true);
     S.at = Date.now();
     S.iv = setInterval(function () { var t = document.getElementById('nt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock((Date.now() - S.at) / 1000); }, 200);
   }

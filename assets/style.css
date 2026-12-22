@@ -689,7 +689,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 .shake{animation:pmshake .35s}
 @keyframes pmshake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}}
-.pm-form{max-width:440px}
+.pm-form{max-width:520px;margin:.8rem auto}
 .pm-input{width:100%;font:inherit;font-size:1.25rem;padding:.6rem .8rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .pm-input:focus{outline:none;border-color:var(--pri)}
 .pm-form .pinmsg{text-align:left}
@@ -705,14 +705,6 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 /* ---------- #/practice หน้าตาใหม่ (ธ.ค. 20): สีประจำวิชา การ์ดมีมิติ ไอคอนเส้น ภาพประกอบเรียบ ---------- */
 :root.pm{--pmsh:0 1px 2px rgba(16,24,40,.05),0 6px 18px -6px rgba(16,24,40,.14)}
 :root.pm[data-theme=dark]{--pmsh:0 1px 2px rgba(0,0,0,.45),0 10px 24px -10px rgba(0,0,0,.7)}
-.pm .sj-english{--sc:#2563EB;--sc2:#E8F0FE}
-.pm .sj-math-ep{--sc:#DD6B0A;--sc2:#FDEFE1}
-.pm .sj-social{--sc:#1E8E4E;--sc2:#E4F4EA}
-.pm .sj-science{--sc:#7C3AED;--sc2:#F0E9FE}
-.pm[data-theme=dark] .sj-english{--sc:#79AEFF;--sc2:#1B2A44}
-.pm[data-theme=dark] .sj-math-ep{--sc:#F6A24E;--sc2:#3A2916}
-.pm[data-theme=dark] .sj-social{--sc:#5CC48A;--sc2:#16321F}
-.pm[data-theme=dark] .sj-science{--sc:#B794F6;--sc2:#2B2043}
 /* ตัวอักษรเล็กลงราว 10% เฉพาะหน้าแรก รายการบท และตารางอันดับ (หน้าทำข้อสอบคงเดิม) */
 .pm-home{font-size:.92rem}
 .pm .pm-home h1{font-size:1.3rem;margin:.2rem 0 .2rem}
@@ -889,3 +881,49 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 [data-theme="dark"] .pm-new{color:#8ee6b0;background:rgba(134,211,166,.14);border-color:rgba(134,211,166,.5)}
 .tile .pm-upd{margin-top:.3rem;align-self:center}
 .tile .tstamp{display:block;margin-top:.35rem}
+
+/* ---------- รุ่น 2 (ธ.ค. 22): หน้าตาเดียวทั้งเว็บ สีวิชามาจาก JSON (--sc) ---------- */
+/* สีอ่อนของวิชา คิดจาก --sc ที่แต่ละที่ใส่มา (เบราว์เซอร์เก่าใช้สีพื้นอ่อนแทน) */
+.pm *{--sc2:var(--soft2)}
+@supports (color:color-mix(in srgb,red 50%,blue)){.pm *{--sc2:color-mix(in srgb,var(--sc,#4C6EF5) 14%,var(--card))}}
+.pm .tile[style*="--sc"]{border-top:4px solid var(--sc)}
+.sji{font-size:1.15em;line-height:1}
+.vipb{font-size:.85em;margin-left:.15rem;vertical-align:baseline}
+.kidname{font-weight:700;text-decoration:none;color:var(--ink);padding:.3rem .6rem;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+.kidname:hover{border-color:var(--pri)}
+/* หน้าเข้าใช้ / สมัคร */
+.pm-auth{max-width:560px;margin:0 auto}
+.pm-auth .pm-hero{margin-top:1rem}
+.pm-form label{display:block;font-weight:600;margin:.8rem 0 .3rem}
+.pm-form label .sub,.pm-form .hint{display:block;font-weight:400;font-size:.85rem;color:var(--muted)}
+.pm-form select,.pm-form input:not([type=checkbox]){width:100%;font:inherit;font-size:1.1rem;padding:.55rem .7rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-top:.25rem}
+.pm-form select:focus,.pm-form input:focus{outline:none;border-color:var(--pri)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.fmsg{min-height:1.4em;color:var(--bad);font-size:.92rem;margin:.6rem 0 0}
+.fmsg.ok{color:var(--ok)}
+/* หน้าแรก */
+.pm-hbtn{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.pm-cls{display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.05rem .55rem;vertical-align:middle}
+.pm-level{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.5rem .9rem;margin:.4rem 0 .8rem;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pm-count{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem 1rem;margin:0 0 .9rem;border-radius:12px;border-left:5px solid var(--sc);background:var(--sc2);color:var(--ink)}
+.pm-count b{color:var(--sc)}
+.pm[data-theme=dark] .pm-count b{filter:brightness(1.35)}
+.pm-big{display:block;text-decoration:none;color:var(--ink);margin:0 0 1rem;border-left:5px solid var(--pri)!important}
+.pm-big h2{margin:.2rem 0}
+.pm-big:hover{border-color:var(--pri)}
+.pm-sbtns{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin:.4rem 0 1rem}
+.pm-sbtn{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;font:inherit;cursor:pointer;text-decoration:none;color:var(--ink);padding:.7rem .9rem;border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;background:linear-gradient(120deg,var(--sc2) 0%,var(--card) 80%);box-shadow:var(--pmsh)}
+.pm-sbtn:hover{border-color:var(--sc)}
+.pm-sbtn.on{outline:3px solid var(--sc);outline-offset:1px}
+.pm-sbtn .sjn{font-weight:700;font-size:1.05rem}
+.pm-sbtn .n,.pm-sbtn .meta{font-size:.82rem;color:var(--muted)}
+.pm-sbtn:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+/* ผู้ดูแล */
+.pm-filter{display:flex;align-items:center;gap:.5rem;font-weight:600;margin:.4rem 0 .8rem}
+.pm-filter input{flex:1;max-width:320px;font:inherit;padding:.45rem .7rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.pm-admin td{vertical-align:middle}
+.pm-admin input[type=checkbox]{width:1.3rem;height:1.3rem}
+.pm-acts{display:flex;gap:.35rem;flex-wrap:wrap}
+.pm .btn.danger{color:var(--bad);border-color:var(--bad)}
+.pm .btn.danger:hover{background:var(--badbg)}
+@media (max-width:520px){.row2{grid-template-columns:1fr}.pm-sbtns{grid-template-columns:1fr}}

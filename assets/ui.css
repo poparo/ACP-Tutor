@@ -316,5 +316,25 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .dt-pick button{padding:calc(.4*var(--u));border:2px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);cursor:pointer;touch-action:manipulation}
 .dt-pick .clk{cursor:inherit;touch-action:auto;pointer-events:none}
 .dt-pick .dt-no{opacity:.35}.dt-pick .dt-ok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+/* เชฟนักตวง */
+.cf-l{display:grid;gap:calc(.8*var(--u))}
+.cf-o2{list-style:none;margin:0;padding:calc(.4*var(--u)) calc(.9*var(--u))}
+.cf-o2 li{display:grid;grid-template-columns:calc(2.4*var(--u)) minmax(0,1fr) auto;align-items:center;gap:calc(.5*var(--u));padding:calc(.4*var(--u)) 0;font-size:calc(1.2*var(--u));color:var(--muted)}
+.cf-o2 li+li{border-top:1px dashed var(--line)}
+.cf-o2 li>span:first-child{font-size:calc(1.9*var(--u));line-height:1.2}.cf-o2 b{white-space:nowrap}
+.cf-o2 .cf-on{color:var(--ink)}.cf-o2 .cf-on b{color:var(--pri);font-size:calc(1.4*var(--u))}.cf-o2 .cf-ok b{color:var(--ok)}
+.cf-cups{display:flex;justify-content:center;gap:calc(.5*var(--u))}
+.cf-cups button{flex:1 1 0;max-width:calc(8.5*var(--u));min-width:0;padding:calc(.5*var(--u)) calc(.2*var(--u));border:1px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:var(--sh);transition:transform .1s}
+.cf-cups button:active{transform:translateY(3px)}.cf-cups button:disabled{opacity:.45;cursor:default}
+.u .cf-cups svg{width:calc(5*var(--u));max-width:100%;height:auto;margin:auto;stroke:none}.cf-cups b{white-space:nowrap}
+.cf-n{text-align:center}.cf-n b{color:var(--ink)}
+.cf-r{display:grid;gap:calc(.4*var(--u));justify-items:center}
+.u .cf-jug{width:min(100%,calc(21*var(--u)));height:auto;stroke-width:4;overflow:visible}
+.cf-jug .cf-g{fill:var(--card);stroke:none}.cf-jug rect,.cf-jug ellipse{stroke:none}
+.cf-jug .cf-o{stroke:var(--muted);stroke-width:5}.cf-jug .cf-h{stroke:var(--muted);stroke-width:9}
+.cf-m path{stroke:var(--ink);stroke-width:2;opacity:.75}
+.cf-m text{fill:var(--ink);font:700 15px var(--f),sans-serif;stroke:var(--card);stroke-width:4;paint-order:stroke}
+.cf-b{display:flex;align-items:center;gap:calc(.8*var(--u))}.cf-b output{font-size:calc(1.4*var(--u));font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.u .cf-jug{width:min(82%,calc(18*var(--u)))}.cf-cups button{padding-block:calc(.3*var(--u))}.u .cf-cups svg{width:calc(3.6*var(--u))}}
 .u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
 .u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

@@ -1,11 +1,12 @@
 {
- "generated": "2026-12-22T16:05:46Z",
- "catalog": "398f43c",
+ "generated": "2026-12-22T16:08:50Z",
+ "catalog": "444590c",
  "games": {
   "chef": "26af5e1",
   "detect": "175f2ab",
   "pack": "58a023f",
   "shop": "2a1d197",
+  "solid": "292b105",
   "sort": "027bf84",
   "words": "fb397f7"
  },

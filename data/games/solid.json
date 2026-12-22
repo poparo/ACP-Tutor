@@ -1,0 +1,119 @@
+{
+ "schema": 2,
+ "game": "solid",
+ "shapes": [
+  { "id": "ball", "name": "ทรงกลม", "clue": "ไม่มีหน้าเรียบเลย", "why": "กลมรอบตัว ไม่มีหน้าเรียบเลย" },
+  { "id": "can", "name": "ทรงกระบอก", "clue": "หน้าเรียบเป็นวงกลม 2 หน้า", "why": "มีหน้าเรียบเป็นวงกลม 2 หน้า" },
+  { "id": "box", "name": "ทรงสี่เหลี่ยมมุมฉาก", "clue": "หน้าเรียบ 6 หน้า", "why": "มีหน้าเรียบ 6 หน้า" },
+  { "id": "cone", "name": "กรวย", "clue": "ยอดแหลม ฐานเป็นวงกลม", "why": "มียอดแหลม ฐานเป็นวงกลม" },
+  { "id": "pyramid", "name": "พีระมิดฐานสี่เหลี่ยม", "clue": "ยอดแหลม ฐานเป็นสี่เหลี่ยม", "why": "มียอดแหลม ฐานเป็นสี่เหลี่ยม" }
+ ],
+ "items": [
+  { "name": "ลูกฟุตบอล", "shape": "ball", "c": "#ffffff", "art": "football" },
+  { "name": "ลูกบาสเกตบอล", "shape": "ball", "c": "#e8833a", "art": "basket" },
+  { "name": "ลูกเทนนิส", "shape": "ball", "c": "#cfe04a", "art": "tennis" },
+  { "name": "ลูกโลก", "shape": "ball", "c": "#4aa3dc", "c2": "#6fbf5a", "art": "globe" },
+  { "name": "ส้ม", "shape": "ball", "c": "#f59f2c", "art": "fruit" },
+  { "name": "ลูกบอลชายหาด", "shape": "ball", "c": "#ffffff", "c2": "#e8464b", "art": "beach" },
+  { "name": "ไหมพรม", "shape": "ball", "c": "#ee7fa6", "art": "yarn" },
+  { "name": "ลูกโบว์ลิง", "shape": "ball", "c": "#4b4f9e", "art": "bowling" },
+  { "name": "ลูกแก้ว", "shape": "ball", "c": "#a9e0ea", "c2": "#3c82d9", "art": "marble" },
+  { "name": "กระป๋องปลา", "shape": "can", "c": "#c9d2db", "c2": "#e8464b", "size": [62, 52], "art": "label", "top": "#dfe5eb" },
+  { "name": "กระป๋องน้ำอัดลม", "shape": "can", "c": "#c9d2db", "c2": "#3c82d9", "size": [44, 78], "art": "soda", "top": "#dfe5eb" },
+  { "name": "กลอง", "shape": "can", "c": "#d9484c", "size": [78, 54], "art": "drum", "top": "#fff6e0" },
+  { "name": "ถ่านไฟฉาย", "shape": "can", "c": "#2f3a48", "c2": "#d99a3c", "size": [32, 74], "art": "battery", "top": "#d99a3c" },
+  { "name": "เทียน", "shape": "can", "c": "#fbe3b5", "size": [26, 56], "art": "candle" },
+  { "name": "ม้วนกระดาษทิชชู", "shape": "can", "c": "#f7f7f3", "size": [60, 56], "art": "roll", "top": "#ffffff" },
+  { "name": "ท่อนไม้", "shape": "can", "c": "#9a6a3c", "size": [46, 78], "art": "log", "top": "#e2bd8a" },
+  { "name": "ถังน้ำมัน", "shape": "can", "c": "#3c82d9", "size": [56, 76], "art": "rib", "top": "#5b9be6" },
+  { "name": "กระป๋องมันฝรั่งทอด", "shape": "can", "c": "#e8464b", "c2": "#f6cb4f", "size": [38, 84], "art": "stripe", "top": "#f7f3e6" },
+  { "name": "กล่องนม", "shape": "box", "c": "#ffffff", "c2": "#3c82d9", "size": [36, 58, 24], "art": "milk" },
+  { "name": "กล่องของขวัญ", "shape": "box", "c": "#e8597f", "c2": "#ffd75e", "size": [52, 44, 36], "art": "gift" },
+  { "name": "กล่องพัสดุ", "shape": "box", "c": "#d5a468", "c2": "#f1dfb8", "size": [56, 42, 38], "art": "tape" },
+  { "name": "ตู้เย็น", "shape": "box", "c": "#dce8ef", "size": [36, 76, 26], "art": "fridge" },
+  { "name": "หนังสือ", "shape": "box", "c": "#3fae68", "c2": "#ffffff", "size": [56, 70, 16], "art": "book" },
+  { "name": "ยางลบ", "shape": "box", "c": "#ffffff", "c2": "#3c82d9", "size": [66, 26, 30], "art": "band" },
+  { "name": "ลูกเต๋า", "shape": "box", "c": "#ffffff", "size": [50, 50, 38], "art": "dice" },
+  { "name": "รูบิก", "shape": "box", "c": "#ffffff", "size": [52, 52, 38], "art": "cube" },
+  { "name": "ก้อนน้ำแข็ง", "shape": "box", "c": "#b5e2f3", "size": [48, 46, 36], "art": "ice" },
+  { "name": "อิฐ", "shape": "box", "c": "#c5653f", "size": [66, 28, 34], "art": "brick" },
+  { "name": "กรวยไอศกรีม", "shape": "cone", "c": "#e0a458", "c2": "#f7b6cc", "size": [46, 66], "art": "icecream", "up": false },
+  { "name": "กรวยจราจร", "shape": "cone", "c": "#f0702c", "c2": "#ffffff", "size": [52, 78], "art": "traffic" },
+  { "name": "หมวกปาร์ตี้", "shape": "cone", "c": "#7d5fd0", "size": [56, 74], "art": "party" },
+  { "name": "ต้นคริสต์มาส", "shape": "cone", "c": "#3d9a56", "size": [62, 76], "art": "tree" },
+  { "name": "กรวยใส่ป๊อปคอร์น", "shape": "cone", "c": "#ffffff", "c2": "#e8464b", "size": [52, 72], "art": "popcorn", "up": false },
+  { "name": "ขนมกรวย", "shape": "cone", "c": "#f3a73a", "size": [52, 76], "art": "snack" },
+  { "name": "พีระมิดอียิปต์", "shape": "pyramid", "c": "#e2bb63", "size": [88, 66], "art": "egypt" },
+  { "name": "เต็นท์", "shape": "pyramid", "c": "#e8833a", "c2": "#5a3218", "size": [84, 64], "art": "tent" },
+  { "name": "หลังคาบ้าน", "shape": "pyramid", "c": "#c9523f", "size": [86, 52], "art": "roof" },
+  { "name": "โคมไฟพีระมิด", "shape": "pyramid", "c": "#9ad4e8", "size": [66, 70] }
+ ],
+ "levels": {
+  "easy": {
+   "desc": "3 ทรง มีรูปบอก",
+   "bins": ["ball", "can", "box"],
+   "label": "name",
+   "icon": true,
+   "wave": 3,
+   "fall": 12,
+   "drop": false,
+   "shuffle": false
+  },
+  "mid": {
+   "desc": "4 ทรง มีรูปบอก",
+   "bins": ["ball", "can", "box", "cone"],
+   "label": "name",
+   "icon": true,
+   "wave": 4,
+   "fall": 9,
+   "drop": false,
+   "shuffle": false
+  },
+  "hard": {
+   "desc": "4 ทรง หล่นเร็ว",
+   "bins": ["ball", "can", "box", "cone"],
+   "label": "name",
+   "icon": false,
+   "wave": 5,
+   "fall": 6,
+   "drop": true,
+   "shuffle": true
+  }
+ },
+ "grades": {
+  "p2": {
+   "levels": {
+    "easy": {
+     "desc": "4 ทรง ไม่มีรูปบอก",
+     "bins": ["ball", "can", "box", "cone"],
+     "label": "name",
+     "icon": false,
+     "wave": 4,
+     "fall": 8,
+     "drop": false,
+     "shuffle": true
+    },
+    "mid": {
+     "desc": "ดูจากหน้าและยอด",
+     "bins": ["ball", "can", "box", "cone"],
+     "label": "clue",
+     "icon": false,
+     "wave": 4,
+     "fall": 9,
+     "drop": true,
+     "shuffle": true
+    },
+    "hard": {
+     "desc": "5 ทรง สลับคำใบ้ หล่นเร็ว",
+     "bins": ["ball", "can", "box", "cone", "pyramid"],
+     "label": "mix",
+     "icon": false,
+     "wave": 5,
+     "fall": 6,
+     "drop": true,
+     "shuffle": true
+    }
+   }
+  }
+ }
+}

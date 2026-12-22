@@ -336,5 +336,18 @@ button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:acti
 .cf-m text{fill:var(--ink);font:700 15px var(--f),sans-serif;stroke:var(--card);stroke-width:4;paint-order:stroke}
 .cf-b{display:flex;align-items:center;gap:calc(.8*var(--u))}.cf-b output{font-size:calc(1.4*var(--u));font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.u .cf-jug{width:min(68%,calc(15*var(--u)))}.cf-cups button{padding-block:calc(.3*var(--u))}.u .cf-cups svg{width:calc(3.6*var(--u))}}
+/* นักสำรวจรูปทรง */
+.so-sky{position:relative;height:calc(17*var(--u));border-radius:calc(1*var(--u));background:linear-gradient(var(--sel),var(--card));border:1px solid var(--line);overflow:visible}
+.so-n{position:absolute;top:calc(.5*var(--u));left:calc(.8*var(--u));color:var(--muted)}.so-n b{color:var(--ink)}
+.so-it{position:absolute;width:calc(8.5*var(--u));height:calc(8.5*var(--u));z-index:2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 6px 6px #0003)}
+.so-it.so-h{cursor:grabbing;filter:drop-shadow(0 12px 10px #0004)}
+.u .so-it svg,.u .so-got svg,.u .so-ic svg{display:block;width:100%;height:100%;overflow:visible;stroke:none}
+.so-bins{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(.6*var(--u));margin-top:calc(.7*var(--u))}
+.so-bins button{display:grid;grid-template-rows:minmax(calc(3.6*var(--u)),auto) 1fr;justify-items:center;align-items:center;gap:calc(.2*var(--u));min-width:0;padding:calc(.4*var(--u)) calc(.3*var(--u)) calc(.7*var(--u));border:2px solid var(--line);border-top:calc(.45*var(--u)) solid var(--pri);border-radius:calc(.4*var(--u)) calc(.4*var(--u)) calc(1*var(--u)) calc(1*var(--u));background:var(--card);color:var(--ink);font:inherit;line-height:1.3;cursor:pointer;touch-action:manipulation;box-shadow:var(--sh)}
+.so-bins button:active{transform:translateY(2px)}.so-bins button:disabled{cursor:default}
+.so-got{display:flex;justify-content:center;align-self:end}.so-got svg{flex:none}
+.u .so-got svg{width:calc(3.2*var(--u));height:calc(3.2*var(--u));margin-inline:calc(-.35*var(--u))}
+.so-ic{width:calc(4.2*var(--u));height:calc(4.2*var(--u))}
+@media (max-width:560px){.so-sky{height:calc(19*var(--u))}.so-bins{gap:calc(.35*var(--u))}.so-bins b{font-size:.86em}.u .so-got svg{width:calc(2.3*var(--u));height:calc(2.3*var(--u))}.so-ic{width:calc(3.4*var(--u));height:calc(3.4*var(--u))}}
 .u .u-sa>span{font-size:calc(1.25*var(--u));color:var(--ink);text-align:center}
 .u-lu .u-wide{height:calc(2.9*var(--u));font-size:calc(1.1*var(--u))}

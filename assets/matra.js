@@ -21,7 +21,7 @@
   function put(i, R) { // คำนี้ขึ้นตู้ที่ i
     var q = R.q, x = q.items[q.at], c = q.cars[i];
     if (R.lock || !c || !x) return;
-    if (c.m.id !== x.m) return R.wrong(R.tries ? why(R, x) : 'ยังไม่ใช่ ลองฟังเสียงท้ายคำ ' + x.w);
+    if (c.m.id !== x.m) return R.wrong(R.tries ? why(R, x) : 'ยังไม่ใช่ ลองฟังเสียงคำสุดท้ายของ ' + x.w);
     c.got.push(x); q.at++; q.last = i;
     var ok = why(R, x) + ' อยู่' + c.m.name;
     if (q.at < q.items.length) return R.step(ok);
@@ -34,7 +34,7 @@
   window.Games = window.Games || {};
   window.Games.matra = window.RoundGame({
     title: 'รถไฟมาตราตัวสะกด', en: 'Spelling Train', done: 'ผู้โดยสารขึ้นรถไฟครบแล้ว',
-    how: 'อ่านคำแล้วแตะตู้รถไฟที่เป็นมาตราเดียวกัน คำขึ้นครบแล้วรถไฟออก',
+    how: 'ดูว่าคำสุดท้ายสะกดด้วยมาตราอะไร แล้วแตะตู้รถไฟมาตรานั้น คำขึ้นครบแล้วรถไฟออก',
     make: make, act: function (a, R) { put(Number(a.slice(1)), R); }, btn: function () { return ''; },
     bad: function (q, R) {
       var L = R.L, l = words(R), seen = {}, e;
@@ -48,7 +48,8 @@
       L.pool.forEach(function (id) { if (l.filter(function (x) { return x.m === id; }).length < Math.ceil(L.wave / 2)) e = 'คำของ ' + id + ' น้อยไป'; });
       return e || '';
     },
-    ask: function (q) { return '<b>' + q.items[Math.min(q.at, q.items.length - 1)].w + '</b> ขึ้นตู้ไหน'; },
+    ask: function () { return '<span class="mt-ask"><b>คำสุดท้าย</b>สะกดด้วยมาตราอะไร</span>'; },
+    tell: function (q) { return [q.items[Math.min(q.at, q.items.length - 1)].w, 'คำสุดท้ายสะกดด้วยมาตราอะไร']; },
     more: function (q) { return q.cars.map(function (c) { return c.m.name; }); },
     view: function (q, R) {
       var x = q.items[q.at];

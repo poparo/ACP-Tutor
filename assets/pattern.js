@@ -69,7 +69,7 @@
   function next() { S.pick = null; S.q = make(S.lv); draw(); }
   function draw() {
     var x = S.q, done = S.pick != null, good = S.pick === x.ans, e = env.esc;
-    env.render('<div class="u-pg u-narrow"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" style="--c:var(--ok)">ถูก <b>' + S.ok + '</b></span></div><button type="button" class="u-btn" data-pt="set">เลือกใหม่</button></div>' +
+    env.render('<div class="u-pg u-narrow"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" style="--c:var(--pri)">ข้อ <b>' + (S.i + 1) + '/' + N + '</b></span><span class="u-pl" style="--c:var(--ok)">ถูก <b>' + S.ok + '</b></span></div><button type="button" class="u-btn" data-pt="set">เลือก Level</button></div>' +
       '<section class="u-card u-pq"><h1>อะไรมาต่อไป</h1><div class="u-sq">' + x.seq.map(function (c) { return '<span>' + e(c) + '</span>'; }).join('') + '<span class="u-ask' + (done ? ' u-ok' : '') + '">' + (done ? e(x.ans) : '?') + '</span></div>' +
       '<div class="u-op" role="group" aria-label="ตัวเลือก">' + x.opts.map(function (c, i) { return '<button type="button" data-pt="op' + i + '"' + (done ? ' disabled' : '') + ' class="' + (!done ? '' : c === x.ans ? 'u-ok' : c === S.pick ? 'u-no' : '') + '">' + e(c) + '</button>'; }).join('') + '</div>' +
       '<div role="status">' + (done ? '<p class="u-why"><b class="' + (good ? 'u-yes' : 'u-bad') + '">' + (good ? 'ถูกต้อง' : 'ยังไม่ใช่ คำตอบคือ ' + e(x.ans)) + '</b> ' + e(x.why) + '</p>' : '') + '</div>' +
@@ -78,7 +78,7 @@
   }
   function end() {
     UI.dlg('<h1 id="dlgt">ตอบถูก ' + S.ok + ' จาก ' + N + ' ข้อ</h1><p>' + (S.ok >= 9 && S.lv < 2 ? 'เก่งมาก ลองระดับ' + LV[S.lv + 1][0] + 'ได้เลย' : S.ok >= 7 ? 'เก่งมาก' : 'เล่นอีกรอบ จะเจอโจทย์ใหม่ทั้งหมด') + '</p>' +
-      '<div class="u-bs"><button type="button" class="u-btn" data-pt="set">เลือกใหม่</button><button type="button" class="u-btn u-p" data-pt="go">เล่นอีกครั้ง</button></div>');
+      '<div class="u-bs"><button type="button" class="u-btn" data-pt="set">เลือก Level</button><button type="button" class="u-btn u-p" data-pt="go">เล่นอีกครั้ง</button></div>');
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-pt]'); if (!b || !env || !env.alive()) return;

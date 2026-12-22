@@ -1,4 +1,4 @@
-/* เครื่องเล่นเกมทีละขั้น ใช้ร่วมกันใน หารสั้น (hansan.js) ชั่งน้ำหนัก (weigh.js) ไม้บรรทัด (ruler.js)
+/* เครื่องเล่นเกมทีละขั้น ใช้ร่วมกันใน หารสั้น (hansan.js) ชั่งน้ำหนัก (weigh.js) ไม้บรรทัด (ruler.js) จัดกระเป๋า (pack.js)
    GameSay  = เสียงอ่านเอง (สวิตช์เดียวกับเกมบวก ลบ คูณ หารยาว จำในเครื่อง: arithAuto)
    StepGame = เมนูระดับ → รอบละ N ข้อ → ข้อหนึ่งมีหลายขั้น → ผิดครั้งแรกบอกใบ้ ผิดครั้งที่สองเฉลยแล้วไปต่อ */
 (function () {
@@ -30,6 +30,7 @@
             | { text, fields: [{ u, ans }], one }  พิมพ์ตัวเลข ช่องละหน่วย (one = เลขตัวเดียว กดแล้วตรวจเลย)
             | { text, choices: [{ v, h }], ans }  เลือก (กดที่ภาพที่มี data-ch ก็ได้)
             | { text, check() → true หรือคำใบ้, solve(), bind(app, api), btn }  ลากหรือวางเอง
+                        check() คืน null + empty = ยังไม่ได้เลือกอะไร (ไม่นับผิด), tries = ผิดได้กี่ครั้งก่อนเฉลย (ปกติ 2)
             ทุกแบบใส่ hint(ค่าที่ตอบ) ok why done() ได้ */
   window.StepGame = function (def) {
     var N = def.round || 5, live = null;
@@ -127,8 +128,9 @@
       function answer(v) {
         var s = step(), r = s.check ? s.check() : s.fields ? s.fields.every(function (f, i) { return f.ans === v[i]; }) : String(s.ans) === String(v);
         if (r === true) return next(s.ok || '');
+        if (r === null) { st.hint = s.empty; draw(); if (Say.on()) h.speak(Say.list([st.hint])); return; } // ยังไม่ได้เลือกอะไร ไม่นับว่าผิด
         st.miss++; st.wrong++; st.good = ''; st.last = v;
-        if (st.wrong >= 2) { // เฉลย แล้วไปขั้นต่อไป
+        if (st.wrong >= (s.tries || 2)) { // เฉลย แล้วไปขั้นต่อไป
           if (s.solve) s.solve();
           var a = s.fields ? 'คำตอบที่ถูกคือ <b>' + s.fields.map(function (f) { return f.ans + (f.u ? ' ' + f.u : ''); }).join(' ') + '</b>' : s.choices ? 'คำตอบที่ถูกคือ <b>' + s.choices.filter(function (c) { return String(c.v) === String(s.ans); })[0].h + '</b>' : '';
           if (s.done) s.done();

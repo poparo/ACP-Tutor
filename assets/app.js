@@ -1830,7 +1830,7 @@
       var l = gamesList().filter(function (g) { return (g.group || 'lesson') === k; }); if (!l.length) return '';
       return '<h2>' + name + '</h2><div class="u-g3">' + l.map(function (g) {
         return '<a class="u-row" href="' + esc(g.href) + '"' + UI.PRI + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
-          (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st">' + esc(gradeOf(g.grade).name) + '</span>' : '') + '</a>';
+          (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
       }).join('') + '</div>';
     }
     page('<div class="u-pg"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1>' + group('lesson', 'เกมจากบทเรียน') + group('skill', 'เกมเสริมทักษะ') + '</div>');

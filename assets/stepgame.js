@@ -92,7 +92,7 @@
         for (var i = 1; i <= 9; i++) k += '<button class="key" data-key="' + i + '">' + i + '</button>';
         return '<div class="sg-fs">' + s.fields.map(function (f, j) {
           return '<button class="sg-f' + (st.fi === j ? ' on' : '') + '" data-f="' + j + '" aria-label="ช่อง' + Say.text(f.u || 'คำตอบ') + '"><b>' + (st.vals[j] || '?') + '</b>' + (f.u ? ' ' + f.u : '') + '</button>';
-        }).join('') + '</div><div class="keypad">' + k + '<button class="key alt" data-back aria-label="ลบ">⌫</button><button class="key" data-key="0">0</button><button class="key green" data-enter>ตกลง</button></div>';
+        }).join('<span class="sg-and">กับ</span>') + '</div><div class="keypad">' + k + '<button class="key alt" data-back aria-label="ลบ">⌫</button><button class="key" data-key="0">0</button><button class="key green" data-enter>ตกลง</button></div>';
       }
 
       function draw() {

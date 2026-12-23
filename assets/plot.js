@@ -166,13 +166,13 @@
     check: function (q, R) {
       var i, p, v, no = q.kind === 'bar' ? 'แท่ง' : 'จุด';
       if (q.step) {
-        if (Number(R.f.v) === q.ans) return R.right('ถูกต้อง ' + th(val(q, q.v[q.a])) + (q.op === 'sum' ? ' + ' : ' − ') + th(val(q, q.v[q.b])) + ' = ' + th(q.ans) + ' ' + q.unit, 2000);
+        if (Number(R.f.v) === q.ans) return R.right('ถูกต้อง ' + th(val(q, q.v[q.a])) + (q.op === 'sum' ? ' + ' : ' − ') + th(val(q, q.v[q.b])) + ' = ' + th(q.ans) + ' ' + q.unit);
         v = [q.a, q.b].map(function (i) { return q.names[i] + ' ' + th(val(q, q.v[i])); }).join(' ');
         return R.wrong(R.tries ? v + (q.op === 'sum' ? ' เอามาบวกกัน' : ' เอามาลบกัน') : q.op === 'sum' ? 'อ่านค่าทั้งสองแท่ง แล้วบวกกัน' : 'อ่านค่าทั้งสองที่ แล้วเอาค่ามากลบค่าน้อย');
       }
       if (q.form === 'read') {
         p = q.fix[0]; v = [Number(R.f.x), Number(R.f.y)];
-        if (v[0] === val(q, p[0]) && v[1] === val(q, p[1])) return R.right('ถูกต้อง ' + walk(q, p), 1800);
+        if (v[0] === val(q, p[0]) && v[1] === val(q, p[1])) return R.right('ถูกต้อง ' + walk(q, p));
         return R.wrong(R.tries ? walk(q, p) : v[0] === val(q, p[1]) && v[1] === val(q, p[0]) ? 'สลับที่กัน เลขตัวแรกดูแกน x ด้านล่าง' : v[0] !== val(q, p[0]) ? 'เลขตัวแรกยังไม่ตรง ดูแกน x ด้านล่าง' : 'เลขตัวหลังยังไม่ตรง ดูแกน y ด้านซ้าย');
       }
       for (i = 0; i < q.v.length; i++) if (!moved(q, i)) return wait(R, 'ลาก' + no + ' ' + q.names[i] + ' ก่อนนะ');
@@ -183,7 +183,7 @@
         return R.wrong('จุด ' + q.names[i] + ' ' + (q.at[i][0] === q.v[i][1] && q.at[i][1] === q.v[i][0] ? 'สลับที่กัน ' : 'ยังไม่ตรง ') + walk(q, q.v[i]));
       }
       if (q.ans != null) { q.step = 1; return R.step('กราฟถูกต้องแล้ว'); }
-      R.right(q.form === 'rect' || q.form === 'para' ? 'ถูกต้อง จุด D อยู่ที่ ' + pt(q, q.v[0]) : 'ถูกต้อง กราฟตรงกับโจทย์แล้ว', 1700);
+      R.right(q.form === 'rect' || q.form === 'para' ? 'ถูกต้อง จุด D อยู่ที่ ' + pt(q, q.v[0]) : 'ถูกต้อง กราฟตรงกับโจทย์แล้ว');
     }
   });
 })();

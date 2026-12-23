@@ -4,7 +4,7 @@
 // env (จาก app.js) = { cfg, esc, speak, render(html, keep), alive(), best(size, ตรวจกี่ครั้ง, วินาที) → Promise<ข้อความ>, board(size, el) }
 (function () {
   'use strict';
-  var N = 5, UI = window.UI, env = null, S = { k: 'w', lv: 0, at: 0, sum: 0, iv: 0, t: 0, q: null, i: 0, tries: 0, sel: -1, msg: '', bad: [], lock: false };
+  var N = 5, UI = window.UI, env = null, S = { k: 'w', lv: 0, at: 0, sum: 0, iv: 0, q: null, i: 0, tries: 0, sel: -1, msg: '', bad: [], lock: false };
   var KIND = { w: { name: 'น้ำหนัก', lo: 'เบาที่สุด', hi: 'หนักที่สุด', more: 'หนักกว่า' }, h: { name: 'ส่วนสูง', lo: 'เตี้ยที่สุด', hi: 'สูงที่สุด', more: 'สูงกว่า' } };
   var LV = [['easy', 'ง่าย'], ['mid', 'กลาง'], ['hard', 'ยาก']], CFG = null;
   function cfg(k) { return k === 'w' ? CFG.weight : CFG.height; }
@@ -55,7 +55,7 @@
   }
 
   /* ---------- หน้าเลือก ---------- */
-  function stop() { clearInterval(S.iv); clearTimeout(S.t); S.iv = S.t = 0; S.at = S.sum = 0; S.lock = false; }
+  function stop() { clearInterval(S.iv); S.iv = 0; S.at = S.sum = 0; S.lock = false; }
   function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
   function setup() {
     stop(); S.q = null;
@@ -94,7 +94,7 @@
       '<div class="u-so" style="--n:' + q.list.length + '">' + q.list.map(function (x, i) {
         return '<button type="button" class="u-lc' + (S.lock ? ' u-ok' : S.sel === i ? ' u-on' : S.bad.indexOf(i) >= 0 ? ' u-no' : '') + '" data-sc="' + i + '" aria-label="ที่ ' + (i + 1) + ' ' + x.n + ' ' + x.t + '"' + (S.lock ? ' disabled' : '') + '>' + face(x) + '<span class="u-sm2">' + x.n + '</span><b>' + x.t.replace(/ (กก\.|ขีด|กรัม|ซม\.|เมตร)/g, '\u00a0$1') + '</b></button>';
       }).join('') + '</div><p class="u-sg' + (S.lock ? ' u-yes' : '') + '" role="status">' + (S.msg || 'ลากการ์ดไปวางที่ใหม่ หรือกดทีละ 2 ใบเพื่อสลับกัน') + '</p>' +
-      '<button type="button" class="u-btn u-p u-wide" data-so="ok"' + (S.lock ? ' disabled' : '') + '>ตรวจคำตอบ</button>' + window.GameSay.box() + '</div></div>', true);
+      '<button type="button" class="u-btn u-p u-wide" data-so="' + (S.lock ? 'next">' + (S.i + 1 < N ? 'ข้อถัดไป' : 'ดูผล') : 'ok">ตรวจคำตอบ') + '</button>' + window.GameSay.box() + '</div></div>', true);
     var app = document.getElementById('app');
     window.GameSay.bind(app, function () { say(ask()); });
     if (!S.lock) app.querySelectorAll('[data-sc]').forEach(function (b, i) { b.onpointerdown = function (ev) { grab(ev, b, i); }; });
@@ -133,9 +133,8 @@
     if (S.lock || !S.q) return;
     var q = S.q, l = q.list, K = KIND[S.k], j = -1; S.tries++; S.sel = -1;
     if (sorted(l, q.up)) {
-      S.sum += Date.now() - S.at; S.at = 0; S.lock = true; S.bad = []; S.msg = 'ถูกต้อง!'; draw(); // หยุดเวลาระหว่างรอข้อต่อไป
+      S.sum += Date.now() - S.at; S.at = 0; S.lock = true; S.bad = []; S.msg = 'ถูกต้อง!'; if (S.i + 1 === N) S.res = env.best(size(), S.tries, took()); UI.calm(); draw(); UI.reach(document.querySelector('[data-so="next"]')); // หยุดเวลา แล้วรอกด "ข้อถัดไป"
       if (window.GameSay.on()) say('ถูกต้อง');
-      S.t = setTimeout(function () { if (!env.alive()) return stop(); if (++S.i < N) next(); else end(); }, 1300);
       return;
     }
     l.forEach(function (x, i) { if (j < 0 && i && (q.up ? l[i - 1].v > x.v : l[i - 1].v < x.v)) j = i; });
@@ -144,12 +143,13 @@
     else S.msg = big.n + K.more + small.n + (mixed() ? ' เพราะ ' + big.base + ' มากกว่า ' + small.base : '') + ' ' + big.n + 'ต้องอยู่ทาง' + (q.up ? 'ขวา' : 'ซ้าย') + 'ของ' + small.n;
     draw(); if (window.GameSay.on()) say(S.msg);
   }
+  function took() { return Math.max(1, Math.round(S.sum / 1000)); }
   function end() {
-    var t = Math.max(1, Math.round(S.sum / 1000)), miss = S.tries - N; clearInterval(S.iv); S.iv = 0;
-    UI.dlg('<h1 id="dlgt">เรียงครบ ' + N + ' ข้อแล้ว</h1><p>' + (miss ? 'ผิด ' + miss + ' ครั้ง' : 'เก่งมาก ไม่ผิดเลย') + ' ใช้เวลา <b>' + UI.dur(t) + '</b></p><p id="sores"></p>' +
+    var miss = S.tries - N; clearInterval(S.iv); S.iv = 0;
+    UI.dlg('<h1 id="dlgt">เรียงครบ ' + N + ' ข้อแล้ว</h1><p>' + (miss ? 'ผิด ' + miss + ' ครั้ง' : 'เก่งมาก ไม่ผิดเลย') + ' ใช้เวลา <b>' + UI.dur(took()) + '</b></p><p id="sores"></p>' +
       '<div class="u-bs"><button type="button" class="u-btn" data-so="set">ดู Score Board</button><button type="button" class="u-btn u-p" data-so="go">เล่นอีกครั้ง</button></div>');
     if (window.GameSay.on()) say('เรียงครบแล้ว ' + (miss ? 'ผิด ' + miss + ' ครั้ง' : 'เก่งมาก ไม่ผิดเลย'));
-    env.best(size(), S.tries, t).then(function (m) { var p = document.getElementById('sores'); if (p && m) p.textContent = m; });
+    S.res.then(function (m) { var p = document.getElementById('sores'); if (p && m) p.textContent = m; });
   }
   document.addEventListener('click', function (e) {
     if (!env || !env.alive() || !e.target.closest) return;
@@ -157,6 +157,7 @@
     if (c) { if (e.detail === 0 && !S.lock && !c.disabled) tap(Number(c.getAttribute('data-sc'))); return; } // กดด้วยแป้นพิมพ์
     if (!a) return;
     if (a === 'ok') return check();
+    if (a === 'next') { UI.calm(); if (S.i + 1 === N) return end(); S.i++; return next(); }
     if (a === 'say') return say([ask()].concat(S.q.list.map(function (x) { return x.n + ' ' + x.t; })));
     if (a.charAt(0) === 'k') { S.k = a.charAt(1); setup(); }
     else if (a.charAt(0) === 'l') { S.lv = Number(a.charAt(1)); setup(); }

@@ -60,6 +60,44 @@
    "icon": "🏆"
   }
  ],
+ "gameCats": [
+  {
+   "id": "calc",
+   "name": "คิดเลข",
+   "icon": "math-ep",
+   "color": "#1d5bbf"
+  },
+  {
+   "id": "frac",
+   "name": "เศษส่วนและทศนิยม",
+   "icon": "pie",
+   "color": "#b03a6f"
+  },
+  {
+   "id": "measure",
+   "name": "การวัดและเวลา",
+   "icon": "ruler",
+   "color": "#1e7b45"
+  },
+  {
+   "id": "shape",
+   "name": "รูปทรงและกราฟ",
+   "icon": "solid",
+   "color": "#7a3fb0"
+  },
+  {
+   "id": "lang",
+   "name": "ภาษา",
+   "icon": "book",
+   "color": "#b5521b"
+  },
+  {
+   "id": "mind",
+   "name": "ความจำและสังเกต",
+   "icon": "cards",
+   "color": "#0e7580"
+  }
+ ],
  "games": [
   {
    "id": "add",
@@ -69,7 +107,7 @@
    "href": "#/game/add",
    "benefit": "ฝึกตั้งหลักและทดเลขให้ถูก",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "sub",
@@ -79,7 +117,7 @@
    "href": "#/game/sub",
    "benefit": "ฝึกยืมเลขข้ามหลักไม่ให้พลาด",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "weigh",
@@ -89,7 +127,7 @@
    "href": "#/game/weigh",
    "benefit": "รู้ว่าอะไรหนักกว่า อ่านกิโลกรัม ขีด กรัม",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "shop",
@@ -99,7 +137,7 @@
    "href": "#/game/shop",
    "benefit": "บวกราคาและทอนเงินไทยให้ถูก",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "detect",
@@ -109,7 +147,7 @@
    "href": "#/game/detect",
    "benefit": "บวกเวลาเป็น รู้ว่าจะเสร็จกี่โมง",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "chef",
@@ -119,7 +157,7 @@
    "href": "#/game/chef",
    "benefit": "ตวงลิตรกับมิลลิลิตรให้พอดี",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "solid",
@@ -129,7 +167,7 @@
    "href": "#/game/solid",
    "benefit": "รู้จักทรงกลม ทรงกระบอก กรวย จากของใกล้ตัว",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "shape"
   },
   {
    "id": "matra",
@@ -139,7 +177,7 @@
    "href": "#/game/matra",
    "benefit": "แยกแม่กก แม่กด แม่กบ จากเสียงท้ายคำ",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "lang"
   },
   {
    "id": "sort",
@@ -149,7 +187,7 @@
    "href": "#/game/sort",
    "benefit": "เทียบน้ำหนักและส่วนสูง เรียงมากไปน้อย",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "pack",
@@ -159,7 +197,7 @@
    "href": "#/game/pack",
    "benefit": "บวกเลขในใจ ให้ใกล้เกณฑ์ที่สุดไม่ให้เกิน",
    "grade": "p1",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "mul",
@@ -169,7 +207,7 @@
    "href": "#/game/mul",
    "benefit": "ฝึกสูตรคูณและการทดเลข",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "hanyao",
@@ -179,7 +217,7 @@
    "href": "#/game/hanyao",
    "benefit": "ฝึกหารทีละขั้นไม่ข้ามขั้น",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "hansan",
@@ -189,7 +227,7 @@
    "href": "#/game/hansan",
    "benefit": "หารทีละหลักจากซ้ายไปขวา",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "calc"
   },
   {
    "id": "ruler",
@@ -199,7 +237,7 @@
    "href": "#/game/ruler",
    "benefit": "วัดความยาวและส่วนสูง อ่าน ซม. กับ มม.",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "clock",
@@ -209,7 +247,7 @@
    "href": "#/game/clock",
    "benefit": "ฝึกอ่านเวลาจากเข็มสั้นเข็มยาว",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "measure"
   },
   {
    "id": "fraction",
@@ -219,7 +257,7 @@
    "href": "#/game/fraction",
    "benefit": "เห็นภาพว่าเศษส่วนไหนมากกว่า",
    "grade": "p2",
-   "group": "lesson"
+   "cat": "frac"
   },
   {
    "id": "words",
@@ -228,7 +266,7 @@
    "icon": "Az",
    "href": "#/game/words",
    "benefit": "จำคำศัพท์ อ่านออก และสะกดเองได้",
-   "group": "skill"
+   "cat": "lang"
   },
   {
    "id": "match",
@@ -237,7 +275,7 @@
    "icon": "cards",
    "href": "#/game/match",
    "benefit": "ฝึกสมาธิและความจำ",
-   "group": "skill"
+   "cat": "mind"
   },
   {
    "id": "pattern",
@@ -246,7 +284,7 @@
    "icon": "shape",
    "href": "#/game/pattern",
    "benefit": "ฝึกสังเกตและคิดเป็นเหตุเป็นผล",
-   "group": "skill"
+   "cat": "mind"
   },
   {
    "id": "hunt",
@@ -255,7 +293,7 @@
    "icon": "25",
    "href": "#/game/hunt",
    "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข",
-   "group": "skill"
+   "cat": "mind"
   }
  ]
 }

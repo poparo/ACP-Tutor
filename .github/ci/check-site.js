@@ -63,7 +63,10 @@ const cat = fromJson['data/catalog.json'] || {};
 if (cat.schema !== 2) fail('data/catalog.json: schema ต้องเป็น 2');
 const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods || []).map((p) => p.id);
 (cat.grades || []).forEach((g, i) => { if (!/^p[1-6]$/.test(g.id) || !g.name || !g.icon || !COLOR.test(g.color || '')) fail(`data/catalog.json: grades[${i}] ไม่ครบหรือผิดรูปแบบ`); });
-(cat.games || []).forEach((g, i) => { if (g.group && !['lesson', 'skill'].includes(g.group)) fail(`data/catalog.json: games[${i}] group ต้องเป็น lesson หรือ skill`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
+const gameCats = (cat.gameCats || []).map((c) => c.id);
+if (new Set(gameCats).size !== gameCats.length) fail('data/catalog.json: gameCats มี id ซ้ำ');
+(cat.gameCats || []).forEach((c, i) => { if (!/^[a-z]+$/.test(c.id || '') || !c.name || !c.icon || !COLOR.test(c.color || '')) fail(`data/catalog.json: gameCats[${i}] ไม่ครบหรือผิดรูปแบบ`); });
+(cat.games || []).forEach((g, i) => { if (!gameCats.includes(g.cat)) fail(`data/catalog.json: games[${i}] cat ต้องตรงกับ id ใน gameCats`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
 const periodSubjects = {};
 let periodCount = 0;
 for (const [file, d] of Object.entries(fromJson)) {

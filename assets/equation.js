@@ -57,54 +57,26 @@
   function line(q, ops, num) { var a = '<span class="eq-t">' + html(ops) + '</span>', b = '<span class="eq-t"><span>' + num + '</span></span>'; return '<span class="eq-l">' + (q.right ? b + '<b>=</b>' + a : a + '<b>=</b>' + b) + '</span>'; }
   function side(q, a, b, mid) { return q.right ? b + mid + a : a + mid + b; }
 
-  /* ---------- ภาพตาชั่ง: กล่อง x กับก้อนน้ำหนัก ก้อนละ 1 แถวตั้งละ 10 เส้นประ = หยิบออกไปแล้ว ---------- */
-  var U = 10, BLUE = '#4f8fe6', GREEN = '#2ba36a';
-  function rect(x, y, w, h, c, dash) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.500" ' + (dash ? 'class="eq-g"' : 'fill="' + c + '" class="eq-u"') + '/>'; }
-  function num(n, c, dash) {
-    var s = '', i, k = Math.floor(n + 1e-9), f = n - k > 1e-6 ? n - k : 0, all = k + (f ? 1 : 0), W = Math.ceil(all / 10) * U;
-    for (i = 0; i < all; i++) { var h = f && i === k ? U * f : U; s += rect(Math.floor(i / 10) * U, -(i % 10) * U - h, U, h, c || BLUE, dash); }
-    return { w: W, h: Math.min(all, 10) * U, s: s };
+  /* ---------- ภาพตาชั่ง: กล่อง x กล่องเดียว กับตุ้มน้ำหนักลูกเดียว ตัวเลขที่ยังไม่ได้คิดเป็นป้ายผูกต่อท้าย ป้ายไกลกล่องสุดย้ายก่อน ---------- */
+  function box() { return { w: 72, s: '<rect x="1" y="-69" width="70" height="68" rx="6" class="eq-box"/><path d="M1 -52H71" class="eq-lid"/><text x="36" y="-15" class="eq-bx">x</text>' }; }
+  function num(n) {
+    var t = String(n);
+    return { w: 72, s: '<circle cx="36" cy="-61" r="8" class="eq-ring"/><path d="M15 -51H57Q61 -51 62 -47L71 -6Q72 -1 67 -1H5Q0 -1 1 -6L10 -47Q11 -51 15 -51z" class="eq-kg"/><text x="36" y="-15" class="eq-kt" style="font-size:' + (t.length > 2 ? 27 : 32) + 'px">' + t + '</text>' };
   }
-  function box(t, w) { w = w || 48; return { w: w, h: 48, s: '<rect x="1" y="-47" width="' + (w - 2) + '" height="46" rx="5" class="eq-box"/><path d="M1 -34H' + (w - 1) + '" class="eq-lid"/><text x="' + w / 2 + '" y="-10" class="eq-bx">' + (t || 'x') + '</text>' }; }
-  function row(l, gap) { // วางเรียงกันบนจาน
-    var x = 0, h = 0, s = ''; l.forEach(function (p) { if (!p.w) return; s += '<g transform="translate(' + x + ' 0)">' + p.s + '</g>'; x += p.w + gap; h = Math.max(h, p.h); });
-    return { w: Math.max(0, x - gap), h: h, s: s };
+  function tag(k, n, c) { // ป้ายสีเดียวกับชิ้นที่ลาก มีรูผูกเชือกด้านซ้าย
+    var t = k + ' ' + n, w = 42 + 12 * String(n).length;
+    return { w: w, s: '<path d="M-9 -34H9" class="eq-str"/><path d="M12 -52H' + (w - 5) + 'Q' + w + ' -52 ' + w + ' -47V-21Q' + w + ' -16 ' + (w - 5) + ' -16H12L1 -27V-41z" class="' + c + '"/><circle cx="9" cy="-34" r="2.500" class="eq-hole"/><text x="' + (w / 2 + 7) + '" y="-26" class="eq-tt">' + t + '</text>' };
   }
-  function bag(p, off) { return { w: p.w + 12, h: p.h + 10, s: '<rect x="1" y="' + (-p.h - 9) + '" width="' + (p.w + 10) + '" height="' + (p.h + 9) + '" rx="6" class="eq-bag"/><g transform="translate(6 -3)">' + p.s + '</g>', off: off }; }
-  var cid = 0;
-  function part(p, n) { // แบ่งเป็น n ส่วนเท่ากัน อยู่บนจานแค่ส่วนเดียว ที่เหลือจาง
-    var id = 'eqc' + (++cid), s = '', i; for (i = 1; i < n; i++) s += 'M' + (p.w * i / n).toFixed(1) + ' 4V' + (-p.h - 4);
-    return { w: p.w, h: p.h, s: '<clipPath id="' + id + '"><rect x="0" y="' + (-p.h - 6) + '" width="' + (p.w / n).toFixed(1) + '" height="' + (p.h + 12) + '"/></clipPath><g opacity=".2">' + p.s + '</g><g clip-path="url(#' + id + ')">' + p.s + '</g><path class="eq-cut" d="' + s + '"/>' };
-  }
-  function many(p, n, off) { var l = [], i; for (i = 0; i < n; i++) l.push(off && i ? { w: p.w, h: p.h, s: '<g opacity=".22">' + p.s + '</g>' } : p); return l; }
-  function things(ops) { // x กับของที่อยู่ด้วยกัน → รายการของบนจาน
-    var o = last(ops), l, g; if (!o) return [box()];
-    l = things(ops.slice(0, -1));
-    if (o.k === '+') return l.concat(num(o.n));
-    if (o.k === '−') return l.concat(num(o.n, '', true));
-    g = l.length > 1 ? bag(row(l, 5)) : l[0];
-    return o.k === '×' ? many(g, o.n) : [part(l.length > 1 ? g : box('x', 78), o.n)];
-  }
-  function moved(c, p) { // ฝั่งตัวเลขหลังรับของที่ย้ายมา p = { k เครื่องหมายใหม่, n }
-    if (!p) return [num(c)];
-    if (p.k === '+') return [num(c), num(p.n, GREEN)];
-    if (p.k === '−') return c >= p.n ? [num(c - p.n), num(p.n, '', true)] : [num(p.n, '', true)];
-    return p.k === '×' ? many(bag(num(c)), p.n) : many(bag(num(c / p.n)), p.n, true);
-  }
-  function pan(l, cx) { // ย่อให้พอดีจาน ถ้ายาวมากขึ้นสองแถว
-    var W = 196, H = 122, best = null, r, i, k, rows;
-    for (r = 1; r <= 3 && r <= l.length; r++) {
-      rows = []; k = Math.ceil(l.length / r); for (i = 0; i < l.length; i += k) rows.push(row(l.slice(i, i + k), 6));
-      var w = Math.max.apply(null, rows.map(function (p) { return p.w; })), h = rows.reduce(function (a, p) { return a + p.h + 6; }, -6), z = Math.min(1.35, W / w, H / h);
-      if (!best || z > best.z * 1.15) best = { z: z, rows: rows };
-    }
-    var y = 0, s = ''; best.rows.slice().reverse().forEach(function (p) { s += '<g transform="translate(' + (-p.w / 2).toFixed(1) + ' ' + y + ')">' + p.s + '</g>'; y -= p.h + 6; });
-    return '<g transform="translate(' + cx + ' 136) scale(' + best.z.toFixed(3) + ')">' + s + '</g>';
+  function things(ops) { return [box()].concat(ops.map(function (o) { return tag(o.k, o.n, 'eq-ta'); })); }
+  function moved(c, p) { return p ? [num(c), tag(p.k, p.n, 'eq-tn')] : [num(c)]; } // p = ของที่ย้ายมา { k เครื่องหมายใหม่, n }
+  function pan(l, cx) { // วางเรียงจากซ้ายไปขวาเหมือนอ่านสมการ
+    var x = 0, s = '', z; l.forEach(function (p) { s = '<g transform="translate(' + x + ' 0)">' + p.s + '</g>' + s; x += p.w + 6; }); x -= 6; z = Math.min(1, 204 / x);
+    return '<g transform="translate(' + (cx - x * z / 2).toFixed(1) + ' 136) scale(' + z.toFixed(3) + ')">' + s + '</g>';
   }
   // mode: '' ตามสมการตอนนี้ · 'up' กำลังยกชิ้น i · 'over' ข้ามเครื่องหมาย = แล้ว
-  function look(q, mode, i, done) {
+  function look(q, mode, i) {
     var o = q.ops[i], ops = mode ? but(q.ops, i) : q.ops, p = mode === 'over' ? { k: INV[o.k], n: o.n } : mode ? null : q.pend;
-    return { ops: ops, l: done ? [box(q.x)] : things(ops), r: moved(q.c, p), a: run(ops, q.x), b: p ? calc(q.c, p.k, p.n) : q.c,
+    return { ops: ops, l: things(ops), r: moved(q.c, p), a: run(ops, q.x), b: p ? calc(q.c, p.k, p.n) : q.c,
       lt: text(ops), rt: q.c + (p ? ' ' + p.k + ' ' + p.n : '') };
   }
   function paint(q, v) {
@@ -118,7 +90,7 @@
     g.querySelector('.eq-beam').style.transform = 'rotate(' + a.toFixed(1) + 'deg)'; q.ang = a;
   }
   function scale() {
-    return '<section class="u-card eq-card"><svg id="eqs" viewBox="0 0 440 226" role="img" aria-label="ตาชั่งสองข้าง">' +
+    return '<section class="u-card eq-card"><svg id="eqs" viewBox="0 40 440 186" role="img" aria-label="ตาชั่งสองข้าง">' +
       '<path class="eq-st" d="M220 160L200 198H240z"/><path class="eq-beam" d="M108 160H332"/><g class="eq-legs"><circle cx="220" cy="160" r="6"/></g><g class="eq-p"></g><g class="eq-p"></g>' +
       '<text class="eq-cl" x="104" y="218"></text><text class="eq-ce" x="220" y="219"></text><text class="eq-cr" x="336" y="218"></text></svg></section>';
   }
@@ -189,7 +161,7 @@
     how: 'ลากตัวเลขข้ามเครื่องหมาย = แล้วคิดเลข จนเหลือ x ตัวเดียว บวกข้ามไปเป็นลบ คูณข้ามไปเป็นหาร',
     make: make,
     bad: function (q, R) {
-      var v = q.x, i; if (!KIND[R.L.kind] || R.L.max > 120) return 'kind ผิด หรือ max เกิน 120 (ก้อนบนตาชั่งจะเล็กเกินไป)';
+      var v = q.x, i; if (!KIND[R.L.kind] || R.L.max > 999) return 'kind ผิด หรือ max เกิน 999 (ตุ้มน้ำหนักเขียนเลขได้ 3 หลัก)';
       for (i = 0; i < q.ops.length; i++) { v = calc(v, q.ops[i].k, q.ops[i].n); if (v % 1 || v < 1 || !low(q.ops[i]) && q.ops[i].n < 2) return 'คำตอบระหว่างทางไม่ใช่จำนวนเต็มบวก ' + q.key; }
       for (i = q.ops.length; i--;) v = calc(v, INV[q.ops[i].k], q.ops[i].n);
       return v === q.x && run(q.ops, q.x) === q.c ? '' : 'ย้ายข้างแล้วไม่ได้ x ' + q.key;
@@ -206,7 +178,7 @@
     tip: function (q) { return q.pend ? '' : q.ops.length > 1 ? 'ลากตัวเลขข้าม = ทีละตัว ตัวที่อยู่ไกล x ย้ายก่อน' : 'จับตัวเลขที่อยู่กับ x แล้วลากข้าม = ไปอีกฝั่ง'; },
     btn: function (q, R) { return q.pend && !R.lock ? 'ตรวจคำตอบ' : ''; },
     bind: function (app, R) {
-      var q = R.q, was = q.ang, v = q.bad == null ? look(q, '', 0, R.lock) : look(q, 'over', q.bad);
+      var q = R.q, was = q.ang, v = q.bad == null ? look(q, '') : look(q, 'over', q.bad);
       paint(q, { l: v.l, r: v.r, a: 0, b: 0, lt: v.lt, rt: v.rt }); // เริ่มจากมุมเดิมแล้วค่อยขยับ
       if (was || v.a !== v.b) { document.getElementById('eqs').getBoundingClientRect(); }
       paint(q, v); drag(app, R);

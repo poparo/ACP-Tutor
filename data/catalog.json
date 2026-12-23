@@ -260,6 +260,16 @@
    "cat": "frac"
   },
   {
+   "id": "fracadd",
+   "name": "บวกลบเศษส่วน",
+   "en": "Fraction Match-Up",
+   "icon": "fracadd",
+   "href": "#/game/fracadd",
+   "benefit": "ทำส่วนที่ไม่เท่ากันให้เท่ากัน แล้วบวกลบ",
+   "grade": "p4",
+   "cat": "frac"
+  },
+  {
    "id": "words",
    "name": "ศัพท์อังกฤษ",
    "en": "Word Quest",

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-23T13:21:26Z",
- "catalog": "7a92f28",
+ "generated": "2026-12-23T17:57:01Z",
+ "catalog": "0b0b3fc",
  "games": {
   "area": "d1e0d8f",
   "chef": "26af5e1",
@@ -8,6 +8,7 @@
   "detect": "175f2ab",
   "equation": "6783f85",
   "fracadd": "562aac6",
+  "lift": "9f82ba9",
   "matra": "320a19b",
   "pack": "58a023f",
   "percent": "6eaf120",

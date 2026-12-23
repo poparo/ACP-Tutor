@@ -372,8 +372,21 @@ def hunt():
     return bg('#ffcf8f', '#ffad5c', 160) + spark(36, 36, 9) + spark(286, 34, 9) + mon + b + grip
 
 
+
+def lift():
+    """ลิฟต์หลอน: ลิฟต์เก่าสีแดงแง้มอยู่ มีผีผ้าขาวตัวจิ๋วโผล่มาทัก"""
+    fl = lambda x, y: P(f'M{x} {y+17}c-9-10-10-15-5-21 0 5 3 6 4 6-1-7 3-12 7-15-1 7 7 10 7 19 0 7-5 12-13 11z', '#7fe3ff', 4)
+    wall = '<rect width="320" height="200" fill="#4fb59a"/><circle cx="160" cy="96" r="112" fill="#fff" fill-opacity=".2"/><circle cx="160" cy="96" r="76" fill="#fff" fill-opacity=".18"/><path d="M0 168h320v32H0z" fill="#ffcf6b"/>' + L('M0 168h320', 5)
+    frame = R(84, 34, 152, 142, 12, '#ffd23f') + R(98, 48, 124, 128, 5, '#2c2350')
+    ghost = P('M122 172v-56q0-44 38-44t38 44v56l-12-9-13 9-13-9-13 9-13-9z', '#fff') + face(160, 112, 1.15, 'open') + E(124, 142, 9, 7, '#fff', 4.5, -20) + E(196, 142, 9, 7, '#fff', 4.5, 20)
+    door = lambda x, h: R(x, 48, 26, 128, 3, '#ff5d5d') + L(f'M{x+h} 60v104', 4.5, '#ff9a8f')
+    sign = R(118, 8, 84, 32, 9, '#33284a') + ''.join(P(f'M{x} 17h13l-6.500 13z', c, 0) for x, c in ((130, '#ff5d5d'), (153, '#ffd23f'), (176, '#ff5d5d')))
+    btn = R(252, 92, 30, 46, 9, '#fff', 4.5) + P('M260 110l7-9 7 9z', '#8f6bff', 0) + P('M260 120l7 9 7-9z', '#ff9f1c', 0)
+    return wall + sh(160, 182, 96) + frame + ghost + door(98, 8) + door(196, 18) + sign + btn + fl(44, 74) + fl(280, 48) + spark(34, 130, 9) + spark(66, 34, 7)
+
+
 ART = {f.__name__: f for f in (add, sub, mul, hanyao, hansan, shop, pack, equation, weigh, detect, chef, sort, ruler, clock,
-                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt)}
+                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift)}
 
 
 def main():

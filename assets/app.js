@@ -1848,20 +1848,45 @@
     return (CAT.gameCats || []).map(function (c) { return { c: c, games: l.filter(function (g) { return g.cat === c.id; }) }; }).filter(function (x) { return x.games.length; });
   }
   var GCAT = ''; // หมวดที่เลือกไว้ ว่าง = ทั้งหมด เล่นเกมแล้วกลับมายังอยู่หมวดเดิม
-  function gamesPage(keep) {
-    setCrumbs([]);
-    var cs = gameCats(); if (!cs.some(function (x) { return x.c.id === GCAT; })) GCAT = '';
+  // เรียงในหมวด: ชั้นของเด็กก่อน แล้วชั้นที่ผ่านมา (ใกล้ก่อน) เกมชั้นโตกว่าอยู่ท้าย เกมไม่ระบุชั้น = ตรงทุกชั้น
+  function byGrade(l, gid) {
+    var ord = (CAT.grades || []).map(function (g) { return g.id; }), me0 = ord.indexOf(gid);
+    if (me0 < 0) return l;
+    function k(g) { var i = g.grade ? ord.indexOf(g.grade) : me0; return i <= me0 ? me0 - i : ord.length + i - me0; }
+    return l.map(function (g, i) { return [k(g), i, g]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+  }
+  // การ์ดใหญ่: รูปจาก "pic" ใน catalog.json ไม่มีรูปหรือโหลดไม่ได้ = ไอคอนใหญ่บนพื้นสีหมวด
+  function gameCardBig(g, c) {
+    return '<a class="u-gk" href="' + esc(g.href) + '"' + UI.sty(c.color) + '><span class="u-gp">' + UI.icon(g.icon || 'pad') + (g.pic ? '<img src="' + esc(g.pic) + '" alt="" width="320" height="200" loading="lazy" decoding="async">' : '') +
+      '</span><span class="u-gn"><b>' + esc(g.name) + '</b>' + (g.en ? '<span class="u-rn">' + esc(g.en) + '</span>' : '') +
+      (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + (g.grade ? '<span class="u-gt">' + esc(gradeOf(g.grade).name) + ' ขึ้นไป</span>' : '') + '</span></a>';
+  }
+  function gameRow(g, c) {
+    return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
+      (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
+  }
+  var GVIEW = 'acp:gview'; // มุมมองหน้าเกม จำไว้ในเครื่อง: 'list' = รายการ นอกนั้น = การ์ดใหญ่
+  function gamesPage() {
+    var hash = location.hash;
+    setCrumbs([]); loading();
+    return gameGrade().then(function (gid) { if (location.hash === hash) drawGames(gid); });
+  }
+  function drawGames(gid, keep) {
+    var cs = gameCats(), list = lsGet(GVIEW, '') === 'list'; if (!cs.some(function (x) { return x.c.id === GCAT; })) GCAT = '';
     function chip(id, name, icon, sty) { return '<button type="button" class="u-chip" data-gc="' + esc(id) + '" aria-pressed="' + (id === GCAT) + '"' + sty + '>' + UI.svg(icon) + esc(name) + '</button>'; }
-    page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1><a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a></div>' +
+    function vw(v, name, icon) { return '<button type="button" data-gv="' + v + '" aria-pressed="' + ((v === 'list') === list) + '">' + UI.svg(icon) + name + '</button>'; }
+    page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1><div class="u-bs"><span class="u-vw" role="group" aria-label="แบบที่แสดงเกม">' + vw('card', 'รูปใหญ่', 'grid') + vw('list', 'รายการ', 'list') + '</span>' +
+      '<a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a></div></div>' +
       '<div class="u-chips u-gc" role="group" aria-label="หมวดเกม">' + chip('', 'ทั้งหมด', 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, x.c.name, x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
       cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
-        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="u-g3">' + x.games.map(function (g) {
-          return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(x.c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
-            (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
-        }).join('') + '</div>';
+        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + byGrade(x.games, gid).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
       }).join('') + '</div>', keep);
+    app.querySelectorAll('.u-gp img').forEach(function (i) { i.onerror = function () { i.remove(); }; });
     app.querySelectorAll('[data-gc]').forEach(function (b) {
-      b.onclick = function () { GCAT = b.getAttribute('data-gc'); gamesPage(true); app.querySelector('[data-gc="' + GCAT + '"]').focus({ preventScroll: true }); };
+      b.onclick = function () { GCAT = b.getAttribute('data-gc'); drawGames(gid, true); app.querySelector('[data-gc="' + GCAT + '"]').focus({ preventScroll: true }); };
+    });
+    app.querySelectorAll('[data-gv]').forEach(function (b) {
+      b.onclick = function () { var v = b.getAttribute('data-gv'); lsSet(GVIEW, v); drawGames(gid, true); app.querySelector('[data-gv="' + v + '"]').focus({ preventScroll: true }); };
     });
   }
   function gameBar(id) {

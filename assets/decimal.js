@@ -1,0 +1,125 @@
+// ทศนิยม Decimal Dash: อ่านจากภาพ เส้นจำนวน เรียงลำดับ แล้วคำนวณ
+// ตัวเลขทุกตัวเก็บเป็นจำนวนเต็มคู่กับจำนวนตำแหน่ง [v, p] = v ÷ 10^p จึงไม่มีเศษเพี้ยน · ค่าของแต่ละระดับอยู่ใน data/games/decimal.json
+(function () {
+  'use strict';
+  var Rnd = window.Rnd, TAG = { '+': 'บวก', '−': 'ลบ', '×': 'คูณ', '÷': 'หาร' };
+  function p10(p) { return Math.pow(10, p); }
+  function up(x, p) { return x[0] * p10(p - x[1]); } // ค่าเมื่อเขียนเป็น p ตำแหน่ง
+  function trim(x) { var v = x[0], p = x[1]; while (p && v % 10 === 0) { v /= 10; p--; } return [v, p]; }
+  function txt(x) { var s = String(x[0]), p = x[1]; while (s.length <= p) s = '0' + s; return p ? s.slice(0, -p) + '.' + s.slice(-p) : s; }
+  function read(s) { var a = String(s).split('.'); return [Number((a[0] || '0') + (a[1] || '')), (a[1] || '').length]; }
+  function same(a, b) { var p = Math.max(a[1], b[1]); return up(a, p) === up(b, p); }
+  function num(a, b, p) { return Rnd.draw(function () { var v = Rnd.n(a * p10(p), b * p10(p)); return v > 0 && (!p || v % 10) && [v, p]; }, 'ทศนิยม'); } // ตำแหน่งสุดท้ายไม่ใช่ 0
+  var MAKE = {
+    read: function (L) { var b = Rnd.of(L.base), v = Rnd.n(1, b * L.max - 1); return v % b ? { key: b + ':' + v, base: b, ans: [v, b === 10 ? 1 : 2] } : null; },
+    line: function (L) { var p = Rnd.of(L.places), from = Rnd.n(0, L.max * p10(p - 1) - 1), k = Rnd.n(1, 9); return { key: p + ':' + from + ':' + k, from: from, p: p, k: k, at: 0, ans: [from * 10 + k, p] }; },
+    order: function (L) { // เลขใกล้กันที่จำนวนตำแหน่งไม่เท่ากัน เช่น 0.5 0.45 0.405
+      var w = Rnd.n(0, L.max), l = [], P = Rnd.mix(L.places.concat(L.places)), i, x;
+      for (i = 0; i < 4; i++) { x = num(w, w + 1, P[i % P.length]); if (x[0] >= (w + 1) * p10(x[1]) || l.some(function (y) { return same(x, y); })) return null; l.push(x); }
+      if (l.every(function (y) { return y[1] === l[0][1]; })) return null;
+      return { key: l.map(txt).join(), l: l, up: Math.random() < .5, put: [], ans: l };
+    },
+    pic: function (L) { var o = Rnd.of(L.ops), a = Rnd.n(1, 19), b = Rnd.n(1, 9), r = o === '+' ? a + b : a - b; return r > 0 && r <= 20 && a % 10 ? { key: a + o + b, a: [a, 1], b: [b, 1], op: o, ans: [r, 1] } : null; },
+    calc: function (L) {
+      var o = Rnd.of(L.ops), a, b, r, p, s;
+      if (o === '×' || o === '÷') { // [ตำแหน่งของตัวแรก, ตำแหน่งของตัวที่สอง] ถ้าหาร ตัวแรกคือคำตอบ
+        s = Rnd.of(o === '×' ? L.mul : L.div); a = num(L.mulFrom || 1, L.mulTo, s[0]); b = [Rnd.n(2, 9), s[1]];
+        if (a[0] > 199) return null;
+        r = [a[0] * b[0], a[1] + b[1]]; if (o === '÷') { p = r; r = a; a = trim(p); }
+        return { key: txt(a) + o + txt(b), a: a, b: b, op: o, ans: r };
+      }
+      s = Rnd.of(L.places); a = num(0, L.max, s[0]); b = num(0, L.max, s[1]); if (o === '+' && Math.random() < .5) { p = a; a = b; b = p; }
+      p = Math.max(a[1], b[1]); r = up(a, p) + (o === '+' ? 1 : -1) * up(b, p);
+      return r > 0 ? { key: txt(a) + o + txt(b), a: a, b: b, op: o, ans: [r, p] } : null;
+    }
+  };
+  function make(R) { return Rnd.draw(function () { var q = MAKE[R.L.kind](R.L); if (q) q.kind = R.L.kind; return q; }, 'decimal ' + R.L.desc); }
+  function sum(q) { return txt(q.a) + ' ' + q.op + ' ' + txt(q.b); }
+  /* ---------- ภาพ ---------- */
+  function wholes(n, base, on, name) { // หลายแผ่น แผ่นละ 1 หน่วย
+    var h = '', i; function sheet(k) { return Rnd.cells(10, base / 10, function (c) { return on(k * base + (base === 100 ? c % 10 * 10 + Math.floor(c / 10) : c)); }, name); }
+    for (i = 0; i < n; i++) h += sheet(i);
+    return '<div class="de-pics' + (base === 100 ? ' de-sq' : '') + (n > 1 ? ' de-2' : '') + '">' + h + '</div>';
+  }
+  function pic(q) {
+    if (q.kind === 'read') return wholes(Math.ceil(q.ans[0] / q.base), q.base, function (i) { return i < q.ans[0] && 'fa-a'; }, 'ภาพที่ระบายสี');
+    var a = q.a[0], b = q.b[0], plus = q.op === '+', n = plus ? a + b : a;
+    return wholes(Math.ceil(n / 10), 10, function (i) { return plus ? i < a ? 'fa-a' : i < n && 'fa-b' : i < a - b ? 'fa-a' : i < a && 'fa-out'; }, plus ? 'สองสีรวมกัน' : 'ส่วนที่เอาออกเป็นสีจาง') +
+      '<p class="fa-key">' + (plus ? '<i class="fa-ka"></i> ' + txt(q.a) + ' <i class="fa-kb"></i> ' + txt(q.b) : '<i class="fa-ko"></i> เอาออก ' + txt(q.b)) + '</p>';
+  }
+  function lineSvg(q, R) { // เส้นจำนวน 1 ช่วง แบ่ง 10 ช่อง ลูกศรลากได้
+    var s = '<path d="M20 78H340" class="de-ax"/>', i, x;
+    for (i = 0; i <= 10; i++) { x = 20 + i * 32; s += '<path d="M' + x + ' ' + (i % 10 ? i === 5 ? 64 : 68 : 58) + 'V' + (i % 10 ? 88 : 96) + '" class="de-tk' + (i % 10 ? '' : ' de-big') + '"/>'; }
+    x = 20 + q.at * 32;
+    return '<svg class="mg de-line" id="deline" viewBox="0 0 360 126" tabindex="0" role="slider" aria-label="ลูกศรบนเส้นจำนวน" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + q.at + '" aria-valuetext="ช่องที่ ' + q.at + '" data-ra="line">' + s +
+      '<text x="20" y="120" text-anchor="middle">' + txt([q.from, q.p - 1]) + '</text><text x="340" y="120" text-anchor="middle">' + txt([q.from + 1, q.p - 1]) + '</text>' +
+      '<g id="dehand" class="de-hand' + (R.lock ? ' de-ok' : '') + '" transform="translate(' + x + ' 0)"><path d="M0 74L-17 44V12a6 6 0 0 1 6-6H11a6 6 0 0 1 6 6V44Z"/><path d="M-6 20V36M0 20V36M6 20V36" class="de-grip"/></g></svg>';
+  }
+  function column(q, R) { // ตั้งบวกลบ จุดตรงกัน
+    var p = Math.max(q.a[1], q.b[1]);
+    function row(x, o) { var t = txt(x).split('.'); return '<span>' + (o || '') + '</span><span>' + t[0] + '</span><b>' + (t[1] || R.tries && p ? '.' : '') + '</b><span class="de-dec">' + (t[1] || '') + (R.tries && x[1] < p ? '<i>' + '000'.slice(0, p - x[1]) + '</i>' : '') + '</span>'; }
+    return '<div class="de-col" aria-hidden="true">' + row(q.a) + row(q.b, q.op) + '</div>';
+  }
+  window.Games = window.Games || {};
+  window.Games.decimal = window.RoundGame({
+    title: 'ทศนิยม', en: 'Decimal Dash', done: 'ครบ 5 ข้อแล้ว', max: 6,
+    how: 'รู้จักทศนิยมจากภาพกับเส้นจำนวน แล้วลองคำนวณ',
+    modes: [{ id: 'know', name: 'รู้จักทศนิยม', icon: '🔍' }, { id: 'calc', name: 'คำนวณ', icon: '🧮' }],
+    make: make,
+    bad: function (q, R) { return !MAKE[R.L.kind] ? 'ไม่มี kind นี้' : q.kind !== 'order' && txt(q.ans).length > 6 ? 'คำตอบยาวเกินช่อง ลด max หรือ mulTo' : ''; },
+    fields: function (q) { return q.kind === 'line' || q.kind === 'order' ? [] : ['v']; },
+    ask: function (q) {
+      if (q.kind === 'read') return 'ส่วนที่ระบายสีคือเท่าไร';
+      if (q.kind === 'line') return 'ลากลูกศรไปที่ <span class="rg-q">' + txt(q.ans) + '</span>';
+      if (q.kind === 'order') return 'เรียงจาก<b class="de-dir">' + (q.up ? 'น้อยไปมาก' : 'มากไปน้อย') + '</b>';
+      return '<span class="rg-q">' + sum(q) + ' = ?</span>';
+    },
+    view: function (q, R) {
+      if (q.kind === 'line') return '<div class="fa-cuts">' + lineSvg(q, R) + '</div>';
+      if (q.kind === 'order') {
+        return '<div class="de-ord"><div class="de-slots">' + [0, 1, 2, 3].map(function (i) { var x = q.put[i]; return '<button type="button" class="rg-box' + (x == null ? '' : ' de-in') + '" data-ra="s' + i + '"' + (R.lock ? ' disabled' : '') + ' aria-label="ช่องที่ ' + (i + 1) + (x == null ? ' ยังว่าง' : ' ' + txt(q.l[x])) + '">' + (x == null ? '<small>ยังว่าง</small>' : txt(q.l[x])) + '</button>'; }).join('<i aria-hidden="true">' + (q.up ? '&lt;' : '&gt;') + '</i>') + '</div>' +
+          '<div class="de-bank">' + q.l.map(function (x, i) { return '<button type="button" class="u-btn" data-ra="c' + i + '"' + (q.put.indexOf(i) >= 0 || R.lock ? ' disabled' : '') + '>' + txt(x) + '</button>'; }).join('') + '</div></div>';
+      }
+      var left = q.kind !== 'calc' ? pic(q) : q.op === '+' || q.op === '−' ? column(q, R) : '';
+      return '<div class="rg-two"><section class="de-left">' + left + '<div class="fa-line">= ' + R.box('v', 'คำตอบ') + '</div></section><section class="rg-ans">' + R.pad({ dot: true }) + '</section></div>';
+    },
+    tip: function (q) {
+      return { read: q.base === 10 ? '1 แท่งแบ่ง 10 ช่อง ช่องละ 0.1' : '1 แผ่นมี 100 ช่อง ช่องละ 0.01 แถวตั้งละ 0.1', line: 'แตะหรือลากบนเส้นได้เลย', order: 'แตะตัวเลขทีละตัว แตะในช่องเพื่อเอาออก', pic: '1 ช่องคือ 0.1 ครบ 10 ช่องเป็น 1', calc: q.op === '+' || q.op === '−' ? 'ตั้งให้จุดตรงกัน' : 'คิดเหมือนไม่มีจุดก่อน แล้วค่อยใส่จุด' }[q.kind];
+    },
+    btn: function (q) { return q.kind === 'order' && q.put.length < 4 ? '' : 'ตรวจคำตอบ'; },
+    act: function (a, R) {
+      var q = R.q, i = Number(a.charAt(1)); if (q.kind !== 'order') return;
+      if (a.charAt(0) === 'c') q.put.push(i); else if (i < q.put.length) q.put.splice(i, 1); else return;
+      R.msg = ''; R.yes = false; R.draw();
+    },
+    bind: function (app, R) {
+      var q = R.q, svg = document.getElementById('deline'); if (!svg || R.lock) return;
+      function to(k) { q.at = Math.max(0, Math.min(10, k)); document.getElementById('dehand').setAttribute('transform', 'translate(' + (20 + q.at * 32) + ' 0)'); }
+      function clean() { R.msg = ''; R.yes = false; R.draw(); }
+      Rnd.drag(svg, { down: function (x) { to(Math.round((x - 20) / 32)); }, move: function (x) { to(Math.round((x - 20) / 32)); }, up: clean });
+      svg.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); to(q.at + d); clean(); } });
+    },
+    check: function (q, R) {
+      var p, v, a, b, i, k;
+      if (q.kind === 'line') {
+        if (q.at === q.k) return R.right('ถูกต้อง ตรงนี้คือ ' + txt(q.ans));
+        return R.wrong(R.tries ? 'นับจาก ' + txt([q.from, q.p - 1]) + ' ไปทางขวา ' + q.k + ' ช่อง' : 'เส้นนี้แบ่ง 10 ช่อง ช่องละ ' + txt([1, q.p]) + ' เริ่มนับจาก ' + txt([q.from, q.p - 1]));
+      }
+      if (q.kind === 'order') {
+        p = Math.max.apply(0, q.l.map(function (x) { return x[1]; })); v = q.put.map(function (i) { return up(q.l[i], p); });
+        for (i = 0, k = -1; i < 3 && k < 0; i++) if (q.up ? v[i] > v[i + 1] : v[i] < v[i + 1]) k = i;
+        if (k < 0) return R.right('ถูกต้อง ' + q.put.map(function (i) { return txt(q.l[i]); }).join(q.up ? ' &lt; ' : ' &gt; '), 2000);
+        a = q.l[q.put[k]]; b = q.l[q.put[k + 1]];
+        return R.wrong(R.tries ? 'เติม 0 ให้ตำแหน่งเท่ากันแล้วเทียบ ' + txt([up(a, p), p]) + ' กับ ' + txt([up(b, p), p]) : txt(a) + (q.up ? ' ไม่น้อยกว่า ' : ' ไม่มากกว่า ') + txt(b) + ' ลองเทียบทีละหลักจากซ้าย');
+      }
+      v = read(R.f.v);
+      if (same(v, q.ans)) return R.right('ถูกต้อง ' + (q.kind === 'read' ? 'ระบาย ' + q.ans[0] + ' ช่อง คือ ' : sum(q) + ' = ') + txt(trim(q.ans)), 1800);
+      if (q.kind === 'read') return R.wrong(R.tries ? (q.base === 10 ? 'ระบาย ' : 'นับรวมได้ ') + q.ans[0] + ' ช่อง ช่องละ ' + (q.base === 10 ? '0.1' : '0.01') : q.base === 10 ? 'นับช่องที่ระบาย ช่องละ 0.1' + (q.ans[0] > 10 ? ' แท่งที่เต็มคือ 1' : '') : 'แถวตั้งที่เต็มคือ 0.1 ช่องที่เหลือช่องละ 0.01' + (q.ans[0] > 100 ? ' แผ่นที่เต็มคือ 1' : ''));
+      if (R.tries) return R.wrong(sum(q) + ' = ' + txt(trim(q.ans)));
+      p = Math.max(q.a[1], q.b[1]);
+      if (q.op === '+' || q.op === '−') return R.wrong(q.a[1] !== q.b[1] ? 'เติม 0 ให้ตำแหน่งเท่ากันก่อน ' + txt([up(q.a, p), p]) + ' ' + q.op + ' ' + txt([up(q.b, p), p]) : v[0] === trim(q.ans)[0] || v[0] === q.ans[0] ? 'ตัวเลขถูกแล้ว ดูตำแหน่งจุดอีกที' : 'ลอง' + TAG[q.op] + 'ใหม่ทีละหลัก เริ่มจากขวาสุด');
+      if (q.op === '×') return R.wrong('คิด ' + q.a[0] + ' × ' + q.b[0] + ' ก่อน แล้วใส่จุดให้มีทศนิยม ' + (q.a[1] + q.b[1]) + ' ตำแหน่ง');
+      R.wrong(q.b[1] ? 'เลื่อนจุดทั้งสองจำนวนเท่ากัน เป็น ' + txt(trim([up(q.a, Math.max(q.a[1], q.b[1])), Math.max(q.a[1], q.b[1]) - q.b[1]])) + ' ÷ ' + q.b[0] : 'ตั้งหาร แล้วใส่จุดของคำตอบให้ตรงกับจุดของตัวตั้ง');
+    }
+  });
+})();

@@ -1,13 +1,15 @@
 {
- "generated": "2026-12-23T01:39:26Z",
- "catalog": "0fa6a06",
+ "generated": "2026-12-23T01:49:34Z",
+ "catalog": "0ac229b",
  "games": {
   "chef": "26af5e1",
+  "decimal": "18a2958",
   "detect": "175f2ab",
   "equation": "6783f85",
   "fracadd": "562aac6",
   "matra": "320a19b",
   "pack": "58a023f",
+  "percent": "6eaf120",
   "shop": "2a1d197",
   "solid": "292b105",
   "sort": "027bf84",

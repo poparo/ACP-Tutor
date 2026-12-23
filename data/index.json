@@ -1,9 +1,10 @@
 {
- "generated": "2026-12-23T01:30:10Z",
- "catalog": "0515797",
+ "generated": "2026-12-23T01:39:26Z",
+ "catalog": "0fa6a06",
  "games": {
   "chef": "26af5e1",
   "detect": "175f2ab",
+  "equation": "6783f85",
   "fracadd": "562aac6",
   "matra": "320a19b",
   "pack": "58a023f",

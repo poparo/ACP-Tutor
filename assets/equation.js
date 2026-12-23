@@ -85,22 +85,26 @@
   }
   function sum(r) { return r.l.reduce(function (a, p) { return a + p.v; }, 0); }
   function put(x, y, t, c, z, at) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + c + '" style="font-size:' + z.toFixed(1) + 'px' + (at ? ';text-anchor:' + at : '') + '">' + t + '</text>'; }
-  function bar(r, u, y) {
-    var x = X0, s = '', up = y === TOP, ty = up ? 19 : 187, by = up ? y - 5 : y + H + 5, out = {}, busy = [];
-    function name(a, w, t, line) { // ชื่อนอกแท่ง มีเส้นบอกช่วง
-      var z = 19, h = wide(t) * z / 2, m = Math.min(X0 + WID - h, Math.max(X0 + h, a + w / 2)), k = up ? 5 : -5;
-      if (busy.some(function (b) { return Math.abs(b[0] - m) < b[1] + h + 6; })) return; busy.push([m, h]);
-      s += (line ? '<path class="eq-br" d="M' + (a + 1).toFixed(1) + ' ' + (by + k) + 'V' + by + 'H' + (a + w - 1).toFixed(1) + 'V' + (by + k) + '"/>' : '') + put(m, ty, t, 'eq-nm', z);
+  function bar(r, u, y, full) { // full = ชื่อเต็มของฝั่งนี้ ใช้เขียนต่อท้ายเมื่อแท่งสั้นจนเขียนข้างในไม่พอ
+    var x = X0, s = '', up = y === TOP, ty = up ? 19 : 187, by = up ? y - 5 : y + H + 5, k = up ? 5 : -5, R = X0 + WID, out = {}, busy = [], dim;
+    function line(a, w) { s += '<path class="eq-br" d="M' + (a + 1).toFixed(1) + ' ' + (by + k) + 'V' + by + 'H' + (a + w - 1).toFixed(1) + 'V' + (by + k) + '"/>'; }
+    function name(a, w, t, move) { // ชื่อนอกแท่ง มีเส้นบอกช่วง move = เลื่อนไปทางขวาได้ถ้าชนชื่ออื่น
+      var z = 19, h = wide(t) * z / 2, m = Math.min(R - h, Math.max(X0 + h, a + w / 2)), hit = busy.filter(function (b) { return Math.abs(b[0] - m) < b[1] + h + 6; })[0];
+      if (hit && move) { m = hit[0] + hit[1] + h + 12; hit = m - h > a + w || m + h > R; }
+      if (hit) return; busy.push([m, h]); line(a, w); s += put(m, ty, t, 'eq-nm', z);
     }
-    r.l.forEach(function (p) {
-      var w = p.v * u, g = p.end ? 2.5 : 1, z = p.t === '' || p.t == null ? 0 : size(p.t, p.c === 'eq-cut' ? w - 6 : w), cut = p.c === 'eq-cut'; if (w < .5) return;
+    r.l.some(function (p) {
+      var w = Math.min(p.v * u, R - x), over = p.v * u > w + .5, g = p.end ? 2.5 : 1, cut = p.c === 'eq-cut', z = p.t === '' || p.t == null ? 0 : size(p.t, cut ? w - 6 : w); if (w < .5) return over;
       s += '<rect x="' + (x + (cut ? 1.5 : 0)).toFixed(1) + '" y="' + (y + (cut ? 1.5 : 0)) + '" width="' + Math.max(1, w - (cut ? 3 : g)).toFixed(1) + '" height="' + (H - (cut ? 3 : 0)) + '" rx="' + Math.min(6, w / 4).toFixed(1) + '" class="' + p.c + (p.dim ? ' eq-dim' : '') + '"/>';
+      if (over) s += '<path class="' + p.c + '" d="M' + (R - 1) + ' ' + (y + 8) + 'l11 ' + (H / 2 - 8) + 'l-11 ' + (H / 2 - 8) + 'z"/>'; // ยาวเลยกรอบ
       if (z) s += put(x + (w - (cut ? 0 : g)) / 2, y + H / 2 + z * .35, p.t, (p.t === 'x' ? 'eq-xx ' : '') + (cut ? 'eq-nm' : p.c === 'eq-a' ? 'eq-on-a' : 'eq-on-b'), p.t === 'x' ? Math.min(30, z * 1.2) : z);
       else if (p.t && !out[p.t]) out[p.t] = [x, w];
-      x += w;
+      if (p.dim) dim = true; x += w; return over;
     });
-    if (r.all) name(X0, x - X0, r.all, true);
-    Object.keys(out).forEach(function (t) { name(out[t][0], out[t][1], t, true); });
+    var o = Object.keys(out), side = o.length && !dim && x + 12 + wide(full) * 20 < R + 10;
+    if (side) s += put(x + 9, y + H / 2 + 7, full, 'eq-nm', 20, 'start');
+    else o.forEach(function (t) { name(out[t][0], out[t][1], t); });
+    if (r.all && r.all !== full && (!side || wide(r.all) * 19 < x - X0 + 8)) name(X0, x - X0, r.all, true);
     return s;
   }
   // mode: '' ตามสมการตอนนี้ · 'up' กำลังยกชิ้น i · 'over' ข้ามเครื่องหมาย = แล้ว
@@ -108,15 +112,20 @@
     var o = q.ops[i], ops = mode ? but(q.ops, i) : q.ops, p = mode === 'over' ? { k: INV[o.k], n: o.n } : mode ? null : q.pend;
     return { ops: ops, p: p, a: run(ops, q.x), b: p ? calc(q.c, p.k, p.n) : q.c, done: done };
   }
+  function unit(q) { // ขนาดเดียวทั้งข้อ: ช่วงที่ยาวที่สุดของข้อนี้พอดีกรอบ แท่งจึงไม่ย่อหรือขยายระหว่างทาง
+    var ops = q.first.ops, c = q.first.c, M = Math.max(c, sum(xside(ops, q.x, 1))), o;
+    while ((o = last(ops))) { M = Math.max(M, sum(nside(c, { k: INV[o.k], n: o.n }))); c = calc(c, INV[o.k], o.n); ops = ops.slice(0, -1); M = Math.max(M, sum(xside(ops, q.x, 1))); }
+    return WID / M;
+  }
   function paint(q, v) {
     var g = document.getElementById('eqs'); if (!g) return;
-    var n = v.done ? { l: [{ v: q.x, t: q.x, c: 'eq-b1' }] } : nside(q.c, v.p), l = xside(v.ops, q.x, 1), M = Math.max(sum(l), sum(n)), u = WID / M, ne = Math.abs(v.a - v.b) > 1e-6;
-    l = v.done ? { l: [{ v: q.x, t: q.x, c: 'eq-a' }] } : xside(v.ops, q.x, u);
-    var A = Math.max(0, v.a) * u, B = Math.max(0, v.b) * u, w = ne ? Math.max(A, B) : A, m = (TOP + H + LOW) / 2, t = v.done ? 'x = ' + q.x : ne ? 'ยาวไม่เท่ากัน' : 'ยาวเท่ากัน', z = v.done ? 27 : 20, tw = (v.done ? wide(t) : ne ? 6.2 : 5) * z + 16, inn = w > tw + 60, c = X0 + w / 2;
-    function edge(x) { return '<path class="eq-ed" d="M' + x.toFixed(1) + ' ' + (TOP - 3) + 'V' + (LOW + H + 3) + '"/>'; }
-    var s = edge(X0 - 2) + edge(X0 + A + (ne ? 0 : .5)) + (ne ? edge(X0 + B) : '') + bar(q.right ? n : l, u, TOP) + bar(q.right ? l : n, u, LOW); // เส้นอยู่หลังแท่ง ไม่ทับตัวเลข
-    s += '<path class="eq-ar" d="' + (inn ? 'M' + (X0 + 6) + ' ' + m + 'H' + (c - tw / 2).toFixed(1) + 'M' + (c + tw / 2).toFixed(1) + ' ' + m + 'H' + (X0 + w - 6).toFixed(1) : 'M' + (X0 + 4) + ' ' + m + 'H' + (X0 + w - 4).toFixed(1)) +
-      'M' + (X0 + 10) + ' ' + (m - 5) + 'l-6 5l6 5M' + (X0 + w - 10).toFixed(1) + ' ' + (m - 5) + 'l6 5l-6 5"/>' + (inn ? put(c, m + z * .35, t, 'eq-say', z) : put(X0 + w + 12, m + z * .35, t, 'eq-say', z, 'start'));
+    var u = unit(q), n = v.done ? { l: [{ v: q.x, t: q.x, c: 'eq-b1' }] } : nside(q.c, v.p), l = v.done ? { l: [{ v: q.x, t: q.x, c: 'eq-a' }] } : xside(v.ops, q.x, u), ne = Math.abs(v.a - v.b) > 1e-6;
+    var A = Math.max(0, v.a) * u, B = Math.max(0, v.b) * u, w = Math.min(WID, ne ? Math.max(A, B) : A), m = (TOP + H + LOW) / 2, t = v.done ? 'x = ' + q.x : ne ? 'ยาวไม่เท่ากัน' : 'ยาวเท่ากัน', z = v.done ? 27 : 20, tw = (v.done ? wide(t) : ne ? 6.2 : 5) * z + 16, inn = w > tw + 60, c = X0 + w / 2;
+    function edge(x) { return x > X0 + WID + 2 ? '' : '<path class="eq-ed" d="M' + x.toFixed(1) + ' ' + (TOP - 3) + 'V' + (LOW + H + 3) + '"/>'; }
+    var L = bar(l, u, q.right ? LOW : TOP, v.done ? q.x : text(v.ops)), N = bar(n, u, q.right ? TOP : LOW, v.done ? q.x : q.c + (v.p ? ' ' + v.p.k + ' ' + v.p.n : ''));
+    var s = edge(X0 - 2) + edge(X0 + A + (ne ? 0 : .5)) + (ne ? edge(X0 + B) : '') + L + N; // เส้นอยู่หลังแท่ง ไม่ทับตัวเลข
+    s += '<path class="eq-ar" d="' + (inn ? 'M' + (X0 + 6) + ' ' + m + 'H' + (c - tw / 2).toFixed(1) + 'M' + (c + tw / 2).toFixed(1) + ' ' + m + 'H' + (X0 + w - 6).toFixed(1) : 'M' + (X0 + Math.min(4, w / 4)) + ' ' + m + 'H' + (X0 + w - Math.min(4, w / 4)).toFixed(1)) +
+      (w < 26 ? '' : 'M' + (X0 + 10) + ' ' + (m - 5) + 'l-6 5l6 5M' + (X0 + w - 10).toFixed(1) + ' ' + (m - 5) + 'l6 5l-6 5') + '"/>' + (inn ? put(c, m + z * .35, t, 'eq-say', z) : put(X0 + w + 12, m + z * .35, t, 'eq-say', z, 'start'));
     g.innerHTML = s; g.setAttribute('aria-label', 'สองแท่ง' + (ne ? 'ยาวไม่เท่ากัน' : 'ยาวเท่ากัน')); g.classList.toggle('eq-ne', ne);
   }
   function bars() { return '<section class="u-card eq-card"><svg id="eqs" viewBox="0 0 440 194" role="img"></svg></section>'; }
@@ -222,7 +231,7 @@
       q.c = v; q.pend = null;
       if (q.ops.length) return R.step('ถูกต้อง ' + t + ' = ' + v + (open ? ' วงเล็บเปิดออกแล้ว' : ''));
       q.log.push(line(q, [], v));
-      R.right('x = ' + v + ' ลองแทนดู ' + text(q.first.ops).replace(/^(\d+)x/, '$1 × x').replace(/^(\d+)\(/, '$1 × (').replace('x', v) + ' = ' + q.first.c + ' ถูกต้อง', 3600);
+      R.right('x = ' + v + ' ลองแทนดู ' + text(q.first.ops).replace(/^(\d+)x/, '$1 × x').replace(/^(\d+)\(/, '$1 × (').replace('x', v) + ' = ' + q.first.c + ' ถูกต้อง');
     }
   });
   window.Games.equation.tools = { text: text, html: html };

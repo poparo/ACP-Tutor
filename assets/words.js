@@ -12,7 +12,7 @@
   var META = { note: 'ผิดน้อยกว่าอยู่สูงกว่า ถ้าเท่ากันดูเวลา', sizes: [], groups: [], load: load, last: function () { return S.set && S.set.id; },
     cell: function (x) { return '<td class="u-r"><b>' + miss(x.v - 1) + '</b></td><td class="u-r">' + UI.clock(x.t) + '</td>'; }, say: function (x) { return miss(x.v - 1) + ' ' + UI.clock(x.t); } };
   function size(o, st) { return o.no + st + 1; }
-  var S = { v: 'pick', by: 'cat', set: null, st: 0, at: 0, sum: 0, iv: 0, t: 0, q: [], i: 0, bad: 0, log: [], msg: '', lock: false };
+  var S = { v: 'pick', by: 'cat', set: null, st: 0, at: 0, sum: 0, iv: 0, q: [], i: 0, bad: 0, log: [], msg: '', lock: false };
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function esc(s) { return env.esc(s); }
@@ -95,7 +95,7 @@
   }
 
   /* ---------- เล่น ---------- */
-  function stop() { clearInterval(S.iv); clearTimeout(S.t); S.iv = S.t = 0; S.at = S.sum = 0; S.lock = false; if (S.v === 'play' && window.speechSynthesis) speechSynthesis.cancel(); }
+  function stop() { clearInterval(S.iv); S.iv = 0; S.at = S.sum = 0; S.lock = false; if (S.v === 'play' && window.speechSynthesis) speechSynthesis.cancel(); }
   function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
   function start(k) {
     stop(); S.v = 'play'; S.st = k; S.i = S.bad = 0; S.log = []; S.at = Date.now();
@@ -110,6 +110,11 @@
   }
   function say(w) { env.speak(w.e, 'en-US'); }
   function sp(i) { return '<button type="button" class="wg-sp" data-w="say:' + i + '" aria-label="ฟังเสียง ' + esc(S.L[i].e) + '">' + UI.svg('sound') + '</button>'; }
+  // จบข้อ (ด่าน 1 = จับคู่ครบทั้งชุด): เวลาหยุดอยู่ รอกดปุ่มนี้
+  function fin() { return '<button type="button" class="u-btn u-p u-wide wg-go" data-w="next">' + (S.i + 1 < S.q.length ? 'ข้อถัดไป' : 'ดูผล') + '</button>'; }
+  function took() { return Math.max(1, Math.round(S.sum / 1000)); }
+  function wait() { hold(); if (S.i + 1 >= S.q.length) S.res = env.best(size(S.set, S.st), S.bad + 1, took()); UI.calm(); if (S.st) type(); else match(); UI.reach(document.querySelector('[data-w="next"]')); }
+  function go() { if (S.v !== 'play' || !S.lock) return; UI.calm(); S.msg = ''; if (++S.i >= S.q.length) return end(); if (S.st) return next(); run(); board(); }
   // ด่าน 1
   function board() { S.L = S.q[S.i]; S.R = mix(S.L); while (S.R.every(function (w, i) { return w === S.L[i]; })) S.R = mix(S.L); S.a = S.b = -1; S.ok = []; S.no = null; S.miss = {}; match(); }
   function match() {
@@ -117,7 +122,7 @@
     env.render('<div class="wg wg-play">' + bar() + '<p class="wg-ask">แตะคำอังกฤษ แล้วแตะคำแปลที่ตรงกัน</p><div class="wg-m">' + S.L.map(function (w, i) {
       var r = S.R[i];
       return '<div class="wg-en">' + sp(i) + '<button type="button" lang="en" data-w="a:' + i + '" aria-pressed="' + (S.a === i) + '" class="wg-p' + cls('a', i, w) + '>' + esc(w.e) + '</button></div><button type="button" data-w="b:' + i + '" aria-pressed="' + (S.b === i) + '" class="wg-p' + cls('b', i, r) + '>' + (r.i ? em(r.i) : '') + '<span>' + esc(r.t) + '</span></button>';
-    }).join('') + '</div><p class="wg-msg" role="status">' + S.msg + '</p></div>', true);
+    }).join('') + '</div><p class="wg-msg" role="status">' + S.msg + '</p>' + (S.lock ? fin() : '') + '</div>', true);
   }
   function tap(side, i) {
     if (S.lock) return; S.no = null; S.msg = ''; S[side] = S[side] === i ? -1 : i;
@@ -127,7 +132,7 @@
       if (w === r) { S.ok.push(w); S.log.push({ w: w, bad: S.miss[w.e] || 0 }); S.msg = '<span class="u-yes" lang="en">' + esc(w.e) + '</span> = ' + esc(w.t); if (side === 'b') say(w); }
       else { S.bad++; S.miss[w.e] = (S.miss[w.e] || 0) + 1; S.no = { a: S.a, b: S.b }; S.msg = '<span class="u-bad">ยังไม่ใช่ ลองคำอื่น</span>'; }
       S.a = S.b = -1;
-      if (S.ok.length === S.L.length) { hold(); match(); S.t = setTimeout(function () { if (!env.alive()) return stop(); S.msg = ''; if (++S.i < S.q.length) { run(); board(); } else end(); }, 1100); return; }
+      if (S.ok.length === S.L.length) return wait();
     }
     match();
   }
@@ -153,7 +158,7 @@
       '<div class="wg-ls" lang="en" role="img" aria-label="' + w.e.split('').map(function (c, i) { var g = S.gap.indexOf(i); return g < 0 || S.lock ? c : S.in[g] || 'ว่าง'; }).join(' ') + '">' + ls + '</div></div>' +
       '<p class="wg-msg" role="status">' + (S.msg || (S.st === 1 ? 'เติมตัวที่หายไป' : 'พิมพ์คำที่ได้ยิน แตะลำโพงเพื่อฟังอีกครั้ง')) + '</p>' +
       '<div class="wg-kb" lang="en">' + KEYS[k].map(function (r, i) { return '<div>' + r.split('').map(function (c) { return '<button type="button" data-w="k:' + c + '">' + c + '</button>'; }).join('') + (i === 2 ? '<button type="button" class="wg-del" data-w="k:-" aria-label="ลบ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12v14H9l-6-7zM12.500 9.500l5 5M17.500 9.500l-5 5"/></svg></button>' : '') + '</div>'; }).join('') + '</div>' +
-      '<button type="button" class="u-btn u-p u-wide wg-go" data-w="ok"' + (full && !S.lock ? '' : ' disabled') + '>ตรวจคำตอบ</button>' +
+      (S.lock ? fin() : '<button type="button" class="u-btn u-p u-wide wg-go" data-w="ok"' + (full ? '' : ' disabled') + '>ตรวจคำตอบ</button>') +
       '<div class="wg-ft">' + (S.st === 1 ? window.GameSay.box() : '<span></span>') + '<button type="button" class="wg-ab" data-w="kb">' + (k === 'q' ? 'เรียงปุ่มแบบ ABC' : 'เรียงปุ่มแบบ QWERTY') + '</button></div></div>', true);
     if (S.st === 1) window.GameSay.bind(document.getElementById('app'), function () { say(w); });
   }
@@ -170,10 +175,9 @@
       S.bad++; S.try++;
       if (S.try < CFG.tries) { S.mark = bad; S.msg = '<span class="u-bad">ยังไม่ถูก แก้ตัวสีแดงอีกที</span>'; return type(); }
     }
-    S.log.push({ w: w, bad: S.try }); hold();
+    S.log.push({ w: w, bad: S.try });
     S.msg = bad.length ? 'คำนี้สะกดว่า <b lang="en">' + esc(w.e) + '</b> จำไว้นะ' : '<span class="u-yes">ถูกต้อง!</span>';
-    type(); say(w);
-    S.t = setTimeout(function () { if (!env.alive()) return stop(); if (++S.i < S.N) next(); else end(); }, bad.length ? 2600 : 1300);
+    wait(); say(w);
   }
 
   /* ---------- จบเกม ---------- */
@@ -181,14 +185,14 @@
   function rate(n) { return n === 0 ? 3 : n <= CFG.star2 ? 2 : 1; }
   function end() {
     hold(); clearInterval(S.iv); S.iv = 0; S.lock = false; S.v = 'end';
-    var t = Math.max(1, Math.round(S.sum / 1000)), o = S.set, n = rate(S.bad), cf = '', nx = (S.st + 1) % 3;
+    var t = took(), o = S.set, n = rate(S.bad), cf = '', nx = (S.st + 1) % 3;
     if (n > 1) for (var i = 0; i < 26; i++) cf += '<i class="wg-cf" style="left:' + rnd(2, 97) + '%;background:hsl(' + rnd(0, 359) + ' 80% 58%);animation-delay:' + rnd(0, 9) / 10 + 's"></i>';
     S.L = S.log.map(function (x) { return x.w; });
     env.render('<div class="wg"><div class="wg-end"' + H(ST[S.st].h) + '>' + cf + '<div class="wg-bs" role="img" aria-label="ได้ ' + n + ' ดาว">' + stars(n) + '</div><h1>' + ['ผ่านแล้ว!', 'เก่งมาก!', 'สุดยอด!'][n - 1] + '</h1><p>' + esc(o.name) + ' ด่าน' + ST[S.st].name + '</p><div class="wg-k"><span><b>' + UI.clock(t) + '</b><small>เวลา</small></span><span><b>' + S.bad + '</b><small>ผิด (ครั้ง)</small></span></div><p id="wgr" class="u-sm"></p></div>' +
       '<div class="wg-act"><button type="button" class="u-btn" data-w="go:' + S.st + '">เล่นอีกครั้ง</button><button type="button" class="u-btn u-p" data-w="go:' + nx + '">ด่าน' + ST[nx].name + '</button></div>' +
       '<div class="wg-2"><section class="u-card"><header><h2>คำที่เล่นรอบนี้</h2><small>แตะลำโพงเพื่อฟัง</small></header><div class="wg-rv">' + S.log.map(function (x, i) { return '<div>' + (x.w.i ? em(x.w.i) : '<i class="wg-em"></i>') + '<span><b lang="en">' + esc(x.w.e) + '</b><small>' + esc(x.w.t) + '</small></span>' + (x.bad ? '<em>ผิด ' + x.bad + '</em>' : '') + sp(i) + '</div>'; }).join('') + '</div></section><div id="wgb"></div></div>' +
       '<button type="button" class="wg-back" data-w="back">' + UI.svg('go') + 'กลับไปเลือกด่าน</button></div>');
-    env.best(size(o, S.st), S.bad + 1, t).then(function (m) { var p = document.getElementById('wgr'); if (p && m) p.textContent = m; var b = document.getElementById('wgb'); if (b) env.board(size(o, S.st), b); });
+    S.res.then(function (m) { var p = document.getElementById('wgr'); if (p && m) p.textContent = m; var b = document.getElementById('wgb'); if (b) env.board(size(o, S.st), b); });
   }
 
   document.addEventListener('click', function (e) {
@@ -205,12 +209,13 @@
       case 'a': case 'b': tap(a[0], Number(x)); break;
       case 'k': key(x); break;
       case 'ok': check(); return;
+      case 'next': go(); return;
       case 'kb': try { localStorage.setItem('wgkb', kb() === 'q' ? 'a' : 'q'); } catch (err) { /* จำไม่ได้ก็เล่นต่อได้ */ } type(); break;
     }
     var n = document.querySelector('[data-w="' + f + '"]'); if (n) n.focus({ preventScroll: true });
   });
   document.addEventListener('keydown', function (e) { // แป้นพิมพ์จริง
-    if (!env || !env.alive() || S.v !== 'play' || !S.st || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!env || !env.alive() || S.v !== 'play' || !S.st || S.lock || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); key(e.key.toLowerCase()); } else if (e.key === 'Backspace') { e.preventDefault(); key('-'); } else if (e.key === 'Enter' && S.in.length === S.gap.length) { e.preventDefault(); check(); }
   });
   window.Games = window.Games || {};

@@ -302,6 +302,7 @@ body[data-ng] .ar-auto{justify-self:center}
 .sh-tray header span b{color:var(--pri);font-size:calc(1.2*var(--u))}
 .sh-tray>div{min-height:calc(7.6*var(--u));padding:calc(.6*var(--u));align-content:flex-start;background:var(--soft)}
 .sh-tray p{margin:auto}
+.sh-tip{margin:0;text-align:center}
 .sh-drawer{justify-content:center;gap:calc(.55*var(--u))}
 .sh-c,.sh-n{font-family:inherit;padding:0;line-height:1;color:#2b2413;touch-action:manipulation}
 button.sh-c,button.sh-n{cursor:pointer;transition:transform .1s}button.sh-c:active,button.sh-n:active{transform:scale(.93)}

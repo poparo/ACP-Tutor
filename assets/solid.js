@@ -121,7 +121,7 @@
     b.got.push(it); q.at++; q.y = 0; q.x = Rnd.n(10, 90);
     var ok = it.name + ' เป็น' + s.name;
     if (q.at < q.items.length) return R.step(ok);
-    R.right(ok, 1500);
+    R.right(ok);
   }
   function land(R) { // ถึงพื้นแล้วยังไม่ได้เก็บ
     var q = R.q; q.y = 0; q.x = Rnd.n(10, 90);

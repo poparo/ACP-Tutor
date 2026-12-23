@@ -156,7 +156,7 @@
       var v = Math.round(Number(R.f.v) * 1000) / 10, n;
       if (q.build) {
         n = q.at[0] * q.at[1];
-        if (n === q.ans) return R.right('ถูกต้อง ' + q.at[0] + ' × ' + q.at[1] + ' = ' + n + ' ตร.ซม.', 1800);
+        if (n === q.ans) return R.right('ถูกต้อง ' + q.at[0] + ' × ' + q.at[1] + ' = ' + n + ' ตร.ซม.');
         return R.wrong('ตอนนี้ ' + q.at[0] + ' × ' + q.at[1] + ' = ' + n + ' ตร.ซม. ' + (R.tries ? 'ลอง ' + q.w + ' × ' + q.h : n < q.ans ? 'ยังเล็กไป' : 'ใหญ่ไป'));
       }
       if (q.kind === 'half' && !q.step) {
@@ -167,7 +167,7 @@
         if (v === q.r * q.r * 100) { q.step = 1; return R.step(q.r + ' × ' + q.r + ' = ' + q.r * q.r + ' ถูกต้อง'); }
         return R.wrong(R.tries ? q.r + ' × ' + q.r + ' = ' + q.r * q.r : 'รัศมียาว ' + cm(q.r, q) + ' คูณตัวมันเอง');
       }
-      if (v === (q.miss ? q.w * 100 : q.ans100)) return R.right('ถูกต้อง ' + how(q), 2200);
+      if (v === (q.miss ? q.w * 100 : q.ans100)) return R.right('ถูกต้อง ' + how(q));
       if (R.tries) return R.wrong(how(q));
       if (q.kind === 'circle') return R.wrong(q.teach ? q.pi === '3.14' ? 'คูณ 3.14 กับ ' + q.r * q.r : 'เอา ' + q.r * q.r + ' ÷ 7 ก่อน แล้วคูณ 22' : q.give !== 'r' ? v === q.ans100 * 2 && q.give === 'half' ? 'ได้ทั้งวงแล้ว แบ่งครึ่งอีกที' : 'เส้นนี้คือเส้นผ่านศูนย์กลาง รัศมีคือครึ่งหนึ่ง ยาว ' + cm(q.r, q) : v === q.r * 2 * 100 ? 'รัศมีต้องคูณตัวมันเอง ไม่ใช่คูณ 2' : 'คิด ' + q.r + ' × ' + q.r + ' ก่อน แล้วคูณ π');
       if (q.miss) return R.wrong('เอาพื้นที่หารด้วยด้านที่รู้ ' + th(q.w * q.h) + ' ÷ ' + q.h);

@@ -114,5 +114,14 @@
   });
   top.addEventListener('change', function (e) { if (e.target.id === 'lv' && e.target.value) on.level(e.target.value); });
 
-  window.UI = { esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, clock: clock, dur: dur, header: header, on: on };
+  // จบข้อแล้วมีปุ่ม "ข้อถัดไป" ขึ้นตรงที่เดิมของปุ่มตรวจ calm() = ไม่รับการแตะครู่หนึ่ง กันแตะรัวแล้วข้ามข้อ
+  var quiet = 0;
+  function calm() { quiet = Date.now() + 450; }
+  document.addEventListener('click', function (e) { if (Date.now() < quiet) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  function reach(b) { // เลือกปุ่มให้พร้อมกด และเลื่อนจอให้เห็นถ้าปุ่มอยู่ใต้ขอบจอ
+    if (!b) return;
+    b.focus({ preventScroll: true }); var d = b.getBoundingClientRect().bottom + 12 - window.innerHeight; if (d > 0) window.scrollBy(0, d);
+  }
+
+  window.UI = { calm: calm, reach: reach, esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, clock: clock, dur: dur, header: header, on: on };
 })();

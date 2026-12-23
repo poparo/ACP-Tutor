@@ -44,9 +44,9 @@
       '<path d="M250 78v-14a10 10 0 0 1 10 -10h80a10 10 0 0 1 10 10v14" fill="none" stroke="#7A4B2A" stroke-width="11"/><rect x="34" y="76" width="532" height="196" rx="26" fill="#B7713C"/><rect x="50" y="92" width="500" height="164" rx="16" fill="#FFF1DC"/><rect x="92" y="262" width="34" height="20" rx="6" fill="#5C3A21"/><rect x="474" y="262" width="34" height="20" rx="6" fill="#5C3A21"/>' :
       '<rect x="24" y="56" width="552" height="226" rx="10" fill="#667085"/><rect x="50" y="70" width="500" height="200" fill="#EAF6FF"/><rect x="50" y="250" width="500" height="20" fill="#98A2B3"/><path d="M50 70h26v200h-26zM524 70h26v200h-26z" fill="#CBD5E1"/>') + sign + (s || (tap ? '<text x="300" y="186" font-size="23" fill="#667085" text-anchor="middle">' + (bag ? 'ยังไม่มีของ' : 'ยังไม่มีใครขึ้น') + '</text>' : '')) + '</svg>';
   }
-  function meter(sum, max, unit) { // แถบน้ำหนัก แบ่งช่องให้นับได้
+  function meter(sum, max, unit) { // แถบน้ำหนัก แบ่งช่องให้นับได้ ข้อความอยู่เหนือแถบ ไม่ทับช่อง
     var n = max / unit, p = Math.min(100, sum / max * 100);
-    return '<div class="pk-m' + (sum > max ? ' over' : sum === max ? ' full' : '') + '" style="--n:' + n + '"><i style="width:' + p + '%"></i><b>' + (sum > max ? 'เกินแล้ว' : '1 ช่อง = ' + kk(unit)) + '</b></div>';
+    return '<div class="pk-l"><span>1 ช่อง = ' + kk(unit) + '</span>' + (sum > max ? '<b>เกินแล้ว</b>' : '') + '</div><div class="pk-m' + (sum > max ? ' over' : sum === max ? ' full' : '') + '" style="--n:' + n + '"><i style="width:' + p + '%"></i></div>';
   }
 
   function game(kind, level) {

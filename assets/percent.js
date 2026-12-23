@@ -61,12 +61,12 @@
     check: function (q, R) {
       var v = q.paint ? q.n : Number(R.f.v), g, m;
       if (q.kind === 'deal' && q.step) {
-        if (v === pay(q)) return R.right('ถูกต้อง ' + th(q.n) + (q.deal === 'sale' ? ' − ' : ' + ') + th(q.cut) + ' = ' + th(v) + ' บาท', 2000);
+        if (v === pay(q)) return R.right('ถูกต้อง ' + th(q.n) + (q.deal === 'sale' ? ' − ' : ' + ') + th(q.cut) + ' = ' + th(v) + ' บาท');
         return R.wrong(R.tries ? th(q.n) + (q.deal === 'sale' ? ' − ' : ' + ') + th(q.cut) + ' = ' + th(pay(q)) : q.deal === 'sale' ? 'เอาราคาเดิมลบส่วนที่ลด' : 'เอาราคาที่ซื้อมาบวกกำไร');
       }
       if (v === q.ans) {
         if (q.kind === 'deal') { q.step = 1; return R.step(q.p + '% ของ ' + th(q.n) + ' คือ ' + th(q.cut) + ' บาท ถูกต้อง'); }
-        return R.right('ถูกต้อง ' + (q.kind === 'grid' ? q.p + ' ช่องจาก 100 ช่อง คือ ' + q.p + '%' : q.kind === 'conv' ? q.from + ' = ' + Rnd.fr(q.ans, 100) + ' = ' + q.ans + '%' : q.kind === 'part' ? Rnd.fr(q.a, q.b) + ' = ' + Rnd.fr(q.ans, 100) + ' = ' + q.ans + '%' : q.p + '% ของ ' + th(q.n) + ' = ' + th(q.ans)), 2000);
+        return R.right('ถูกต้อง ' + (q.kind === 'grid' ? q.p + ' ช่องจาก 100 ช่อง คือ ' + q.p + '%' : q.kind === 'conv' ? q.from + ' = ' + Rnd.fr(q.ans, 100) + ' = ' + q.ans + '%' : q.kind === 'part' ? Rnd.fr(q.a, q.b) + ' = ' + Rnd.fr(q.ans, 100) + ' = ' + q.ans + '%' : q.p + '% ของ ' + th(q.n) + ' = ' + th(q.ans)));
       }
       if (q.paint) return R.wrong('ตอนนี้ระบายไป ' + v + ' ช่อง คือ ' + v + '% ' + (v < q.p ? 'ยังขาดอีก' : 'เกินไป') + (R.tries ? ' ' + Math.abs(v - q.p) + ' ช่อง' : ''));
       if (q.kind === 'grid') return R.wrong(R.tries ? 'เต็ม ' + Math.floor(q.p / 10) + ' แถว กับอีก ' + q.p % 10 + ' ช่อง' : 'นับแถวที่เต็ม แถวละ 10% แล้วบวกช่องที่เหลือ');

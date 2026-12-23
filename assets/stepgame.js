@@ -157,7 +157,7 @@
         var q = st.q, ok = st.miss === 0, last = st.idx === N - 1, msg = ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.miss + ' ครั้ง ไม่เป็นไรนะ';
         if (ok) st.perfect++;
         frame((st.hint ? '<div class="ld-hint" role="status">' + st.hint + '</div>' : '') + '<div class="score"><div class="num sg-sum">' + q.sum + '</div>' + (q.more ? '<div>' + q.more + '</div>' : '') + '<div>' + msg + '</div></div>' +
-          '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อต่อไป ▶') + '</button></div>');
+          '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อถัดไป ▶') + '</button></div>');
         app.querySelector('[data-next]').onclick = function () { if (last) return result(); st.idx++; problem(); };
         if (Say.on()) h.speak(Say.list([st.hint, q.sum, ok ? 'เก่งมาก ไม่ผิดเลย' : 'ทำเสร็จแล้ว ไม่เป็นไรนะ']));
       }

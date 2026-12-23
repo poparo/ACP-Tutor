@@ -73,7 +73,7 @@
       '<section class="u-card u-pq"><h1>อะไรมาต่อไป</h1><div class="u-sq">' + x.seq.map(function (c) { return '<span>' + e(c) + '</span>'; }).join('') + '<span class="u-ask' + (done ? ' u-ok' : '') + '">' + (done ? e(x.ans) : '?') + '</span></div>' +
       '<div class="u-op" role="group" aria-label="ตัวเลือก">' + x.opts.map(function (c, i) { return '<button type="button" data-pt="op' + i + '"' + (done ? ' disabled' : '') + ' class="' + (!done ? '' : c === x.ans ? 'u-ok' : c === S.pick ? 'u-no' : '') + '">' + e(c) + '</button>'; }).join('') + '</div>' +
       '<div role="status">' + (done ? '<p class="u-why"><b class="' + (good ? 'u-yes' : 'u-bad') + '">' + (good ? 'ถูกต้อง' : 'ยังไม่ใช่ คำตอบคือ ' + e(x.ans)) + '</b> ' + e(x.why) + '</p>' : '') + '</div>' +
-      (done ? '<button type="button" class="u-btn u-p u-wide" data-pt="next">' + (S.i + 1 < N ? 'ข้อต่อไป' : 'ดูผล') + '</button>' : '') + '</section></div>', true);
+      (done ? '<button type="button" class="u-btn u-p u-wide" data-pt="next">' + (S.i + 1 < N ? 'ข้อถัดไป' : 'ดูผล') + '</button>' : '') + '</section></div>', true);
     var b = document.querySelector(done ? '[data-pt=next]' : '[data-pt=op0]'); if (b) b.focus({ preventScroll: true });
   }
   function end() {

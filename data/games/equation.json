@@ -1,0 +1,13 @@
+{
+ "schema": 2,
+ "game": "equation",
+ "levels": {
+  "easy": { "desc": "ย้ายครั้งเดียว x + 5 = 12", "kind": "one", "x": [2, 20], "add": [2, 12], "times": [2, 9], "max": 50, "mul": ["pre", "post", "short"], "div": ["sign", "frac"], "right": 0, "same": 5 },
+  "mid": { "desc": "ย้ายสองครั้ง 2x + 3 = 11", "kind": "two", "x": [2, 20], "add": [1, 10], "times": [2, 5], "max": 50, "mul": ["pre", "post", "short"], "div": ["sign", "frac"], "right": 0.2, "same": 2 },
+  "hard": { "desc": "มีวงเล็บ 2(x + 3) = 14", "kind": "bracket", "x": [2, 20], "add": [1, 10], "times": [2, 5], "max": 60, "mul": ["pre", "post", "short"], "div": ["sign", "frac"], "right": 0.2, "same": 2 }
+ },
+ "grades": {
+  "p5": { "levels": { "easy": { "x": [5, 50], "add": [5, 35], "max": 80 }, "mid": { "x": [2, 30], "add": [2, 20], "times": [2, 9], "max": 80 }, "hard": { "x": [2, 30], "add": [2, 15], "times": [2, 9], "max": 90 } } },
+  "p6": { "levels": { "easy": { "x": [10, 80], "add": [10, 60], "times": [3, 12], "max": 100 }, "mid": { "x": [5, 48], "add": [5, 30], "times": [3, 12], "max": 100, "same": 1 }, "hard": { "x": [5, 40], "add": [3, 20], "times": [3, 12], "max": 100, "same": 1 } } }
+ }
+}

@@ -230,6 +230,16 @@
    "cat": "calc"
   },
   {
+   "id": "equation",
+   "name": "ย้ายข้างสมการ",
+   "en": "Equation Balance",
+   "icon": "x=",
+   "href": "#/game/equation",
+   "benefit": "หาค่า x เป็น รู้ว่าทำไมย้ายข้างแล้วเครื่องหมายกลับ",
+   "grade": "p4",
+   "cat": "calc"
+  },
+  {
    "id": "ruler",
    "name": "ไม้บรรทัด",
    "en": "Measuring",

@@ -310,6 +310,16 @@
    "cat": "shape"
   },
   {
+   "id": "plot",
+   "name": "พล็อตกราฟ",
+   "en": "Graph Plotter",
+   "icon": "plot",
+   "href": "#/game/plot",
+   "benefit": "ทำกราฟแท่ง กราฟเส้น และจุดพิกัด",
+   "grade": "p4",
+   "cat": "shape"
+  },
+  {
    "id": "words",
    "name": "ศัพท์อังกฤษ",
    "en": "Word Quest",

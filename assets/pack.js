@@ -1,4 +1,4 @@
-/* เกมจัดกระเป๋า ขึ้นลิฟต์ Pack & Lift (ป.1): เลือกของให้น้ำหนักรวมใกล้เกณฑ์ที่สุดโดยไม่เกิน แล้วบวกน้ำหนักรวม ใช้เครื่องเล่นใน stepgame.js
+/* เกมจัดกระเป๋า ขึ้นลิฟต์ Pack & Lift (ป.1): เลือกของให้ได้น้ำหนักรวมมากที่สุดโดยไม่เกินเกณฑ์ แล้วบวกน้ำหนักรวม ใช้เครื่องเล่นใน stepgame.js
    ของ เกณฑ์ และหน่วยของแต่ละระดับอ่านจาก data/games/pack.json ปรับแยกตามชั้นได้ ดู docs/content-spec.md หัวข้อ 3.1
    น้ำหนักทุกตัวเก็บเป็นกรัม คำตอบที่ถูก = ผลรวมที่มากที่สุดที่ไม่เกินเกณฑ์ (เลือกของคนละชุดแต่รวมได้เท่ากันก็ถูก) */
 (function () {
@@ -55,14 +55,14 @@
       function sum() { return put.reduce(function (a, i) { return a + p.items[i].g; }, 0); }
       function on() { return put.map(function (i) { return p.items[i]; }); }
       function plus() { return on().map(function (x) { return x.t; }).join(' + '); }
-      var steps = [{ put: 1, tries: CFG.tries, text: (bag ? 'เลือกของใส่กระเป๋า' : 'เลือกว่าใครขึ้นลิฟต์') + ' ให้หนัก<b>ใกล้ ' + kk(p.max) + ' ที่สุด</b> แต่ห้ามเกิน', btn: bag ? '🧳 ปิดกระเป๋า' : '🛗 ปิดประตูลิฟต์',
-        ok: p.best === p.max ? 'พอดีเลย' : 'ใช่แล้ว ใกล้ที่สุดและไม่เกิน', empty: bag ? 'กดของข้างล่างเพื่อใส่กระเป๋าก่อนนะ' : 'กดสัตว์ข้างล่างเพื่อให้ขึ้นลิฟต์ก่อนนะ',
+      var steps = [{ put: 1, tries: CFG.tries, above: 1, text: (bag ? 'ใส่ของ' : 'ให้สัตว์ขึ้นลิฟต์') + 'ให้ได้<b>น้ำหนักมากที่สุด</b> โดย<b>ไม่เกิน ' + p.max / 1000 + ' กิโลกรัม</b>', btn: bag ? '🧳 ปิดกระเป๋า' : '🛗 ปิดประตูลิฟต์',
+        ok: p.best === p.max ? 'พอดีเลย' : 'ใช่แล้ว ได้น้ำหนักมากที่สุดและไม่เกิน', empty: bag ? 'กดของข้างล่างเพื่อใส่กระเป๋าก่อนนะ' : 'กดสัตว์ข้างล่างเพื่อให้ขึ้นลิฟต์ก่อนนะ',
         check: function () {
           var x = sum(); if (!x) return null;
-          return x === p.best || (x > p.max ? 'รวมได้ ' + kk(x) + ' <b>เกินไป ' + kk(x - p.max) + '</b> เอาออกบางตัว' : 'รวมได้ ' + kk(x) + ' ยังไม่เกิน แต่มีแบบที่<b>ใกล้กว่านี้</b> ลองสลับดู');
+          return x === p.best || (x > p.max ? 'รวมได้ ' + kk(x) + ' <b>เกินไป ' + kk(x - p.max) + '</b> เอาออกบางตัว' : 'รวมได้ ' + kk(x) + ' ยังไม่เกิน แต่มีแบบที่<b>ได้น้ำหนักมากกว่านี้</b> ลองสลับดู');
         },
         solve: function () { var m = p.sets[0].m; put = p.items.filter(function (x, i) { return m >> i & 1; }).map(function (x) { return x.i; }); },
-        get why() { return verb + ' ' + on().map(function (x) { return x.n; }).join(' กับ ') + ' จะใกล้ที่สุด'; },
+        get why() { return verb + ' ' + on().map(function (x) { return x.n; }).join(' กับ ') + ' จะได้น้ำหนักมากที่สุด'; },
         bind: function (app, api) {
           app.querySelectorAll('[data-in]').forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-in'); if (put.indexOf(i) < 0) put.push(i); else put.splice(put.indexOf(i), 1); api.draw(); }; });
           app.querySelectorAll('[data-out]').forEach(function (b) { b.onclick = function () { put.splice(put.indexOf(+b.getAttribute('data-out')), 1); api.draw(); }; });
@@ -89,9 +89,9 @@
   window.Games = window.Games || {};
   var play = window.StepGame({
     icon: '🧳', title: 'จัดกระเป๋า ขึ้นลิฟต์', log: 'จัดกระเป๋า ขึ้นลิฟต์',
-    intro: 'รอบละ 5 ข้อ • เลือกให้หนัก<b>ใกล้เกณฑ์ที่สุดโดยไม่เกิน</b> • แล้วบวกว่ารวมหนักเท่าไร',
+    intro: 'รอบละ 5 ข้อ • เลือกให้ได้<b>น้ำหนักมากที่สุดโดยไม่เกิน</b>ที่กำหนด • แล้วบวกว่ารวมหนักเท่าไร',
     note: '1 กิโลกรัม = 10 ขีด = 1,000 กรัม',
-    tip: 'ลองสลับตัวหนักกับตัวเบาหลายๆ แบบ จะเจอแบบที่ใกล้ที่สุด',
+    tip: 'ลองสลับตัวหนักกับตัวเบาหลายๆ แบบ จะเจอแบบที่ได้น้ำหนักมากที่สุด',
     modes: [{ id: 'bag', name: 'จัดกระเป๋า', icon: '🧳', levels: modes('bag') }, { id: 'lift', name: 'ขึ้นลิฟต์', icon: '🛗', levels: modes('lift') }]
   });
   window.Games.pack = function (app, h) { CFG = h.cfg; play(app, h); };

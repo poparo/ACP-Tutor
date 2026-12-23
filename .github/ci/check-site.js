@@ -66,7 +66,7 @@ const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods
 const gameCats = (cat.gameCats || []).map((c) => c.id);
 if (new Set(gameCats).size !== gameCats.length) fail('data/catalog.json: gameCats มี id ซ้ำ');
 (cat.gameCats || []).forEach((c, i) => { if (!/^[a-z]+$/.test(c.id || '') || !c.name || !c.icon || !COLOR.test(c.color || '')) fail(`data/catalog.json: gameCats[${i}] ไม่ครบหรือผิดรูปแบบ`); });
-(cat.games || []).forEach((g, i) => { if (!gameCats.includes(g.cat)) fail(`data/catalog.json: games[${i}] cat ต้องตรงกับ id ใน gameCats`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); });
+(cat.games || []).forEach((g, i) => { if (!gameCats.includes(g.cat)) fail(`data/catalog.json: games[${i}] cat ต้องตรงกับ id ใน gameCats`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); if (g.pic !== undefined && (!/^assets\/games\/[a-z0-9-]+\.svg$/.test(g.pic) || !fs.existsSync(path.join(root, g.pic)))) fail(`data/catalog.json: games[${i}] ไม่มีไฟล์รูป ${g.pic}`); });
 const periodSubjects = {};
 let periodCount = 0;
 for (const [file, d] of Object.entries(fromJson)) {

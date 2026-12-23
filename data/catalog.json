@@ -126,7 +126,7 @@
    "name": "ชั่งน้ำหนัก",
    "en": "Weighing",
    "icon": "scale",
-   "href": "#/game/weigh",
+   "pic": "assets/games/weigh.svg", "href": "#/game/weigh",
    "benefit": "รู้ว่าอะไรหนักกว่า อ่านกิโลกรัม ขีด กรัม",
    "grade": "p1",
    "cat": "measure"
@@ -147,7 +147,7 @@
    "name": "นักสืบเวลา",
    "en": "Time Detective",
    "icon": "detect",
-   "href": "#/game/detect",
+   "pic": "assets/games/detect.svg", "href": "#/game/detect",
    "benefit": "บวกเวลาเป็น รู้ว่าจะเสร็จกี่โมง",
    "grade": "p1",
    "cat": "measure"
@@ -157,7 +157,7 @@
    "name": "เชฟนักตวง",
    "en": "Measuring Chef",
    "icon": "jug",
-   "href": "#/game/chef",
+   "pic": "assets/games/chef.svg", "href": "#/game/chef",
    "benefit": "ตวงลิตรกับมิลลิลิตรให้พอดี",
    "grade": "p1",
    "cat": "measure"
@@ -167,7 +167,7 @@
    "name": "นักสำรวจรูปทรง",
    "en": "Shape Explorer",
    "icon": "solid",
-   "href": "#/game/solid",
+   "pic": "assets/games/solid.svg", "href": "#/game/solid",
    "benefit": "รู้จักทรงกลม ทรงกระบอก กรวย จากของใกล้ตัว",
    "grade": "p1",
    "cat": "shape"
@@ -177,7 +177,7 @@
    "name": "รถไฟมาตราตัวสะกด",
    "en": "Spelling Train",
    "icon": "train",
-   "href": "#/game/matra",
+   "pic": "assets/games/matra.svg", "href": "#/game/matra",
    "benefit": "แยกแม่กก แม่กด แม่กบ จากเสียงท้ายคำ",
    "grade": "p1",
    "cat": "lang"
@@ -187,7 +187,7 @@
    "name": "เรียงลำดับ",
    "en": "Line Up",
    "icon": "bars",
-   "href": "#/game/sort",
+   "pic": "assets/games/sort.svg", "href": "#/game/sort",
    "benefit": "เทียบน้ำหนักและส่วนสูง เรียงมากไปน้อย",
    "grade": "p1",
    "cat": "measure"
@@ -252,7 +252,7 @@
    "name": "ไม้บรรทัด",
    "en": "Measuring",
    "icon": "ruler",
-   "href": "#/game/ruler",
+   "pic": "assets/games/ruler.svg", "href": "#/game/ruler",
    "benefit": "วัดความยาวและส่วนสูง อ่าน ซม. กับ มม.",
    "grade": "p2",
    "cat": "measure"
@@ -262,7 +262,7 @@
    "name": "นาฬิกา",
    "en": "Telling Time",
    "icon": "clock",
-   "href": "#/game/clock",
+   "pic": "assets/games/clock.svg", "href": "#/game/clock",
    "benefit": "ฝึกอ่านเวลาจากเข็มสั้นเข็มยาว",
    "grade": "p2",
    "cat": "measure"
@@ -272,7 +272,7 @@
    "name": "เศษส่วน",
    "en": "Fractions",
    "icon": "pie",
-   "href": "#/game/fraction",
+   "pic": "assets/games/fraction.svg", "href": "#/game/fraction",
    "benefit": "เห็นภาพว่าเศษส่วนไหนมากกว่า",
    "grade": "p2",
    "cat": "frac"
@@ -282,7 +282,7 @@
    "name": "บวกลบเศษส่วน",
    "en": "Fraction Match-Up",
    "icon": "fracadd",
-   "href": "#/game/fracadd",
+   "pic": "assets/games/fracadd.svg", "href": "#/game/fracadd",
    "benefit": "ทำส่วนที่ไม่เท่ากันให้เท่ากัน แล้วบวกลบ",
    "grade": "p4",
    "cat": "frac"
@@ -292,7 +292,7 @@
    "name": "ทศนิยม",
    "en": "Decimal Dash",
    "icon": "decimal",
-   "href": "#/game/decimal",
+   "pic": "assets/games/decimal.svg", "href": "#/game/decimal",
    "benefit": "อ่าน เทียบ และคำนวณเลขที่มีจุด",
    "grade": "p4",
    "cat": "frac"
@@ -302,7 +302,7 @@
    "name": "ร้อยละ",
    "en": "Percent Pop",
    "icon": "percent",
-   "href": "#/game/percent",
+   "pic": "assets/games/percent.svg", "href": "#/game/percent",
    "benefit": "เข้าใจ % และหาส่วนลดได้",
    "grade": "p4",
    "cat": "frac"
@@ -312,7 +312,7 @@
    "name": "หาพื้นที่",
    "en": "Area Builder",
    "icon": "area",
-   "href": "#/game/area",
+   "pic": "assets/games/area.svg", "href": "#/game/area",
    "benefit": "หาพื้นที่สี่เหลี่ยม สามเหลี่ยม วงกลม",
    "grade": "p4",
    "cat": "shape"
@@ -322,7 +322,7 @@
    "name": "พล็อตกราฟ",
    "en": "Graph Plotter",
    "icon": "plot",
-   "href": "#/game/plot",
+   "pic": "assets/games/plot.svg", "href": "#/game/plot",
    "benefit": "ทำกราฟแท่ง กราฟเส้น และจุดพิกัด",
    "grade": "p4",
    "cat": "shape"
@@ -332,7 +332,7 @@
    "name": "ศัพท์อังกฤษ",
    "en": "Word Quest",
    "icon": "Az",
-   "href": "#/game/words",
+   "pic": "assets/games/words.svg", "href": "#/game/words",
    "benefit": "จำคำศัพท์ อ่านออก และสะกดเองได้",
    "cat": "lang"
   },
@@ -341,7 +341,7 @@
    "name": "จับคู่ภาพ",
    "en": "Memory Match",
    "icon": "cards",
-   "href": "#/game/match",
+   "pic": "assets/games/match.svg", "href": "#/game/match",
    "benefit": "ฝึกสมาธิและความจำ",
    "cat": "mind"
   },
@@ -350,7 +350,7 @@
    "name": "อะไรมาต่อไป",
    "en": "Patterns",
    "icon": "shape",
-   "href": "#/game/pattern",
+   "pic": "assets/games/pattern.svg", "href": "#/game/pattern",
    "benefit": "ฝึกสังเกตและคิดเป็นเหตุเป็นผล",
    "cat": "mind"
   },
@@ -359,7 +359,7 @@
    "name": "หาเลข 1–25",
    "en": "Number Hunt",
    "icon": "25",
-   "href": "#/game/hunt",
+   "pic": "assets/games/hunt.svg", "href": "#/game/hunt",
    "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข",
    "cat": "mind"
   }

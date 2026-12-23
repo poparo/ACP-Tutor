@@ -280,6 +280,26 @@
    "cat": "frac"
   },
   {
+   "id": "decimal",
+   "name": "ทศนิยม",
+   "en": "Decimal Dash",
+   "icon": "decimal",
+   "href": "#/game/decimal",
+   "benefit": "อ่าน เทียบ และคำนวณเลขที่มีจุด",
+   "grade": "p4",
+   "cat": "frac"
+  },
+  {
+   "id": "percent",
+   "name": "ร้อยละ",
+   "en": "Percent Pop",
+   "icon": "percent",
+   "href": "#/game/percent",
+   "benefit": "เข้าใจ % และหาส่วนลดได้",
+   "grade": "p4",
+   "cat": "frac"
+  },
+  {
    "id": "words",
    "name": "ศัพท์อังกฤษ",
    "en": "Word Quest",

@@ -69,14 +69,24 @@
   }
   function things(ops) { return [box()].concat(ops.map(function (o) { return tag(o.k, o.n, 'eq-ta'); })); }
   function moved(c, p) { return p ? [num(c), tag(p.k, p.n, 'eq-tn')] : [num(c)]; } // p = ของที่ย้ายมา { k เครื่องหมายใหม่, n }
+  // x อยู่ตัวเดียวแล้ว = สองข้างเท่ากัน: กล่องขนาดเดียวกันทั้งคู่ มี = คั่น ยังไม่ได้คิดเลขก็เห็นโจทย์บนกล่อง ตอบถูกแล้วฝากล่อง x เปิดเห็นเลขเดียวกัน
+  function twin(q, p, done) {
+    var W = 116, B = function (c, s) { return '<rect x="1" y="-65" width="114" height="64" rx="7" class="' + c + '"/>' + s; }, T = function (x, t, c, z) { return '<text x="' + x + '" y="' + (-33 + z * .36).toFixed(1) + '" class="' + c + '" style="font-size:' + z + 'px">' + t + '</text>'; };
+    var n = String(q.c), a = 17 * n.length, b = p ? 24 + 14 * String(p.n).length : 0, x = (W - a - b - 8) / 2;
+    return {
+      l: [{ w: W, s: done ? '<path d="M3 -64L14 -84H112L113 -64z" class="eq-in2"/><g transform="rotate(-9 4 -84)"><rect x="4" y="-98" width="110" height="14" rx="4" class="eq-box"/></g>' + B('eq-box', T(W / 2, q.x, 'eq-bn', 42)) : B('eq-box', '<path d="M1 -51H115" class="eq-lid"/>' + T(W / 2, 'x', 'eq-bx', 40).replace(/y="[^"]+"/, 'y="-15"')) }],
+      r: [{ w: W, s: B('eq-kg', p ? T(x + a / 2, n, 'eq-kt', 28) + '<rect x="' + (x + a + 8) + '" y="-50" width="' + b + '" height="34" rx="6" class="eq-tn"/>' + T(x + a + 8 + b / 2, p.k + ' ' + p.n, 'eq-kt', 24) : T(W / 2, n, 'eq-kt', 42)) }]
+    };
+  }
   function pan(l, cx) { // วางเรียงจากซ้ายไปขวาเหมือนอ่านสมการ
     var x = 0, s = '', z; l.forEach(function (p) { s = '<g transform="translate(' + x + ' 0)">' + p.s + '</g>' + s; x += p.w + 6; }); x -= 6; z = Math.min(1, 204 / x);
     return '<g transform="translate(' + (cx - x * z / 2).toFixed(1) + ' 136) scale(' + z.toFixed(3) + ')">' + s + '</g>';
   }
   // mode: '' ตามสมการตอนนี้ · 'up' กำลังยกชิ้น i · 'over' ข้ามเครื่องหมาย = แล้ว
-  function look(q, mode, i) {
+  function look(q, mode, i, done) {
     var o = q.ops[i], ops = mode ? but(q.ops, i) : q.ops, p = mode === 'over' ? { k: INV[o.k], n: o.n } : mode ? null : q.pend;
-    return { ops: ops, l: things(ops), r: moved(q.c, p), a: run(ops, q.x), b: p ? calc(q.c, p.k, p.n) : q.c,
+    var t = !ops.length && (p || done) ? twin(q, p, done) : null;
+    return { ops: ops, twin: !!t, done: done, l: t ? t.l : things(ops), r: t ? t.r : moved(q.c, p), a: run(ops, q.x), b: p ? calc(q.c, p.k, p.n) : q.c,
       lt: text(ops), rt: q.c + (p ? ' ' + p.k + ' ' + p.n : '') };
   }
   function paint(q, v) {
@@ -84,15 +94,15 @@
     var d = q.right ? v.a - v.b : v.b - v.a, a = Math.abs(d) < 1e-6 ? 0 : (d > 0 ? 1 : -1) * Math.min(9, 3.5 + Math.abs(d) * .5), y = Math.sin(a * Math.PI / 180) * 112;
     var L = q.right ? [v.r, v.rt] : [v.l, v.lt], T = q.right ? [v.l, v.lt] : [v.r, v.rt], s = g.querySelectorAll('.eq-p');
     s[0].innerHTML = pan(L[0], 108) + '<path class="eq-pl" d="M10 138H206"/>'; s[1].innerHTML = pan(T[0], 332) + '<path class="eq-pl" d="M234 138H430"/>';
-    g.querySelector('.eq-cl').textContent = L[1]; g.querySelector('.eq-cr').textContent = T[1];
-    g.querySelector('.eq-ce').textContent = a ? '≠' : '='; g.classList.toggle('eq-tilt', !!a);
+    g.querySelector('.eq-cl').textContent = v.done ? '' : L[1]; g.querySelector('.eq-cr').textContent = v.done ? '' : T[1];
+    g.querySelector('.eq-ce').textContent = v.done ? 'x = ' + q.x : a ? '≠' : '='; g.classList.toggle('eq-tilt', !!a); g.classList.toggle('eq-twin', !!v.twin); g.classList.toggle('eq-done', !!v.done);
     s[0].style.transform = 'translateY(' + (-y).toFixed(1) + 'px)'; s[1].style.transform = 'translateY(' + y.toFixed(1) + 'px)';
     g.querySelector('.eq-beam').style.transform = 'rotate(' + a.toFixed(1) + 'deg)'; q.ang = a;
   }
   function scale() {
     return '<section class="u-card eq-card"><svg id="eqs" viewBox="0 40 440 186" role="img" aria-label="ตาชั่งสองข้าง">' +
       '<path class="eq-st" d="M220 160L200 198H240z"/><path class="eq-beam" d="M108 160H332"/><g class="eq-legs"><circle cx="220" cy="160" r="6"/></g><g class="eq-p"></g><g class="eq-p"></g>' +
-      '<text class="eq-cl" x="104" y="218"></text><text class="eq-ce" x="220" y="219"></text><text class="eq-cr" x="336" y="218"></text></svg></section>';
+      '<text class="eq-eq" x="220" y="118">=</text><text class="eq-cl" x="104" y="218"></text><text class="eq-ce" x="220" y="219"></text><text class="eq-cr" x="336" y="218"></text></svg></section>';
   }
 
   /* ---------- ย้ายข้าง ---------- */
@@ -178,8 +188,8 @@
     tip: function (q) { return q.pend ? '' : q.ops.length > 1 ? 'ลากตัวเลขข้าม = ทีละตัว ตัวที่อยู่ไกล x ย้ายก่อน' : 'จับตัวเลขที่อยู่กับ x แล้วลากข้าม = ไปอีกฝั่ง'; },
     btn: function (q, R) { return q.pend && !R.lock ? 'ตรวจคำตอบ' : ''; },
     bind: function (app, R) {
-      var q = R.q, was = q.ang, v = q.bad == null ? look(q, '') : look(q, 'over', q.bad);
-      paint(q, { l: v.l, r: v.r, a: 0, b: 0, lt: v.lt, rt: v.rt }); // เริ่มจากมุมเดิมแล้วค่อยขยับ
+      var q = R.q, was = q.ang, v = q.bad == null ? look(q, '', 0, R.lock) : look(q, 'over', q.bad);
+      paint(q, { l: v.l, r: v.r, a: 0, b: 0, lt: v.lt, rt: v.rt, twin: v.twin, done: v.done }); // เริ่มจากมุมเดิมแล้วค่อยขยับ
       if (was || v.a !== v.b) { document.getElementById('eqs').getBoundingClientRect(); }
       paint(q, v); drag(app, R);
     },

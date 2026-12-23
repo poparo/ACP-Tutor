@@ -1,0 +1,11 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>lens</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/ui.css"></head>
+<body class="pm deep"><main id="app" class="gamemode" style="max-width:none;padding:6px"></main><script src="../assets/stepgame.js"></script><script src="../assets/ruler.js"></script><script>
+// ?l=hard|mid &k=0|1 (len|hgt) &t=dark &hint=1 &w=ความกว้างต่อช่อง &n=ชื่อของ
+var P=new URLSearchParams(location.search);if(P.get('t'))document.documentElement.setAttribute('data-theme',P.get('t'));
+var L=Games.ruler.def.modes[+P.get('k')||0].levels[P.get('l')||'hard'],seen={},out='',N=P.get('n');
+for(var r=0;r<900;r++){var i=r%5,q=L.make(i),name=q.head+(P.get('k')?i:'');if(seen[name]||(N&&q.head.indexOf(N)<0))continue;seen[name]=1;
+q.steps.forEach(function(s){if(s.solve)s.solve();if(s.at===undefined&&s.t!=='box')return;var h=P.get('hint');
+out+='<div style="width:'+(P.get('w')||343)+'px"><small>'+name+' '+s.t+' '+(s.at===undefined?'':s.at)+'</small>'+q.view(s,{q:q,si:0,vals:['',''],hint:h?'x':'',wrong:h?1:0})+'</div>'})}
+app.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:10px">'+out+'</div>';
+</script></body></html>

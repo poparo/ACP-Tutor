@@ -1644,7 +1644,6 @@
   function railBtn(href, on, color, icon, name, extra) {
     return '<a class="u-row" href="' + href + '"' + (on ? ' aria-current="true"' : '') + color + '>' + icon + '<span class="u-t">' + esc(name) + '</span>' + (extra || '') + '</a>';
   }
-  function boardGames() { return gamesList().filter(function (g) { return bdOf(g.id); }); } // เกมที่มี Score Board
   function bdOf(id) { var g = window.Games && window.Games[id]; return g && g.board; } // { note, sizes: [[ค่า, หัวตาราง, คำเสริม, ชุด]], cell(แถว), say(แถว) } เกมที่มีหลายชุด (words) มี load(ค่าจาก JSON) groups: [[กลุ่ม, [{id,name}]]] last() ด้วย
   var BSET = {}; // ชุดที่เลือกดูบน Score Board ของแต่ละเกม
   function boardSets(gm, rows, gid) { // ช่องเลือกชุด + ตารางของชุดนั้น
@@ -1655,25 +1654,44 @@
     return '<label class="u-fld u-bset">ชุดคำ<select class="u-in" data-bset>' + (hot.length ? '<optgroup label="มีคนเล่นแล้ว">' + opts(hot, true) + '</optgroup>' : '') +
       bd.groups.map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + opts(g[1], !has[on]) + '</optgroup>'; }).join('') + '</select></label><div class="u-g2">';
   }
+  // Score Board ของบทเรียน (ของเกมอยู่ที่ gameBoardPage ในหมวดเกม)
   function boardPage(ctx, sid) {
     setCrumbs([]);
     if (!app.querySelector('.u-split')) loading();
-    var hash = location.hash, gm = boardGames().filter(function (g) { return 'g-' + g.id === sid; })[0];
-    Promise.all([sheetRows(ctx), getNames(), gm ? gameRows() : null, gm && bdOf(gm.id).load ? cfgOf(gm.id).then(bdOf(gm.id).load) : null]).then(function (r) {
+    var hash = location.hash;
+    Promise.all([sheetRows(ctx), getNames()]).then(function (r) {
       if (location.hash !== hash) return;
       var T = prTable(ctx, r[0]), N = r[1], s = T.subs.filter(function (x) { return x.id === sid; })[0];
       function draw(keep) {
-        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + (gm ? 'เกม' + esc(gm.name) + ' ' + esc(ctx.g.name) : esc(lvName(ctx))) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + (gm ? bdOf(gm.id).note : 'ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด') + '</small></div>' +
-          '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือก Score Board">' + railBtn('#/board', !s && !gm, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', 'รวมทุกวิชา') +
-          T.subs.map(function (x) { return railBtn('#/board/' + x.id, x === s, UI.sty(x.color), sic(x), x.name); }).join('') +
-          boardGames().map(function (g) { return railBtn('#/board/g-' + g.id, g === gm, UI.PRI, UI.icon(g.icon), g.name); }).join('') + '</nav>' +
-          (gm ? '<div>' + boardSets(gm, r[2], ctx.g.id) + bdOf(gm.id).sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, m, r[2], ctx.g.id, N); }).join('') + '</div></div>' :
-            !s ? '<section class="u-card">' + overallHtml(T, N) + '</section>' :
+        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + esc(lvName(ctx)) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด</small></div>' +
+          '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือก Score Board">' + railBtn('#/board', !s, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', 'รวมทุกวิชา') +
+          T.subs.map(function (x) { return railBtn('#/board/' + x.id, x === s, UI.sty(x.color), sic(x), x.name); }).join('') + '</nav>' +
+          (!s ? '<section class="u-card">' + overallHtml(T, N) + '</section>' :
             '<div class="u-g2">' + T.boards.filter(function (b) { return b.s === s; }).map(function (b) {
               return boardCard(b.id, '<h2>' + esc(tParts(b.title).t) + '</h2><small class="u-nw">' + b.total + ' ข้อ</small>', b.list, N, T.champ, function (ks) {
                 return '<td class="u-r"><b>' + ks[0].score + '/' + ks[0].total + '</b></td><td class="u-r">' + st(ks[0]) + '</td>';
               }, UI.sty(s.color));
             }).join('') + '</div>') + '</div></div>', keep);
+        wireOpen(function () { draw(true); });
+      }
+      draw(!!app.querySelector('.u-split'));
+    }).catch(failed);
+  }
+  // Score Board ของเกม แยกตามหมวดเดียวกับหน้าเกม ไม่ระบุเกม = เกมแรกของหมวดที่เลือกอยู่
+  function gameBoardPage(ctx, id) {
+    var cs = gameCats(function (g) { return bdOf(g.id); }), all = cs.reduce(function (a, x) { return a.concat(x.games); }, []);
+    var gm = all.filter(function (g) { return g.id === id; })[0] || all.filter(function (g) { return g.cat === GCAT; })[0] || all[0];
+    setCrumbs([{ label: 'เกม', href: '#/games' }, { label: 'Score Board เกม' }]);
+    if (!gm) return page('<div class="u-pg"><p class="u-note">ยังไม่มีเกมที่มี Score Board</p></div>');
+    if (!app.querySelector('.u-split')) loading();
+    var hash = location.hash, bd = bdOf(gm.id);
+    Promise.all([gameRows(), getNames(), bd.load ? cfgOf(gm.id).then(bd.load) : null]).then(function (r) {
+      if (location.hash !== hash) return;
+      function draw(keep) {
+        page('<div class="u-pg"><div class="u-hd"><h1>Score Board เกม' + esc(gm.name) + ' <span>' + esc(ctx.g.name) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + bd.note + '</small></div>' +
+          '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือกเกม">' + cs.map(function (x) {
+            return '<p class="u-rg">' + esc(x.c.name) + '</p>' + x.games.map(function (g) { return railBtn('#/games/board/' + g.id, g === gm, UI.sty(x.c.color), UI.icon(g.icon), g.name); }).join('');
+          }).join('') + '</nav><div>' + boardSets(gm, r[0], ctx.g.id) + bd.sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, m, r[0], ctx.g.id, r[1]); }).join('') + '</div></div></div></div>', keep);
         wireOpen(function () { draw(true); });
         var bs = app.querySelector('[data-bset]'); if (bs) bs.onchange = function () { BSET[gm.id] = bs.value; draw(true); var n = app.querySelector('[data-bset]'); if (n) n.focus({ preventScroll: true }); };
       }
@@ -1690,12 +1708,12 @@
   }
 
   /* ---------- สถิติเกม: เก็บค่าที่ดีที่สุดแยกจากคะแนนวิชา ไม่นับถ้วย ----------
-     v = ค่าหลัก (น้อย = ดี: จับคู่ภาพ = เปิดกี่ครั้ง, หาเลข = วินาที, จัดแถว = ตรวจกี่ครั้ง) t = วินาที ใช้ตัดสินเมื่อ v เท่ากัน (สถิติเก่าไม่มี t = อยู่หลังคนที่มี) */
+     v = ค่าหลัก (น้อย = ดี: จับคู่ภาพ = เปิดกี่ครั้ง, หาเลข = วินาที, เรียงลำดับ = ตรวจกี่ครั้ง) t = วินาที ใช้ตัดสินเมื่อ v เท่ากัน (สถิติเก่าไม่มี t = อยู่หลังคนที่มี) */
   var GR = null, SENT = {}, HELLO = null;
   function gmKey() { return 'gm:' + String(kid()).toLowerCase() + ':' + acadYear(); }
   function cmpG(a, b) { return a.v - b.v || (a.t || 1e9) - (b.t || 1e9); }
   function serverV() { return HELLO || (HELLO = api('hello').then(function (r) { return Number(r && r.v) || 0; }).catch(function () { HELLO = null; return 0; })); } // รุ่นของ Apps Script ที่ Deploy อยู่
-  function onSheet(game, sv) { return sv >= ({ match: 3, hunt: 4, sort: 5 }[game] || 6); }
+  function onSheet(game, sv) { return sv >= ({ match: 3, hunt: 4, sort: 5, shop: 6, detect: 6, chef: 6, solid: 6, matra: 6, words: 6 }[game] || 7); }
   function sendGame(game, size, o) {
     var k = [kid(), game, size, o.v, o.t].join(':'); if (SENT[k]) return;
     SENT[k] = 1; postSheet({ type: 'game', kid: me.nick, pin: me.h, game: game, size: size, value: o.v, secs: o.t || '' });
@@ -1824,16 +1842,27 @@
 
   /* ---------- เกม (นักเรียนทุกคนเข้าได้ เว้นเกมที่ใส่ "vip": true ใน catalog.json) ---------- */
   function gamesList() { return (CAT.games || []).filter(function (g) { return !g.vip || isVip(); }); }
-  function gamesPage() {
+  // หมวดเกมจาก catalog.json (gameCats) เรียงตามไฟล์ เอาเฉพาะหมวดที่มีเกมให้เด็กคนนี้เห็น
+  function gameCats(ok) {
+    var l = gamesList().filter(ok || Boolean);
+    return (CAT.gameCats || []).map(function (c) { return { c: c, games: l.filter(function (g) { return g.cat === c.id; }) }; }).filter(function (x) { return x.games.length; });
+  }
+  var GCAT = ''; // หมวดที่เลือกไว้ ว่าง = ทั้งหมด เล่นเกมแล้วกลับมายังอยู่หมวดเดิม
+  function gamesPage(keep) {
     setCrumbs([]);
-    function group(k, name) {
-      var l = gamesList().filter(function (g) { return (g.group || 'lesson') === k; }); if (!l.length) return '';
-      return '<h2>' + name + '</h2><div class="u-g3">' + l.map(function (g) {
-        return '<a class="u-row" href="' + esc(g.href) + '"' + UI.PRI + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
-          (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
-      }).join('') + '</div>';
-    }
-    page('<div class="u-pg"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1>' + group('lesson', 'เกมจากบทเรียน') + group('skill', 'เกมเสริมทักษะ') + '</div>');
+    var cs = gameCats(); if (!cs.some(function (x) { return x.c.id === GCAT; })) GCAT = '';
+    function chip(id, name, icon, sty) { return '<button type="button" class="u-chip" data-gc="' + esc(id) + '" aria-pressed="' + (id === GCAT) + '"' + sty + '>' + UI.svg(icon) + esc(name) + '</button>'; }
+    page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1><a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a></div>' +
+      '<div class="u-chips u-gc" role="group" aria-label="หมวดเกม">' + chip('', 'ทั้งหมด', 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, x.c.name, x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
+      cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
+        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="u-g3">' + x.games.map(function (g) {
+          return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(x.c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
+            (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
+        }).join('') + '</div>';
+      }).join('') + '</div>', keep);
+    app.querySelectorAll('[data-gc]').forEach(function (b) {
+      b.onclick = function () { GCAT = b.getAttribute('data-gc'); gamesPage(true); app.querySelector('[data-gc="' + GCAT + '"]').focus({ preventScroll: true }); };
+    });
   }
   function gameBar(id) {
     var others = gamesList().filter(function (g) { return g.href !== '#/game/' + id; });
@@ -2034,12 +2063,14 @@
       if (top === 'me') return mePage();
       if (top === 'roblox') return robloxPage();
       if (top === 'level' || top === 'practice') return location.replace('#/'); // ลิงก์เว็บรุ่นเก่า
-      if (top === 'games') return gamesPage();
+      if (top === 'games' && parts[1] !== 'board') return gamesPage();
       if (top === 'game') return gamePage(parts[1]);
       if (!top) return homePage();
+      if (top === 'board' && /^g-/.test(parts[1])) return location.replace('#/games/board/' + parts[1].slice(2)); // ลิงก์ Score Board เกมแบบเก่า
       return curCtx().then(function (ctx) {
         if (!ctx || ctx.none) return location.replace('#/');
         if (top === 'board') return boardPage(ctx, parts[1]);
+        if (top === 'games') return gameBoardPage(ctx, parts[2]);
         if (top === 'timetable' || top === 'scope') return examPage(ctx, top);
         if (top === 'weak') {
           if (!parts[1]) return weakPage(ctx);
@@ -2093,7 +2124,7 @@
   UI.on.level = function (v) {
     var a = v.split('|'), t = TOPV, keep = { lessons: 1, board: 1, timetable: 1, scope: 1, weak: 1 };
     lsSet(lvlKey(), { y: acadYear(), g: a[0], p: a[1] });
-    var to = t === 'board' && /^#\/board\/g-/.test(location.hash) ? location.hash : '#/' + (keep[t] ? t : '');
+    var to = /^#\/games\/board/.test(location.hash) ? location.hash : '#/' + (keep[t] ? t : '');
     if (location.hash === to || to === '#/' && !location.hash) route(); else location.hash = to;
   };
   UI.on.speed = function (i) { try { localStorage.setItem('speechSpeed', String(i)); } catch (e) {} topBar(); };

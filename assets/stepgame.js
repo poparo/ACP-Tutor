@@ -10,14 +10,14 @@
     return merge(d, (d.grades || {})[grade] || {});
   };
   var KEY = 'arithAuto';
-  var UNITS = [[/กก\./g, 'กิโลกรัม'], [/ซม\./g, 'เซนติเมตร'], [/มม\./g, 'มิลลิเมตร'], [/มล\./g, 'มิลลิลิตร'], [/\s*=\s*\?/g, ' ได้เท่าไร'],
+  var UNITS = [[/ตร\./g, 'ตาราง'], [/π/g, 'พาย'], [/%/g, ' เปอร์เซ็นต์ '], [/กก\./g, 'กิโลกรัม'], [/ซม\./g, 'เซนติเมตร'], [/มม\./g, 'มิลลิเมตร'], [/มล\./g, 'มิลลิลิตร'], [/กม\./g, 'กิโลเมตร'], [/ม\.(?![ก-ฮ])/g, 'เมตร'], [/\s*=\s*\?/g, ' ได้เท่าไร'],
     [/\+/g, ' บวก '], [/−/g, ' ลบ '], [/×/g, ' คูณ '], [/÷/g, ' หาร '], [/=/g, ' เท่ากับ ']];
   var Say = window.GameSay = {
     on: function () { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } },
     set: function (v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { /* จำไม่ได้ก็เล่นต่อได้ */ } },
     // ข้อความบนจอ → ข้อความที่อ่านออกเสียง: ตัด tag กับ emoji เปลี่ยนหน่วยย่อและเครื่องหมายเป็นคำ
     text: function (t) {
-      t = String(t).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+      t = String(t).replace(/<span class="frac[^>]*><span class="fn">([^<]*)<\/span><span class="fd">([^<]*)<\/span><\/span>/g, ' เศษ $1 ส่วน $2 ').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
       UNITS.forEach(function (u) { t = t.replace(u[0], u[1]); });
       return t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/[?()•]/g, ' ').replace(/\s+/g, ' ').trim();
     },

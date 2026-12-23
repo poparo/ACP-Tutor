@@ -144,7 +144,7 @@ body[data-ng] .u-lv{display:none}}
 .u-nh .u-ok{background:var(--okbg);color:var(--ok);border-color:transparent;font-weight:500;cursor:default}
 .u-nh .u-no{animation:nq .3s;border-color:var(--bad);color:var(--bad)}
 @keyframes nq{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-/* จัดแถว */
+/* เรียงลำดับ */
 .u-pick.u-p2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .u-lu{display:grid;gap:calc(.55*var(--u));width:100%;max-width:calc(54*var(--u));margin:auto}
 .u-sa{display:flex;align-items:center;justify-content:center;gap:calc(.6*var(--u));font-size:calc(1.35*var(--u));font-weight:500}

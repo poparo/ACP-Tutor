@@ -4,7 +4,7 @@
 
    window.RoundGame(def) → ฟังก์ชันเกมสำหรับ window.Games.<id>
    def = { title, en, how, label ('เล่นแบบ'), modes: [{ id, name, icon }] (มีแบบเดียวไม่ต้องใส่), done ('ขายครบ 5 คนแล้ว'),
-           make(R) → โจทย์ q (ต้องมี key กันโจทย์ซ้ำติดกัน), bad(q, R) → ข้อความเมื่อโจทย์ผิด (check-site.js ใช้),
+           make(R) → โจทย์ q (ต้องมี key กันโจทย์ซ้ำในรอบเดียวกัน), bad(q, R) → ข้อความเมื่อโจทย์ผิด (check-site.js ใช้),
            ask(q, R) → ข้อความหัวข้อและเสียงอ่าน, tell(q, R) → รายการเสียงอ่านตอนเริ่มข้อ (ไม่ใส่ = ask), more(q, R) → เสียงอ่านเพิ่มเมื่อกดปุ่มลำโพง,
            view(q, R) → html, tip(q, R) → ข้อความใต้ภาพเมื่อยังไม่ตอบ, btn(q, R) → ชื่อปุ่มตรวจ ('' = ไม่มีปุ่ม), check(q, R),
            act(ชื่อ, R, ปุ่ม) เมื่อกดของที่มี data-ra, bind(app, R) หลังวาดทุกครั้ง }
@@ -23,10 +23,18 @@
     th: function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); },
     gcd: function (a, b) { while (b) { var t = a % b; a = b; b = t; } return a; },
     fr: function (n, d, cls) { return '<span class="frac' + (cls ? ' ' + cls : '') + '"><span class="fn">' + n + '</span><span class="fd">' + d + '</span></span>'; }, // เศษส่วนแบบมีเส้นคั่น
+    cells: function (cols, rows, on, name, cls) { // ตารางช่องเท่า ๆ กัน on(i) → ชื่อสีของช่องที่ i นับจากซ้ายไปขวา บนลงล่าง
+      var u = 34, s = '', i;
+      for (i = 0; i < cols * rows; i++) s += '<rect x="' + i % cols * u + '" y="' + Math.floor(i / cols) * u + '" width="' + u + '" height="' + u + '" class="' + (on(i) || 'fa-0') + '"/>';
+      for (i = 1; i < cols; i++) s += '<path d="M' + i * u + ' 0V' + rows * u + '" class="fa-grid"/>';
+      for (i = 1; i < rows; i++) s += '<path d="M0 ' + i * u + 'H' + cols * u + '" class="fa-grid"/>';
+      return '<svg class="mg fa-bar ' + (cls || '') + '" viewBox="-2 -2 ' + (cols * u + 4) + ' ' + (rows * u + 4) + '" role="img" aria-label="' + name + '">' + s + '<rect x="0" y="0" width="' + cols * u + '" height="' + rows * u + '" class="fa-rim"/></svg>';
+    },
     drag: function (svg, on) { // ลากบนภาพ SVG: on.down(x, y) → false = ไม่เริ่ม, on.move(x, y), on.up() พิกัดเป็นหน่วยของ viewBox
       var go = false;
       function at(e) { var m = svg.getScreenCTM(); return [(e.clientX - m.e) / m.a, (e.clientY - m.f) / m.d]; }
       svg.addEventListener('pointerdown', function (e) { if (e.button) return; var p = at(e); if (on.down(p[0], p[1], e) === false) return; e.preventDefault(); go = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* */ } });
+      svg.addEventListener('touchmove', function (e) { if (go) e.preventDefault(); }, { passive: false }); // ไม่ให้ Chrome นับเป็นการปัดหน้าจอ แล้วกลืนการแตะปุ่มครั้งถัดไป
       svg.addEventListener('pointermove', function (e) { if (go) { var p = at(e); on.move(p[0], p[1]); } });
       ['pointerup', 'pointercancel'].forEach(function (t) { svg.addEventListener(t, function () { if (go) { go = false; on.up(); } }); });
     }
@@ -63,10 +71,10 @@
       env.board(size(), document.getElementById('rgboard'));
     }
     function start() {
-      stop(); set(); S.i = 0; S.miss = 0; R.q = null; next();
+      stop(); set(); S.i = 0; S.miss = 0; S.seen = []; R.q = null; next();
       S.iv = setInterval(function () { var t = document.getElementById('rgt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
     }
-    function make() { var old = R.q && R.q.key; for (var n = 0, q; n < 20; n++) { q = def.make(R); if (q.key !== old) break; } return q; }
+    function make() { for (var n = 0, q; n < 30; n++) { q = def.make(R); if (S.seen.indexOf(q.key) < 0) break; } S.seen.push(q.key); return q; } // รอบเดียวกันไม่ถามซ้ำ
     function next() { R.q = make(); R.tries = 0; R.num = ''; R.clear(); R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); top(); auto(tell()); }
     function top() { // ข้อใหม่ต้องเห็นโจทย์ก่อนเสมอ ไม่ให้หลบอยู่ใต้เมนูตอนจอเลื่อนลงมา
       var p = document.querySelector('.u-play .u-pls'), t = document.getElementById('top'); if (!p) return;

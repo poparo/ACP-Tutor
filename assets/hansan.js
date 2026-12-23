@@ -31,16 +31,16 @@
   }
   function qStep(pos, cur, q, d, name) {
     return { t: 'q', pos: pos, cur: cur, one: true, fields: [{ u: '', ans: q }], text: 'หลัก' + name + ' ' + cur + ' ÷ ' + d + ' = ? เขียนไว้ใต้เส้น',
-      ok: cur + ' ÷ ' + d + ' ได้ ' + q, why: 'เพราะ ' + q + ' × ' + d + ' = ' + (q * d) + ' ไม่เกิน ' + cur,
+      ok: cur + ' ÷ ' + d + ' ได้ ' + q, why: 'เพราะ ' + d + ' × ' + q + ' = ' + (q * d) + ' ไม่เกิน ' + cur,
       hint: function (v) {
         var x = v[0] * d;
-        return x > cur ? v[0] + ' × ' + d + ' = ' + x + ' <b>มากเกิน ' + cur + '</b> ลองเลขที่น้อยลง' : v[0] + ' × ' + d + ' = ' + x + ' ยังเหลือ ' + (cur - x) + ' ซึ่ง <b>ยังหาร ' + d + ' ได้อีก</b> ลองเลขที่มากขึ้น';
+        return x > cur ? d + ' × ' + v[0] + ' = ' + x + ' <b>มากเกิน ' + cur + '</b> ลองเลขที่น้อยลง' : d + ' × ' + v[0] + ' = ' + x + ' ยังเหลือ ' + (cur - x) + ' ซึ่ง <b>ยังหาร ' + d + ' ได้อีก</b> ลองเลขที่มากขึ้น';
       } };
   }
   function remStep(pos, cur, q, d, rem, nextDigit) {
     var p = q * d, end = nextDigit === null;
     return { t: 'rem', pos: pos, cur: cur, rem: rem, one: true, fields: [{ u: '', ans: rem }],
-      text: q + ' × ' + d + ' = ' + p + ' เหลือเศษเท่าไร ' + cur + ' − ' + p + ' = ?',
+      text: d + ' × ' + q + ' = ' + p + ' เหลือเศษเท่าไร ' + cur + ' − ' + p + ' = ?',
       ok: end ? (rem ? 'เหลือเศษ ' + rem : 'หารลงตัว ไม่มีเศษ') : rem ? 'เขียนเศษ ' + rem + ' ตัวเล็กไว้หน้าเลข ' + nextDigit + ' อ่านเป็น ' + (rem * 10 + nextDigit) : 'ไม่มีเศษ ไปหลักถัดไปได้เลย',
       why: 'เพราะ ' + cur + ' − ' + p + ' = ' + rem,
       hint: function (v) { return v[0] >= d ? 'เศษต้องน้อยกว่าตัวหาร ' + d + ' นะ' : 'นับเพิ่มจาก ' + p + ' ไปให้ถึง ' + cur + ' ว่าต้องนับอีกเท่าไร'; } };
@@ -63,7 +63,7 @@
     html += c('') + q.ds.map(function (_, j) { return s && s.t === 'q' && j === now ? c(st.vals[0] || '?', 'ld-q ld-active') : c(res[j], 'ld-q'); }).join('') +
       c(s && s.t === 'rem' && now === n - 1 ? 'เศษ <span class="ld-active">' + (st.vals[0] || '?') + '</span>' : tail, 'hs-tail');
     var rows = '', hl = s && s.t === 'q' && st.last ? st.last[0] : 0;
-    for (i = 1; i <= 9; i++) rows += '<li' + (hl === i ? ' class="hl"' : '') + '>' + i + ' × ' + q.d + ' = ' + i * q.d + '</li>';
+    for (i = 1; i <= 9; i++) rows += '<li' + (hl === i ? ' class="hl"' : '') + '>' + q.d + ' × ' + i + ' = ' + i * q.d + '</li>';
     return '<div class="ld-layout"><div class="ld-wrap"><div class="ld-grid hs-grid" style="grid-template-columns:1.5em repeat(' + n + ',1.5em) auto">' + html + '</div></div><div class="ld-table"><b>สูตรคูณแม่ ' + q.d + '</b><ol>' + rows + '</ol></div></div>';
   }
 

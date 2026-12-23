@@ -17,6 +17,31 @@
       el.onpointerup = el.onpointercancel = function () { el.onpointermove = el.onpointerup = el.onpointercancel = null; end(); };
     };
   }
+  /* แว่นขยายที่ลากได้: กรอบสีฟ้าบนภาพใหญ่ บอกว่าแว่นอยู่ตรงไหน ลากกรอบ ลากในแว่น หรือแตะที่ภาพใหญ่ก็ได้
+     ax = 'x' เลื่อนซ้ายขวา 'y' เลื่อนขึ้นลง · w h ขนาดที่เห็นในแว่น · fix ตำแหน่งของอีกแกน
+     เริ่มที่จุดที่ต้องอ่าน และกลับมาจุดนั้นเมื่อตอบผิด จะได้เห็นเลขนับช่อง */
+  function Lens(ax, w, h, fix) {
+    var hz = ax === 'x', me = { p: 0 }, step, wrong, lo, hi;
+    function box() { return (hz ? me.p + ' ' + fix : fix + ' ' + me.p) + ' ' + w + ' ' + h; }
+    me.at = function (s, st, p, a, b) { lo = a; hi = b; if (step !== s || wrong !== st.wrong) { step = s; wrong = st.wrong; me.p = clamp(p, lo, hi); } };
+    me.frame = function () { return '<rect data-lens class="rl-lens" x="' + (hz ? me.p : fix) + '" y="' + (hz ? fix : me.p) + '" width="' + w + '" height="' + h + '" rx="8"/>'; };
+    me.zoom = function (inner, cls, label) { return '<div class="rl-zoom' + (cls || '') + '"><span>🔍 แว่นขยาย <small>ลากดูได้</small></span><svg class="' + (hz ? 'rl-x' : 'rl-y') + '" data-zoom viewBox="' + box() + '" role="img" aria-label="' + label + '">' + inner + '</svg></div>'; };
+    me.bind = function (app) {
+      var big = app.querySelector('.sg-svg'), f = app.querySelector('[data-lens]'), z = app.querySelector('[data-zoom]');
+      function put(v) { me.p = clamp(v, lo, hi); f.setAttribute(ax, me.p); z.setAttribute('viewBox', box()); }
+      function from() { return me.p; }
+      function none() { /* วางตรงไหนก็อยู่ตรงนั้น */ }
+      drag(big, f, from, function (o, dx, dy) { put(o + (hz ? dx : dy)); }, none);
+      drag(z, z, from, function (o, dx, dy) { put(o - (hz ? dx : dy)); }, none);
+      f.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false }); // ลากกรอบแล้วหน้าเว็บไม่เลื่อนตาม
+      big.onclick = function (e) {
+        if (e.target === f) return;
+        var r = big.getBoundingClientRect(), vb = big.viewBox.baseVal, k = Math.min(r.width / vb.width, r.height / vb.height) || 1;
+        put(hz ? (e.clientX - r.left - (r.width - vb.width * k) / 2) / k - w / 2 : (e.clientY - r.top - (r.height - vb.height * k) / 2) / k - h / 2);
+      };
+    };
+    return me;
+  }
   function cmm(mm) { return [mm >= 10 ? Math.floor(mm / 10) + ' ซม.' : '', mm % 10 ? mm % 10 + ' มม.' : ''].filter(Boolean).join(' '); }
 
   /* ==================== วัดความยาว ==================== */
@@ -69,24 +94,27 @@
         steps.push({ t: 'end', at: b, text: 'ปลายขวาอยู่ที่เท่าไร', fields: f(b), ok: 'ปลายขวาอยู่ที่ ' + cmm(b), hint: function (v) { return br ? readHint(v, b) : v[0] !== bcm ? 'ดูเส้นประที่ปลายขวา ว่าลงมาตรงกับเลขไหน' : 'ตรงกับเลขพอดี ใส่ 0 มม.'; }, why: br ? 'ปลายเลยเลข ' + bcm + ' มา ' + br + ' ช่องเล็ก' : 'ตรงกับเลข ' + bcm + ' พอดี' });
         steps.push({ t: 'sub', text: 'ความยาวจริงคือ ปลายขวาลบปลายซ้าย ' + cmm(b) + ' − ' + cmm(a) + ' = ?', fields: f(mm), hint: 'ไม่ได้เริ่มที่ 0 จึงต้องเอาส่วนที่เกินทางซ้ายออก ลบ ซม. กับ ซม. และ มม. กับ มม.', why: 'เพราะ ' + b + ' มม. − ' + a + ' มม. = ' + mm + ' มม.' });
       }
+      var lens = Lens('x', 120, 86, Y - 14);
+      if (level !== 'easy') steps.forEach(function (s) { if (s.at !== undefined) s.bind = lens.bind; });
       return { key: t.n + a + '-' + mm, head: 'วัดความยาว' + t.n, steps: steps, off0: off, sum: t.n + 'ยาว ' + cmm(mm), more: hard ? cmm(b) + ' − ' + cmm(a) + ' = ' + cmm(mm) : r ? 'เท่ากับ ' + mm + ' มม.' : 'เท่ากับ ' + mm + ' มม. (1 ซม. = 10 มม.)',
-        view: function (s, st) { return lengthView(t, mm, off, s, st, level); } };
+        view: function (s, st) { return lengthView(t, mm, X0 + a, off, s, st, level, lens); } };
     };
   }
-  function lengthView(t, mm, off, s, st, level) {
-    var al = s && s.t === 'align', L = X0 * K, R = (X0 + mm) * K, zs = (X0 + off) * K, H = 212;
+  function lengthView(t, mm, x0, off, s, st, level, lens) { // x0 = ปลายซ้ายของของ (มม.) ข้อที่ไม่ได้เริ่มที่ 0 ของจะเลื่อนไปทางขวา ให้เห็นเลข 0 ด้วย
+    var al = s && s.t === 'align', L = x0 * K, R = (x0 + mm) * K, zs = (x0 + off) * K, H = 212;
     var base = '<g transform="translate(' + L + ' ' + (Y - 3) + ')">' + t.d(mm * K) + '</g>';
     var rl = '<g data-ruler class="' + (al ? 'rl-grab' : '') + '" transform="translate(' + zs + ' ' + Y + ')">' + ruler() + (al ? '<g class="rl-hand"><circle cx="' + 55 * K + '" cy="82" r="15" fill="#fff" stroke="#D9A514" stroke-width="2"/><path d="M' + (55 * K - 10) + ' 82h20m-14 -5l-6 5l6 5m8 -10l6 5l-6 5" stroke="#6B5300" stroke-width="2.500" fill="none"/></g>' : '') + '</g>';
     function guide(x) { return '<path d="M' + x + ' 26V' + (Y + 40) + '" stroke="#D92D20" stroke-width="2" stroke-dasharray="6 5"/>'; }
     var gl = al ? guide(L) : !s ? guide(L) + guide(R) : s.t === 'start' ? guide(L) : s.t === 'sub' ? guide(L) + guide(R) : guide(R);
     // แว่นขยาย: ซูมตรงปลายที่กำลังอ่าน พอผิดจะเขียนเลขนับช่องเล็กให้
-    var zoom = '';
+    var zoom = '', fr = '';
     if (s && s.at !== undefined && level !== 'easy') {
       var x = zs + s.at * K, c = Math.floor(s.at / 10), num = '', i, x1 = zs + c * 10 * K;
       if (st.hint && st.wrong) for (i = 1; i <= s.at % 10; i++) num += '<circle cx="' + (x1 + (i - .5) * K) + '" cy="' + (Y + 23) + '" r="2.300" fill="#FB8500"/><text x="' + (x1 + (i - .5) * K) + '" y="' + (Y + 24.200) + '" font-size="3.600" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
-      zoom = '<div class="rl-zoom"><span>🔍 แว่นขยาย</span><svg viewBox="' + (x1 - 35) + ' ' + (Y - 14) + ' 120 86" role="img" aria-label="แว่นขยายตรงปลาย">' + base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 30) + 'v72" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/></svg></div>';
+      lens.at(s, st, x1 - 35, zs - 35, zs + RL * K - 85); fr = lens.frame();
+      zoom = lens.zoom(base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 30) + 'v72" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/>', '', 'แว่นขยายตรงปลาย');
     }
-    return '<svg class="sg-svg rl-svg' + (al ? ' rl-x' : '') + '" viewBox="0 0 ' + W * K + ' ' + H + '" role="img" aria-label="' + t.n + 'กับไม้บรรทัด">' + base + rl + gl + '</svg>' +
+    return '<svg class="sg-svg rl-svg' + (al ? ' rl-x' : '') + '" viewBox="0 0 ' + W * K + ' ' + H + '" role="img" aria-label="' + t.n + 'กับไม้บรรทัด">' + base + rl + gl + fr + '</svg>' +
       (al ? '<div class="rl-nudge"><button class="btn alt" data-nudge="-1" aria-label="เลื่อนซ้าย 1 มิลลิเมตร">◀</button><span>เลื่อนทีละ 1 มม.</span><button class="btn alt" data-nudge="1" aria-label="เลื่อนขวา 1 มิลลิเมตร">▶</button></div>' : '') + zoom;
   }
 
@@ -146,6 +174,8 @@
         steps.push({ t: 'who', text: a.n + 'สูง ' + ha + ' ซม. ' + b.n + 'สูง ' + hb + ' ซม. ใครสูงกว่า', choices: [{ v: 'a', h: a.n }, { v: 'b', h: b.n }], ans: ha > hb ? 'a' : 'b', ok: 'ใช่แล้ว ' + T.n + 'สูงกว่า', hint: 'เทียบเลขสองตัว ตัวไหนมากกว่า คนนั้นสูงกว่า', why: 'เพราะ ' + Math.max(ha, hb) + ' มากกว่า ' + Math.min(ha, hb) });
         steps.push({ t: 'calc', text: 'สูงกว่ากันเท่าไร ' + Math.max(ha, hb) + ' − ' + Math.min(ha, hb) + ' = ?', fields: [{ u: 'ซม.', ans: df }], hint: 'นับเพิ่มจาก ' + Math.min(ha, hb) + ' ไปถึง ' + Math.max(ha, hb), why: 'เพราะ ' + Math.max(ha, hb) + ' − ' + Math.min(ha, hb) + ' = ' + df });
       }
+      var lens = Lens('y', 72, 44, 40);
+      steps.forEach(function (s) { if (s.t === 'read' || s.t === 'box') s.bind = lens.bind; });
       return { key: a.n + ha + '/' + box, head: 'วัดส่วนสูง' + (two ? ' ' + a.n + 'กับ' + b.n : a.n), steps: steps, box: box, top: top,
         sum: two ? T.n + 'สูงกว่า' + S.n + ' ' + df + ' ซม.' : a.n + 'สูง ' + ha + ' ซม.', more: conv ? ha + ' ซม. = 1 เมตร ' + (ha - 100) + ' ซม.' : box ? top + ' − ' + box + ' = ' + ha : two ? Math.max(ha, hb) + ' − ' + Math.min(ha, hb) + ' = ' + df : 'วัดจากเท้าถึงหัว',
         view: function (s, st) {
@@ -153,13 +183,14 @@
           body = '<rect x="0" y="' + FLOOR + '" width="' + VW + '" height="16" fill="#C9A36B"/>' + chart() + (box ? '<rect x="150" y="' + yOf(box) + '" width="170" height="' + box * C + '" fill="#D9B27C" stroke="#A9793B" stroke-width="2"/>' : '') + kidSvg(a, ha, xa, box) + (two ? kidSvg(b, hb, 345, 0) : '');
           var brd = noBoard ? (s.t === 'box' ? '<path d="M100 ' + yOf(box) + 'h230" stroke="#D92D20" stroke-width="2"/>' : '') : board(y);
           var tag = two ? '<text class="wg-t" x="' + xa + '" y="474" font-size="19" font-weight="700" text-anchor="middle">' + a.n + '</text><text class="wg-t" x="345" y="474" font-size="19" font-weight="700" text-anchor="middle">' + b.n + '</text>' : '<text class="wg-t" x="235" y="474" font-size="19" font-weight="700" text-anchor="middle">' + a.n + '</text>';
-          var zoom = '', num = '';
+          var zoom = '', num = '', fr = '';
           if (s && (s.t === 'read' || s.t === 'box')) {
             var v = s.t === 'box' ? box : s.at, ten = Math.floor(v / 10) * 10;
             if (st.hint && st.wrong) for (var j = 1; j <= v % 10; j++) num += '<circle cx="104" cy="' + yOf(ten + j - .5) + '" r="1.200" fill="#FB8500"/><text x="104" y="' + (yOf(ten + j - .5) + .7) + '" font-size="1.900" font-weight="700" fill="#fff" text-anchor="middle">' + j + '</text>';
-            zoom = '<div class="rl-zoom hg-zoom"><span>🔍 แว่นขยาย</span><svg viewBox="40 ' + (yOf(ten + 10) - 9) + ' 72 44" role="img" aria-label="แว่นขยายตรงขอบไม้">' + chart() + num + '<path d="M72 ' + yOf(v) + 'h60" stroke="#D92D20" stroke-width=".9"/></svg></div>';
+            lens.at(s, st, yOf(ten + 10) - 9, yOf(MAXH) - 5, FLOOR - 36); fr = lens.frame();
+            zoom = lens.zoom(chart() + num + '<path d="M72 ' + yOf(v) + 'h60" stroke="#D92D20" stroke-width=".9"/>', ' hg-zoom', 'แว่นขยายตรงขอบไม้');
           }
-          return '<div class="hg-row"><svg class="sg-svg hg-svg' + (on ? ' rl-y' : '') + '" viewBox="0 0 ' + VW + ' 482" role="img" aria-label="ที่วัดส่วนสูง">' + body + brd.replace('data-board', 'data-board class="' + (on ? 'rl-grab' : '') + '"') + tag + '</svg>' +
+          return '<div class="hg-row"><svg class="sg-svg hg-svg' + (on ? ' rl-y' : '') + '" viewBox="0 0 ' + VW + ' 482" role="img" aria-label="ที่วัดส่วนสูง">' + body + brd.replace('data-board', 'data-board class="' + (on ? 'rl-grab' : '') + '"') + tag + fr + '</svg>' +
             (on ? '<div class="rl-nudge hg-nudge"><button class="btn alt" data-nudge="1" aria-label="เลื่อนขึ้น 1 เซนติเมตร">▲</button><span>ทีละ 1 ซม.</span><button class="btn alt" data-nudge="-1" aria-label="เลื่อนลง 1 เซนติเมตร">▼</button></div>' : zoom) + '</div>';
         } };
     };

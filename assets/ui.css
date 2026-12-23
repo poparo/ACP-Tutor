@@ -476,3 +476,11 @@ button.mt-c:active{transform:translateY(2px)}button.mt-c:disabled{cursor:default
 .pe-tag{position:relative;display:flex;align-items:center;gap:calc(.9*var(--u));padding:calc(.7*var(--u)) calc(1*var(--u));border:1px solid var(--line);border-radius:calc(.9*var(--u));background:var(--card);width:min(100%,calc(24*var(--u)))}
 .pe-tag>div{display:grid;gap:calc(.1*var(--u));font-size:calc(1.05*var(--u))}.pe-em{font-size:calc(3.4*var(--u));line-height:1.1}
 .pe-off{margin-left:auto;padding:calc(.35*var(--u)) calc(.6*var(--u));border-radius:calc(.6*var(--u));background:#c8321e;color:#fff;font-weight:700;white-space:nowrap}
+/* เกมหาพื้นที่ */
+.ar-pic{width:min(100%,calc(25*var(--u)));margin-inline:auto}.fa-cuts .ar-pic{width:min(100%,calc(34*var(--u)))}
+.u .ar-fig text{font-size:17px}.u #argrid{touch-action:none;cursor:grab}#argrid:focus-visible{outline:3px solid var(--pri);border-radius:calc(.5*var(--u))}
+.ar-in{fill:#4f9be8;fill-opacity:.45;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.ar-dim{fill:#4f9be8;fill-opacity:.15;stroke:var(--ink);stroke-width:2}
+.ar-tri{fill:#f5a742;fill-opacity:.8;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.ar-see{fill-opacity:.6}.ar-line{fill:none;stroke:none}
+.ar-g{stroke:var(--ink);stroke-width:1.2;opacity:.45}.ar-cut{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:6 4;fill:none}.ar-thin{stroke:var(--muted);stroke-width:2}
+.ar-ra{fill:none;stroke:var(--ink);stroke-width:2}.ar-rad{stroke:var(--ink);stroke-width:3}.ar-dot{fill:var(--ink)}
+.ar-hl text{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}

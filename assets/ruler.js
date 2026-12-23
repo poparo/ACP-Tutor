@@ -148,7 +148,7 @@
       var ks = KIDS.slice().sort(function () { return Math.random() - .5; }), a = ks[0], b = ks[1], ha, hb, box = 0, up = 0;
       do { ha = rnd((conv ? 105 : 85) / step, 145 / step) * step; hb = rnd(85 / step, 145 / step) * step; } while (Math.abs(ha - hb) < 3 || Math.abs(ha - hb) > 30 || (level !== 'easy' && ha % 10 === 0) || (level === 'easy' && ha % 10 && i < 2));
       if (hard && !two && !conv) { box = one([10, 15, 20]); }
-      var top = box + ha, st0 = Math.min(MAXH - 6, top + rnd(9, 24)), bd = st0, steps = [], T = ha > hb ? a : b, S = ha > hb ? b : a, df = Math.abs(ha - hb);
+      var top = box + ha, st0 = Math.min(MAXH - 6, top + rnd(9, 24)), bd = top, steps = [], T = ha > hb ? a : b, S = ha > hb ? b : a, df = Math.abs(ha - hb);
       function read(k, h, who) {
         var ten = Math.floor(h / 10) * 10;
         return { t: 'read', at: h, who: who, text: 'ขอบไม้ตรงกับเลขไหน ' + (box ? 'จากพื้นถึงหัวกี่เซนติเมตร' : k.n + 'สูงกี่เซนติเมตร'), fields: [{ u: 'ซม.', ans: h }], ok: box ? 'จากพื้นถึงหัว ' + h + ' ซม.' : k.n + 'สูง ' + h + ' ซม.',

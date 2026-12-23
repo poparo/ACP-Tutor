@@ -574,7 +574,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 @media (max-width:699px){.ar-play{grid-template-columns:1fr}.ar-side .keypad{max-width:none}}
 /* ---------- เกมทีละขั้น (stepgame.js): หารสั้น ชั่งน้ำหนัก ไม้บรรทัด ---------- */
 .sg-scene{min-width:0}
-.sg-svg{display:block;width:100%;height:auto;max-height:62vh;margin:0 auto;font-family:inherit}
+.sg-svg{display:block;width:100%;height:auto;max-height:62vh;margin:0 auto;font-family:inherit;user-select:none;-webkit-user-select:none}
 .sg-note{margin-top:1rem}
 .sg-sum{font-size:1.5rem}
 .sg-ch{display:grid;gap:.5rem;margin:.4rem 0}

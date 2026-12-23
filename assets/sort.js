@@ -1,4 +1,4 @@
-// เกมจัดแถว Line Up: ลากการ์ด 3–4 ใบเรียงตามน้ำหนักหรือส่วนสูง ตามทิศที่โจทย์สั่ง รอบละ 5 ข้อ จับเวลาแบบนับขึ้น มี Score Board
+// เกมเรียงลำดับ Line Up: ลากการ์ด 3–4 ใบเรียงตามน้ำหนักหรือส่วนสูง ตามทิศที่โจทย์สั่ง รอบละ 5 ข้อ จับเวลาแบบนับขึ้น มี Score Board
 // อันดับ: ตรวจน้อยครั้งกว่า (ผิดน้อยกว่า) อยู่สูงกว่า ถ้าเท่ากันดูเวลา เด็กจะได้คิดก่อนกด ไม่เดาแข่งกับเวลา
 // ค่าของแต่ละระดับ (ของ ตัวละคร ช่วงเลข หน่วย) อ่านจาก data/games/sort.json ปรับแยกตามชั้นได้ ดู docs/content-spec.md หัวข้อ 3.1
 // env (จาก app.js) = { cfg, esc, speak, render(html, keep), alive(), best(size, ตรวจกี่ครั้ง, วินาที) → Promise<ข้อความ>, board(size, el) }
@@ -59,7 +59,7 @@
   function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
   function setup() {
     stop(); S.q = null;
-    env.render('<div class="u-pg u-narrow"><h1>จัดแถว <span>Line Up</span></h1><section class="u-card"><div class="u-form">' +
+    env.render('<div class="u-pg u-narrow"><h1>เรียงลำดับ <span>Line Up</span></h1><section class="u-card"><div class="u-form">' +
       '<div class="u-fld">เรียงตาม<div class="u-pick u-p2">' + ['w', 'h'].map(function (k) { return '<button type="button" data-so="k' + k + '" aria-pressed="' + (k === S.k) + '"><b>' + (k === 'w' ? '⚖️ ' : '🧍 ') + KIND[k].name + '</b></button>'; }).join('') + '</div></div>' +
       '<div class="u-fld">ระดับ<div class="u-pick u-three">' + LV.map(function (l, i) { return '<button type="button" data-so="l' + i + '" aria-pressed="' + (i === S.lv) + '"><b>' + l[1] + '</b><small>' + env.esc(cfg(S.k).levels[l[0]].desc) + '</small></button>'; }).join('') + '</div></div>' +
       '<p class="u-mut" style="font-size:.9em">ลากการ์ดมาเรียงตามที่โจทย์บอก แล้วกดตรวจคำตอบ รอบละ ' + N + ' ข้อ เวลานับขึ้นไปเรื่อย ๆ ไม่มีหมดเวลา</p>' +

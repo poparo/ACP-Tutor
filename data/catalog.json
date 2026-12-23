@@ -181,7 +181,7 @@
   },
   {
    "id": "sort",
-   "name": "จัดแถว",
+   "name": "เรียงลำดับ",
    "en": "Line Up",
    "icon": "bars",
    "href": "#/game/sort",

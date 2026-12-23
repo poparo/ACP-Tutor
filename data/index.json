@@ -1,7 +1,8 @@
 {
- "generated": "2026-12-23T01:49:34Z",
- "catalog": "0ac229b",
+ "generated": "2026-12-23T01:53:27Z",
+ "catalog": "a244cfa",
  "games": {
+  "area": "d1e0d8f",
   "chef": "26af5e1",
   "decimal": "18a2958",
   "detect": "175f2ab",

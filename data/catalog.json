@@ -300,6 +300,16 @@
    "cat": "frac"
   },
   {
+   "id": "area",
+   "name": "หาพื้นที่",
+   "en": "Area Builder",
+   "icon": "area",
+   "href": "#/game/area",
+   "benefit": "หาพื้นที่สี่เหลี่ยม สามเหลี่ยม วงกลม",
+   "grade": "p4",
+   "cat": "shape"
+  },
+  {
    "id": "words",
    "name": "ศัพท์อังกฤษ",
    "en": "Word Quest",

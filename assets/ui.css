@@ -186,6 +186,16 @@ body[data-ng] .ar-auto{justify-self:center}
 .u-rail .u-row{min-height:calc(2.6*var(--u));padding:calc(.2*var(--u)) calc(.7*var(--u));font-size:calc(.95*var(--u))}
 .u-rail .u-ic{width:calc(1.7*var(--u));height:calc(1.7*var(--u))}
 .u-rail .u-row[aria-current]{background:var(--sel);box-shadow:inset 3px 0 var(--pri)}
+/* หน้าเกม: ปุ่มหมวด + หัวข้อหมวดในแถบเลือก Score Board เกม */
+.u-gh{align-items:center}
+.u-gh .u-btn svg{color:var(--pri)}
+.u-gc .u-chip{height:calc(2.5*var(--u));font-size:calc(.95*var(--u))}
+.u-gc .u-chip svg{color:var(--sc)}
+:root[data-theme=dark] .u-gc .u-chip{--sc:var(--cd)}
+.u-gc .u-chip[aria-pressed=true] svg{color:var(--on)}
+.u-rail .u-rg{padding:calc(.45*var(--u)) calc(.7*var(--u)) calc(.2*var(--u));font-size:calc(.82*var(--u));font-weight:600;color:var(--muted);border-top:1px solid var(--line)}
+.u-rail .u-rg:first-child{border-top:0}
+.u-rail .u-rg+.u-row{border-top:0}
 .u-more{display:block;width:100%;text-align:center;color:var(--pri);font-weight:600;font-size:calc(.88*var(--u));padding:calc(.45*var(--u));border-top:1px solid var(--line)}
 .u-scope{margin:0;padding:calc(.5*var(--u)) calc(1*var(--u)) calc(.6*var(--u)) calc(2.1*var(--u));font-size:calc(.95*var(--u))}
 .u-day{display:grid;grid-template-columns:calc(8*var(--u)) minmax(0,1fr);gap:calc(.3*var(--u)) calc(1*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));border-top:1px solid var(--line);align-items:center}
@@ -234,7 +244,7 @@ body[data-ng] .ar-auto{justify-self:center}
 .u-rail .u-row{width:auto;flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:99px;min-height:calc(2.3*var(--u));padding:0 calc(.9*var(--u)) 0 calc(.35*var(--u));gap:calc(.4*var(--u))}
 .u-rail .u-row[aria-current]{box-shadow:none;border-color:var(--pri)}
 .u-rail .u-ic{border-radius:50%}
-.u-rail .u-n{display:none}
+.u-rail .u-n,.u-rail .u-rg{display:none}
 .u-chips.u-sc{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--u));padding:calc(.15*var(--u)) calc(1*var(--u));scrollbar-width:none}
 .u-day{grid-template-columns:calc(6.5*var(--u)) minmax(0,1fr)}
 .u-adm .u-k small{display:block;margin:0;font-size:calc(.78*var(--u))}.u-adm td:nth-child(1){white-space:normal}

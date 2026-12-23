@@ -32,7 +32,9 @@ if (G.kinds) {
   app.innerHTML = '<div style="display:grid;grid-template-columns:repeat(' + (P.get('c') || 3) + ',minmax(0,1fr));gap:8px">' + out + '</div>'; app.style.maxWidth = 'none';
 } else {
   if (P.get('i')) { var o = L.make, n0 = +P.get('i'); L.make = function (i, p) { return o((i + n0) % 5, p); }; }
+  var NQ; if (P.get('n')) { var o2 = L.make; L.make = function (i, p) { for (var t = 0; t < 900; t++) { NQ = o2(i, p); if (NQ.head.indexOf(P.get('n')) >= 0 && (!P.get('ends') || NQ.steps[0].at % 10)) return NQ; } }; }
   G(app, env); var b = app.querySelector('[data-go="' + (M && M.id) + ' ' + (P.get('l') || 'easy') + '"]'); if (b && P.get('l')) b.click();
+  if (P.get('adv')) { NQ.steps[0].fields.forEach(function (f, k) { app.querySelectorAll('[data-f]')[k].click(); String(f.ans).split('').forEach(function (d) { app.querySelector('[data-key="' + d + '"]').click(); }); }); app.querySelector('[data-enter]').click(); }
 }
 });
 </script></body></html>

@@ -65,7 +65,8 @@
    "id": "calc",
    "name": "คิดเลข",
    "icon": "math-ep",
-   "color": "#1d5bbf"
+   "color": "#1d5bbf",
+   "lead": ["add", "sub", "mul", "hansan", "hanyao"]
   },
   {
    "id": "frac",
@@ -361,6 +362,16 @@
    "icon": "25",
    "pic": "assets/games/hunt.svg", "href": "#/game/hunt",
    "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข",
+   "cat": "mind"
+  },
+  {
+   "id": "lift",
+   "name": "ลิฟต์หลอน",
+   "en": "Haunted Elevator",
+   "icon": "lift",
+   "pic": "assets/games/lift.svg",
+   "href": "#/game/lift",
+   "benefit": "ฝึกสังเกต จำภาพ คิดเลขไว มีโหมดเด็กกับโหมดหลอน",
    "cat": "mind"
   }
  ]

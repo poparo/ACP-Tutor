@@ -1,6 +1,6 @@
 // ตรวจเว็บทบทวนก่อน merge (รันใน GitHub Actions และรันเองในเครื่องได้: node .github/ci/check-site.js)
 // 1) ไฟล์ที่ index.html เรียก (script/css) ต้องมีจริง
-// 2) assets/*.js ทุกไฟล์ต้อง syntax ถูก
+// 2) assets/*.js และ assets/lift/*.js ทุกไฟล์ต้อง syntax ถูก
 // 3) ไฟล์ข้อมูลถูกตาม docs/content-spec.md และ data/index.json ไม่ค้าง
 // 4) ข้อสอบทุกข้อต้องครบ: มีโจทย์ มีตัวเลือก/เฉลยที่ถูกต้อง
 // 5) รูปที่ข้อสอบอ้างถึง (fig, img) ต้องมีจริง
@@ -30,7 +30,7 @@ try {
 } catch (e) { fail(`manifest.webmanifest: ${e.message}`); }
 
 // ---------- 2) syntax ของ assets/*.js ----------
-const jsFiles = fs.readdirSync(path.join(root, 'assets')).filter((f) => f.endsWith('.js'));
+const jsFiles = ['', 'lift/'].flatMap((d) => fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.js')).map((f) => d + f));
 for (const f of jsFiles) {
   const code = fs.readFileSync(path.join(root, 'assets', f), 'utf8');
   try { new vm.Script(code, { filename: `assets/${f}` }); }
@@ -66,6 +66,7 @@ const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods
 const gameCats = (cat.gameCats || []).map((c) => c.id);
 if (new Set(gameCats).size !== gameCats.length) fail('data/catalog.json: gameCats มี id ซ้ำ');
 (cat.gameCats || []).forEach((c, i) => { if (!/^[a-z]+$/.test(c.id || '') || !c.name || !c.icon || !COLOR.test(c.color || '')) fail(`data/catalog.json: gameCats[${i}] ไม่ครบหรือผิดรูปแบบ`); });
+(cat.gameCats || []).forEach((c) => (c.lead || []).forEach((id) => { if (!(cat.games || []).some((g) => g.id === id && g.cat === c.id)) fail(`data/catalog.json: gameCats ${c.id} lead: ไม่มีเกม ${id} ในหมวดนี้`); }));
 (cat.games || []).forEach((g, i) => { if (!gameCats.includes(g.cat)) fail(`data/catalog.json: games[${i}] cat ต้องตรงกับ id ใน gameCats`); if (!g.id || !/^#\/game\//.test(g.href || '')) fail(`data/catalog.json: games[${i}] id/href ผิด`); if (g.pic !== undefined && (!/^assets\/games\/[a-z0-9-]+\.svg$/.test(g.pic) || !fs.existsSync(path.join(root, g.pic)))) fail(`data/catalog.json: games[${i}] ไม่มีไฟล์รูป ${g.pic}`); });
 const periodSubjects = {};
 let periodCount = 0;

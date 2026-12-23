@@ -1753,7 +1753,7 @@
   function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
     var hash = '#/game/' + id;
-    return { esc: esc, speak: speak,
+    return { esc: esc, speak: speak, who: me.nick,
       render: function (h, keep) { page(h, keep); },
       alive: function () { return location.hash === hash; },
       sync: gameRows,
@@ -1768,6 +1768,12 @@
         Promise.all([gameRows(), getNames(), gameGrade()]).then(function (r) {
           var m = bdOf(id).sizes.filter(function (x) { return x[0] === size; })[0];
           (function draw() { if (!document.contains(el)) return; el.innerHTML = gameCard(id, m, r[0], r[2], r[1]); wireOpen(draw, el); })();
+        });
+      },
+      top: function (size) { // อันดับของชั้นเรียนนี้ ให้เกมที่วาดกระดานเอง
+        return Promise.all([gameRows(), gameGrade()]).then(function (r) {
+          var low = me.nick.toLowerCase();
+          return { name: gradeOf(r[1]).name, rows: gameList(r[0], id, size, r[1]).map(function (x) { return { rank: x.rank, nick: x.kid, v: x.v, t: x.t, me: x.kid.toLowerCase() === low }; }) };
         });
       },
       best: function (size, v, t) {
@@ -1845,10 +1851,15 @@
   // หมวดเกมจาก catalog.json (gameCats) เรียงตามไฟล์ เอาเฉพาะหมวดที่มีเกมให้เด็กคนนี้เห็น
   function gameCats(ok) {
     var l = gamesList().filter(ok || Boolean);
-    return (CAT.gameCats || []).map(function (c) { return { c: c, games: l.filter(function (g) { return g.cat === c.id; }) }; }).filter(function (x) { return x.games.length; });
+    return (CAT.gameCats || []).map(function (c) { return { c: c, games: leadFirst(l.filter(function (g) { return g.cat === c.id; }), c.lead) }; }).filter(function (x) { return x.games.length; });
+  }
+  // gameCats[].lead = เกมที่อยู่หัวหมวดตามลำดับนี้เสมอทุกชั้น (ไปท์ 23 ธ.ค.: คิดเลขเริ่มที่ + - × ÷) ที่เหลือคงลำดับเดิม
+  function leadFirst(l, lead) {
+    lead = lead || [];
+    return lead.map(function (id) { return l.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean).concat(l.filter(function (g) { return lead.indexOf(g.id) < 0; }));
   }
   var GCAT = ''; // หมวดที่เลือกไว้ ว่าง = ทั้งหมด เล่นเกมแล้วกลับมายังอยู่หมวดเดิม
-  // เรียงในหมวด: ชั้นของเด็กก่อน แล้วชั้นที่ผ่านมา (ใกล้ก่อน) เกมชั้นโตกว่าอยู่ท้าย เกมไม่ระบุชั้น = ตรงทุกชั้น
+  // เรียงในหมวด (ต่อจาก lead): ชั้นของเด็กก่อน แล้วชั้นที่ผ่านมา (ใกล้ก่อน) เกมชั้นโตกว่าอยู่ท้าย เกมไม่ระบุชั้น = ตรงทุกชั้น
   function byGrade(l, gid) {
     var ord = (CAT.grades || []).map(function (g) { return g.id; }), me0 = ord.indexOf(gid);
     if (me0 < 0) return l;
@@ -1879,7 +1890,7 @@
       '<a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a></div></div>' +
       '<div class="u-chips u-gc" role="group" aria-label="หมวดเกม">' + chip('', 'ทั้งหมด', 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, x.c.name, x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
       cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
-        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + byGrade(x.games, gid).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
+        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + leadFirst(byGrade(x.games, gid), x.c.lead).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
       }).join('') + '</div>', keep);
     app.querySelectorAll('.u-gp img').forEach(function (i) { i.onerror = function () { i.remove(); }; });
     app.querySelectorAll('[data-gc]').forEach(function (b) {

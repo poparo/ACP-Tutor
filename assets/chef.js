@@ -86,7 +86,7 @@
       if (n === p.n) {
         var ok = 'ถูกต้อง ' + amt(p.n, L) + (p.n >= 1000 && L.litre ? ' คือ ' + Rnd.th(p.n) + ' มล.' : '');
         if (q.step < q.parts.length - 1) { q.step++; return R.step(ok); }
-        return R.right(q.parts.length > 1 ? 'ถูกต้อง รวม ' + q.parts.map(function (x) { return Rnd.th(x.n); }).join(' + ') + ' = ' + Rnd.th(now(q)) + ' มล.' : ok, 1800);
+        return R.right(q.parts.length > 1 ? 'ถูกต้อง รวม ' + q.parts.map(function (x) { return Rnd.th(x.n); }).join(' + ') + ' = ' + Rnd.th(now(q)) + ' มล.' : ok);
       }
       if (R.tries) return R.wrong('ลองเท ' + p.way.join(' + ') + (p.way.length > 1 ? ' = ' + Rnd.th(p.n) : '') + ' มล.');
       R.wrong((n > p.n ? 'มากไปแล้ว กดเทคืน' : 'ยังไม่พอ เติมอีก') + ' น้ำต้องถึงขีด ' + Rnd.th(goal(q)));

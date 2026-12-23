@@ -108,12 +108,12 @@
       if (q.kind === 'order') {
         p = Math.max.apply(0, q.l.map(function (x) { return x[1]; })); v = q.put.map(function (i) { return up(q.l[i], p); });
         for (i = 0, k = -1; i < 3 && k < 0; i++) if (q.up ? v[i] > v[i + 1] : v[i] < v[i + 1]) k = i;
-        if (k < 0) return R.right('ถูกต้อง ' + q.put.map(function (i) { return txt(q.l[i]); }).join(q.up ? ' &lt; ' : ' &gt; '), 2000);
+        if (k < 0) return R.right('ถูกต้อง ' + q.put.map(function (i) { return txt(q.l[i]); }).join(q.up ? ' &lt; ' : ' &gt; '));
         a = q.l[q.put[k]]; b = q.l[q.put[k + 1]];
         return R.wrong(R.tries ? 'เติม 0 ให้ตำแหน่งเท่ากันแล้วเทียบ ' + txt([up(a, p), p]) + ' กับ ' + txt([up(b, p), p]) : txt(a) + (q.up ? ' ไม่น้อยกว่า ' : ' ไม่มากกว่า ') + txt(b) + ' ลองเทียบทีละหลักจากซ้าย');
       }
       v = read(R.f.v);
-      if (same(v, q.ans)) return R.right('ถูกต้อง ' + (q.kind === 'read' ? 'ระบาย ' + q.ans[0] + ' ช่อง คือ ' : sum(q) + ' = ') + txt(trim(q.ans)), 1800);
+      if (same(v, q.ans)) return R.right('ถูกต้อง ' + (q.kind === 'read' ? 'ระบาย ' + q.ans[0] + ' ช่อง คือ ' : sum(q) + ' = ') + txt(trim(q.ans)));
       if (q.kind === 'read') return R.wrong(R.tries ? (q.base === 10 ? 'ระบาย ' : 'นับรวมได้ ') + q.ans[0] + ' ช่อง ช่องละ ' + (q.base === 10 ? '0.1' : '0.01') : q.base === 10 ? 'นับช่องที่ระบาย ช่องละ 0.1' + (q.ans[0] > 10 ? ' แท่งที่เต็มคือ 1' : '') : 'แถวตั้งที่เต็มคือ 0.1 ช่องที่เหลือช่องละ 0.01' + (q.ans[0] > 100 ? ' แผ่นที่เต็มคือ 1' : ''));
       if (R.tries) return R.wrong(sum(q) + ' = ' + txt(trim(q.ans)));
       p = Math.max(q.a[1], q.b[1]);

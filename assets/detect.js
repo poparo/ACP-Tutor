@@ -38,7 +38,7 @@
     if (R.tries) return R.wrong('คำตอบคือ ' + C.spoken(q.ans) + (q.opts ? ' ลองหาหน้าปัดนี้' : ' ลองหมุนให้ตรง'));
     R.wrong('ยังไม่ใช่ ' + (mod(T, 60) === q.ans % 60 && q.d % 60 ? 'เข็มยาวถูกแล้ว ดูเข็มสั้นอีกที' : hint(q)));
   }
-  function win(q, R) { q.T = q.ans; R.right('ถูกต้อง ' + (q.back ? 'เริ่มตอน' : q.s.end || 'เสร็จ') + ' ' + C.spoken(q.ans), 2200); }
+  function win(q, R) { q.T = q.ans; R.right('ถูกต้อง ' + (q.back ? 'เริ่มตอน' : q.s.end || 'เสร็จ') + ' ' + C.spoken(q.ans)); }
   function row(icon, name, big, small, cls) { return '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + icon + '</span><small>' + name + '</small><b>' + big + '</b>' + (small ? '<i>' + small + '</i>' : '') + '</li>'; }
   function time(t, on) { return on ? [C.dotted(t), C.spoken(t)] : ['?', '']; }
   function dial(T, min) { // หน้าปัดนิ่ง เข็มชี้เวลา T

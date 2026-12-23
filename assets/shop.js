@@ -45,10 +45,9 @@
         (q.step ? '<div class="sh-pay"><small>ลูกค้าจ่าย</small><div>' + q.pay.map(function (v) { return money(v, 'span'); }).join('') + '</div></div>' : '') + '</section>' +
         (q.step ? '<section class="sh-till"><div class="u-card sh-tray" aria-label="ถาดเงินทอน"><header><b>ถาดเงินทอน</b><span>' + (L.showSum || R.lock ? 'รวม <b>' + Rnd.th(t) + '</b> บาท' : 'นับเองนะ') + '</span></header><div>' +
           (q.tray.length ? q.tray.map(function (v, i) { return money(v, 'button', ' data-ra="out' + i + '" aria-label="เอา ' + v + ' บาทออก"' + off); }).join('') : '<p class="u-mut">แตะเงินข้างล่างมาใส่ถาด</p>') + '</div></div>' +
-          '<div class="sh-drawer">' + coins(L).map(function (v) { return money(v, 'button', ' data-ra="in' + v + '" aria-label="ใส่ ' + v + ' บาท"' + off); }).join('') + '</div></section>' :
+          '<p class="u-mut u-sm sh-tip">ถ้าหยิบผิด แตะที่เงินในถาดเพื่อเอาออก</p><div class="sh-drawer">' + coins(L).map(function (v) { return money(v, 'button', ' data-ra="in' + v + '" aria-label="ใส่ ' + v + ' บาท"' + off); }).join('') + '</div></section>' :
           '<section class="rg-ans"><output class="rg-num">' + (R.num || '&nbsp;') + '<small>บาท</small></output>' + R.pad() + '</section>') + '</div>';
     },
-    tip: function (q) { return q.step ? 'หยิบผิดแตะที่เงินในถาดเพื่อเอาออก' : ''; },
     btn: function (q) { return q.step ? 'ยื่นเงินทอน' : 'ตรวจราคารวม'; },
     act: function (a, R) {
       var q = R.q, m = a.match(/^(in|out)(\d+)$/); if (!m || !q.step) return;

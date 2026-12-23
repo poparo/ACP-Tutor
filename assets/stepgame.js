@@ -37,6 +37,7 @@
             | { text, choices: [{ v, h }], ans }  เลือก (กดที่ภาพที่มี data-ch ก็ได้)
             | { text, check() → true หรือคำใบ้, solve(), bind(app, api), btn }  ลากหรือวางเอง
                         check() คืน null + empty = ยังไม่ได้เลือกอะไร (ไม่นับผิด), tries = ผิดได้กี่ครั้งก่อนเฉลย (ปกติ 2)
+            above: 1 = วางโจทย์ไว้เหนือภาพ
             ทุกแบบใส่ hint(ค่าที่ตอบ) ok why done() ได้ */
   window.StepGame = function (def) {
     var N = def.round || 5, live = null;
@@ -77,9 +78,9 @@
         }).join('') + '</div>';
       }
       function top() { return '<div class="ar-top"><div class="qhead"><h1>' + def.icon + ' ' + esc(st.q.head) + '</h1><span>ข้อ ' + (st.idx + 1) + '/' + N + ' • ' + lv().name + '</span></div>' + bar() + '</div>'; }
-      function frame(side) {
+      function frame(side, ask) {
         var y = window.pageYOffset || 0, same = st.at === st.idx + ':' + st.si; st.at = st.idx + ':' + st.si;
-        h.render(top() + '<div class="ar-play' + (def.wide ? ' sg-wide' : '') + '"><div class="sg-scene">' + st.q.view(step(), st) + '</div><div class="ar-side">' + side + '</div></div>');
+        h.render(top() + (ask || '') + '<div class="ar-play' + (def.wide ? ' sg-wide' : '') + '"><div class="sg-scene">' + st.q.view(step(), st) + '</div><div class="ar-side">' + side + '</div></div>');
         if (same && y) window.scrollTo(0, y); // กดตัวเลขในขั้นเดิม จอมือถือไม่เด้งกลับขึ้นบน
         bindGo();
       }
@@ -97,9 +98,10 @@
       function draw() {
         var s = step();
         if (!s) return done();
+        var ask = '<div class="ld-prompt"><button class="speak" data-speak title="อ่านให้ฟัง">🔊</button> ' + s.text + '</div>';
         frame((st.good ? '<div class="ar-good">✔ ' + st.good + '</div>' : '') +
-          '<div class="ld-prompt"><button class="speak" data-speak title="อ่านให้ฟัง">🔊</button> ' + s.text + '</div>' +
-          (st.hint ? '<div class="ld-hint" role="status">' + st.hint + '</div>' : '') + input(s) + Say.box());
+          (s.above ? '' : ask) +
+          (st.hint ? '<div class="ld-hint" role="status">' + st.hint + '</div>' : '') + input(s) + Say.box(), s.above ? ask : '');
         function all() { h.speak(Say.list([st.good, st.hint, s.text])); }
         app.querySelector('[data-speak]').onclick = all;
         Say.bind(app, all);

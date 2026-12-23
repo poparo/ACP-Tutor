@@ -46,20 +46,20 @@
 
   /* ==================== วัดความยาว ==================== */
   var K = 5, W = 156, X0 = 14, Y = 96, RL = 120, PAD = 6; // 1 มม. = 5 หน่วย, ของวางเริ่มที่ 14 มม., ไม้บรรทัดยาว 12 ซม. ขอบซ้ายก่อนเลข 0 กว้าง 6 มม.
-  // วาดของยาว L หน่วยพอดี ปลายซ้ายที่ x = 0 ปลายขวาที่ x = L ฐานที่ y = 0
+  // วาดของยาว L หน่วยพอดี ปลายซ้ายที่ x = 0 ปลายขวาที่ x = L · b = เลื่อนลงให้ชิดไม้บรรทัด · ปลายทั้งสองข้างต้องสูงไม่เกิน 40 เหนือไม้บรรทัด แว่นขยายจึงเห็น
   var THINGS = [
-    { n: 'ดินสอ', min: 40, max: 100, d: function (L) { return '<rect x="0" y="-34" width="22" height="26" rx="5" fill="#F28B9B"/><rect x="18" y="-34" width="14" height="26" fill="#B8C0CC"/><rect x="32" y="-34" width="' + (L - 80) + '" height="26" fill="#F4B400"/><rect x="32" y="-25" width="' + (L - 80) + '" height="8" fill="#FFD34E"/><path d="M' + (L - 48) + ' -34L' + L + ' -21L' + (L - 48) + ' -8z" fill="#F3D3A6"/><path d="M' + (L - 18) + ' -25.900L' + L + ' -21L' + (L - 18) + ' -16.100z" fill="#333"/>'; } },
-    { n: 'สีเทียน', min: 30, max: 80, d: function (L) { return '<rect x="0" y="-42" width="' + (L - 40) + '" height="36" rx="5" fill="#E5484D"/><path d="M' + (L - 40) + ' -37L' + (L - 6) + ' -30Q' + (L + 6) + ' -24 ' + (L - 6) + ' -18L' + (L - 40) + ' -11z" fill="#C8323A"/><rect x="' + L * .16 + '" y="-42" width="' + L * .42 + '" height="36" fill="#FFE3E3"/>'; } },
+    { n: 'ดินสอ', b: 8, min: 40, max: 100, d: function (L) { return '<rect x="0" y="-34" width="22" height="26" rx="5" fill="#F28B9B"/><rect x="18" y="-34" width="14" height="26" fill="#B8C0CC"/><rect x="32" y="-34" width="' + (L - 80) + '" height="26" fill="#F4B400"/><rect x="32" y="-25" width="' + (L - 80) + '" height="8" fill="#FFD34E"/><path d="M' + (L - 48) + ' -34L' + L + ' -21L' + (L - 48) + ' -8z" fill="#F3D3A6"/><path d="M' + (L - 18) + ' -25.900L' + L + ' -21L' + (L - 18) + ' -16.100z" fill="#333"/>'; } },
+    { n: 'สีเทียน', b: 6, min: 30, max: 80, d: function (L) { return '<rect x="0" y="-42" width="' + (L - 40) + '" height="36" rx="5" fill="#E5484D"/><path d="M' + (L - 40) + ' -37L' + (L - 6) + ' -30Q' + (L + 6) + ' -24 ' + (L - 6) + ' -18L' + (L - 40) + ' -11z" fill="#C8323A"/><rect x="' + L * .16 + '" y="-42" width="' + L * .42 + '" height="36" fill="#FFE3E3"/>'; } },
     { n: 'หนอนน้อย', min: 40, max: 90, d: function (L) { var n = Math.max(4, Math.round(L / 46)), r = 19, s = '', i, x; for (i = 0; i < n; i++) { x = r + (L - 2 * r) * i / (n - 1); s += '<circle cx="' + x + '" cy="' + (-r - (i % 2 ? 7 : 0)) + '" r="' + r + '" fill="' + (i === n - 1 ? '#5BB450' : i % 2 ? '#A6D96A' : '#7CC464') + '"/>'; } x = L - r; var y = -r - ((n - 1) % 2 ? 7 : 0); return s + '<circle cx="' + (x + 4) + '" cy="' + (y - 5) + '" r="3.500" fill="#222"/><path d="M' + (x - 2) + ' ' + (y + 6) + 'q6 5 11 -1" stroke="#222" stroke-width="2.500" fill="none"/><path d="M' + (x - 4) + ' ' + (y - 17) + 'l-4 -12M' + (x + 4) + ' ' + (y - 18) + 'l3 -12" stroke="#5BB450" stroke-width="3" stroke-linecap="round"/>'; } },
-    { n: 'แปรงสีฟัน', min: 60, max: 100, d: function (L) { return '<rect x="0" y="-22" width="' + L + '" height="14" rx="7" fill="#3BA7C9"/><rect x="' + (L - 74) + '" y="-46" width="62" height="25" rx="3" fill="#E8F6FB"/><path d="M' + (L - 60) + ' -46v24M' + (L - 46) + ' -46v24M' + (L - 32) + ' -46v24" stroke="#9CD3E6" stroke-width="3"/>'; } },
-    { n: 'แครอท', min: 50, max: 100, d: function (L) { return '<path d="M34 -46Q8 -44 0 -54Q10 -34 28 -30Q8 -28 2 -12Q20 -12 36 -22z" fill="#4CA64C"/><path d="M30 -46Q44 -50 60 -46L' + L + ' -24L60 -6Q44 -4 32 -10Q20 -28 30 -46z" fill="#F2811D"/><path d="M62 -40l-6 12M' + L * .45 + ' -34l-5 10" stroke="#D96A0B" stroke-width="3"/>'; } },
-    { n: 'ริบบิ้น', min: 30, max: 100, d: function (L) { return '<path d="M0 -36H' + L + 'l-14 14l14 14H0l14 -14z" fill="#C77DDB"/><path d="M12 -22H' + (L - 14) + '" stroke="#F0D3F7" stroke-width="5" stroke-dasharray="12 9"/>'; } }
+    { n: 'แปรงสีฟัน', b: 8, min: 60, max: 100, d: function (L) { return '<rect x="0" y="-22" width="' + L + '" height="14" rx="7" fill="#3BA7C9"/><rect x="' + (L - 74) + '" y="-46" width="62" height="25" rx="3" fill="#E8F6FB"/><path d="M' + (L - 60) + ' -46v24M' + (L - 46) + ' -46v24M' + (L - 32) + ' -46v24" stroke="#9CD3E6" stroke-width="3"/>'; } },
+    { n: 'แครอท', b: 5, min: 50, max: 100, d: function (L) { return '<path d="M36 -40Q22 -48 7 -44Q14 -33 24 -31Q10 -32 0 -26Q10 -20 24 -21Q14 -19 8 -9Q24 -6 37 -14z" fill="#4CA64C"/><path d="M30 -46Q44 -50 60 -46L' + L + ' -24L60 -6Q44 -4 32 -10Q20 -28 30 -46z" fill="#F2811D"/><path d="M62 -40l-6 12M' + L * .45 + ' -34l-5 10" stroke="#D96A0B" stroke-width="3"/>'; } },
+    { n: 'ริบบิ้น', b: 8, min: 30, max: 100, d: function (L) { return '<path d="M0 -36H' + L + 'l-14 14l14 14H0l14 -14z" fill="#C77DDB"/><path d="M12 -22H' + (L - 14) + '" stroke="#F0D3F7" stroke-width="5" stroke-dasharray="12 9"/>'; } }
   ];
   function ruler() {
-    var s = '<rect x="' + -PAD * K + '" y="0" width="' + (RL + 2 * PAD) * K + '" height="106" rx="8" fill="#FFE08A" stroke="#D9A514" stroke-width="2"/>';
-    for (var m = 0; m <= RL; m++) s += '<path d="M' + m * K + ' 0v' + (m % 10 === 0 ? 40 : m % 5 === 0 ? 29 : 18) + '" stroke="#3A2E05" stroke-width="' + (m % 10 === 0 ? 2.4 : 1.2) + '"/>';
-    for (m = 0; m <= RL; m += 10) s += '<text x="' + m * K + '" y="68" font-size="27" font-weight="700" fill="#3A2E05" text-anchor="middle">' + m / 10 + '</text>';
-    return s + '<text x="' + (RL * K - 6) + '" y="94" font-size="19" fill="#6B5300" text-anchor="end">เซนติเมตร (ซม.) ช่องเล็ก = 1 มม.</text>';
+    var s = '<rect x="' + -PAD * K + '" y="0" width="' + (RL + 2 * PAD) * K + '" height="96" rx="8" fill="#FFE08A" stroke="#D9A514" stroke-width="2"/>';
+    for (var m = 0; m <= RL; m++) s += '<path d="M' + m * K + ' 0v' + (m % 10 === 0 ? 32 : m % 5 === 0 ? 24 : 15) + '" stroke="#3A2E05" stroke-width="' + (m % 10 === 0 ? 2.4 : 1.2) + '"/>';
+    for (m = 0; m <= RL; m += 10) s += '<text x="' + m * K + '" y="57" font-size="27" font-weight="700" fill="#3A2E05" text-anchor="middle">' + m / 10 + '</text>';
+    return s + '<text x="' + (RL * K - 6) + '" y="84" font-size="19" fill="#6B5300" text-anchor="end">เซนติเมตร (ซม.) ช่องเล็ก = 1 มม.</text>';
   }
 
   function length(level) {
@@ -94,25 +94,25 @@
         steps.push({ t: 'end', at: b, text: 'ปลายขวาอยู่ที่เท่าไร', fields: f(b), ok: 'ปลายขวาอยู่ที่ ' + cmm(b), hint: function (v) { return br ? readHint(v, b) : v[0] !== bcm ? 'ดูเส้นประที่ปลายขวา ว่าลงมาตรงกับเลขไหน' : 'ตรงกับเลขพอดี ใส่ 0 มม.'; }, why: br ? 'ปลายเลยเลข ' + bcm + ' มา ' + br + ' ช่องเล็ก' : 'ตรงกับเลข ' + bcm + ' พอดี' });
         steps.push({ t: 'sub', text: 'ความยาวจริงคือ ปลายขวาลบปลายซ้าย ' + cmm(b) + ' − ' + cmm(a) + ' = ?', fields: f(mm), hint: 'ไม่ได้เริ่มที่ 0 จึงต้องเอาส่วนที่เกินทางซ้ายออก ลบ ซม. กับ ซม. และ มม. กับ มม.', why: 'เพราะ ' + b + ' มม. − ' + a + ' มม. = ' + mm + ' มม.' });
       }
-      var lens = Lens('x', 120, 86, Y - 14);
+      var lens = Lens('x', 146, 105, Y - 46);
       if (level !== 'easy') steps.forEach(function (s) { if (s.at !== undefined) s.bind = lens.bind; });
       return { key: t.n + a + '-' + mm, head: 'วัดความยาว' + t.n, steps: steps, off0: off, sum: t.n + 'ยาว ' + cmm(mm), more: hard ? cmm(b) + ' − ' + cmm(a) + ' = ' + cmm(mm) : r ? 'เท่ากับ ' + mm + ' มม.' : 'เท่ากับ ' + mm + ' มม. (1 ซม. = 10 มม.)',
         view: function (s, st) { return lengthView(t, mm, X0 + a, off, s, st, level, lens); } };
     };
   }
   function lengthView(t, mm, x0, off, s, st, level, lens) { // x0 = ปลายซ้ายของของ (มม.) ข้อที่ไม่ได้เริ่มที่ 0 ของจะเลื่อนไปทางขวา ให้เห็นเลข 0 ด้วย
-    var al = s && s.t === 'align', L = x0 * K, R = (x0 + mm) * K, zs = (x0 + off) * K, H = 212;
-    var base = '<g transform="translate(' + L + ' ' + (Y - 3) + ')">' + t.d(mm * K) + '</g>';
-    var rl = '<g data-ruler class="' + (al ? 'rl-grab' : '') + '" transform="translate(' + zs + ' ' + Y + ')">' + ruler() + (al ? '<g class="rl-hand"><circle cx="' + 55 * K + '" cy="82" r="15" fill="#fff" stroke="#D9A514" stroke-width="2"/><path d="M' + (55 * K - 10) + ' 82h20m-14 -5l-6 5l6 5m8 -10l6 5l-6 5" stroke="#6B5300" stroke-width="2.500" fill="none"/></g>' : '') + '</g>';
+    var al = s && s.t === 'align', L = x0 * K, R = (x0 + mm) * K, zs = (x0 + off) * K, H = 202;
+    var base = '<g transform="translate(' + L + ' ' + (Y - 2 + (t.b || 0)) + ')">' + t.d(mm * K) + '</g>';
+    var rl = '<g data-ruler class="' + (al ? 'rl-grab' : '') + '" transform="translate(' + zs + ' ' + Y + ')">' + ruler() + (al ? '<g class="rl-hand"><circle cx="' + 55 * K + '" cy="76" r="15" fill="#fff" stroke="#D9A514" stroke-width="2"/><path d="M' + (55 * K - 10) + ' 76h20m-14 -5l-6 5l6 5m8 -10l6 5l-6 5" stroke="#6B5300" stroke-width="2.500" fill="none"/></g>' : '') + '</g>';
     function guide(x) { return '<path d="M' + x + ' 26V' + (Y + 40) + '" stroke="#D92D20" stroke-width="2" stroke-dasharray="6 5"/>'; }
     var gl = al ? guide(L) : !s ? guide(L) + guide(R) : s.t === 'start' ? guide(L) : s.t === 'sub' ? guide(L) + guide(R) : guide(R);
     // แว่นขยาย: ซูมตรงปลายที่กำลังอ่าน พอผิดจะเขียนเลขนับช่องเล็กให้
     var zoom = '', fr = '';
     if (s && s.at !== undefined && level !== 'easy') {
       var x = zs + s.at * K, c = Math.floor(s.at / 10), num = '', i, x1 = zs + c * 10 * K;
-      if (st.hint && st.wrong) for (i = 1; i <= s.at % 10; i++) num += '<circle cx="' + (x1 + (i - .5) * K) + '" cy="' + (Y + 23) + '" r="2.300" fill="#FB8500"/><text x="' + (x1 + (i - .5) * K) + '" y="' + (Y + 24.200) + '" font-size="3.600" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
-      lens.at(s, st, x1 - 35, zs - 35, zs + RL * K - 85); fr = lens.frame();
-      zoom = lens.zoom(base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 30) + 'v72" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/>', '', 'แว่นขยายตรงปลาย');
+      if (st.hint && st.wrong) for (i = 1; i <= s.at % 10; i++) num += '<circle cx="' + (x1 + (i - .5) * K) + '" cy="' + (Y + 19.500) + '" r="2.400" fill="#FB8500"/><text x="' + (x1 + (i - .5) * K) + '" y="' + (Y + 20.800) + '" font-size="3.800" font-weight="700" fill="#fff" text-anchor="middle">' + i + '</text>';
+      lens.at(s, st, x1 - 48, zs - 48, zs + RL * K - 98); fr = lens.frame();
+      zoom = lens.zoom(base + '<g transform="translate(' + zs + ' ' + Y + ')">' + ruler() + '</g>' + num + '<path d="M' + x + ' ' + (Y - 44) + 'v76" stroke="#D92D20" stroke-width=".9" stroke-dasharray="3 2"/>', '', 'แว่นขยายตรงปลาย');
     }
     return '<svg class="sg-svg rl-svg' + (al ? ' rl-x' : '') + '" viewBox="0 0 ' + W * K + ' ' + H + '" role="img" aria-label="' + t.n + 'กับไม้บรรทัด">' + base + rl + gl + fr + '</svg>' +
       (al ? '<div class="rl-nudge"><button class="btn alt" data-nudge="-1" aria-label="เลื่อนซ้าย 1 มิลลิเมตร">◀</button><span>เลื่อนทีละ 1 มม.</span><button class="btn alt" data-nudge="1" aria-label="เลื่อนขวา 1 มิลลิเมตร">▶</button></div>' : '') + zoom;
@@ -188,7 +188,7 @@
             var v = s.t === 'box' ? box : s.at, ten = Math.floor(v / 10) * 10;
             if (st.hint && st.wrong) for (var j = 1; j <= v % 10; j++) num += '<circle cx="104" cy="' + yOf(ten + j - .5) + '" r="1.200" fill="#FB8500"/><text x="104" y="' + (yOf(ten + j - .5) + .7) + '" font-size="1.900" font-weight="700" fill="#fff" text-anchor="middle">' + j + '</text>';
             lens.at(s, st, yOf(ten + 10) - 9, yOf(MAXH) - 5, FLOOR - 36); fr = lens.frame();
-            zoom = lens.zoom(chart() + num + '<path d="M72 ' + yOf(v) + 'h60" stroke="#D92D20" stroke-width=".9"/>', ' hg-zoom', 'แว่นขยายตรงขอบไม้');
+            zoom = lens.zoom(chart() + brd.replace(' data-board', '') + num + '<path d="M72 ' + yOf(v) + 'h60" stroke="#D92D20" stroke-width=".9"/>', ' hg-zoom', 'แว่นขยายตรงขอบไม้');
           }
           return '<div class="hg-row"><svg class="sg-svg hg-svg' + (on ? ' rl-y' : '') + '" viewBox="0 0 ' + VW + ' 482" role="img" aria-label="ที่วัดส่วนสูง">' + body + brd.replace('data-board', 'data-board class="' + (on ? 'rl-grab' : '') + '"') + tag + fr + '</svg>' +
             (on ? '<div class="rl-nudge hg-nudge"><button class="btn alt" data-nudge="1" aria-label="เลื่อนขึ้น 1 เซนติเมตร">▲</button><span>ทีละ 1 ซม.</span><button class="btn alt" data-nudge="-1" aria-label="เลื่อนลง 1 เซนติเมตร">▼</button></div>' : zoom) + '</div>';

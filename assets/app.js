@@ -1768,9 +1768,9 @@
   function bdSize(id, m, gid) { return [m[0] + bdOff(id, gid)].concat(m.slice(1)); }
   function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
-    var hash = '#/game/' + id;
+    var hash = '#/game/' + id, first = true; // เพิ่งเปิดเกม = เริ่มที่บนสุดเสมอ
     return { esc: esc, speak: speak, who: me.nick,
-      render: function (h, keep) { page(h, keep); },
+      render: function (h, keep) { page(h, keep && !first); first = false; },
       alive: function () { return location.hash === hash; },
       sync: gameRows,
       mine: function (size) { // สถิติของฉัน (ในเครื่อง หรือจากชีตที่โหลดแล้ว อันที่ดีกว่า) ยังไม่เคยเล่น = null

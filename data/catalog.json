@@ -3,37 +3,37 @@
  "grades": [
   {
    "id": "p1",
-   "name": "ป.1",
+   "name": "ป.1", "en": "P.1",
    "icon": "🐣",
    "color": "#FF8FA3"
   },
   {
    "id": "p2",
-   "name": "ป.2",
+   "name": "ป.2", "en": "P.2",
    "icon": "🐥",
    "color": "#FFB703"
   },
   {
    "id": "p3",
-   "name": "ป.3",
+   "name": "ป.3", "en": "P.3",
    "icon": "🦊",
    "color": "#FB8500"
   },
   {
    "id": "p4",
-   "name": "ป.4",
+   "name": "ป.4", "en": "P.4",
    "icon": "🐬",
    "color": "#219EBC"
   },
   {
    "id": "p5",
-   "name": "ป.5",
+   "name": "ป.5", "en": "P.5",
    "icon": "🦉",
    "color": "#8E7DBE"
   },
   {
    "id": "p6",
-   "name": "ป.6",
+   "name": "ป.6", "en": "P.6",
    "icon": "🦁",
    "color": "#2A9D8F"
   }
@@ -41,60 +41,60 @@
  "periods": [
   {
    "id": "t1-mid",
-   "name": "ภาคเรียนที่ 1 · กลางภาค",
+   "name": "ภาคเรียนที่ 1 · กลางภาค", "en": "Term 1 · Midterm",
    "icon": "🌱"
   },
   {
    "id": "t1-final",
-   "name": "ภาคเรียนที่ 1 · ปลายภาค",
+   "name": "ภาคเรียนที่ 1 · ปลายภาค", "en": "Term 1 · Final",
    "icon": "🌳"
   },
   {
    "id": "t2-mid",
-   "name": "ภาคเรียนที่ 2 · กลางภาค",
+   "name": "ภาคเรียนที่ 2 · กลางภาค", "en": "Term 2 · Midterm",
    "icon": "🌼"
   },
   {
    "id": "t2-final",
-   "name": "ภาคเรียนที่ 2 · ปลายภาค",
+   "name": "ภาคเรียนที่ 2 · ปลายภาค", "en": "Term 2 · Final",
    "icon": "🏆"
   }
  ],
  "gameCats": [
   {
    "id": "calc",
-   "name": "คิดเลข",
+   "name": "คิดเลข", "en": "Arithmetic",
    "icon": "math-ep",
    "color": "#1d5bbf",
    "lead": ["add", "sub", "mul", "hansan", "hanyao"]
   },
   {
    "id": "frac",
-   "name": "เศษส่วนและทศนิยม",
+   "name": "เศษส่วนและทศนิยม", "en": "Fractions & Decimals",
    "icon": "pie",
    "color": "#b03a6f"
   },
   {
    "id": "measure",
-   "name": "การวัดและเวลา",
+   "name": "การวัดและเวลา", "en": "Measuring & Time",
    "icon": "ruler",
    "color": "#1e7b45"
   },
   {
    "id": "shape",
-   "name": "รูปทรงและกราฟ",
+   "name": "รูปทรงและกราฟ", "en": "Shapes & Graphs",
    "icon": "solid",
    "color": "#7a3fb0"
   },
   {
    "id": "lang",
-   "name": "ภาษา",
+   "name": "ภาษา", "en": "Language",
    "icon": "book",
    "color": "#b5521b"
   },
   {
    "id": "mind",
-   "name": "ความจำและสังเกต",
+   "name": "ความจำและสังเกต", "en": "Memory & Observation",
    "icon": "cards",
    "color": "#0e7580"
   }
@@ -107,7 +107,7 @@
    "icon": "+",
    "pic": "assets/games/add.svg",
    "href": "#/game/add",
-   "benefit": "ฝึกตั้งหลักและทดเลขให้ถูก",
+   "benefit": "ฝึกตั้งหลักและทดเลขให้ถูก", "benefitEn": "Line up the digits and carry correctly",
    "grade": "p1",
    "cat": "calc"
   },
@@ -118,7 +118,7 @@
    "icon": "−",
    "pic": "assets/games/sub.svg",
    "href": "#/game/sub",
-   "benefit": "ฝึกยืมเลขข้ามหลักไม่ให้พลาด",
+   "benefit": "ฝึกยืมเลขข้ามหลักไม่ให้พลาด", "benefitEn": "Borrow across digits without mistakes",
    "grade": "p1",
    "cat": "calc"
   },
@@ -128,7 +128,7 @@
    "en": "Weighing",
    "icon": "scale",
    "pic": "assets/games/weigh.svg", "href": "#/game/weigh",
-   "benefit": "รู้ว่าอะไรหนักกว่า อ่านกิโลกรัม ขีด กรัม",
+   "benefit": "รู้ว่าอะไรหนักกว่า อ่านกิโลกรัม ขีด กรัม", "benefitEn": "Tell which is heavier and read kilograms and grams",
    "grade": "p1",
    "cat": "measure"
   },
@@ -139,7 +139,7 @@
    "icon": "coin",
    "pic": "assets/games/shop.svg",
    "href": "#/game/shop",
-   "benefit": "บวกราคาและทอนเงินไทยให้ถูก",
+   "benefit": "บวกราคาและทอนเงินไทยให้ถูก", "benefitEn": "Add prices and give the right change in baht",
    "grade": "p1",
    "cat": "calc"
   },
@@ -149,7 +149,7 @@
    "en": "Time Detective",
    "icon": "detect",
    "pic": "assets/games/detect.svg", "href": "#/game/detect",
-   "benefit": "บวกเวลาเป็น รู้ว่าจะเสร็จกี่โมง",
+   "benefit": "บวกเวลาเป็น รู้ว่าจะเสร็จกี่โมง", "benefitEn": "Add time and tell when things will finish",
    "grade": "p1",
    "cat": "measure"
   },
@@ -159,7 +159,7 @@
    "en": "Measuring Chef",
    "icon": "jug",
    "pic": "assets/games/chef.svg", "href": "#/game/chef",
-   "benefit": "ตวงลิตรกับมิลลิลิตรให้พอดี",
+   "benefit": "ตวงลิตรกับมิลลิลิตรให้พอดี", "benefitEn": "Measure litres and millilitres exactly",
    "grade": "p1",
    "cat": "measure"
   },
@@ -169,7 +169,7 @@
    "en": "Shape Explorer",
    "icon": "solid",
    "pic": "assets/games/solid.svg", "href": "#/game/solid",
-   "benefit": "รู้จักทรงกลม ทรงกระบอก กรวย จากของใกล้ตัว",
+   "benefit": "รู้จักทรงกลม ทรงกระบอก กรวย จากของใกล้ตัว", "benefitEn": "Know spheres, cylinders and cones from everyday things",
    "grade": "p1",
    "cat": "shape"
   },
@@ -179,7 +179,7 @@
    "en": "Spelling Train",
    "icon": "train",
    "pic": "assets/games/matra.svg", "href": "#/game/matra",
-   "benefit": "แยกแม่กก แม่กด แม่กบ จากเสียงท้ายคำ",
+   "benefit": "แยกแม่กก แม่กด แม่กบ จากเสียงท้ายคำ", "benefitEn": "Sort Thai words by their final sound",
    "grade": "p1",
    "cat": "lang"
   },
@@ -189,7 +189,7 @@
    "en": "Line Up",
    "icon": "bars",
    "pic": "assets/games/sort.svg", "href": "#/game/sort",
-   "benefit": "เทียบน้ำหนักและส่วนสูง เรียงมากไปน้อย",
+   "benefit": "เทียบน้ำหนักและส่วนสูง เรียงมากไปน้อย", "benefitEn": "Compare weights and heights and put them in order",
    "grade": "p1",
    "cat": "measure"
   },
@@ -200,7 +200,7 @@
    "icon": "case",
    "pic": "assets/games/pack.svg",
    "href": "#/game/pack",
-   "benefit": "บวกเลขในใจ ให้ใกล้เกณฑ์ที่สุดไม่ให้เกิน",
+   "benefit": "บวกเลขในใจ ให้ใกล้เกณฑ์ที่สุดไม่ให้เกิน", "benefitEn": "Add in your head and get close without going over",
    "grade": "p1",
    "cat": "calc"
   },
@@ -211,7 +211,7 @@
    "icon": "×",
    "pic": "assets/games/mul.svg",
    "href": "#/game/mul",
-   "benefit": "ฝึกสูตรคูณและการทดเลข",
+   "benefit": "ฝึกสูตรคูณและการทดเลข", "benefitEn": "Practise times tables and carrying",
    "grade": "p2",
    "cat": "calc"
   },
@@ -222,7 +222,7 @@
    "icon": "÷",
    "pic": "assets/games/hanyao.svg",
    "href": "#/game/hanyao",
-   "benefit": "ฝึกหารทีละขั้นไม่ข้ามขั้น",
+   "benefit": "ฝึกหารทีละขั้นไม่ข้ามขั้น", "benefitEn": "Practise division one step at a time",
    "grade": "p2",
    "cat": "calc"
   },
@@ -233,7 +233,7 @@
    "icon": "sdiv",
    "pic": "assets/games/hansan.svg",
    "href": "#/game/hansan",
-   "benefit": "หารทีละหลักจากซ้ายไปขวา",
+   "benefit": "หารทีละหลักจากซ้ายไปขวา", "benefitEn": "Divide digit by digit from left to right",
    "grade": "p2",
    "cat": "calc"
   },
@@ -244,7 +244,7 @@
    "icon": "x=",
    "pic": "assets/games/equation.svg",
    "href": "#/game/equation",
-   "benefit": "หาค่า x เป็น เห็นภาพว่าย้ายข้างแล้วเครื่องหมายกลับ",
+   "benefit": "หาค่า x เป็น เห็นภาพว่าย้ายข้างแล้วเครื่องหมายกลับ", "benefitEn": "Find x and see why the sign flips when a number moves across",
    "grade": "p1",
    "boards": { "p1": 3, "p2": 3, "p3": 3 },
    "cat": "calc"
@@ -255,7 +255,7 @@
    "en": "Measuring",
    "icon": "ruler",
    "pic": "assets/games/ruler.svg", "href": "#/game/ruler",
-   "benefit": "วัดความยาวและส่วนสูง อ่าน ซม. กับ มม.",
+   "benefit": "วัดความยาวและส่วนสูง อ่าน ซม. กับ มม.", "benefitEn": "Measure length and height in cm and mm",
    "grade": "p2",
    "cat": "measure"
   },
@@ -265,7 +265,7 @@
    "en": "Telling Time",
    "icon": "clock",
    "pic": "assets/games/clock.svg", "href": "#/game/clock",
-   "benefit": "ฝึกอ่านเวลาจากเข็มสั้นเข็มยาว",
+   "benefit": "ฝึกอ่านเวลาจากเข็มสั้นเข็มยาว", "benefitEn": "Read the time from the hour and minute hands",
    "grade": "p2",
    "cat": "measure"
   },
@@ -275,7 +275,7 @@
    "en": "Fractions",
    "icon": "pie",
    "pic": "assets/games/fraction.svg", "href": "#/game/fraction",
-   "benefit": "เห็นภาพว่าเศษส่วนไหนมากกว่า",
+   "benefit": "เห็นภาพว่าเศษส่วนไหนมากกว่า", "benefitEn": "See which fraction is bigger",
    "grade": "p2",
    "cat": "frac"
   },
@@ -285,7 +285,7 @@
    "en": "Fraction Match-Up",
    "icon": "fracadd",
    "pic": "assets/games/fracadd.svg", "href": "#/game/fracadd",
-   "benefit": "ทำส่วนที่ไม่เท่ากันให้เท่ากัน แล้วบวกลบ",
+   "benefit": "ทำส่วนที่ไม่เท่ากันให้เท่ากัน แล้วบวกลบ", "benefitEn": "Make the denominators equal, then add or subtract",
    "grade": "p4",
    "cat": "frac"
   },
@@ -295,7 +295,7 @@
    "en": "Decimal Dash",
    "icon": "decimal",
    "pic": "assets/games/decimal.svg", "href": "#/game/decimal",
-   "benefit": "อ่าน เทียบ และคำนวณเลขที่มีจุด",
+   "benefit": "อ่าน เทียบ และคำนวณเลขที่มีจุด", "benefitEn": "Read, compare and calculate with decimals",
    "grade": "p4",
    "cat": "frac"
   },
@@ -305,7 +305,7 @@
    "en": "Percent Pop",
    "icon": "percent",
    "pic": "assets/games/percent.svg", "href": "#/game/percent",
-   "benefit": "เข้าใจ % และหาส่วนลดได้",
+   "benefit": "เข้าใจ % และหาส่วนลดได้", "benefitEn": "Understand % and work out discounts",
    "grade": "p4",
    "cat": "frac"
   },
@@ -315,7 +315,7 @@
    "en": "Area Builder",
    "icon": "area",
    "pic": "assets/games/area.svg", "href": "#/game/area",
-   "benefit": "หาพื้นที่สี่เหลี่ยม สามเหลี่ยม วงกลม",
+   "benefit": "หาพื้นที่สี่เหลี่ยม สามเหลี่ยม วงกลม", "benefitEn": "Find the area of rectangles, triangles and circles",
    "grade": "p4",
    "cat": "shape"
   },
@@ -325,7 +325,7 @@
    "en": "Graph Plotter",
    "icon": "plot",
    "pic": "assets/games/plot.svg", "href": "#/game/plot",
-   "benefit": "ทำกราฟแท่ง กราฟเส้น และจุดพิกัด",
+   "benefit": "ทำกราฟแท่ง กราฟเส้น และจุดพิกัด", "benefitEn": "Make bar graphs, line graphs and coordinate points",
    "grade": "p4",
    "cat": "shape"
   },
@@ -335,7 +335,7 @@
    "en": "Word Quest",
    "icon": "Az",
    "pic": "assets/games/words.svg", "href": "#/game/words",
-   "benefit": "จำคำศัพท์ อ่านออก และสะกดเองได้",
+   "benefit": "จำคำศัพท์ อ่านออก และสะกดเองได้", "benefitEn": "Remember, read and spell English words",
    "cat": "lang"
   },
   {
@@ -344,7 +344,7 @@
    "en": "Memory Match",
    "icon": "cards",
    "pic": "assets/games/match.svg", "href": "#/game/match",
-   "benefit": "ฝึกสมาธิและความจำ",
+   "benefit": "ฝึกสมาธิและความจำ", "benefitEn": "Build focus and memory",
    "cat": "mind"
   },
   {
@@ -353,7 +353,7 @@
    "en": "Patterns",
    "icon": "shape",
    "pic": "assets/games/pattern.svg", "href": "#/game/pattern",
-   "benefit": "ฝึกสังเกตและคิดเป็นเหตุเป็นผล",
+   "benefit": "ฝึกสังเกตและคิดเป็นเหตุเป็นผล", "benefitEn": "Practise spotting patterns and thinking logically",
    "cat": "mind"
   },
   {
@@ -362,7 +362,7 @@
    "en": "Number Hunt",
    "icon": "25",
    "pic": "assets/games/hunt.svg", "href": "#/game/hunt",
-   "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข",
+   "benefit": "ฝึกกวาดตาหาและเรียงตัวเลข", "benefitEn": "Scan for numbers and put them in order",
    "cat": "mind"
   },
   {
@@ -372,7 +372,7 @@
    "icon": "lift",
    "pic": "assets/games/lift.svg",
    "href": "#/game/lift",
-   "benefit": "ฝึกสังเกต จำภาพ คิดเลขไว มีโหมดเด็กกับโหมดหลอน",
+   "benefit": "ฝึกสังเกต จำภาพ คิดเลขไว มีโหมดเด็กกับโหมดหลอน", "benefitEn": "Practise observing, remembering and quick maths. Has a kids mode and a scary mode",
    "cat": "mind"
   },
   {
@@ -382,7 +382,7 @@
    "icon": "sniper",
    "pic": "assets/games/sniper.svg",
    "href": "#/game/sniper",
-   "benefit": "ฝึกสังเกตหน้าตาและการแต่งตัว หาคนร้ายในฝูงชนให้ทัน",
+   "benefit": "ฝึกสังเกตหน้าตาและการแต่งตัว หาคนร้ายในฝูงชนให้ทัน", "benefitEn": "Observe faces and clothes to find the crooks in the crowd in time",
    "cat": "mind"
   }
  ]

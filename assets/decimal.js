@@ -67,9 +67,9 @@
   }
   function strip(from, p, y, rule, whole, fan) { // แถบสีเหลือง 10 ช่อง ขอบบนอยู่ที่ y ขีดห้อยลงจากขอบ · rule = ไม้บรรทัด · whole = แถบที่เห็นทั้งเมตร · fan = เงาแว่นขยาย อยู่ใต้ตัวเลข
     var zig = 'l-4 7l4 7l-4 7l4 7l-4 7l4 7l-4 7l4 7', zag = zig.replace(/l(-?)4 7/g, function (m, a) { return 'l' + (a ? '' : '-') + '4 -7'; }), s, i, x, k;
-    // ขอบหยัก = ยังมีต่อ ขอบตรง = ปลายที่เลข 0 ตลับเมตรมีขอเหล็กที่ปลาย
+    // ขอบหยัก = ยังมีต่อ ขอบตรง = ปลายที่เลข 0 ตลับเมตรมีขอเหล็กที่ปลาย เลข 0 จึงเลื่อนขวาให้พ้นขอ
     s = '<path d="M' + (from ? -5 : rule ? 2 : 20) + ' ' + y + 'H365' + zig + 'H' + (from ? '-5' + zag : rule ? 2 : 20) + 'Z" class="de-body"/>' + (from || rule ? '' : '<path d="M13 ' + (y - 3) + 'h7v' + (BODY + 6) + 'h-7z" class="de-hook"/>') + (fan || '');
-    function label(at, v, pl) { var w = trim([v, pl]); return '<text x="' + at + '" y="' + (y + 50) + '" text-anchor="middle" class="de-n' + (w[1] || rule ? '' : ' de-m') + (whole ? ' de-sm' : '') + '">' + txt(w) + (whole && v ? ' ม.' : '') + '</text>'; }
+    function label(at, v, pl) { var w = trim([v, pl]); return '<text x="' + (v || rule ? at : 31) + '" y="' + (y + 50) + '" text-anchor="middle" class="de-n' + (w[1] || rule ? '' : ' de-m') + (whole ? ' de-sm' : '') + '">' + txt(w) + (whole && v ? ' ม.' : '') + '</text>'; }
     for (i = 0; i <= 10; i++) {
       x = 20 + i * 32; k = trim([from * 10 + i, p])[1];
       s += '<path d="M' + x + ' ' + y + 'v' + CUT[k] + '" class="de-cm de-t' + k + (rule ? '' : ' de-red') + '"/>' + (whole && i % 10 ? '<text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" class="de-n de-xs">' + i * 10 + '</text>' : '');

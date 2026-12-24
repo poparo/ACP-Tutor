@@ -1,4 +1,4 @@
-// ทศนิยม Decimal Dash: อ่านจากภาพ เส้นจำนวน เรียงลำดับ แล้วคำนวณ
+// ทศนิยม Decimal Dash: อ่านจากภาพ ไม้บรรทัดกับตลับเมตร เรียงลำดับ แล้วคำนวณ
 // ตัวเลขทุกตัวเก็บเป็นจำนวนเต็มคู่กับจำนวนตำแหน่ง [v, p] = v ÷ 10^p จึงไม่มีเศษเพี้ยน · ค่าของแต่ละระดับอยู่ใน data/games/decimal.json
 (function () {
   'use strict';
@@ -47,25 +47,54 @@
     return wholes(Math.ceil(n / 10), 10, function (i) { return plus ? i < a ? 'fa-a' : i < n && 'fa-b' : i < a - b ? 'fa-a' : i < a && 'fa-out'; }, plus ? 'สองสีรวมกัน' : 'ส่วนที่เอาออกเป็นสีจาง') +
       '<p class="fa-key">' + (plus ? '<i class="fa-ka"></i> ' + txt(q.a) + ' <i class="fa-kb"></i> ' + txt(q.b) : '<i class="fa-ko"></i> เอาออก ' + txt(q.b)) + '</p>';
   }
-  /* เส้นจำนวน: ความสูงของขีดบอกค่าเหมือนไม้บรรทัด จำนวนเต็มสูงสุด แล้ว 0.1 0.01 0.001 เตี้ยลงตามลำดับ
-     โจทย์ 1 ตำแหน่ง = เส้นเดียวระหว่างจำนวนเต็ม · โจทย์ 2 (3) ตำแหน่ง = 2 (3) เส้น เส้นบนสุดเป็นจำนวนเต็มเสมอ แล้วขยายทีละ 1 ช่องลงมา ลากที่เส้นล่างสุด */
-  var TICK = [[22, 18], [14, 13], [8, 8], [5, 5]], ZOOM = 86, LAST = 126; // ขีดยาวขึ้นไปและลงมาจากเส้นเท่าไร, ความสูงของเส้นที่ขยายต่อ, ความสูงของเส้นที่ลาก
-  function name(v, p) { return txt(trim([v, p])); } // จุดเดียวกันเขียนเหมือนกันทุกเส้น เช่น 1.0 เขียน 1
-  function axis(from, p, y, label) { // เส้น 10 ช่อง ช่องละ 1 ของตำแหน่งที่ p
-    var s = '<path d="M20 ' + y + 'H340" class="de-ax"/>', i, k;
-    for (i = 0; i <= 10; i++) { k = trim([from * 10 + i, p])[1]; s += '<path d="M' + (20 + i * 32) + ' ' + (y - TICK[k][0]) + 'V' + (y + TICK[k][1]) + '" class="de-tk de-t' + k + '"/>'; }
-    return s + '<text x="20" y="' + label + '" text-anchor="middle">' + name(from, p - 1) + '</text><text x="340" y="' + label + '" text-anchor="middle">' + name(from + 1, p - 1) + '</text>';
+  /* โจทย์ 1 ตำแหน่ง = ไม้บรรทัด (ซม.) · 2 ตำแหน่ง = ตลับเมตร แถบบนเห็นทั้งเมตร แว่นขยายส่อง 10 ซม. ลงมาให้ลาก · 3 ตำแหน่ง = มีแว่นอีกชั้น ส่อง 1 ซม. ถึงขีดมิลลิเมตร
+     แว่นขยายเป็นภาพขยายของสายจริง เลขและขีดเหมือนแถบบนทุกอย่างแค่ใหญ่ขึ้น BIG เท่า */
+  var CUT = [30, 19, 11, 6], HALF = [30, 24, 15, 8.5], BODY = 56, BIG = 1.35, NAMES = ['', 'ไม้บรรทัด', 'ตลับเมตร', 'ตลับเมตร']; // ขีดยาวลงมาเท่าไร (เมตร 10 ซม. 1 ซม. 1 มม.), ขีดที่ 5 ตรงกลางยาวกว่าเพื่อนนิดหนึ่ง, ความสูงของสาย
+  function unit(q) { return q.p === 1 ? ' ซม.' : ' เมตร'; }
+  function parts(q) { // 1.48 เมตร = 1 เมตร 48 ซม. บอกหลังตอบถูกหรือผิดครั้งที่สอง ไม่บอกก่อน เพราะเลขท้ายคือช่องที่ต้องนับ
+    var v = q.ans[0], l = q.p === 1 ? [[Math.floor(v / 10), 'ซม.'], [v % 10, 'มม.']] : [[Math.floor(v / p10(q.p)), 'เมตร'], [Math.floor(v / p10(q.p - 2)) % 100, 'ซม.'], [q.p > 2 ? v % 10 : 0, 'มม.']];
+    return txt(q.ans) + unit(q) + ' = ' + l.filter(function (x) { return x[0]; }).map(function (x) { return x.join(' '); }).join(' ');
   }
-  function lineTop(q) { return (q.p - 1) * ZOOM; } // เส้นที่ลากเริ่มที่ความสูงนี้ของภาพ
-  function lineSvg(q, R) { // ลูกศรลากได้
-    var s = '', i, y, f, x, h = lineTop(q) + LAST;
-    for (i = 1; i < q.p; i++) { // เส้นที่ i แบ่งถึงตำแหน่งที่ i ช่องที่ f ขยายเป็นเส้นถัดไป
-      y = (i - 1) * ZOOM; f = Math.floor(q.from / p10(q.p - 1 - i)); x = 20 + f % 10 * 32;
-      s += '<path d="M' + x + ' ' + (y + 48) + 'H' + (x + 32) + 'L358 ' + (y + ZOOM + 1) + 'H2Z" class="de-fan"/><rect x="2" y="' + (y + ZOOM) + '" width="356" height="' + ((i === q.p - 1 ? LAST : ZOOM) - 1) + '" rx="8" class="de-pan"/>' +
-        axis(Math.floor(f / 10), i, y + 48, y + 20) + '<path d="M' + x + ' ' + (y + 48) + 'h32" class="de-seg"/>';
+  function start(q) { // ชื่อของขีดแรกในแว่นขยาย ตามที่เห็นบนสาย
+    var c = q.from * p10(2) / p10(q.p - 1); return q.p === 1 ? String(q.from) : c % 100 ? c % 100 + '\u00a0ซม.' : c ? c / 100 + '\u00a0เมตร' : '0';
+  }
+  function edge(h) { return [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return 'l' + (i % 2 ? -4 : 4) + ' ' + h / 8; }).join(''); } // ขอบหยัก = ยังมีต่อ
+  function ruler(from) { // ไม้บรรทัด 1 ซม. ขอบบนอยู่ที่ 78
+    var s = '<path d="M' + (from ? -5 : 2) + ' 78H365' + edge(BODY) + 'H' + (from ? -5 : 2) + (from ? edge(-BODY) : '') + 'Z" class="de-body"/>', i;
+    for (i = 0; i <= 10; i++) s += '<path d="M' + (20 + i * 32) + ' 78v' + (i % 10 ? i === 5 ? HALF[1] : CUT[1] : CUT[0]) + '" class="de-cm de-t' + (i % 10 ? 1 : 0) + '"/>';
+    return s + '<text x="20" y="128" text-anchor="middle" class="de-n">' + from + '</text><text x="340" y="128" text-anchor="middle" class="de-n">' + (from + 1) + '</text><text x="180" y="126" text-anchor="middle" class="de-n de-u">เซนติเมตร (ซม.)</text>';
+  }
+  function strip(from, p, y, z, fine) { // สายวัด 10 ช่อง ขอบบนอยู่ที่ y · z = ขยายกี่เท่า · fine = มีขีดย่อยของชั้นถัดไปด้วย
+    var h = BODY * z, big = z > 1, s, i, x, k, v, c, t, d = '';
+    // ปลายที่เลข 0 มีขอเหล็ก เลข 0 จึงเลื่อนขวาให้พ้นขอ · ในแว่นขยายสายเต็มแว่น ไม่มีขอบหยัก
+    s = '<path d="M' + (from ? big ? -8 : -5 : 20) + ' ' + y + (big ? 'H368v' + h : 'H365' + edge(h)) + 'H' + (from ? big ? '-8' : '-5' + edge(-h) : 20) + 'Z" class="de-body"/>' + (from ? '' : '<path d="M13 ' + (y - 3) + 'h7v' + (h + 6) + 'h-7z" class="de-hook"/>');
+    if (fine) { for (i = 1; i < 100; i++) if (i % 10) d += 'M' + (20 + i * 3.2).toFixed(1) + ' ' + y + 'v' + (i % 10 === 5 ? HALF : CUT)[p + 1] * z; s += '<path d="' + d + '" class="de-cm de-fine"/>'; }
+    for (i = 0; i <= 10; i++) {
+      x = 20 + i * 32; v = from * 10 + i; t = trim([v, p]); k = t[1];
+      s += '<path d="M' + x + ' ' + y + 'v' + (k > 1 && t[0] % 10 === 5 ? HALF : CUT)[k] * z + '" class="de-cm de-t' + k + ' de-red"/>';
+      if (!k) { c = v / p10(p); s += '<text x="' + (!c ? 31 : i ? x + 15 : x) + '" y="' + (y + 50 * z) + '" text-anchor="' + (c && i ? 'end' : 'middle') + '" class="de-n de-m' + (big ? ' de-lg' : ' de-sm') + '">' + (c ? c + ' ม.' : 0) + '</text>'; }
+      else if (k === 1 || p === 3 && k === 2 || p === 2 && fine) s += '<text x="' + x + '" y="' + (y + ((k > 1 ? HALF : CUT)[k] + 13) * z) + '" text-anchor="middle" class="de-n' + (big && k === 1 || p === 3 ? '' : ' de-xs') + '">' + v * p10(2) / p10(p) % 100 + '</text>';
     }
-    return '<svg class="mg de-line' + (q.p > 1 ? ' de-l' + q.p : '') + '" id="deline" viewBox="0 0 360 ' + h + '" tabindex="0" role="slider" aria-label="ลูกศรบนเส้นจำนวน" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + q.at + '" aria-valuetext="ช่องที่ ' + q.at + '" data-ra="line">' + s +
-      '<g transform="translate(0 ' + lineTop(q) + ')">' + axis(q.from, q.p, 78, 119) +
+    return s;
+  }
+  function tape(q) { // แถบบนสุดกับแว่นขยายทุกชั้น ชั้นสุดท้ายเป็นชั้นที่ลาก
+    if (q.p === 1) return ruler(q.from);
+    var s = '', i, y, x, last, z, top, g;
+    function cell(i) { return Math.floor(q.from / p10(q.p - 1 - i)); } // แถบที่ i เริ่มที่ช่องนี้ แล้วแถบถัดไปขยายช่อง cell(i + 1)
+    for (i = 0; i < q.p; i++) {
+      y = pane(i); last = i === q.p - 1; z = i ? BIG : 1; top = y + (last ? 78 : 8);
+      g = '<rect x="-8" y="' + y + '" width="376" height="' + (top - y + BODY * z + 10) + '" rx="12" class="de-glass';
+      s += (i ? g + ' de-pan"/>' : '') + strip(cell(i), i + 1, top, z, !last) + (i ? g + ' de-rim"/>' : '');
+      if (last) return s;
+      x = 2 + cell(i + 1) % 10 * 32; // กรอบแว่นคร่อมขีดหัวท้ายพร้อมตัวเลขของช่องที่ขยาย
+      s += '<path d="M' + x + ' ' + (top + BODY * z + 5) + 'h68L366 ' + (pane(i + 1) + 4) + 'H-6Z" class="de-fan"/><rect x="' + x + '" y="' + (top - 5) + '" width="68" height="' + (BODY * z + 10) + '" rx="7" class="de-lens"/>';
+    }
+  }
+  function pane(i) { return i && 8 + BODY + 24 + (i - 1) * (8 + BODY * BIG + 24); } // แว่นชั้นที่ i เริ่มที่ความสูงนี้
+  function lineTop(q) { return pane(q.p - 1); } // เส้นที่ลากเริ่มที่ความสูงนี้ของภาพ
+  function lineSvg(q, R) { // ลูกศรลากได้
+    return '<svg class="mg de-line' + (q.p > 1 ? ' de-l' + q.p : '') + '" id="deline" viewBox="-10 0 380 ' + Math.ceil(lineTop(q) + (q.p > 1 ? 90 + BODY * BIG : 142)) + '" tabindex="0" role="slider" aria-label="ลูกศรบน' + NAMES[q.p] + '" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + q.at + '" aria-valuetext="ช่องที่ ' + q.at + '" data-ra="line">' + tape(q) +
+      '<g transform="translate(0 ' + lineTop(q) + ')">' +
       '<g id="dehand" class="de-hand' + (R.lock ? ' de-ok' : '') + '" transform="translate(' + (20 + q.at * 32) + ' 0)"><path d="M0 74L-17 44V12a6 6 0 0 1 6-6H11a6 6 0 0 1 6 6V44Z"/><path d="M-6 20V36M0 20V36M6 20V36" class="de-grip"/></g></g></svg>';
   }
   function column(q, R) { // ตั้งบวกลบ จุดตรงกัน
@@ -76,14 +105,14 @@
   window.Games = window.Games || {};
   window.Games.decimal = window.RoundGame({
     title: 'ทศนิยม', en: 'Decimal Dash', done: 'ครบ 5 ข้อแล้ว', max: 6,
-    how: 'รู้จักทศนิยมจากภาพกับเส้นจำนวน แล้วลองคำนวณ',
+    how: 'รู้จักทศนิยมจากภาพ ไม้บรรทัด และตลับเมตร แล้วลองคำนวณ',
     modes: [{ id: 'know', name: 'รู้จักทศนิยม', icon: '🔍' }, { id: 'calc', name: 'คำนวณ', icon: '🧮' }],
     make: make,
     bad: function (q, R) { return !MAKE[R.L.kind] ? 'ไม่มี kind นี้' : q.kind !== 'order' && txt(q.ans).length > 6 ? 'คำตอบยาวเกินช่อง ลด max หรือ mulTo' : ''; },
     fields: function (q) { return q.kind === 'line' || q.kind === 'order' ? [] : ['v']; },
     ask: function (q) {
       if (q.kind === 'read') return 'ส่วนที่ระบายสีคือเท่าไร';
-      if (q.kind === 'line') return 'ลากลูกศรไปที่ <span class="rg-q">' + txt(q.ans) + '</span>';
+      if (q.kind === 'line') return 'ลากลูกศรไปที่ <span class="rg-q">' + txt(q.ans) + '</span>' + unit(q);
       if (q.kind === 'order') return 'เรียงจาก<b class="de-dir">' + (q.up ? 'น้อยไปมาก' : 'มากไปน้อย') + '</b>';
       return '<span class="rg-q">' + sum(q) + ' = ?</span>';
     },
@@ -97,7 +126,7 @@
       return '<div class="rg-two"><section class="de-left">' + left + '<div class="fa-line">= ' + R.box('v', 'คำตอบ') + '</div></section><section class="rg-ans">' + R.pad({ dot: true }) + '</section></div>';
     },
     tip: function (q) {
-      return { read: q.base === 10 ? '1 แท่งแบ่ง 10 ช่อง ช่องละ 0.1' : '1 แผ่นมี 100 ช่อง ช่องละ 0.01 แถวตั้งละ 0.1', line: q.p > 1 ? 'แตะหรือลากที่เส้นล่างสุด' : 'แตะหรือลากบนเส้นได้เลย', order: 'แตะตัวเลขทีละตัว แตะในช่องเพื่อเอาออก', pic: '1 ช่องคือ 0.1 ครบ 10 ช่องเป็น 1', calc: q.op === '+' || q.op === '−' ? 'ตั้งให้จุดตรงกัน' : 'คิดเหมือนไม่มีจุดก่อน แล้วค่อยใส่จุด' }[q.kind];
+      return { read: q.base === 10 ? '1 แท่งแบ่ง 10 ช่อง ช่องละ 0.1' : '1 แผ่นมี 100 ช่อง ช่องละ 0.01 แถวตั้งละ 0.1', line: q.p > 1 ? 'แตะหรือลากในแว่นขยาย' + (q.p > 2 ? 'อันล่าง' : '') + ' เลขบนสายเป็น\u00a0ซม.' : 'แตะหรือลากบนไม้บรรทัดได้เลย', order: 'แตะตัวเลขทีละตัว แตะในช่องเพื่อเอาออก', pic: '1 ช่องคือ 0.1 ครบ 10 ช่องเป็น 1', calc: q.op === '+' || q.op === '−' ? 'ตั้งให้จุดตรงกัน' : 'คิดเหมือนไม่มีจุดก่อน แล้วค่อยใส่จุด' }[q.kind];
     },
     btn: function (q) { return q.kind === 'order' && q.put.length < 4 ? '' : 'ตรวจคำตอบ'; },
     act: function (a, R) {
@@ -115,8 +144,8 @@
     check: function (q, R) {
       var p, v, a, b, i, k;
       if (q.kind === 'line') {
-        if (q.at === q.k) return R.right('ถูกต้อง ตรงนี้คือ ' + txt(q.ans));
-        return R.wrong(R.tries ? 'นับจาก ' + name(q.from, q.p - 1) + ' ไปทางขวา ' + q.k + ' ช่อง' : (q.p > 1 ? 'เส้นล่างสุด' : 'เส้นนี้') + 'แบ่ง 10 ช่อง ช่องละ ' + txt([1, q.p]) + ' เริ่มนับจาก ' + name(q.from, q.p - 1));
+        if (q.at === q.k) return R.right('ถูกต้อง ' + parts(q));
+        return R.wrong(R.tries ? parts(q) + ' นับจาก\u00a0' + start(q) + ' ไปทางขวา\u00a0' + q.k + '\u00a0ช่อง' : ['ไม้บรรทัด', 'ในแว่นขยาย', 'ในแว่นขยายอันล่าง'][q.p - 1] + 'ช่องละ ' + ['1 มม. คือ 0.1 ซม.', '1 ซม. คือ 0.01 เมตร', '1 มม. คือ 0.001 เมตร'][q.p - 1] + ' เริ่มนับจาก\u00a0' + start(q));
       }
       if (q.kind === 'order') {
         p = Math.max.apply(0, q.l.map(function (x) { return x[1]; })); v = q.put.map(function (i) { return up(q.l[i], p); });

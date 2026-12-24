@@ -226,7 +226,10 @@
     play.style.minHeight = Math.floor(H - (play.getBoundingClientRect().top + window.pageYOffset) - 6) + 'px'; // แป้นตอบชิดล่างจอ อยู่ที่เดิมทุกขั้น
     if (app.querySelector('.ld-grid')) {
       play.classList.toggle('tb-low', !!app.querySelector('.ar-scratch,.hs-grid')); // ตารางเตี้ย (คูณ หารสั้น) วางสูตรคูณไว้ข้างล่าง 3 คอลัมน์ หารยาวตารางสูงวางไว้ข้างๆ
-      for (i = 34; i >= 16; i--) { play.style.setProperty('--fs', i + 'px'); if (over() <= 0 && !wide()) return; }
+      for (var t = 0; t < 2; t++) { // รอบสอง: ตารางสูตรคูณสูงเกิน ย่อตัวหนังสือในตาราง
+        play.classList.toggle('tb-tight', !!t);
+        for (i = 34; i >= (t ? 16 : 20); i--) { play.style.setProperty('--fs', i + 'px'); if (over() <= 0 && !wide()) return; }
+      }
     }
     for (i = 0; i < 8 && pics.length && over() > 0; i++) {
       var hs = pics.map(function (v) { return v.getBoundingClientRect().height; }), sum = Math.max.apply(null, hs), k = Math.max(.5, 1 - over() / sum);

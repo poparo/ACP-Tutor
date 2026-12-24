@@ -4,7 +4,7 @@
  "know": {
   "levels": {
    "easy": { "desc": "ดูภาพแล้วเขียนเป็นทศนิยม", "kind": "read", "base": [10, 100], "max": 2 },
-   "mid": { "desc": "หาตำแหน่งบนเส้นจำนวน", "kind": "line", "places": [1, 2], "max": 5 },
+   "mid": { "desc": "หาจุดบนไม้บรรทัดกับตลับเมตร", "kind": "line", "places": [1, 2], "max": 5 },
    "hard": { "desc": "เรียงลำดับ 4 จำนวน", "kind": "order", "places": [1, 2], "max": 9 }
   }
  },
@@ -17,7 +17,7 @@
  },
  "grades": {
   "p5": {
-   "know": { "levels": { "mid": { "places": [2], "max": 10 }, "hard": { "places": [1, 2, 3] } } },
+   "know": { "levels": { "mid": { "desc": "หาจุดบนตลับเมตร", "places": [2], "max": 10 }, "hard": { "places": [1, 2, 3] } } },
    "calc": {
     "levels": {
      "mid": { "desc": "บวกลบ 1 ถึง 3 ตำแหน่ง", "places": [[1, 2], [2, 1], [2, 2], [3, 2], [0, 2]], "max": 30 },
@@ -26,7 +26,7 @@
    }
   },
   "p6": {
-   "know": { "levels": { "mid": { "places": [2, 3], "max": 10 }, "hard": { "places": [2, 3] } } },
+   "know": { "levels": { "mid": { "desc": "หาจุดบนตลับเมตรถึงมิลลิเมตร", "places": [2, 3], "max": 10 }, "hard": { "places": [2, 3] } } },
    "calc": {
     "levels": {
      "mid": { "desc": "คูณและหารด้วยเลขหลักเดียว", "ops": ["×", "÷"], "mul": [[1, 0], [2, 0]], "div": [[1, 0], [2, 0]], "mulFrom": 0, "mulTo": 20 },

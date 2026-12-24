@@ -7,6 +7,7 @@
  "source": "school",
  "updated": "2026-12-15",
  "notice": "เนื้อหาตาม **ใบทบทวนและเอกสารเสริมของโรงเรียน** ชั้น ป.1 ปีการศึกษา 2568 (ช่วงนี้มีเฉพาะวิชาที่มีใบทบทวน)",
+ "noticeEn": "Based on the **school’s review sheets and extra worksheets** for P.1, school year 2025 (only subjects with a review sheet are here for now)",
  "subjects": [
   {
    "id": "thai",

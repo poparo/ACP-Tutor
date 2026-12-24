@@ -659,7 +659,8 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .ar-side .key{min-height:48px;padding:0;font-size:1.35rem}
  .playing .ar-side .key.k0{grid-column:auto}
  .playing .ar-side .key.green{font-size:1rem}
- .playing .ar-auto{font-size:.85rem}
+ .playing .ar-auto{font-size:.85rem;min-height:38px;margin:0;align-items:center}
+ .playing .stopsay{right:8px;bottom:5px;min-height:36px;padding:2px 14px;font-size:14px} /* อยู่แถวเดียวกับช่องอ่านให้ฟัง ไม่บังแป้นตอบ */
  .playing .actions{margin:.3rem 0;gap:.4rem}
  .playing .score{padding:.5rem}
  .playing .score .num{font-size:1.5rem}

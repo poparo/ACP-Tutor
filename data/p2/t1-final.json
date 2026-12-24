@@ -3,97 +3,7028 @@
  "grade": "p2",
  "period": "t1-final",
  "title": "ป.2 เทอม 1 ปลายภาค",
- "source": "outline",
- "updated": "2026-12-15",
- "notice": "ตอนนี้มีแค่ **หัวข้อตามหลักสูตรแกนกลาง** (ประมาณการ) พอได้ขอบเขตสอบจริงของโรงเรียนแล้วค่อยใส่เนื้อหาและแบบฝึกหัด",
+ "source": "school",
+ "updated": "2026-12-22",
+ "notice": "ตอนนี้มี 3 วิชา คือ English, Mathematics และ Science วิชาอื่นรอเอกสาร",
  "subjects": [
   {
-   "id": "math",
-   "name": "คณิตศาสตร์",
-   "icon": "➗",
-   "color": "#2A9D8F",
-   "lang": "th",
-   "topics": [
-    {
-     "title": "จำนวนถึง 1,000"
-    },
-    {
-     "title": "การบวกและการลบ"
-    },
-    {
-     "title": "การวัดความยาว"
-    }
-   ]
-  },
-  {
-   "id": "science",
-   "name": "วิทยาศาสตร์",
-   "icon": "🧪",
-   "color": "#F4A261",
-   "lang": "th",
-   "topics": [
-    {
-     "title": "ส่วนประกอบของพืช"
-    },
-    {
-     "title": "พืชต้องการอะไร"
-    }
-   ]
-  },
-  {
-   "id": "thai",
-   "name": "ภาษาไทย",
-   "icon": "📖",
-   "color": "#E76F51",
-   "lang": "th",
-   "topics": [
-    {
-     "title": "มาตราตัวสะกด"
-    },
-    {
-     "title": "ภาษาพาที"
-    }
-   ]
-  },
-  {
-   "id": "social",
-   "name": "สังคมศึกษา",
-   "icon": "🏘️",
-   "color": "#6A994E",
-   "lang": "th",
-   "topics": [
-    {
-     "title": "พระพุทธศาสนา"
-    },
-    {
-     "title": "ศาสนพิธี"
-    }
-   ]
-  },
-  {
-   "id": "history",
-   "name": "ประวัติศาสตร์",
-   "icon": "📅",
-   "color": "#B5838D",
-   "lang": "th",
-   "topics": [
-    {
-     "title": "การนับเวลา"
-    }
-   ]
-  },
-  {
    "id": "english",
-   "name": "ภาษาอังกฤษ",
+   "name": "English",
    "icon": "🔤",
    "color": "#3A86FF",
    "lang": "en",
-   "topics": [
+   "scope": "Pronouns • Question words • Comparatives • Present continuous • Food and rooms • Reading",
+   "notice": "ทำจากใบงานทบทวนปลายภาคของโรงเรียน ไม่มีใบขอบเขตสอบ",
+   "slides": [
     {
-     "title": "My family"
+     "title": "Topic 1 Mine, yours, his, hers, theirs",
+     "id": "1gjzI6OIrlMCEEMsGNWWNX1QydCx_DipaCZwEt5E8ptQ"
     },
     {
-     "title": "Toys"
+     "title": "Topic 2 Who, Whose, Which, What",
+     "id": "1mrZm8cWEv9mkldbDI6djJ437SJLwRvoxRs0v1h_IUgc"
+    },
+    {
+     "title": "Topic 3 Bigger, smaller, taller (Comparatives)",
+     "id": "1eXTznlsEi6YDd_vvCwC83-edr30zNN_koNqqhjo4HQU"
+    },
+    {
+     "title": "Topic 4 What are you doing? (Present continuous)",
+     "id": "1sT_U_LTzKFjrzv2keOQ15ldQM5HfuZny3d9H8ASCzbw"
+    },
+    {
+     "title": "Topic 5 What is this? Food and rooms",
+     "id": "1LPR68jo6e7PVJHQKJQrL0lF_MfMPSAtRhMA2JOS3pAs"
+    },
+    {
+     "title": "Topic 6 Reading passages",
+     "id": "1kdqQ9WUGLA_0dC1gkic5dHFcjKoapwoHFO3K1WQR5x0"
+    }
+   ],
+   "exam": {
+    "title": "ข้อสอบปลายภาค (Lv1)",
+    "size": 30
+   },
+   "chapters": [
+    {
+     "id": "pronoun",
+     "title": "Topic 1 Mine, yours, his, hers, theirs",
+     "icon": "🎒",
+     "scope": "mine • yours • his • hers • theirs • Whose is it?",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Who has it?",
+       "table": {
+        "head": [
+         "Who",
+         "Word",
+         "Example"
+        ],
+        "rows": [
+         [
+          "I / me",
+          "**mine**",
+          "The pen is **mine**."
+         ],
+         [
+          "you",
+          "**yours**",
+          "The bag is **yours**."
+         ],
+         [
+          "he, Simon, my dad",
+          "**his**",
+          "The ball is **his**."
+         ],
+         [
+          "she, Suzy, my mom",
+          "**hers**",
+          "The doll is **hers**."
+         ],
+         [
+          "they, the students",
+          "**theirs**",
+          "The tablet is **theirs**."
+         ]
+        ]
+       },
+       "th": "**mine** ของฉัน • **yours** ของเธอ • **his** ของเขา (ผู้ชาย) • **hers** ของเธอ (ผู้หญิง) • **theirs** ของพวกเขา",
+       "listen": true
+      },
+      {
+       "title": "No noun after these words",
+       "points": [
+        "The pen is **mine**. ✅",
+        "The pen is **mine pen**. ❌",
+        "This is **my** pen. = This pen is **mine**.",
+        "This is **her** kite. = This kite is **hers**."
+       ],
+       "tip": "my, your, her, their + thing • mine, yours, hers, theirs stand alone",
+       "th": "หลัง mine, yours, his, hers, theirs **ไม่ต้องมีคำนาม** ตามมาอีก",
+       "listen": true
+      },
+      {
+       "title": "Change a name to a pronoun",
+       "examples": [
+        {
+         "title": "A boy or a man",
+         "lines": [
+          "The watch is Joe's. → It's **his**."
+         ]
+        },
+        {
+         "title": "A girl or a woman",
+         "lines": [
+          "The fan is Sarah's. → It's **hers**."
+         ]
+        },
+        {
+         "title": "Many people",
+         "lines": [
+          "The pencil belongs to the students. → It's **theirs**."
+         ]
+        }
+       ],
+       "tip": "Look at the name: boy → his • girl → hers • many people → theirs",
+       "th": "ดูว่าเจ้าของเป็นใคร ผู้ชาย = his ผู้หญิง = hers หลายคน = theirs • **belongs to** แปลว่า เป็นของ",
+       "listen": true
+      },
+      {
+       "title": "Whose is it?",
+       "points": [
+        "**Whose** is it? = ของใคร",
+        "A: Whose kite is this?  B: It's **his**.",
+        "A: Whose books are these?  B: They're **mine**."
+       ],
+       "th": "ถามหาเจ้าของใช้ **Whose** ของชิ้นเดียวตอบ It is หลายชิ้นตอบ They are",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🎒 Whose is it?",
+      "children": [
+       {
+        "label": "me",
+        "children": [
+         "mine"
+        ]
+       },
+       {
+        "label": "you",
+        "children": [
+         "yours"
+        ]
+       },
+       {
+        "label": "he",
+        "children": [
+         "his",
+         "Joe's → his"
+        ]
+       },
+       {
+        "label": "she",
+        "children": [
+         "hers",
+         "Sarah's → hers"
+        ]
+       },
+       {
+        "label": "they",
+        "children": [
+         "theirs",
+         "the students → theirs"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "me → **mine** • you → **yours** • he → **his** • she → **hers** • they → **theirs**",
+      "No noun after mine, yours, hers, theirs: The pen is **mine**.",
+      "Joe's → **his** • Sarah's → **hers** • the students' → **theirs**",
+      "**Whose** is it? → It's his. / It's hers. / It's theirs."
+     ],
+     "quiz": [
+      {
+       "q": "The pencil is ___. (Simon)",
+       "choices": [
+        "hers",
+        "theirs",
+        "his",
+        "mine"
+       ],
+       "answer": 2,
+       "explain": "Simon = he → his"
+      },
+      {
+       "q": "The pen is ___. (me)",
+       "choices": [
+        "mine",
+        "my",
+        "yours",
+        "me"
+       ],
+       "answer": 0,
+       "explain": "me → mine ของฉัน"
+      },
+      {
+       "q": "The bag is ___. (you)",
+       "choices": [
+        "mine",
+        "you",
+        "your",
+        "yours"
+       ],
+       "answer": 3,
+       "explain": "you → yours ของเธอ"
+      },
+      {
+       "q": "The robot is ___. (Suzy)",
+       "choices": [
+        "his",
+        "hers",
+        "her",
+        "she"
+       ],
+       "answer": 1,
+       "explain": "Suzy = she → hers"
+      },
+      {
+       "q": "The kite is ___. (Dan and Tom)",
+       "choices": [
+        "his",
+        "theirs",
+        "hers",
+        "their"
+       ],
+       "answer": 1,
+       "explain": "Dan and Tom = they → theirs"
+      },
+      {
+       "q": "The comic book is Dan's. It's ___.",
+       "choices": [
+        "his",
+        "hers",
+        "theirs",
+        "he"
+       ],
+       "answer": 0,
+       "explain": "Dan = he → his"
+      },
+      {
+       "q": "The fan is Sarah's. It's ___.",
+       "choices": [
+        "her",
+        "theirs",
+        "his",
+        "hers"
+       ],
+       "answer": 3,
+       "explain": "Sarah = she → hers"
+      },
+      {
+       "q": "The pencil belongs to the students. It's ___.",
+       "choices": [
+        "hers",
+        "their",
+        "theirs",
+        "mine"
+       ],
+       "answer": 2,
+       "explain": "the students = they → theirs"
+      },
+      {
+       "q": "The cap is Sam's. Sam is a boy. It's ___.",
+       "choices": [
+        "hers",
+        "him",
+        "he",
+        "his"
+       ],
+       "answer": 3,
+       "explain": "a boy = he → his"
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "The doll is her.",
+        "The doll is hers doll.",
+        "The doll is hers.",
+        "The doll is she."
+       ],
+       "answer": 2,
+       "explain": "hers ใช้คนเดียวได้ ไม่ต้องมีคำนามตามหลัง"
+      },
+      {
+       "q": "This is my ruler. = This ruler is ___.",
+       "choices": [
+        "me",
+        "mine",
+        "I",
+        "my"
+       ],
+       "answer": 1,
+       "explain": "my ruler = mine"
+      },
+      {
+       "q": "That is your ball. = That ball is ___.",
+       "choices": [
+        "yours",
+        "his",
+        "you",
+        "your"
+       ],
+       "answer": 0,
+       "explain": "your ball = yours"
+      },
+      {
+       "q": "This is her dog. = This dog is ___.",
+       "choices": [
+        "his",
+        "hers",
+        "her",
+        "she"
+       ],
+       "answer": 1,
+       "explain": "her dog = hers"
+      },
+      {
+       "q": "These are their books. = These books are ___.",
+       "choices": [
+        "they",
+        "them",
+        "theirs",
+        "their"
+       ],
+       "answer": 2,
+       "explain": "their books = theirs"
+      },
+      {
+       "q": "Which word means \"ของฉัน\" and stands alone?",
+       "choices": [
+        "yours",
+        "theirs",
+        "my",
+        "mine"
+       ],
+       "answer": 3,
+       "explain": "my ต้องมีของตามหลัง ส่วน mine ใช้คนเดียวได้"
+      },
+      {
+       "q": "The car is my dad's. It is ___.",
+       "choices": [
+        "his",
+        "hers",
+        "theirs",
+        "he"
+       ],
+       "answer": 0,
+       "explain": "dad = he → his"
+      },
+      {
+       "q": "The purse is my mom's. It is ___.",
+       "choices": [
+        "hers",
+        "she",
+        "his",
+        "theirs"
+       ],
+       "answer": 0,
+       "explain": "mom = she → hers"
+      },
+      {
+       "q": "A: Whose watch is this?   B: It is ___. (I have it.)",
+       "choices": [
+        "my",
+        "I",
+        "yours",
+        "mine"
+       ],
+       "answer": 3,
+       "explain": "I have it → mine"
+      },
+      {
+       "q": "Which sentence is **wrong**?",
+       "choices": [
+        "The bag is yours.",
+        "The bag is your.",
+        "The bag is his.",
+        "The bag is mine."
+       ],
+       "answer": 1,
+       "explain": "ต้องเป็น yours: The bag is yours."
+      },
+      {
+       "q": "The skirt belongs to my sister. It is ___.",
+       "choices": [
+        "her",
+        "theirs",
+        "hers",
+        "his"
+       ],
+       "answer": 2,
+       "explain": "sister = she → hers"
+      },
+      {
+       "q": "The tablet belongs to the students. It is ___ tablet.",
+       "choices": [
+        "theirs",
+        "their",
+        "they",
+        "them"
+       ],
+       "answer": 1,
+       "explain": "มีคำว่า tablet ตามหลัง จึงใช้ their ไม่ใช่ theirs"
+      },
+      {
+       "q": "A: Is this pen yours?   B: Yes, it is ___.",
+       "choices": [
+        "my",
+        "his",
+        "mine",
+        "yours"
+       ],
+       "answer": 2,
+       "explain": "ถามว่าของเธอไหม ตอบว่า ของฉัน = mine"
+      }
+     ],
+     "games": [
+      {
+       "title": "Match the owner",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "me",
+           "mine"
+          ],
+          [
+           "you",
+           "yours"
+          ],
+          [
+           "Simon",
+           "his"
+          ],
+          [
+           "Suzy",
+           "hers"
+          ],
+          [
+           "the students",
+           "theirs"
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "Is it his, hers or theirs?",
+         "groups": [
+          "his",
+          "hers",
+          "theirs"
+         ],
+         "items": [
+          [
+           "Joe's watch",
+           0
+          ],
+          [
+           "Sarah's fan",
+           1
+          ],
+          [
+           "the students' tablet",
+           2
+          ],
+          [
+           "my dad's car",
+           0
+          ],
+          [
+           "my mom's bag",
+           1
+          ],
+          [
+           "the children's ball",
+           2
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "qword",
+     "title": "Topic 2 Who, Whose, Which, What",
+     "icon": "❓",
+     "scope": "Who • Whose • Which • What • questions and answers",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Four question words",
+       "table": {
+        "head": [
+         "Word",
+         "Asks about",
+         "Example"
+        ],
+        "rows": [
+         [
+          "**Who**",
+          "a person",
+          "**Who** is your best friend? He is John."
+         ],
+         [
+          "**Whose**",
+          "the owner",
+          "**Whose** pencil is this? It's Joe's."
+         ],
+         [
+          "**Which**",
+          "choose one",
+          "**Which** bag is yours? The black one is mine."
+         ],
+         [
+          "**What**",
+          "a thing or an action",
+          "**What** is Simon doing? He is kicking a ball."
+         ]
+        ]
+       },
+       "th": "**Who** ใคร • **Whose** ของใคร • **Which** อันไหน (มีให้เลือก) • **What** อะไร",
+       "listen": true
+      },
+      {
+       "title": "Look at the answer",
+       "points": [
+        "Answer has **'s**, mine, his, hers → ask **Whose**",
+        "Answer has **the red one, the blue ones** → ask **Which**",
+        "Answer is a **person** (He is John.) → ask **Who**",
+        "Answer is an **action** (He is running.) → ask **What … doing?**"
+       ],
+       "tip": "Read the answer first. Then choose the question word.",
+       "th": "อ่าน **คำตอบ** ก่อน แล้วค่อยเลือกคำถาม",
+       "listen": true
+      },
+      {
+       "title": "one and ones",
+       "points": [
+        "One thing → **one**: Which bag is yours? The black **one** is mine.",
+        "Many things → **ones**: Which pants are Simon's? The blue **ones** are his.",
+        "pants, shorts and shoes are always many → **ones**"
+       ],
+       "th": "ของชิ้นเดียวใช้ **one** หลายชิ้นหรือเป็นคู่ (pants, shorts, shoes) ใช้ **ones**",
+       "listen": true
+      },
+      {
+       "title": "this, that, these, those",
+       "table": {
+        "head": [
+         "",
+         "Near ใกล้",
+         "Far ไกล"
+        ],
+        "rows": [
+         [
+          "One thing",
+          "**this** is",
+          "**that** is"
+         ],
+         [
+          "Many things",
+          "**these** are",
+          "**those** are"
+         ]
+        ]
+       },
+       "tip": "Whose **shoes** are **those**? Those are grandpa's.",
+       "th": "ชิ้นเดียว this (ใกล้) that (ไกล) • หลายชิ้น these (ใกล้) those (ไกล)",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "❓ Question words",
+      "children": [
+       {
+        "label": "Who",
+        "children": [
+         "a person",
+         "He is John."
+        ]
+       },
+       {
+        "label": "Whose",
+        "children": [
+         "the owner",
+         "It's Joe's."
+        ]
+       },
+       {
+        "label": "Which",
+        "children": [
+         "choose one",
+         "The black one."
+        ]
+       },
+       {
+        "label": "What",
+        "children": [
+         "a thing",
+         "an action … doing?"
+        ]
+       },
+       {
+        "label": "one / ones",
+        "children": [
+         "one bag → one",
+         "two shoes → ones"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**Who** = a person • **Whose** = the owner • **Which** = choose • **What** = a thing or an action",
+      "Read the **answer** first, then choose the question word.",
+      "Which bag? The black **one**. • Which shoes? The black **ones**.",
+      "this / that = one thing • these / those = many things"
+     ],
+     "quiz": [
+      {
+       "q": "___ shoes are those?   Those are grandpa's.",
+       "choices": [
+        "Where",
+        "Whose",
+        "What",
+        "Who"
+       ],
+       "answer": 1,
+       "explain": "grandpa's = ของคุณปู่ → ถามว่าของใคร Whose"
+      },
+      {
+       "q": "___ bag is yours?   The black one is mine.",
+       "choices": [
+        "Which",
+        "Who",
+        "Whose",
+        "Why"
+       ],
+       "answer": 0,
+       "explain": "the black one = เลือกใบสีดำ → Which"
+      },
+      {
+       "q": "___ is Simon doing?   He is kicking his football.",
+       "choices": [
+        "Whose",
+        "Who",
+        "What",
+        "Which"
+       ],
+       "answer": 2,
+       "explain": "ถามว่ากำลังทำอะไร → What … doing?"
+      },
+      {
+       "q": "___ is your best friend?   He is John.",
+       "choices": [
+        "Which",
+        "Whose",
+        "What",
+        "Who"
+       ],
+       "answer": 3,
+       "explain": "ตอบเป็นคน → Who"
+      },
+      {
+       "q": "___ pencil is this?   It's Joe's.",
+       "choices": [
+        "Whose",
+        "Where",
+        "What",
+        "Who"
+       ],
+       "answer": 0,
+       "explain": "Joe's = ของโจ → Whose"
+      },
+      {
+       "q": "___ color do you like, red or blue?",
+       "choices": [
+        "Who",
+        "Whose",
+        "Where",
+        "Which"
+       ],
+       "answer": 3,
+       "explain": "มีให้เลือก red or blue → Which"
+      },
+      {
+       "q": "___ pants are Simon's?   The blue ones are his.",
+       "choices": [
+        "What time",
+        "Whose",
+        "Which",
+        "Who"
+       ],
+       "answer": 2,
+       "explain": "the blue ones = เลือกตัวสีฟ้า → Which"
+      },
+      {
+       "q": "___ is this?   It is a robot.",
+       "choices": [
+        "Whose",
+        "What",
+        "Who",
+        "Which one"
+       ],
+       "answer": 1,
+       "explain": "ถามว่าสิ่งนี้คืออะไร → What"
+      },
+      {
+       "q": "Which shorts are ___?   The black ones are mine.",
+       "choices": [
+        "you",
+        "yours",
+        "your",
+        "mine"
+       ],
+       "answer": 1,
+       "explain": "ถามว่าของเธอตัวไหน ตอบว่าของฉัน → yours"
+      },
+      {
+       "q": "Which shoes are yours?   The red ___ are mine.",
+       "choices": [
+        "is",
+        "one",
+        "shoe",
+        "ones"
+       ],
+       "answer": 3,
+       "explain": "shoes มีหลายข้าง → ones"
+      },
+      {
+       "q": "Which cap is his?   The green ___ is his.",
+       "choices": [
+        "one",
+        "ones",
+        "caps",
+        "are"
+       ],
+       "answer": 0,
+       "explain": "cap ใบเดียว → one"
+      },
+      {
+       "q": "Whose kite is this?   ___",
+       "choices": [
+        "It is a kite.",
+        "She is Suzy.",
+        "It is hers.",
+        "It is red."
+       ],
+       "answer": 2,
+       "explain": "Whose ถามหาเจ้าของ → It is hers."
+      },
+      {
+       "q": "Who is she?   ___",
+       "choices": [
+        "She is running.",
+        "She is my teacher.",
+        "It is a book.",
+        "It is hers."
+       ],
+       "answer": 1,
+       "explain": "Who ถามว่าเป็นใคร"
+      },
+      {
+       "q": "What are they doing?   ___",
+       "choices": [
+        "It is theirs.",
+        "The tall ones.",
+        "They are my friends.",
+        "They are playing tennis."
+       ],
+       "answer": 3,
+       "explain": "What … doing? ถามว่ากำลังทำอะไร"
+      },
+      {
+       "q": "Which question matches this answer? \"The small one is mine.\"",
+       "choices": [
+        "What are you doing?",
+        "Where is the bag?",
+        "Which bag is yours?",
+        "Who is your friend?"
+       ],
+       "answer": 2,
+       "explain": "the small one = เลือกใบเล็ก → Which"
+      },
+      {
+       "q": "Which question matches this answer? \"It is Sam's.\"",
+       "choices": [
+        "Whose ball is this?",
+        "What is Sam doing?",
+        "Who is Sam?",
+        "What is this?"
+       ],
+       "answer": 0,
+       "explain": "Sam's = ของแซม → Whose"
+      },
+      {
+       "q": "Whose books are ___? (many books, near me)",
+       "choices": [
+        "it",
+        "these",
+        "this",
+        "that"
+       ],
+       "answer": 1,
+       "explain": "หลายเล่ม อยู่ใกล้ → these"
+      },
+      {
+       "q": "What is ___? (one thing, far from me)",
+       "choices": [
+        "this",
+        "those",
+        "that",
+        "these"
+       ],
+       "answer": 2,
+       "explain": "ชิ้นเดียว อยู่ไกล → that"
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "Whose shirt is this?",
+        "Whose shirt this is?",
+        "Whose is shirt this?",
+        "Who shirt is this?"
+       ],
+       "answer": 0,
+       "explain": "Whose + thing + is this?"
+      },
+      {
+       "q": "Whose and Who are different. **Whose** asks about ___.",
+       "choices": [
+        "the place",
+        "the color",
+        "the time",
+        "the owner"
+       ],
+       "answer": 3,
+       "explain": "Whose = ของใคร ถามหาเจ้าของ"
+      },
+      {
+       "q": "___ do you want, milk or water?",
+       "choices": [
+        "Who",
+        "Where",
+        "Which",
+        "Whose"
+       ],
+       "answer": 2,
+       "explain": "มีให้เลือก 2 อย่าง → Which"
+      }
+     ],
+     "games": [
+      {
+       "title": "Choose the question word",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "Who",
+           "a person"
+          ],
+          [
+           "Whose",
+           "the owner"
+          ],
+          [
+           "Which",
+           "choose one"
+          ],
+          [
+           "What",
+           "a thing or an action"
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "Which question word goes with this answer?",
+         "groups": [
+          "Who",
+          "Whose",
+          "Which"
+         ],
+         "items": [
+          [
+           "He is John.",
+           0
+          ],
+          [
+           "It's Joe's.",
+           1
+          ],
+          [
+           "The red one.",
+           2
+          ],
+          [
+           "She is my teacher.",
+           0
+          ],
+          [
+           "It is mine.",
+           1
+          ],
+          [
+           "The blue ones.",
+           2
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "compare",
+     "title": "Topic 3 Bigger, smaller, taller (Comparatives)",
+     "icon": "🦒",
+     "scope": "adjective + er + than • spelling rules • comparing two things",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Compare two things",
+       "points": [
+        "Use **adjective + er + than**.",
+        "The giraffe is **taller than** the tiger.",
+        "The rat is **smaller than** the elephant.",
+        "A ruler is **longer than** an eraser."
+       ],
+       "tip": "See **than** in the sentence? Use the **-er** word.",
+       "th": "เปรียบเทียบ **2 สิ่ง** ใช้ คำคุณศัพท์ + **er** + **than** (กว่า)",
+       "listen": true
+      },
+      {
+       "title": "How to add -er",
+       "table": {
+        "head": [
+         "Rule",
+         "Word",
+         "+ er"
+        ],
+        "rows": [
+         [
+          "most words + er",
+          "tall, long, short, old, small, fast, cheap",
+          "taller, longer, shorter, older, smaller, faster, cheaper"
+         ],
+         [
+          "ends in y → **ier**",
+          "heavy, empty",
+          "heav**ier**, empt**ier**"
+         ],
+         [
+          "short word: double the last letter",
+          "big, thin, fat",
+          "big**ger**, thin**ner**, fat**ter**"
+         ]
+        ]
+       },
+       "th": "ทั่วไปเติม er • ลงท้าย y เปลี่ยน y เป็น **ier** • คำสั้น big thin fat **เพิ่มตัวสะกดอีกตัว** แล้วเติม er",
+       "listen": true
+      },
+      {
+       "title": "Words and opposites",
+       "table": {
+        "head": [
+         "Word",
+         "Opposite",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "bigger",
+          "smaller",
+          "ใหญ่กว่า / เล็กกว่า"
+         ],
+         [
+          "taller, longer",
+          "shorter",
+          "สูงกว่า ยาวกว่า / เตี้ยกว่า สั้นกว่า"
+         ],
+         [
+          "heavier",
+          "lighter",
+          "หนักกว่า / เบากว่า"
+         ],
+         [
+          "thinner",
+          "fatter, thicker",
+          "ผอมกว่า บางกว่า / อ้วนกว่า หนากว่า"
+         ],
+         [
+          "older",
+          "younger",
+          "แก่กว่า / อายุน้อยกว่า"
+         ],
+         [
+          "cheaper",
+          "more expensive",
+          "ถูกกว่า / แพงกว่า"
+         ]
+        ]
+       },
+       "th": "คำตรงข้ามช่วยให้สลับประโยคได้: A is bigger than B = B is smaller than A",
+       "listen": true
+      },
+      {
+       "title": "No than? No -er",
+       "points": [
+        "Only **one** thing, no comparing → use the plain word.",
+        "Sarah has a **big** house. • Ken has an **empty** schoolbag.",
+        "The students wear **black** shoes.",
+        "**Two** things with **than** → -er: My house is **bigger than** your house."
+       ],
+       "th": "ถ้าพูดถึงสิ่งเดียว ไม่มี than **ไม่ต้องเติม er**",
+       "listen": true
+      },
+      {
+       "title": "Mistakes to watch",
+       "table": {
+        "head": [
+         "❌ Wrong",
+         "✅ Right"
+        ],
+        "rows": [
+         [
+          "more tall than",
+          "**taller than**"
+         ],
+         [
+          "tallest than",
+          "**taller than**"
+         ],
+         [
+          "He is than thinner Frank.",
+          "He is **thinner than** Frank."
+         ],
+         [
+          "biger, heavyer",
+          "**bigger, heavier**"
+         ]
+        ]
+       },
+       "tip": "Order: A + is + -er + than + B",
+       "th": "ลำดับคำ: สิ่งแรก + is + คำเติม er + than + สิ่งที่สอง",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🦒 Comparatives",
+      "children": [
+       {
+        "label": "+ er",
+        "children": [
+         "taller",
+         "longer",
+         "older"
+        ]
+       },
+       {
+        "label": "y → ier",
+        "children": [
+         "heavier",
+         "emptier"
+        ]
+       },
+       {
+        "label": "double letter",
+        "children": [
+         "bigger",
+         "thinner",
+         "fatter"
+        ]
+       },
+       {
+        "label": "Order",
+        "children": [
+         "A is -er than B"
+        ]
+       },
+       {
+        "label": "No than",
+        "children": [
+         "plain word",
+         "a big house"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Two things: **-er + than** → The giraffe is **taller than** the goat.",
+      "y → ier: heavy → **heavier**, empty → **emptier**",
+      "Double the last letter: **bigger, thinner, fatter**",
+      "No \"than\" → plain word: Sarah has a **big** house.",
+      "Not \"more tall\", not \"tallest than\""
+     ],
+     "quiz": [
+      {
+       "q": "The table is ___ than the chair. (heavy)",
+       "choices": [
+        "heaviest",
+        "heavyer",
+        "heavier",
+        "heavy"
+       ],
+       "answer": 2,
+       "explain": "heavy → เปลี่ยน y เป็น ier"
+      },
+      {
+       "q": "A ladybug is ___ than a cat.",
+       "choices": [
+        "small",
+        "bigger",
+        "smallest",
+        "smaller"
+       ],
+       "answer": 3,
+       "explain": "มี than → smaller เต่าทองเล็กกว่าแมว"
+      },
+      {
+       "q": "My grandpa is ___ than my dad.",
+       "choices": [
+        "older",
+        "oldest",
+        "younger",
+        "old"
+       ],
+       "answer": 0,
+       "explain": "คุณปู่อายุมากกว่าคุณพ่อ → older"
+      },
+      {
+       "q": "The giraffe is ___ than the tiger.",
+       "choices": [
+        "tallest",
+        "taller",
+        "more tall",
+        "tall"
+       ],
+       "answer": 1,
+       "explain": "tall + er + than"
+      },
+      {
+       "q": "A crocodile is ___ than a worm.",
+       "choices": [
+        "longer",
+        "longest",
+        "shorter",
+        "long"
+       ],
+       "answer": 0,
+       "explain": "จระเข้ยาวกว่าหนอน"
+      },
+      {
+       "q": "A rat is ___ than an elephant.",
+       "choices": [
+        "small",
+        "smallest",
+        "bigger",
+        "smaller"
+       ],
+       "answer": 3,
+       "explain": "หนูเล็กกว่าช้าง"
+      },
+      {
+       "q": "A rabbit is ___ than a snail.",
+       "choices": [
+        "big",
+        "smaller",
+        "bigger",
+        "biger"
+       ],
+       "answer": 2,
+       "explain": "big → bigger เพิ่ม g อีกตัว"
+      },
+      {
+       "q": "An ant is ___ than a kitten.",
+       "choices": [
+        "small",
+        "smaller",
+        "taller",
+        "bigger"
+       ],
+       "answer": 1,
+       "explain": "มดเล็กกว่าลูกแมว"
+      },
+      {
+       "q": "How do you spell **big + er**?",
+       "choices": [
+        "biger",
+        "biggier",
+        "bigier",
+        "bigger"
+       ],
+       "answer": 3,
+       "explain": "คำสั้น เพิ่มตัวสะกด g อีกตัว"
+      },
+      {
+       "q": "How do you spell **thin + er**?",
+       "choices": [
+        "thinner",
+        "thinnier",
+        "thinier",
+        "thiner"
+       ],
+       "answer": 0,
+       "explain": "thin → thinner เพิ่ม n อีกตัว"
+      },
+      {
+       "q": "How do you spell **empty + er**?",
+       "choices": [
+        "emptyier",
+        "emptyer",
+        "emptier",
+        "empter"
+       ],
+       "answer": 2,
+       "explain": "y → ier"
+      },
+      {
+       "q": "Sarah has a ___ house. She likes it.",
+       "choices": [
+        "bigger than",
+        "big",
+        "biggest than",
+        "biger"
+       ],
+       "answer": 1,
+       "explain": "ไม่มีการเปรียบเทียบ ใช้คำธรรมดา big"
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "He is thin than Frank.",
+        "He is than thinner Frank.",
+        "He is thinner than Frank.",
+        "He thinner is than Frank."
+       ],
+       "answer": 2,
+       "explain": "A is -er than B"
+      },
+      {
+       "q": "Which sentence about the ruler is correct?",
+       "choices": [
+        "The ruler is longer than the eraser.",
+        "The ruler is long than the eraser.",
+        "The ruler is than longer the eraser.",
+        "The ruler longer is than the eraser."
+       ],
+       "answer": 0,
+       "explain": "A is -er than B"
+      },
+      {
+       "q": "Tom is ___ than Jack. He wins every race!",
+       "choices": [
+        "fastest",
+        "faster",
+        "fast",
+        "slower"
+       ],
+       "answer": 1,
+       "explain": "ชนะทุกครั้ง = วิ่งเร็วกว่า → faster"
+      },
+      {
+       "q": "My car is 5 dollars. Your car is 9 dollars. My car is ___.",
+       "choices": [
+        "older",
+        "heavier",
+        "taller",
+        "cheaper"
+       ],
+       "answer": 3,
+       "explain": "5 น้อยกว่า 9 → ราคาถูกกว่า cheaper"
+      },
+      {
+       "q": "The lion is bigger than the cat. So the cat is ___ than the lion.",
+       "choices": [
+        "small",
+        "longer",
+        "smaller",
+        "bigger"
+       ],
+       "answer": 2,
+       "explain": "สลับข้าง ใช้คำตรงข้าม"
+      },
+      {
+       "q": "Bob is taller than Ann. Who is shorter?",
+       "choices": [
+        "Bob",
+        "Both",
+        "No one",
+        "Ann"
+       ],
+       "answer": 3,
+       "explain": "Bob สูงกว่า Ann → Ann เตี้ยกว่า"
+      },
+      {
+       "q": "A pillow is ___ than a rock.",
+       "choices": [
+        "softer",
+        "soft",
+        "harder",
+        "heavier"
+       ],
+       "answer": 0,
+       "explain": "หมอนนุ่มกว่าก้อนหิน"
+      },
+      {
+       "q": "Which sentence is true?",
+       "choices": [
+        "A lion is taller than a giraffe.",
+        "An elephant is heavier than a dog.",
+        "A worm is longer than a snake.",
+        "A ball is bigger than a house."
+       ],
+       "answer": 1,
+       "explain": "ช้างหนักกว่าสุนัข"
+      },
+      {
+       "q": "Put in order: than / is / Your car / cheaper / mine",
+       "choices": [
+        "Your car cheaper is than mine.",
+        "Your car is mine cheaper than.",
+        "Your car is cheaper than mine.",
+        "Your car is than cheaper mine."
+       ],
+       "answer": 2,
+       "explain": "A is -er than B"
+      },
+      {
+       "q": "Which word tells you to use **-er**?",
+       "choices": [
+        "and",
+        "than",
+        "this",
+        "the"
+       ],
+       "answer": 1,
+       "explain": "เห็น than ให้ใช้คำที่เติม er"
+      },
+      {
+       "q": "The pig is ___ than the cat. (fat)",
+       "choices": [
+        "fatter",
+        "fater",
+        "fat",
+        "fattier"
+       ],
+       "answer": 0,
+       "explain": "fat → fatter เพิ่ม t อีกตัว"
+      },
+      {
+       "q": "A notebook has 20 pages. A dictionary has 300 pages. The notebook is ___.",
+       "choices": [
+        "thicker",
+        "heavier",
+        "older",
+        "thinner"
+       ],
+       "answer": 3,
+       "explain": "หน้าน้อยกว่า = บางกว่า thinner"
+      }
+     ],
+     "games": [
+      {
+       "title": "Build the -er word",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "Which spelling rule?",
+         "groups": [
+          "+ er",
+          "y → ier",
+          "double letter"
+         ],
+         "items": [
+          [
+           "tall",
+           0
+          ],
+          [
+           "heavy",
+           1
+          ],
+          [
+           "big",
+           2
+          ],
+          [
+           "long",
+           0
+          ],
+          [
+           "empty",
+           1
+          ],
+          [
+           "thin",
+           2
+          ]
+         ]
+        },
+        {
+         "type": "order",
+         "q": "Put the words in order.",
+         "items": [
+          "Bob",
+          "is",
+          "taller",
+          "than",
+          "me."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "cont",
+     "title": "Topic 4 What are you doing? (Present continuous)",
+     "icon": "🏊",
+     "scope": "am / is / are + verb-ing • not • Yes/No answers • What … doing?",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "It is happening now",
+       "points": [
+        "Use **am / is / are + verb-ing** for things happening **now**.",
+        "Look! The boy **is playing** football.",
+        "Signal words: **now, right now, at the moment, Look!**"
+       ],
+       "th": "เหตุการณ์ที่ **กำลังทำอยู่ตอนนี้** ใช้ am / is / are + กริยาเติม **ing**",
+       "listen": true
+      },
+      {
+       "title": "am, is or are?",
+       "table": {
+        "head": [
+         "Who",
+         "Use",
+         "Example"
+        ],
+        "rows": [
+         [
+          "I",
+          "**am**",
+          "I **am** studying."
+         ],
+         [
+          "he, she, it, my brother, the cat",
+          "**is**",
+          "My brother **is** playing."
+         ],
+         [
+          "you, we, they, the boys, Mark and Paul",
+          "**are**",
+          "The boys **are** dancing."
+         ]
+        ]
+       },
+       "tip": "My brother and I = we → **are**",
+       "th": "I ใช้ am • คนเดียวหรือตัวเดียว ใช้ is • หลายคนและ you ใช้ are",
+       "listen": true
+      },
+      {
+       "title": "Adding -ing",
+       "table": {
+        "head": [
+         "Rule",
+         "Verb",
+         "+ ing"
+        ],
+        "rows": [
+         [
+          "most verbs + ing",
+          "eat, play, look, read, kick, study",
+          "eating, playing, looking, reading, kicking, studying"
+         ],
+         [
+          "ends in e: cut e",
+          "dance, ride, have",
+          "danc**ing**, rid**ing**, hav**ing**"
+         ],
+         [
+          "short verb: double the last letter",
+          "run, swim, hit",
+          "run**ning**, swim**ming**, hit**ting**"
+         ]
+        ]
+       },
+       "th": "ทั่วไปเติม ing • ลงท้าย e **ตัด e** แล้วเติม ing • คำสั้น run swim hit **เพิ่มตัวสะกดอีกตัว**",
+       "listen": true
+      },
+      {
+       "title": "Not doing it",
+       "points": [
+        "Put **not** after am / is / are.",
+        "Lenny **is not (isn't)** hitting the ball.",
+        "We **are not (aren't)** playing tennis.",
+        "I **am not** waiting for Anna. I **am** waiting for Mike."
+       ],
+       "th": "ประโยคปฏิเสธ ใส่ **not** หลัง am / is / are",
+       "listen": true
+      },
+      {
+       "title": "Questions and short answers",
+       "table": {
+        "head": [
+         "Question",
+         "Yes",
+         "No"
+        ],
+        "rows": [
+         [
+          "Is he doing his homework?",
+          "Yes, he **is**.",
+          "No, he **isn't**."
+         ],
+         [
+          "Is the dog catching a ball?",
+          "Yes, it **is**.",
+          "No, it **isn't**."
+         ],
+         [
+          "Are the elephants running?",
+          "Yes, they **are**.",
+          "No, they **aren't**."
+         ]
+        ]
+       },
+       "tip": "What is he doing? → **He is running.** (not Yes / No)",
+       "th": "ถามขึ้นต้นด้วย Is / Are ตอบ Yes / No • ถามด้วย What ตอบว่ากำลังทำอะไร",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🏊 Now!",
+      "children": [
+       {
+        "label": "am",
+        "children": [
+         "I am reading."
+        ]
+       },
+       {
+        "label": "is",
+        "children": [
+         "he, she, it",
+         "She is eating."
+        ]
+       },
+       {
+        "label": "are",
+        "children": [
+         "you, we, they",
+         "They are running."
+        ]
+       },
+       {
+        "label": "-ing",
+        "children": [
+         "eat → eating",
+         "dance → dancing",
+         "swim → swimming"
+        ]
+       },
+       {
+        "label": "Question",
+        "children": [
+         "Is he …? Yes, he is.",
+         "What is he doing?"
+        ]
+       },
+       {
+        "label": "Signal words",
+        "children": [
+         "now",
+         "right now",
+         "at the moment",
+         "Look!"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "**am / is / are + verb-ing** = happening now",
+      "I am • he, she, it **is** • you, we, they **are**",
+      "dance → **dancing** • run → **running** • swim → **swimming**",
+      "Not: is not = **isn't** • are not = **aren't**",
+      "Is he …? Yes, he **is**. / No, he **isn't**.",
+      "now, right now, at the moment, Look! → verb-ing"
+     ],
+     "quiz": [
+      {
+       "q": "He ___ swimming in the pool.",
+       "choices": [
+        "am",
+        "are",
+        "is",
+        "be"
+       ],
+       "answer": 2,
+       "explain": "He → is"
+      },
+      {
+       "q": "She is not ___ at Simon's bag.",
+       "choices": [
+        "looking",
+        "looks",
+        "looked",
+        "look"
+       ],
+       "answer": 0,
+       "explain": "is not + verb-ing"
+      },
+      {
+       "q": "What ___ Mark and Paul doing now?",
+       "choices": [
+        "do",
+        "are",
+        "is",
+        "am"
+       ],
+       "answer": 1,
+       "explain": "Mark and Paul = they → are"
+      },
+      {
+       "q": "We aren't ___ tennis at the moment.",
+       "choices": [
+        "plays",
+        "play",
+        "played",
+        "playing"
+       ],
+       "answer": 3,
+       "explain": "aren't + verb-ing"
+      },
+      {
+       "q": "What is Ben ___?   He is running.",
+       "choices": [
+        "did",
+        "do",
+        "doing",
+        "does"
+       ],
+       "answer": 2,
+       "explain": "What is … doing?"
+      },
+      {
+       "q": "I ___ studying for a test right now.",
+       "choices": [
+        "be",
+        "am",
+        "are",
+        "is"
+       ],
+       "answer": 1,
+       "explain": "I → am"
+      },
+      {
+       "q": "The boys ___ dancing in the classroom.",
+       "choices": [
+        "are",
+        "does",
+        "is",
+        "am"
+       ],
+       "answer": 0,
+       "explain": "The boys = they → are"
+      },
+      {
+       "q": "Is Amy studying?   Yes, she ___.",
+       "choices": [
+        "are",
+        "studying",
+        "does",
+        "is"
+       ],
+       "answer": 3,
+       "explain": "ถามด้วย Is ตอบด้วย is"
+      },
+      {
+       "q": "Look! The boy ___ football in the playground.",
+       "choices": [
+        "play",
+        "is playing",
+        "are playing",
+        "playing"
+       ],
+       "answer": 1,
+       "explain": "Look! → is + playing"
+      },
+      {
+       "q": "My sister ___ a book right now.",
+       "choices": [
+        "are reading",
+        "reading",
+        "read",
+        "is reading"
+       ],
+       "answer": 3,
+       "explain": "right now → is + reading"
+      },
+      {
+       "q": "Are the elephants running?   No, ___.",
+       "choices": [
+        "they aren't",
+        "it isn't",
+        "they are",
+        "they isn't"
+       ],
+       "answer": 0,
+       "explain": "elephants = they → No, they aren't."
+      },
+      {
+       "q": "Is the dog catching a ball?   Yes, ___.",
+       "choices": [
+        "he are",
+        "it does",
+        "it is",
+        "they are"
+       ],
+       "answer": 2,
+       "explain": "the dog = it → Yes, it is."
+      },
+      {
+       "q": "How do you spell **swim + ing**?",
+       "choices": [
+        "swimming",
+        "swimeing",
+        "swiming",
+        "swimmeing"
+       ],
+       "answer": 0,
+       "explain": "คำสั้น เพิ่ม m อีกตัว"
+      },
+      {
+       "q": "How do you spell **dance + ing**?",
+       "choices": [
+        "danceing",
+        "danccing",
+        "dancying",
+        "dancing"
+       ],
+       "answer": 3,
+       "explain": "ลงท้าย e ตัด e ออก"
+      },
+      {
+       "q": "How do you spell **run + ing**?",
+       "choices": [
+        "runing",
+        "running",
+        "runnning",
+        "runeing"
+       ],
+       "answer": 1,
+       "explain": "เพิ่ม n อีกตัว"
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "He is fly a kite.",
+        "He flying a kite.",
+        "He is flying a kite.",
+        "He are flying a kite."
+       ],
+       "answer": 2,
+       "explain": "is + flying ต้องมีครบทั้งสองส่วน"
+      },
+      {
+       "q": "Which sentence with **not** is correct?",
+       "choices": [
+        "The students is not throwing the books.",
+        "The students are not throwing the books.",
+        "The students not are throwing the books.",
+        "The students are throwing not the books."
+       ],
+       "answer": 1,
+       "explain": "are + not + verb-ing"
+      },
+      {
+       "q": "My brother and I ___ flying a kite.",
+       "choices": [
+        "be",
+        "am",
+        "are",
+        "is"
+       ],
+       "answer": 2,
+       "explain": "My brother and I = we → are"
+      },
+      {
+       "q": "The children ___ cleaning the classroom.",
+       "choices": [
+        "are",
+        "is",
+        "has",
+        "am"
+       ],
+       "answer": 0,
+       "explain": "children = they → are"
+      },
+      {
+       "q": "The answer is \"He is getting a toy.\" What is the question?",
+       "choices": [
+        "Whose toy is it?",
+        "Who is he?",
+        "What does he like?",
+        "What is he doing?"
+       ],
+       "answer": 3,
+       "explain": "ตอบว่ากำลังทำอะไร → What is he doing?"
+      },
+      {
+       "q": "I am not waiting for Anna. I ___ for Mike.",
+       "choices": [
+        "is waiting",
+        "am waiting",
+        "waiting",
+        "are waiting"
+       ],
+       "answer": 1,
+       "explain": "I → am + waiting"
+      },
+      {
+       "q": "Which word shows something is happening **now**?",
+       "choices": [
+        "yesterday",
+        "every day",
+        "last week",
+        "at the moment"
+       ],
+       "answer": 3,
+       "explain": "at the moment = ตอนนี้"
+      },
+      {
+       "q": "The cat is asleep. What is it doing?",
+       "choices": [
+        "It is sleeping.",
+        "It is jumping.",
+        "It is swimming.",
+        "It is eating."
+       ],
+       "answer": 0,
+       "explain": "asleep = หลับอยู่ → sleeping"
+      },
+      {
+       "q": "Put in order: is / She / an apple / eating",
+       "choices": [
+        "Is she an apple eating.",
+        "She eating is an apple.",
+        "She is eating an apple.",
+        "She is an apple eating."
+       ],
+       "answer": 2,
+       "explain": "She + is + eating + an apple"
+      }
+     ],
+     "games": [
+      {
+       "title": "am, is or are?",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "Choose am, is or are",
+         "groups": [
+          "am",
+          "is",
+          "are"
+         ],
+         "items": [
+          [
+           "I",
+           0
+          ],
+          [
+           "she",
+           1
+          ],
+          [
+           "they",
+           2
+          ],
+          [
+           "the cat",
+           1
+          ],
+          [
+           "Mark and Paul",
+           2
+          ],
+          [
+           "we",
+           2
+          ]
+         ]
+        },
+        {
+         "type": "order",
+         "q": "Put the words in order.",
+         "items": [
+          "My brother and I",
+          "are",
+          "flying",
+          "a kite."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "things",
+     "title": "Topic 5 What is this? Food and rooms",
+     "icon": "🍞",
+     "scope": "What is this? • What are these? • food words • There is / There are • rooms in a house",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "What is this? What are these?",
+       "table": {
+        "head": [
+         "Question",
+         "Answer"
+        ],
+        "rows": [
+         [
+          "What is **this**?",
+          "**It is** milk. • **It is** an egg."
+         ],
+         [
+          "What are **these**?",
+          "**They are** eggs. • **They are** chips."
+         ]
+        ]
+       },
+       "tip": "is → It is • are → They are",
+       "th": "ถามชิ้นเดียว What is this? ตอบ It is • ถามหลายชิ้น What are these? ตอบ They are",
+       "listen": true
+      },
+      {
+       "title": "Food words",
+       "table": {
+        "head": [
+         "We cannot count (no a, no s)",
+         "We can count"
+        ],
+        "rows": [
+         [
+          "**bread** ขนมปัง",
+          "**an egg, eggs** ไข่"
+         ],
+         [
+          "**water** น้ำ",
+          "**a chip, chips** มันฝรั่งทอด"
+         ],
+         [
+          "**milk** นม",
+          "**a banana, bananas** กล้วย"
+         ],
+         [
+          "**pasta, chicken, yoghurt** พาสตา เนื้อไก่ โยเกิร์ต",
+          "**a burger, burgers** เบอร์เกอร์"
+         ]
+        ]
+       },
+       "tip": "It is **bread**. ✅  It is a bread. ❌  They are breads. ❌",
+       "th": "bread, water, milk **นับไม่ได้** ไม่ใส่ a และไม่เติม s",
+       "listen": true
+      },
+      {
+       "title": "Rooms in a house",
+       "table": {
+        "head": [
+         "Room",
+         "ไทย",
+         "Things"
+        ],
+        "rows": [
+         [
+          "bedroom",
+          "ห้องนอน",
+          "bed, lamp, mat"
+         ],
+         [
+          "bathroom",
+          "ห้องน้ำ",
+          "mirror, toilet"
+         ],
+         [
+          "living room",
+          "ห้องนั่งเล่น",
+          "sofa, phone, TV"
+         ],
+         [
+          "kitchen",
+          "ห้องครัว",
+          "clock, fridge"
+         ]
+        ]
+       },
+       "th": "จำชื่อห้องและของที่อยู่ในห้อง",
+       "listen": true
+      },
+      {
+       "title": "There is / There are",
+       "points": [
+        "One thing → **There is (There's)**: There is a sofa in the living room.",
+        "Many things → **There are**: There are two bedrooms.",
+        "Is there a garden? **Yes, there is.** / **No, there isn't.**",
+        "How many bedrooms are there? **There are two.**"
+       ],
+       "th": "มีของ 1 อย่าง There is • มีหลายอย่าง There are",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🍞 Food and rooms",
+      "children": [
+       {
+        "label": "One",
+        "children": [
+         "What is this?",
+         "It is …"
+        ]
+       },
+       {
+        "label": "Many",
+        "children": [
+         "What are these?",
+         "They are …"
+        ]
+       },
+       {
+        "label": "No a, no s",
+        "children": [
+         "bread",
+         "water",
+         "milk"
+        ]
+       },
+       {
+        "label": "Rooms",
+        "children": [
+         "bedroom",
+         "bathroom",
+         "living room",
+         "kitchen"
+        ]
+       },
+       {
+        "label": "There",
+        "children": [
+         "There is a sofa.",
+         "There are two beds."
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "What is **this**? → **It is** … • What are **these**? → **They are** …",
+      "bread, water, milk: no **a** and no **s** → It is bread.",
+      "bedroom ห้องนอน • bathroom ห้องน้ำ • living room ห้องนั่งเล่น • kitchen ห้องครัว",
+      "**There is** + one thing • **There are** + many things"
+     ],
+     "quiz": [
+      {
+       "q": "What is this? 🥛",
+       "choices": [
+        "It is a milks.",
+        "These are milk.",
+        "They are milk.",
+        "It is milk."
+       ],
+       "answer": 3,
+       "explain": "What is this? → It is …"
+      },
+      {
+       "q": "What are these? 🥚🥚",
+       "choices": [
+        "They are eggs.",
+        "They is eggs.",
+        "This is eggs.",
+        "It is an egg."
+       ],
+       "answer": 0,
+       "explain": "หลายฟอง → They are eggs."
+      },
+      {
+       "q": "What is this? 🍞",
+       "choices": [
+        "They are breads.",
+        "It is bread.",
+        "These are bread.",
+        "It is a breads."
+       ],
+       "answer": 1,
+       "explain": "bread นับไม่ได้ ไม่ใส่ a ไม่เติม s"
+      },
+      {
+       "q": "What are these? 🍟",
+       "choices": [
+        "They is chips.",
+        "This is a chips.",
+        "They are chips.",
+        "It is chips."
+       ],
+       "answer": 2,
+       "explain": "chips หลายชิ้น → They are"
+      },
+      {
+       "q": "Which one can we **not** count?",
+       "choices": [
+        "banana",
+        "egg",
+        "burger",
+        "water"
+       ],
+       "answer": 3,
+       "explain": "น้ำนับเป็นชิ้นไม่ได้"
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "These are eggs.",
+        "These are egg.",
+        "These is eggs.",
+        "This are eggs."
+       ],
+       "answer": 0,
+       "explain": "These + are + eggs"
+      },
+      {
+       "q": "___ is this?   It is pasta.",
+       "choices": [
+        "Whose",
+        "What",
+        "Who",
+        "Which one"
+       ],
+       "answer": 1,
+       "explain": "ถามว่าคืออะไร → What"
+      },
+      {
+       "q": "It is ___ egg.",
+       "choices": [
+        "a",
+        "some",
+        "an",
+        "two"
+       ],
+       "answer": 2,
+       "explain": "egg ขึ้นต้นเสียงสระ e → an"
+      },
+      {
+       "q": "We sleep in the ___.",
+       "choices": [
+        "living room",
+        "kitchen",
+        "bedroom",
+        "bathroom"
+       ],
+       "answer": 2,
+       "explain": "นอนใน bedroom ห้องนอน"
+      },
+      {
+       "q": "We cook food in the ___.",
+       "choices": [
+        "bathroom",
+        "bedroom",
+        "garden",
+        "kitchen"
+       ],
+       "answer": 3,
+       "explain": "ทำอาหารใน kitchen ห้องครัว"
+      },
+      {
+       "q": "We take a shower in the ___.",
+       "choices": [
+        "bathroom",
+        "kitchen",
+        "bedroom",
+        "living room"
+       ],
+       "answer": 0,
+       "explain": "อาบน้ำใน bathroom ห้องน้ำ"
+      },
+      {
+       "q": "We sit on the sofa and watch TV in the ___.",
+       "choices": [
+        "bathroom",
+        "living room",
+        "kitchen",
+        "garden"
+       ],
+       "answer": 1,
+       "explain": "living room ห้องนั่งเล่น"
+      },
+      {
+       "q": "___ a clock in the kitchen.",
+       "choices": [
+        "These are",
+        "There is",
+        "They are",
+        "There are"
+       ],
+       "answer": 1,
+       "explain": "a clock มีเรือนเดียว → There is"
+      },
+      {
+       "q": "___ two lamps in the bedroom.",
+       "choices": [
+        "There is",
+        "This is",
+        "It is",
+        "There are"
+       ],
+       "answer": 3,
+       "explain": "two lamps หลายอัน → There are"
+      },
+      {
+       "q": "How many bedrooms are there?   ___",
+       "choices": [
+        "There is two.",
+        "They are a bedroom.",
+        "There are two.",
+        "It is two."
+       ],
+       "answer": 2,
+       "explain": "How many … are there? → There are"
+      },
+      {
+       "q": "Is there a mirror in the bathroom?   Yes, ___.",
+       "choices": [
+        "there is",
+        "there are",
+        "they are",
+        "it does"
+       ],
+       "answer": 0,
+       "explain": "Is there …? → Yes, there is."
+      },
+      {
+       "q": "Is there a sofa in the bathroom?   No, ___.",
+       "choices": [
+        "there isn't",
+        "they aren't",
+        "it doesn't",
+        "there is"
+       ],
+       "answer": 0,
+       "explain": "Is there …? → No, there isn't."
+      },
+      {
+       "q": "**There's** is short for ___.",
+       "choices": [
+        "That is",
+        "They are",
+        "There is",
+        "There are"
+       ],
+       "answer": 2,
+       "explain": "There's = There is"
+      },
+      {
+       "q": "There are three ___ on the table.",
+       "choices": [
+        "egg",
+        "milk",
+        "bread",
+        "eggs"
+       ],
+       "answer": 3,
+       "explain": "three + คำนามเติม s"
+      },
+      {
+       "q": "What does **yoghurt** mean?",
+       "choices": [
+        "น้ำผึ้ง",
+        "โยเกิร์ต",
+        "พาสตา",
+        "ขนมปัง"
+       ],
+       "answer": 1,
+       "explain": "yoghurt = โยเกิร์ต"
+      }
+     ],
+     "games": [
+      {
+       "title": "Food and rooms",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "It is … or They are …?",
+         "groups": [
+          "It is",
+          "They are"
+         ],
+         "items": [
+          [
+           "milk",
+           0
+          ],
+          [
+           "eggs",
+           1
+          ],
+          [
+           "bread",
+           0
+          ],
+          [
+           "chips",
+           1
+          ],
+          [
+           "water",
+           0
+          ],
+          [
+           "bananas",
+           1
+          ]
+         ]
+        },
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "bedroom",
+           "ห้องนอน"
+          ],
+          [
+           "bathroom",
+           "ห้องน้ำ"
+          ],
+          [
+           "kitchen",
+           "ห้องครัว"
+          ],
+          [
+           "living room",
+           "ห้องนั่งเล่น"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "reading",
+     "title": "Topic 6 Reading passages",
+     "icon": "📖",
+     "scope": "Read a short story • find the answer • Who, What, How old • compare people in the story",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "How to read and answer",
+       "steps": [
+        "**Read the question first.** Find the key word: age, colour, food, now.",
+        "**Read the story** and look for the same word.",
+        "**Point** at the sentence that has the answer.",
+        "**Check** the choices. Cross out the ones not in the story."
+       ],
+       "tip": "The answer is always in the story. Do not guess!",
+       "th": "อ่าน**คำถามก่อน** หาคำสำคัญ แล้วกลับไปหาประโยคในเรื่องที่มีคำตอบ",
+       "listen": true
+      },
+      {
+       "title": "Question → where to look",
+       "table": {
+        "head": [
+         "Question",
+         "Look for"
+        ],
+        "rows": [
+         [
+          "How old is he?",
+          "a number + **years old**"
+         ],
+         [
+          "What is he doing now?",
+          "**is + verb-ing**"
+         ],
+         [
+          "What does he want to be?",
+          "**wants to be** a …"
+         ],
+         [
+          "What is his favourite food?",
+          "**favourite food is** …"
+         ],
+         [
+          "Who is taller?",
+          "**taller than**"
+         ]
+        ]
+       },
+       "th": "ถามอายุ หาตัวเลข • ถามกำลังทำอะไร หา verb-ing • ถามว่าอยากเป็นอะไร หา wants to be",
+       "listen": true
+      },
+      {
+       "title": "Example",
+       "text": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "points": [
+        "How old is Ken? → **eight years old**",
+        "What is he doing now? → He is **kicking a football**.",
+        "What does he not like? → **chips**"
+       ],
+       "th": "เรื่องของเคน อายุ 8 ขวบ สูงผอม กำลังเตะฟุตบอล อยากเป็นนักฟุตบอล ชอบไก่ ไม่ชอบมันฝรั่งทอด ชอบสีฟ้า",
+       "listen": true
+      },
+      {
+       "title": "Useful words",
+       "table": {
+        "head": [
+         "Word",
+         "ไทย",
+         "Word",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "favourite",
+          "ที่ชอบที่สุด",
+          "best friend",
+          "เพื่อนสนิท"
+         ],
+         [
+          "hair",
+          "ผม",
+          "eyes",
+          "ตา"
+         ],
+         [
+          "younger brother",
+          "น้องชาย",
+          "near",
+          "ใกล้"
+         ],
+         [
+          "wants to be",
+          "อยากเป็น",
+          "does not like",
+          "ไม่ชอบ"
+         ]
+        ]
+       },
+       "th": "คำเหล่านี้เจอบ่อยในเรื่องสั้น",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "📖 Reading",
+      "children": [
+       {
+        "label": "1 Question first",
+        "children": [
+         "find the key word"
+        ]
+       },
+       {
+        "label": "2 Read",
+        "children": [
+         "look for the same word"
+        ]
+       },
+       {
+        "label": "3 Clues",
+        "children": [
+         "age → years old",
+         "now → verb-ing",
+         "job → wants to be"
+        ]
+       },
+       {
+        "label": "4 Check",
+        "children": [
+         "cross out wrong choices"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Read the **question first**, then the story.",
+      "How old → a **number** • now → **verb-ing** • wants to be → a **job**",
+      "taller **than** → compare two people",
+      "The answer is **in the story**. Do not guess."
+     ],
+     "quiz": [
+      {
+       "passage": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "q": "How old is Ken?",
+       "choices": [
+        "nine",
+        "eight",
+        "six",
+        "seven"
+       ],
+       "answer": 1,
+       "explain": "He is eight years old."
+      },
+      {
+       "passage": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "q": "What is Ken doing now?",
+       "choices": [
+        "He is reading a book.",
+        "He is swimming in the pool.",
+        "He is kicking a football.",
+        "He is eating chicken."
+       ],
+       "answer": 2,
+       "explain": "Now he is kicking a football."
+      },
+      {
+       "passage": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "q": "What does Ken want to be?",
+       "choices": [
+        "a doctor",
+        "a teacher",
+        "a swimmer",
+        "a football player"
+       ],
+       "answer": 3,
+       "explain": "He wants to be a football player."
+      },
+      {
+       "passage": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "q": "What does Ken **not** like?",
+       "choices": [
+        "chips",
+        "football",
+        "chicken",
+        "blue"
+       ],
+       "answer": 0,
+       "explain": "He does not like chips."
+      },
+      {
+       "passage": "This is Ken. He is eight years old. He is tall and thin. He has short black hair and small brown eyes. Now he is kicking a football in the park. He wants to be a football player. His favourite food is chicken. He does not like chips. His favourite colour is blue.",
+       "q": "Is his favourite colour blue?",
+       "choices": [
+        "Yes, he does.",
+        "No, it isn't.",
+        "No, he is.",
+        "Yes, it is."
+       ],
+       "answer": 3,
+       "explain": "His favourite colour is blue. ถาม Is … ตอบ Yes, it is."
+      },
+      {
+       "passage": "This is Kate. Her best friend is Jim. They are seven years old. Jim is taller than Kate. Kate has longer hair than Jim. They love playing badminton. Now Kate is talking and Jim is listening.",
+       "q": "Who is Kate's best friend?",
+       "choices": [
+        "Peter",
+        "Jim",
+        "Mark",
+        "Ken"
+       ],
+       "answer": 1,
+       "explain": "Her best friend is Jim."
+      },
+      {
+       "passage": "This is Kate. Her best friend is Jim. They are seven years old. Jim is taller than Kate. Kate has longer hair than Jim. They love playing badminton. Now Kate is talking and Jim is listening.",
+       "q": "What is Kate doing now?",
+       "choices": [
+        "She is talking.",
+        "She is eating.",
+        "She is running.",
+        "She is listening."
+       ],
+       "answer": 0,
+       "explain": "Now Kate is talking."
+      },
+      {
+       "passage": "This is Kate. Her best friend is Jim. They are seven years old. Jim is taller than Kate. Kate has longer hair than Jim. They love playing badminton. Now Kate is talking and Jim is listening.",
+       "q": "Which sentence is correct?",
+       "choices": [
+        "Jim is shorter than Kate.",
+        "Kate is taller than Jim.",
+        "Kate is shorter than Jim.",
+        "Kate is older than Jim."
+       ],
+       "answer": 2,
+       "explain": "Jim is taller than Kate → Kate เตี้ยกว่า"
+      },
+      {
+       "passage": "This is Kate. Her best friend is Jim. They are seven years old. Jim is taller than Kate. Kate has longer hair than Jim. They love playing badminton. Now Kate is talking and Jim is listening.",
+       "q": "How old are they?",
+       "choices": [
+        "They are ten years old.",
+        "She is seven years old.",
+        "They are seven years old.",
+        "They are eight years old."
+       ],
+       "answer": 2,
+       "explain": "They are seven years old."
+      },
+      {
+       "passage": "I am Mark. I have a younger brother. His name is Peter. He is six years old and I am nine. Peter is shorter than me, but he runs faster than me. He is playing football now. I love my brother.",
+       "q": "What is the name of Mark's brother?",
+       "choices": [
+        "Peter",
+        "Jim",
+        "Ken",
+        "Tom"
+       ],
+       "answer": 0,
+       "explain": "His name is Peter."
+      },
+      {
+       "passage": "I am Mark. I have a younger brother. His name is Peter. He is six years old and I am nine. Peter is shorter than me, but he runs faster than me. He is playing football now. I love my brother.",
+       "q": "How old is Peter?",
+       "choices": [
+        "nine",
+        "six",
+        "eight",
+        "seven"
+       ],
+       "answer": 1,
+       "explain": "He is six years old. ส่วน nine คืออายุของ Mark"
+      },
+      {
+       "passage": "I am Mark. I have a younger brother. His name is Peter. He is six years old and I am nine. Peter is shorter than me, but he runs faster than me. He is playing football now. I love my brother.",
+       "q": "Which sentence is correct?",
+       "choices": [
+        "Mark is younger than Peter.",
+        "Peter is taller than Mark.",
+        "Mark is faster than Peter.",
+        "Mark is taller than Peter."
+       ],
+       "answer": 3,
+       "explain": "Peter is shorter than me → Mark สูงกว่า"
+      },
+      {
+       "passage": "My house is small. It is near my school. There are two bedrooms, a bathroom and a kitchen. There is a small garden with trees and flowers. My cat is sleeping in the garden now. I love my house.",
+       "q": "How many bedrooms are there?",
+       "choices": [
+        "There are three bedrooms.",
+        "There are two bedrooms.",
+        "There is one bedroom.",
+        "There are five bedrooms."
+       ],
+       "answer": 1,
+       "explain": "There are two bedrooms."
+      },
+      {
+       "passage": "My house is small. It is near my school. There are two bedrooms, a bathroom and a kitchen. There is a small garden with trees and flowers. My cat is sleeping in the garden now. I love my house.",
+       "q": "Is there a **big** garden?",
+       "choices": [
+        "No, there isn't.",
+        "Yes, it is big.",
+        "No, it does.",
+        "Yes, there is."
+       ],
+       "answer": 0,
+       "explain": "There is a small garden. สวนเล็ก ไม่ใช่ใหญ่"
+      },
+      {
+       "passage": "My house is small. It is near my school. There are two bedrooms, a bathroom and a kitchen. There is a small garden with trees and flowers. My cat is sleeping in the garden now. I love my house.",
+       "q": "Where is the cat?",
+       "choices": [
+        "in the kitchen",
+        "in the bathroom",
+        "at school",
+        "in the garden"
+       ],
+       "answer": 3,
+       "explain": "My cat is sleeping in the garden now."
+      },
+      {
+       "passage": "Suzy is seven years old. She has big green eyes. Now she is swimming in the pool. She wants to be a swimmer. She likes pasta and yoghurt, but she does not like bananas. The red towel is hers.",
+       "q": "What does Suzy want to be?",
+       "choices": [
+        "a teacher",
+        "a runner",
+        "a swimmer",
+        "a dancer"
+       ],
+       "answer": 2,
+       "explain": "She wants to be a swimmer."
+      },
+      {
+       "passage": "Suzy is seven years old. She has big green eyes. Now she is swimming in the pool. She wants to be a swimmer. She likes pasta and yoghurt, but she does not like bananas. The red towel is hers.",
+       "q": "What does Suzy not like?",
+       "choices": [
+        "bananas",
+        "swimming",
+        "pasta",
+        "yoghurt"
+       ],
+       "answer": 0,
+       "explain": "She does not like bananas."
+      },
+      {
+       "passage": "Suzy is seven years old. She has big green eyes. Now she is swimming in the pool. She wants to be a swimmer. She likes pasta and yoghurt, but she does not like bananas. The red towel is hers.",
+       "q": "Whose towel is red?",
+       "choices": [
+        "It is Mark's.",
+        "It is Jim's.",
+        "It is Ken's.",
+        "It is Suzy's."
+       ],
+       "answer": 3,
+       "explain": "The red towel is hers. hers = ของ Suzy"
+      }
+     ]
+    },
+    {
+     "id": "exam2",
+     "title": "ข้อสอบปลายภาค (Lv2)",
+     "icon": "🔥",
+     "scope": "โจทย์ประยุกต์ ยากกว่า Lv1",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "level2": true,
+     "inExam": false,
+     "quiz": [
+      {
+       "passage": "Tim and Ben are brothers. Tim is ten and Ben is seven. Tim is taller than Ben, but Ben is faster. Now they are in the park. Tim is flying a kite and Ben is riding a bike. The blue kite is Tim's. The red bike is Ben's.",
+       "q": "Who is older?",
+       "choices": [
+        "Tim",
+        "They are the same.",
+        "The story does not say.",
+        "Ben"
+       ],
+       "answer": 0,
+       "explain": "Tim 10 ขวบ Ben 7 ขวบ → Tim is older."
+      },
+      {
+       "passage": "Tim and Ben are brothers. Tim is ten and Ben is seven. Tim is taller than Ben, but Ben is faster. Now they are in the park. Tim is flying a kite and Ben is riding a bike. The blue kite is Tim's. The red bike is Ben's.",
+       "q": "What is Ben doing?",
+       "choices": [
+        "He is playing football.",
+        "He is flying a kite.",
+        "He is riding a bike.",
+        "He is reading a book."
+       ],
+       "answer": 2,
+       "explain": "Ben is riding a bike."
+      },
+      {
+       "passage": "Tim and Ben are brothers. Tim is ten and Ben is seven. Tim is taller than Ben, but Ben is faster. Now they are in the park. Tim is flying a kite and Ben is riding a bike. The blue kite is Tim's. The red bike is Ben's.",
+       "q": "Whose kite is blue?",
+       "choices": [
+        "It's Ben's.",
+        "It's Tim's.",
+        "It's theirs.",
+        "It's hers."
+       ],
+       "answer": 1,
+       "explain": "The blue kite is Tim's."
+      },
+      {
+       "passage": "Tim and Ben are brothers. Tim is ten and Ben is seven. Tim is taller than Ben, but Ben is faster. Now they are in the park. Tim is flying a kite and Ben is riding a bike. The blue kite is Tim's. The red bike is Ben's.",
+       "q": "Which sentence is correct?",
+       "choices": [
+        "Tim is younger than Ben.",
+        "Ben is taller than Tim.",
+        "Tim is faster than Ben.",
+        "Ben is shorter than Tim."
+       ],
+       "answer": 3,
+       "explain": "Tim is taller than Ben → Ben is shorter."
+      },
+      {
+       "passage": "Lily is in the kitchen. She is making breakfast with her mom. There are three eggs and some bread on the table. Lily likes eggs, but she does not like milk. Her dad is not in the kitchen. He is reading in the living room.",
+       "q": "How many eggs are there?",
+       "choices": [
+        "There are two.",
+        "There are four.",
+        "There is one.",
+        "There are three."
+       ],
+       "answer": 3,
+       "explain": "There are three eggs."
+      },
+      {
+       "passage": "Lily is in the kitchen. She is making breakfast with her mom. There are three eggs and some bread on the table. Lily likes eggs, but she does not like milk. Her dad is not in the kitchen. He is reading in the living room.",
+       "q": "What does Lily not like?",
+       "choices": [
+        "milk",
+        "eggs",
+        "breakfast",
+        "bread"
+       ],
+       "answer": 0,
+       "explain": "She does not like milk."
+      },
+      {
+       "passage": "Lily is in the kitchen. She is making breakfast with her mom. There are three eggs and some bread on the table. Lily likes eggs, but she does not like milk. Her dad is not in the kitchen. He is reading in the living room.",
+       "q": "Where is Lily's dad?",
+       "choices": [
+        "in the garden",
+        "in the bedroom",
+        "in the living room",
+        "in the kitchen"
+       ],
+       "answer": 2,
+       "explain": "He is reading in the living room."
+      },
+      {
+       "passage": "Lily is in the kitchen. She is making breakfast with her mom. There are three eggs and some bread on the table. Lily likes eggs, but she does not like milk. Her dad is not in the kitchen. He is reading in the living room.",
+       "q": "What is Lily doing?",
+       "choices": [
+        "She is reading.",
+        "She is making breakfast.",
+        "She is sleeping.",
+        "She is drinking milk."
+       ],
+       "answer": 1,
+       "explain": "She is making breakfast."
+      },
+      {
+       "q": "The book is my sister's. It is ___.",
+       "choices": [
+        "theirs",
+        "her",
+        "hers",
+        "his"
+       ],
+       "answer": 2,
+       "explain": "sister = she → hers"
+      },
+      {
+       "q": "The house belongs to Tom and Ann. It is ___.",
+       "choices": [
+        "hers",
+        "their",
+        "his",
+        "theirs"
+       ],
+       "answer": 3,
+       "explain": "Tom and Ann = they → theirs"
+      },
+      {
+       "q": "This is ___ ruler. That one is ___.",
+       "choices": [
+        "my / your",
+        "my / yours",
+        "mine / yours",
+        "mine / your"
+       ],
+       "answer": 1,
+       "explain": "มีคำว่า ruler ตามหลัง → my • ไม่มีคำนามตามหลัง → yours"
+      },
+      {
+       "q": "A: ___ jacket is this?   B: It's mine.",
+       "choices": [
+        "Whose",
+        "Which one",
+        "Who",
+        "Where"
+       ],
+       "answer": 0,
+       "explain": "mine = ของฉัน → Whose"
+      },
+      {
+       "q": "A: ___ shoes are yours?   B: The white ones.",
+       "choices": [
+        "Whose",
+        "Who",
+        "Which",
+        "What time"
+       ],
+       "answer": 2,
+       "explain": "the white ones = เลือกคู่สีขาว → Which"
+      },
+      {
+       "q": "A: Who is that?   B: ___",
+       "choices": [
+        "He is running.",
+        "It is my book.",
+        "That is hers.",
+        "That is my uncle."
+       ],
+       "answer": 3,
+       "explain": "Who ถามว่าใคร → my uncle"
+      },
+      {
+       "q": "My bag is 3 kg. Your bag is 5 kg. My bag is ___ your bag.",
+       "choices": [
+        "light than",
+        "lighter than",
+        "more light than",
+        "heavier than"
+       ],
+       "answer": 1,
+       "explain": "3 น้อยกว่า 5 → เบากว่า lighter than"
+      },
+      {
+       "q": "Choose the correct words: The suitcase is ___ the purse.",
+       "choices": [
+        "heavier than",
+        "heaviest than",
+        "heavy than",
+        "heavier then"
+       ],
+       "answer": 0,
+       "explain": "heavy → heavier + than"
+      },
+      {
+       "q": "Ann is 120 cm. Joy is 125 cm. Meg is 118 cm. Who is taller than Ann?",
+       "choices": [
+        "Joy",
+        "Ann",
+        "No one",
+        "Meg"
+       ],
+       "answer": 0,
+       "explain": "125 มากกว่า 120 → Joy"
+      },
+      {
+       "q": "Which sentence has **no** mistake?",
+       "choices": [
+        "The dog is big than the cat.",
+        "The dog is more big than the cat.",
+        "The dog is biger than the cat.",
+        "The dog is bigger than the cat."
+       ],
+       "answer": 3,
+       "explain": "big → bigger + than"
+      },
+      {
+       "q": "Look! The baby ___.",
+       "choices": [
+        "sleep",
+        "is sleeping",
+        "sleeping",
+        "are sleeping"
+       ],
+       "answer": 1,
+       "explain": "The baby = it/he/she → is + sleeping"
+      },
+      {
+       "q": "My parents ___ TV at the moment.",
+       "choices": [
+        "is watching",
+        "watches",
+        "are watching",
+        "watching"
+       ],
+       "answer": 2,
+       "explain": "parents = they → are watching"
+      },
+      {
+       "q": "Lenny is **not** hitting the ball. Which one is the same?",
+       "choices": [
+        "Lenny isn't hitting the ball.",
+        "Lenny aren't hitting the ball.",
+        "Lenny doesn't hitting the ball.",
+        "Lenny not hitting the ball."
+       ],
+       "answer": 0,
+       "explain": "is not = isn't"
+      },
+      {
+       "q": "A: Are you eating lunch?   B: Yes, ___.",
+       "choices": [
+        "I do",
+        "I am",
+        "you are",
+        "he is"
+       ],
+       "answer": 1,
+       "explain": "ถาม you ตอบ I → Yes, I am."
+      },
+      {
+       "q": "A: Is your mom cooking?   B: No, ___.",
+       "choices": [
+        "they aren't",
+        "he isn't",
+        "she doesn't",
+        "she isn't"
+       ],
+       "answer": 3,
+       "explain": "mom = she → No, she isn't."
+      },
+      {
+       "q": "Which list is all correct?",
+       "choices": [
+        "riding, hiting, eatting",
+        "ridding, hitting, eating",
+        "riding, hitting, eating",
+        "rideing, hiting, eating"
+       ],
+       "answer": 2,
+       "explain": "ride ตัด e • hit เพิ่ม t • eat เติม ing เลย"
+      },
+      {
+       "q": "Choose the correct answer. What are these? 🍌🍌",
+       "choices": [
+        "It is bananas.",
+        "These is bananas.",
+        "They are banana.",
+        "They are bananas."
+       ],
+       "answer": 3,
+       "explain": "หลายลูก → They are bananas."
+      },
+      {
+       "q": "Which sentence is correct?",
+       "choices": [
+        "There is a waters in the glass.",
+        "There is water in the glass.",
+        "They are water in the glass.",
+        "There are water in the glass."
+       ],
+       "answer": 1,
+       "explain": "water นับไม่ได้ → There is water"
+      },
+      {
+       "q": "There ___ a lamp and there ___ two mats in the room.",
+       "choices": [
+        "are / are",
+        "is / is",
+        "is / are",
+        "are / is"
+       ],
+       "answer": 2,
+       "explain": "a lamp → is • two mats → are"
+      },
+      {
+       "q": "You see a bed, a lamp and a mat. Which room is it?",
+       "choices": [
+        "a bedroom",
+        "a bathroom",
+        "a garden",
+        "a kitchen"
+       ],
+       "answer": 0,
+       "explain": "มีเตียง → bedroom"
+      },
+      {
+       "q": "Put in order: is / longer / ruler / yours / Sam's / than",
+       "choices": [
+        "Sam's is ruler longer than yours.",
+        "Sam's ruler is longer than yours.",
+        "Sam's ruler longer is than yours.",
+        "Yours is Sam's longer than ruler."
+       ],
+       "answer": 1,
+       "explain": "A is -er than B"
+      },
+      {
+       "q": "Which question matches? \"They are cleaning the classroom.\"",
+       "choices": [
+        "Where are they from?",
+        "Whose classroom is it?",
+        "What are they doing?",
+        "Who are they?"
+       ],
+       "answer": 2,
+       "explain": "ตอบว่ากำลังทำอะไร → What are they doing?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "math-ep",
+   "name": "Mathematics",
+   "icon": "🔢",
+   "color": "#264653",
+   "lang": "en",
+   "scope": "Multiplication • Division • Length and mass • Word problems",
+   "notice": "ทำจากใบงานคณิต EP ในโฟลเดอร์ปลายภาค ไม่มีใบขอบเขตสอบ",
+   "slides": [
+    {
+     "title": "Multiplication",
+     "id": "1o0LPGLDUBizixFS-8yq2pYFqApLBAF0--PumMYdpVis"
+    },
+    {
+     "title": "Division",
+     "id": "1Y4lSAk0X_PUP1vP7Kv6wpFC-RYfnoIbzlOdQv3tcxNs"
+    },
+    {
+     "title": "Length and Mass",
+     "id": "15RQDS4V2bdOopdqjWJPpwrm4UruZXX2Mo0UQjxcs19U"
+    },
+    {
+     "title": "Word problems",
+     "id": "1yLLwKx94xxK1bnu4PjkQTadOWrbm-VlkiXwafj4-Amo"
+    },
+    {
+     "title": "Vocabulary คำศัพท์",
+     "id": "1YCQTQ64arAYax-6cg9iUJs4fufgrWmE-3bqC0z9ymDA"
+    }
+   ],
+   "links": [
+    {
+     "label": "🎮 เกมฝึกหารยาว",
+     "href": "#/game/hanyao"
+    }
+   ],
+   "exam": {
+    "title": "ข้อสอบปลายภาค (Lv1)",
+    "size": 30
+   },
+   "chapters": [
+    {
+     "id": "mult",
+     "title": "Multiplication",
+     "icon": "✖️",
+     "scope": "times tables 2–10 • product • missing number • number words",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "What is multiplication?",
+       "points": [
+        "Multiplication = adding **equal groups**.",
+        "3 groups of 6: 6 + 6 + 6 = **3 × 6 = 18**",
+        "The answer is called the **product**."
+       ],
+       "fig": "arr-3-6",
+       "th": "การคูณคือการบวกกลุ่มที่ **เท่ากัน** ซ้ำ ๆ • ผลคูณ = **product**",
+       "listen": true
+      },
+      {
+       "title": "Turn it around",
+       "points": [
+        "4 × 7 = **28** and 7 × 4 = **28**",
+        "The product is the same.",
+        "1 × any number = the same number: 1 × 9 = 9",
+        "0 × any number = 0: 1 × 0 = **0**"
+       ],
+       "tip": "Forget 7 × 4? Try 4 × 7!",
+       "th": "สลับที่กันได้ ผลคูณเท่าเดิม • คูณ 1 ได้ตัวเดิม • คูณ 0 ได้ 0",
+       "listen": true
+      },
+      {
+       "title": "Find the missing number",
+       "steps": [
+        "Look at 5 × ___ = 40.",
+        "Say the 5 times table: 5, 10, 15, 20, 25, 30, 35, **40**.",
+        "Count the jumps: **8** jumps.",
+        "So 5 × **8** = 40."
+       ],
+       "th": "ตัวเลขที่หายไป ให้ท่องสูตรคูณแม่นั้นจนถึงคำตอบ แล้วนับว่าท่องกี่ครั้ง",
+       "listen": true
+      },
+      {
+       "title": "Number words",
+       "table": {
+        "head": [
+         "Number",
+         "Word",
+         "Number",
+         "Word"
+        ],
+        "rows": [
+         [
+          "20",
+          "twenty",
+          "60",
+          "sixty"
+         ],
+         [
+          "30",
+          "thirty",
+          "70",
+          "seventy"
+         ],
+         [
+          "40",
+          "**forty** (no u)",
+          "80",
+          "eighty"
+         ],
+         [
+          "50",
+          "fifty",
+          "90",
+          "ninety"
+         ],
+         [
+          "24",
+          "twenty-four",
+          "100",
+          "one hundred"
+         ]
+        ]
+       },
+       "tip": "thirteen = 13 but thirty = 30",
+       "th": "ระวัง 40 เขียน **forty** ไม่มีตัว u • 13 thirteen กับ 30 thirty อย่าสลับ",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "✖️ Multiplication",
+      "children": [
+       {
+        "label": "Equal groups",
+        "children": [
+         "3 × 6 = 6 + 6 + 6"
+        ]
+       },
+       {
+        "label": "product",
+        "children": [
+         "the answer"
+        ]
+       },
+       {
+        "label": "Turn around",
+        "children": [
+         "4 × 7 = 7 × 4"
+        ]
+       },
+       {
+        "label": "1 and 0",
+        "children": [
+         "1 × 9 = 9",
+         "1 × 0 = 0"
+        ]
+       },
+       {
+        "label": "Number words",
+        "children": [
+         "thirty 30",
+         "forty 40",
+         "sixty-four 64"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "3 × 6 = 6 + 6 + 6 = **18**. The answer is the **product**.",
+      "4 × 7 = 7 × 4 = **28**",
+      "× 1 → same number • × 0 → **0**",
+      "Missing number: count in the times table until you reach the product.",
+      "30 thirty • 40 **forty** • 64 sixty-four • 80 eighty"
+     ],
+     "quiz": [
+      {
+       "q": "3 × 6 = ?",
+       "type": "number",
+       "answer": 18,
+       "unit": "",
+       "explain": "3 groups of 6 = 18",
+       "fig": "arr-3-6"
+      },
+      {
+       "q": "7 × 7 = ?",
+       "type": "number",
+       "answer": 49,
+       "unit": "",
+       "explain": "7 × 7 = 49"
+      },
+      {
+       "q": "6 × 6 = ?",
+       "type": "number",
+       "answer": 36,
+       "unit": "",
+       "explain": "6 × 6 = 36"
+      },
+      {
+       "q": "What is the product of 6 and 10?",
+       "type": "number",
+       "answer": 60,
+       "unit": "",
+       "explain": "product = ผลคูณ → 6 × 10 = 60"
+      },
+      {
+       "q": "5 × ___ = 40",
+       "type": "number",
+       "answer": 8,
+       "unit": "",
+       "explain": "5 × 8 = 40"
+      },
+      {
+       "q": "7 × ___ = 63",
+       "type": "number",
+       "answer": 9,
+       "unit": "",
+       "explain": "7 × 9 = 63"
+      },
+      {
+       "q": "4 × 7 = ?",
+       "type": "number",
+       "answer": 28,
+       "unit": "",
+       "explain": "4 × 7 = 28"
+      },
+      {
+       "q": "2 × 9 = ?",
+       "type": "number",
+       "answer": 18,
+       "unit": "",
+       "explain": "2 × 9 = 18"
+      },
+      {
+       "q": "10 × 5 = ?",
+       "type": "number",
+       "answer": 50,
+       "unit": "",
+       "explain": "10 × 5 = 50"
+      },
+      {
+       "q": "6 × 8 = ?",
+       "type": "number",
+       "answer": 48,
+       "unit": "",
+       "explain": "6 × 8 = 48"
+      },
+      {
+       "q": "4 × 4 = ?",
+       "type": "number",
+       "answer": 16,
+       "unit": "",
+       "explain": "4 × 4 = 16"
+      },
+      {
+       "q": "1 × 0 = ?",
+       "type": "number",
+       "answer": 0,
+       "unit": "",
+       "explain": "จำนวนใดคูณ 0 ได้ 0"
+      },
+      {
+       "q": "5 × 6 = ?",
+       "choices": [
+        "thirty",
+        "eleven",
+        "thirteen",
+        "thirty-six"
+       ],
+       "answer": 0,
+       "explain": "5 × 6 = 30 = thirty"
+      },
+      {
+       "q": "8 × 8 = ?",
+       "choices": [
+        "fifty-six",
+        "forty-six",
+        "sixty-four",
+        "sixteen"
+       ],
+       "answer": 2,
+       "explain": "8 × 8 = 64 = sixty-four"
+      },
+      {
+       "q": "8 × 3 = ?",
+       "choices": [
+        "eleven",
+        "twenty-one",
+        "forty-two",
+        "twenty-four"
+       ],
+       "answer": 3,
+       "explain": "8 × 3 = 24"
+      },
+      {
+       "q": "10 × 8 = ?",
+       "choices": [
+        "eight",
+        "eighty",
+        "one hundred eight",
+        "eighteen"
+       ],
+       "answer": 1,
+       "explain": "10 × 8 = 80 = eighty"
+      },
+      {
+       "q": "7 × 4 = ?",
+       "choices": [
+        "twenty-four",
+        "eighty-two",
+        "eleven",
+        "twenty-eight"
+       ],
+       "answer": 3,
+       "explain": "7 × 4 = 28"
+      },
+      {
+       "q": "Which one is the same as 6 + 6 + 6 + 6?",
+       "choices": [
+        "4 × 6",
+        "6 × 6",
+        "6 + 4",
+        "4 + 4 + 4"
+       ],
+       "answer": 0,
+       "explain": "มี 6 อยู่ 4 กลุ่ม → 4 × 6 = 24"
+      },
+      {
+       "q": "Which one equals 36?",
+       "choices": [
+        "6 × 7",
+        "6 × 6",
+        "5 × 6",
+        "4 × 8"
+       ],
+       "answer": 1,
+       "explain": "6 × 6 = 36"
+      },
+      {
+       "q": "4 × 7 is the same as ___.",
+       "choices": [
+        "4 + 7",
+        "7 + 4",
+        "7 × 4",
+        "7 × 7"
+       ],
+       "answer": 2,
+       "explain": "สลับที่กันได้ ผลคูณเท่าเดิม"
+      },
+      {
+       "q": "What is the answer to a multiplication called?",
+       "choices": [
+        "unit",
+        "product",
+        "equation",
+        "quotient"
+       ],
+       "answer": 1,
+       "explain": "product = ผลคูณ • quotient = ผลหาร"
+      },
+      {
+       "q": "Which one has the **biggest** product?",
+       "choices": [
+        "10 × 10",
+        "9 × 9",
+        "10 × 8",
+        "7 × 10"
+       ],
+       "answer": 0,
+       "explain": "100 มากกว่า 81, 80, 70"
+      },
+      {
+       "q": "How do you write 40 in words?",
+       "choices": [
+        "fourteen",
+        "fourty",
+        "forty",
+        "four"
+       ],
+       "answer": 2,
+       "explain": "40 = forty ไม่มีตัว u"
+      },
+      {
+       "q": "5 × 4 = ?",
+       "type": "number",
+       "answer": 20,
+       "unit": "",
+       "explain": "5 × 4 = 20"
+      }
+     ],
+     "games": [
+      {
+       "title": "Match the product",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "3 × 6",
+           "18"
+          ],
+          [
+           "7 × 7",
+           "49"
+          ],
+          [
+           "6 × 10",
+           "60"
+          ],
+          [
+           "5 × 4",
+           "20"
+          ],
+          [
+           "7 × 9",
+           "63"
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "Is the product 24 or 36?",
+         "groups": [
+          "24",
+          "36"
+         ],
+         "items": [
+          [
+           "8 × 3",
+           0
+          ],
+          [
+           "6 × 6",
+           1
+          ],
+          [
+           "4 × 6",
+           0
+          ],
+          [
+           "4 × 9",
+           1
+          ],
+          [
+           "3 × 8",
+           0
+          ],
+          [
+           "9 × 4",
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "division",
+     "title": "Division",
+     "icon": "➗",
+     "scope": "share equally • quotient • family of facts • missing number",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "What is division?",
+       "points": [
+        "Division = **sharing equally**.",
+        "64 apples, 8 children: 64 ÷ 8 = **8** apples each.",
+        "The answer is called the **quotient**."
+       ],
+       "fig": "share-64-8",
+       "th": "การหารคือการ **แบ่งให้เท่า ๆ กัน** • ผลหาร = **quotient**",
+       "listen": true
+      },
+      {
+       "title": "Use the times table",
+       "steps": [
+        "Question: 24 ÷ 3 = ?",
+        "Think: 3 × **?** = 24",
+        "Say the 3 times table: 3, 6, 9, 12, 15, 18, 21, **24**",
+        "That is **8** jumps. So 24 ÷ 3 = **8**."
+       ],
+       "tip": "Check: 8 × 3 = 24 ✅",
+       "th": "หารให้คิดกลับเป็นคูณ: 3 คูณอะไรได้ 24",
+       "listen": true
+      },
+      {
+       "title": "Family of facts",
+       "points": [
+        "The numbers **3, 6, 18** are one family.",
+        "3 × 6 = 18 • 6 × 3 = 18",
+        "18 ÷ 6 = 3 • 18 ÷ 3 = 6",
+        "If 12 ÷ 6 = 2, then 12 ÷ 2 = **6**."
+       ],
+       "tip": "The biggest number always comes first in division.",
+       "th": "**ตระกูลข้อเท็จจริง**: เลข 3 ตัวเดียวกัน เขียนได้ 2 คูณ 2 หาร",
+       "listen": true
+      },
+      {
+       "title": "Find the missing number",
+       "examples": [
+        {
+         "title": "36 ÷ ___ = 9",
+         "lines": [
+          "Think: 9 × ? = 36",
+          "9 × **4** = 36",
+          "So 36 ÷ **4** = 9"
+         ]
+        },
+        {
+         "title": "___ ÷ 5 = 6",
+         "lines": [
+          "Think: 6 × 5 = ?",
+          "6 × 5 = **30**",
+          "So **30** ÷ 5 = 6"
+         ]
+        }
+       ],
+       "th": "หาตัวหาร ให้เอาผลหารไปคูณดู • หาตัวตั้ง ให้เอาผลหารคูณตัวหาร",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "➗ Division",
+      "children": [
+       {
+        "label": "Share equally",
+        "children": [
+         "64 ÷ 8 = 8 each"
+        ]
+       },
+       {
+        "label": "quotient",
+        "children": [
+         "the answer"
+        ]
+       },
+       {
+        "label": "Think ×",
+        "children": [
+         "24 ÷ 3 → 3 × 8 = 24"
+        ]
+       },
+       {
+        "label": "Family of facts",
+        "children": [
+         "3 × 6 = 18",
+         "18 ÷ 6 = 3",
+         "18 ÷ 3 = 6"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Division = **share equally**. The answer is the **quotient**.",
+      "24 ÷ 3 = ? → think 3 × ? = 24 → **8**",
+      "Family of facts: 3, 6, 18 → 2 multiplications and 2 divisions",
+      "Check: quotient × divisor = the first number"
+     ],
+     "quiz": [
+      {
+       "q": "30 ÷ 5 = ?",
+       "type": "number",
+       "answer": 6,
+       "unit": "",
+       "explain": "5 × 6 = 30"
+      },
+      {
+       "q": "64 ÷ 8 = ?",
+       "type": "number",
+       "answer": 8,
+       "unit": "",
+       "explain": "8 × 8 = 64"
+      },
+      {
+       "q": "24 ÷ 3 = ?",
+       "type": "number",
+       "answer": 8,
+       "unit": "",
+       "explain": "3 × 8 = 24"
+      },
+      {
+       "q": "12 ÷ 4 = ?",
+       "type": "number",
+       "answer": 3,
+       "unit": "",
+       "explain": "4 × 3 = 12"
+      },
+      {
+       "q": "40 ÷ 4 = ?",
+       "type": "number",
+       "answer": 10,
+       "unit": "",
+       "explain": "4 × 10 = 40"
+      },
+      {
+       "q": "36 ÷ 6 = ?",
+       "type": "number",
+       "answer": 6,
+       "unit": "",
+       "explain": "6 × 6 = 36"
+      },
+      {
+       "q": "8 ÷ 4 = ?",
+       "type": "number",
+       "answer": 2,
+       "unit": "",
+       "explain": "4 × 2 = 8"
+      },
+      {
+       "q": "18 ÷ 6 = ?",
+       "type": "number",
+       "answer": 3,
+       "unit": "",
+       "explain": "6 × 3 = 18"
+      },
+      {
+       "q": "50 ÷ 10 = ?",
+       "type": "number",
+       "answer": 5,
+       "unit": "",
+       "explain": "10 × 5 = 50"
+      },
+      {
+       "q": "36 ÷ ___ = 9",
+       "type": "number",
+       "answer": 4,
+       "unit": "",
+       "explain": "9 × 4 = 36"
+      },
+      {
+       "q": "25 ÷ ___ = 5",
+       "type": "number",
+       "answer": 5,
+       "unit": "",
+       "explain": "5 × 5 = 25"
+      },
+      {
+       "q": "___ ÷ 7 = 3",
+       "type": "number",
+       "answer": 21,
+       "unit": "",
+       "explain": "3 × 7 = 21"
+      },
+      {
+       "q": "If 12 ÷ 6 = 2, then 12 ÷ 2 = ?",
+       "type": "number",
+       "answer": 6,
+       "unit": "",
+       "explain": "ตระกูลเดียวกัน 2, 6, 12"
+      },
+      {
+       "q": "If 10 ÷ 2 = 5, then 10 ÷ 5 = ?",
+       "type": "number",
+       "answer": 2,
+       "unit": "",
+       "explain": "ตระกูลเดียวกัน 2, 5, 10"
+      },
+      {
+       "q": "Share 64 apples equally among 8 children. How many apples does each child get?",
+       "type": "number",
+       "answer": 8,
+       "unit": "apples",
+       "explain": "64 ÷ 8 = 8",
+       "fig": "share-64-8"
+      },
+      {
+       "q": "20 ÷ 5 = ?",
+       "choices": [
+        "twenty-five",
+        "four",
+        "five",
+        "fifteen"
+       ],
+       "answer": 1,
+       "explain": "5 × 4 = 20 → four"
+      },
+      {
+       "q": "49 ÷ 7 = ?",
+       "choices": [
+        "nine",
+        "six",
+        "forty-two",
+        "seven"
+       ],
+       "answer": 3,
+       "explain": "7 × 7 = 49 → seven"
+      },
+      {
+       "q": "81 ÷ 9 = ?",
+       "choices": [
+        "nine",
+        "eight",
+        "seventy-two",
+        "seven"
+       ],
+       "answer": 0,
+       "explain": "9 × 9 = 81 → nine"
+      },
+      {
+       "q": "What is the answer to a division called?",
+       "choices": [
+        "sum",
+        "unit",
+        "quotient",
+        "product"
+       ],
+       "answer": 2,
+       "explain": "quotient = ผลหาร"
+      },
+      {
+       "q": "Which one is in the same family as 4 × 5 = 20?",
+       "choices": [
+        "5 + 4 = 9",
+        "20 ÷ 5 = 4",
+        "20 ÷ 2 = 10",
+        "20 − 5 = 15"
+       ],
+       "answer": 1,
+       "explain": "เลข 4, 5, 20"
+      },
+      {
+       "q": "Which one helps you find 24 ÷ 3?",
+       "choices": [
+        "2 × 3 = 6",
+        "24 + 3 = 27",
+        "3 × 8 = 24",
+        "24 − 3 = 21"
+       ],
+       "answer": 2,
+       "explain": "คิดกลับเป็นคูณ 3 × ? = 24"
+      },
+      {
+       "q": "Which one has the **biggest** quotient?",
+       "choices": [
+        "64 ÷ 8",
+        "36 ÷ 6",
+        "81 ÷ 9",
+        "40 ÷ 4"
+       ],
+       "answer": 3,
+       "explain": "10 มากกว่า 9, 8, 6"
+      },
+      {
+       "q": "\"Shared equally\" means ___.",
+       "choices": [
+        "divide",
+        "add",
+        "measure",
+        "multiply"
+       ],
+       "answer": 0,
+       "explain": "แบ่งเท่า ๆ กัน = หาร"
+      }
+     ],
+     "games": [
+      {
+       "title": "Family of facts",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "30 ÷ 5",
+           "6"
+          ],
+          [
+           "81 ÷ 9",
+           "9"
+          ],
+          [
+           "12 ÷ 4",
+           "3"
+          ],
+          [
+           "40 ÷ 4",
+           "10"
+          ],
+          [
+           "49 ÷ 7",
+           "7"
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "Is it in the family of 3, 6, 18?",
+         "groups": [
+          "Yes",
+          "No"
+         ],
+         "items": [
+          [
+           "3 × 6 = 18",
+           0
+          ],
+          [
+           "18 ÷ 6 = 3",
+           0
+          ],
+          [
+           "18 ÷ 2 = 9",
+           1
+          ],
+          [
+           "6 × 3 = 18",
+           0
+          ],
+          [
+           "6 + 3 = 9",
+           1
+          ],
+          [
+           "18 ÷ 3 = 6",
+           0
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "measure",
+     "title": "Length and Mass",
+     "icon": "📏",
+     "scope": "cm, m, km • g, kg • choose the unit • total length and mass",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Length: how long, how tall, how far",
+       "table": {
+        "head": [
+         "Unit",
+         "ไทย",
+         "Use it for"
+        ],
+        "rows": [
+         [
+          "**cm** centimeter",
+          "เซนติเมตร",
+          "small things: pencil, ice-cream cone"
+         ],
+         [
+          "**m** meter",
+          "เมตร",
+          "big things: tree, building, room"
+         ],
+         [
+          "**km** kilometer",
+          "กิโลเมตร",
+          "far places: city to city"
+         ]
+        ]
+       },
+       "tip": "small → cm • big → m • far → km",
+       "th": "ของเล็ก cm • ของสูงใหญ่ m • ระยะทางไกล km",
+       "listen": true
+      },
+      {
+       "title": "Mass: how heavy",
+       "table": {
+        "head": [
+         "Unit",
+         "ไทย",
+         "Use it for"
+        ],
+        "rows": [
+         [
+          "**g** gram",
+          "กรัม",
+          "light things: a spoon, a doughnut"
+         ],
+         [
+          "**kg** kilogram",
+          "กิโลกรัม",
+          "heavy things: a man, a bag of rice"
+         ]
+        ]
+       },
+       "tip": "1 kg = 1,000 g",
+       "th": "ของเบา g • ของหนัก kg • 1 กิโลกรัม = 1,000 กรัม",
+       "listen": true
+      },
+      {
+       "title": "cm or kg? Read the question",
+       "points": [
+        "**length, height, tall, long, far** → cm, m, km",
+        "**mass, weight, heavy, scale** → g, kg",
+        "A **scale** measures mass. A **ruler** measures length."
+       ],
+       "th": "เห็น length, height คือความยาว • เห็น mass, weight คือน้ำหนัก",
+       "listen": true
+      },
+      {
+       "title": "Find the total",
+       "examples": [
+        {
+         "title": "7 pieces, each 2 cm long. Total length?",
+         "lines": [
+          "7 × 2 = **14 cm**"
+         ]
+        },
+        {
+         "title": "8 bags, 5 kg each. Total mass?",
+         "lines": [
+          "8 × 5 = **40 kg**"
+         ]
+        }
+       ],
+       "tip": "each + total → multiply. Do not forget the unit!",
+       "th": "ของเท่ากันหลายชิ้น หาทั้งหมดใช้ **คูณ** และอย่าลืมเขียนหน่วย",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "📏 Measure",
+      "children": [
+       {
+        "label": "Length",
+        "children": [
+         "cm small",
+         "m big",
+         "km far"
+        ]
+       },
+       {
+        "label": "Mass",
+        "children": [
+         "g light",
+         "kg heavy"
+        ]
+       },
+       {
+        "label": "Tools",
+        "children": [
+         "ruler → length",
+         "scale → mass"
+        ]
+       },
+       {
+        "label": "Total",
+        "children": [
+         "8 × 5 kg = 40 kg"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Length: **cm** small • **m** big • **km** far",
+      "Mass: **g** light • **kg** heavy",
+      "length, height → cm, m, km • mass, weight → g, kg",
+      "each … total → **multiply** and write the unit"
+     ],
+     "quiz": [
+      {
+       "q": "Which unit do we use for the height of a building?",
+       "choices": [
+        "cm",
+        "kg",
+        "g",
+        "m"
+       ],
+       "answer": 3,
+       "explain": "ตึกสูง → meter (m)"
+      },
+      {
+       "q": "Which unit do we use for the height of a tree?",
+       "choices": [
+        "km",
+        "m",
+        "kg",
+        "g"
+       ],
+       "answer": 1,
+       "explain": "ต้นไม้สูง → meter (m)"
+      },
+      {
+       "q": "An ice-cream cone is about 12 ___ tall.",
+       "choices": [
+        "m",
+        "kg",
+        "cm",
+        "km"
+       ],
+       "answer": 2,
+       "explain": "ของเล็ก → cm"
+      },
+      {
+       "q": "Bangkok is about 700 ___ from Chiang Mai.",
+       "choices": [
+        "km",
+        "cm",
+        "kg",
+        "m"
+       ],
+       "answer": 0,
+       "explain": "ระยะทางไกลระหว่างเมือง → km"
+      },
+      {
+       "q": "A man has a mass of 78 ___.",
+       "choices": [
+        "km",
+        "cm",
+        "kg",
+        "g"
+       ],
+       "answer": 2,
+       "explain": "น้ำหนักคน → kg"
+      },
+      {
+       "q": "A box of doughnuts has a mass of 500 ___.",
+       "choices": [
+        "km",
+        "g",
+        "m",
+        "kg"
+       ],
+       "answer": 1,
+       "explain": "โดนัท 1 กล่องเบา → g"
+      },
+      {
+       "q": "A pencil is about 15 ___ long.",
+       "choices": [
+        "cm",
+        "m",
+        "g",
+        "km"
+       ],
+       "answer": 0,
+       "explain": "ดินสอสั้น → cm"
+      },
+      {
+       "q": "A coin has a mass of about 5 ___.",
+       "choices": [
+        "kg",
+        "cm",
+        "m",
+        "g"
+       ],
+       "answer": 3,
+       "explain": "เหรียญเบามาก → g"
+      },
+      {
+       "q": "Which tool measures mass?",
+       "choices": [
+        "a scale",
+        "a clock",
+        "a ruler",
+        "a cup"
+       ],
+       "answer": 0,
+       "explain": "scale = เครื่องชั่ง"
+      },
+      {
+       "q": "Which one is the longest?",
+       "choices": [
+        "1 cm",
+        "10 cm",
+        "1 m",
+        "1 km"
+       ],
+       "answer": 3,
+       "explain": "km ยาวที่สุด"
+      },
+      {
+       "q": "Which one is the heaviest?",
+       "choices": [
+        "200 g",
+        "20 g",
+        "2 kg",
+        "2 g"
+       ],
+       "answer": 2,
+       "explain": "2 kg = 2,000 g"
+      },
+      {
+       "q": "Which word is about length?",
+       "choices": [
+        "weight",
+        "height",
+        "heavy",
+        "mass"
+       ],
+       "answer": 1,
+       "explain": "height = ความสูง เป็นการวัดความยาว"
+      },
+      {
+       "q": "What does **mass** tell us?",
+       "choices": [
+        "how heavy a thing is",
+        "how long a thing is",
+        "how far a place is",
+        "how many things there are"
+       ],
+       "answer": 0,
+       "explain": "mass = มวล/น้ำหนัก"
+      },
+      {
+       "q": "A ribbon is cut into 7 pieces. Each piece is 2 cm long. How long was the ribbon?",
+       "type": "number",
+       "answer": 14,
+       "unit": "cm",
+       "explain": "7 × 2 = 14 cm"
+      },
+      {
+       "q": "There are 8 bags of rice. Each bag is 5 kg. What is the total mass?",
+       "type": "number",
+       "answer": 40,
+       "unit": "kg",
+       "explain": "8 × 5 = 40 kg"
+      },
+      {
+       "q": "7 boxes are 5 kg each. What is the total mass?",
+       "type": "number",
+       "answer": 35,
+       "unit": "kg",
+       "explain": "7 × 5 = 35 kg"
+      },
+      {
+       "q": "4 bricks are 5 kg each. What is the total mass?",
+       "type": "number",
+       "answer": 20,
+       "unit": "kg",
+       "explain": "4 × 5 = 20 kg"
+      },
+      {
+       "q": "5 sticks are 10 cm each. Put them in one line. How long is the line?",
+       "type": "number",
+       "answer": 50,
+       "unit": "cm",
+       "explain": "5 × 10 = 50 cm"
+      },
+      {
+       "q": "A 24 cm ribbon is cut into 3 equal pieces. How long is each piece?",
+       "type": "number",
+       "answer": 8,
+       "unit": "cm",
+       "explain": "24 ÷ 3 = 8 cm"
+      },
+      {
+       "q": "1 kg = ___ g",
+       "type": "number",
+       "answer": 1000,
+       "unit": "g",
+       "explain": "1 kg = 1,000 g"
+      },
+      {
+       "q": "Which one is possible?",
+       "choices": [
+        "An apple is 150 m.",
+        "An apple is 150 km.",
+        "An apple is 150 kg.",
+        "An apple is 150 g."
+       ],
+       "answer": 3,
+       "explain": "แอปเปิลเบา → g"
+      }
+     ],
+     "games": [
+      {
+       "title": "Choose the unit",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "cm, m or km?",
+         "groups": [
+          "cm",
+          "m",
+          "km"
+         ],
+         "items": [
+          [
+           "a pencil",
+           0
+          ],
+          [
+           "a tall tree",
+           1
+          ],
+          [
+           "Bangkok to Chiang Mai",
+           2
+          ],
+          [
+           "an ice-cream cone",
+           0
+          ],
+          [
+           "a building",
+           1
+          ],
+          [
+           "a long train trip",
+           2
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "g or kg?",
+         "groups": [
+          "g",
+          "kg"
+         ],
+         "items": [
+          [
+           "a spoon",
+           0
+          ],
+          [
+           "a man",
+           1
+          ],
+          [
+           "a doughnut",
+           0
+          ],
+          [
+           "a big bag of rice",
+           1
+          ],
+          [
+           "a coin",
+           0
+          ],
+          [
+           "an elephant",
+           1
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "word",
+     "title": "Word problems",
+     "icon": "🧮",
+     "scope": "multiply or divide? • each, in total, shared equally • money and time",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Multiply or divide?",
+       "table": {
+        "head": [
+         "Look for",
+         "Do",
+         "Example"
+        ],
+        "rows": [
+         [
+          "**each** … how many **in total / altogether**?",
+          "×",
+          "4 bags, 7 fruits in each → 4 × 7 = 28"
+         ],
+         [
+          "**shared equally** … how many does **each** get?",
+          "÷",
+          "64 apples, 8 children → 64 ÷ 8 = 8"
+         ],
+         [
+          "**in a group** … how many **groups**?",
+          "÷",
+          "12 people, 3 in a group → 12 ÷ 3 = 4"
+         ]
+        ]
+       },
+       "th": "รู้จำนวนต่อกลุ่ม อยากรู้ทั้งหมด = **คูณ** • รู้ทั้งหมด อยากแบ่ง = **หาร**",
+       "listen": true
+      },
+      {
+       "title": "Four steps",
+       "steps": [
+        "**Read** the story two times.",
+        "**Circle** the numbers and the key words.",
+        "**Choose** × or ÷ and write the number sentence.",
+        "**Answer** with the unit: stickers, dollars, kg …"
+       ],
+       "tip": "Does the total get bigger? × • Do we share it? ÷",
+       "th": "อ่าน 2 รอบ → วงตัวเลขกับคำสำคัญ → เลือก × หรือ ÷ → ตอบพร้อมหน่วย",
+       "listen": true
+      },
+      {
+       "title": "Examples",
+       "examples": [
+        {
+         "title": "8 toy cars at $6 each. How much in total?",
+         "lines": [
+          "8 × 6 = **48** dollars"
+         ]
+        },
+        {
+         "title": "11 pairs of socks. How many socks?",
+         "lines": [
+          "1 pair = 2 socks",
+          "11 × 2 = **22** socks"
+         ]
+        },
+        {
+         "title": "12 cakes. Each person eats 3 cakes. How many people?",
+         "lines": [
+          "12 ÷ 3 = **4** people"
+         ]
+        }
+       ],
+       "th": "a pair = 1 คู่ มี 2 ชิ้น • at $6 each = ชิ้นละ 6 ดอลลาร์",
+       "listen": true
+      },
+      {
+       "title": "Trap! Big numbers × 2",
+       "points": [
+        "16 × 2 → 16 + 16 = **32**",
+        "12 × 5 → 10 × 5 = 50 and 2 × 5 = 10 → **60**",
+        "3 lessons a week for 4 weeks → 3 × 4 = **12** lessons"
+       ],
+       "th": "เลขเกินสูตรคูณ ให้แยกเป็นสิบกับหน่วย แล้วบวกกัน",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🧮 Word problems",
+      "children": [
+       {
+        "label": "× multiply",
+        "children": [
+         "each",
+         "in total",
+         "altogether"
+        ]
+       },
+       {
+        "label": "÷ divide",
+        "children": [
+         "share equally",
+         "how many groups?"
+        ]
+       },
+       {
+        "label": "Steps",
+        "children": [
+         "Read",
+         "Circle",
+         "Choose",
+         "Answer + unit"
+        ]
+       },
+       {
+        "label": "Words",
+        "children": [
+         "a pair = 2",
+         "at $6 each"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "each + **in total** → × • **shared equally** → ÷",
+      "a pair = **2** • at $6 each = one costs 6 dollars",
+      "Big number: 12 × 5 = 50 + 10 = **60**",
+      "Always write the **unit**."
+     ],
+     "quiz": [
+      {
+       "q": "There are 4 baskets. Each basket has 7 fruits. How many fruits are there in total?",
+       "type": "number",
+       "answer": 28,
+       "unit": "fruits",
+       "explain": "4 × 7 = 28"
+      },
+      {
+       "q": "10 children have 3 stickers each. How many stickers are there altogether?",
+       "type": "number",
+       "answer": 30,
+       "unit": "stickers",
+       "explain": "10 × 3 = 30"
+      },
+      {
+       "q": "There are 6 bowls. Each bowl has 2 fish balls. How many fish balls are there?",
+       "type": "number",
+       "answer": 12,
+       "unit": "fish balls",
+       "explain": "6 × 2 = 12"
+      },
+      {
+       "q": "There are 8 cases. Each case has 5 bottles. How many bottles are there?",
+       "type": "number",
+       "answer": 40,
+       "unit": "bottles",
+       "explain": "8 × 5 = 40"
+      },
+      {
+       "q": "Mia buys 8 toys at $6 each. How much does she pay in total?",
+       "type": "number",
+       "answer": 48,
+       "unit": "dollars",
+       "explain": "8 × 6 = 48"
+      },
+      {
+       "q": "16 children have 2 cherries each. How many cherries are there?",
+       "type": "number",
+       "answer": 32,
+       "unit": "cherries",
+       "explain": "16 + 16 = 32"
+      },
+      {
+       "q": "There are 11 pairs of socks. How many socks are there?",
+       "type": "number",
+       "answer": 22,
+       "unit": "socks",
+       "explain": "1 คู่มี 2 ข้าง → 11 × 2 = 22"
+      },
+      {
+       "q": "One portion is 3 cupcakes. How many people can 12 cupcakes feed?",
+       "type": "number",
+       "answer": 4,
+       "unit": "people",
+       "explain": "12 ÷ 3 = 4"
+      },
+      {
+       "q": "There are 12 bags. Each bag has 5 oranges. How many oranges are there?",
+       "type": "number",
+       "answer": 60,
+       "unit": "oranges",
+       "explain": "10 × 5 + 2 × 5 = 60"
+      },
+      {
+       "q": "There are 10 plates. Each plate has 2 muffins. How many muffins are there?",
+       "type": "number",
+       "answer": 20,
+       "unit": "muffins",
+       "explain": "10 × 2 = 20"
+      },
+      {
+       "q": "Ann has 3 piano lessons a week. How many lessons does she have in 4 weeks?",
+       "type": "number",
+       "answer": 12,
+       "unit": "lessons",
+       "explain": "3 × 4 = 12"
+      },
+      {
+       "q": "Ben has 5 piano lessons a week. How many lessons does he have in 4 weeks?",
+       "type": "number",
+       "answer": 20,
+       "unit": "lessons",
+       "explain": "5 × 4 = 20"
+      },
+      {
+       "q": "There are 10 boxes with 10 booklets in each box. How many booklets are there?",
+       "type": "number",
+       "answer": 100,
+       "unit": "booklets",
+       "explain": "10 × 10 = 100"
+      },
+      {
+       "q": "Share 12 cookies equally among 3 children. How many does each child get?",
+       "type": "number",
+       "answer": 4,
+       "unit": "cookies",
+       "explain": "12 ÷ 3 = 4",
+       "fig": "share-12-3"
+      },
+      {
+       "q": "30 children make teams of 5. How many teams are there?",
+       "type": "number",
+       "answer": 6,
+       "unit": "teams",
+       "explain": "30 ÷ 5 = 6"
+      },
+      {
+       "q": "45 stickers are shared equally among 9 children. How many does each child get?",
+       "type": "number",
+       "answer": 5,
+       "unit": "stickers",
+       "explain": "45 ÷ 9 = 5"
+      },
+      {
+       "q": "There are 6 plates with 2 cakes on each. How many cakes are there?",
+       "type": "number",
+       "answer": 12,
+       "unit": "cakes",
+       "explain": "6 × 2 = 12",
+       "fig": "groups-6-2-plate"
+      },
+      {
+       "q": "6 friends have 4 pencils each. Which number sentence is correct?",
+       "choices": [
+        "6 − 4 = 2",
+        "6 + 4 = 10",
+        "24 ÷ 6 = 4",
+        "6 × 4 = 24"
+       ],
+       "answer": 3,
+       "explain": "มีคนละ 4 แท่ง 6 คน หาทั้งหมด → คูณ"
+      },
+      {
+       "q": "18 candies are shared equally among 6 children. Which number sentence is correct?",
+       "choices": [
+        "18 − 6 = 12",
+        "18 × 6 = 108",
+        "18 ÷ 6 = 3",
+        "18 + 6 = 24"
+       ],
+       "answer": 2,
+       "explain": "แบ่งเท่า ๆ กัน → หาร"
+      },
+      {
+       "q": "Which question needs **division**?",
+       "choices": [
+        "Share 20 pens among 4 children.",
+        "4 pens and 5 pens. How many pens?",
+        "4 boxes have 5 pens each. How many pens?",
+        "5 pens at $4 each. How much?"
+       ],
+       "answer": 0,
+       "explain": "share = แบ่ง → หาร"
+      },
+      {
+       "q": "\"Altogether\" and \"in total\" mean ___.",
+       "choices": [
+        "แต่ละอัน",
+        "ทั้งหมด",
+        "ที่เหลือ",
+        "แบ่งครึ่ง"
+       ],
+       "answer": 1,
+       "explain": "altogether = in total = ทั้งหมด"
+      },
+      {
+       "q": "\"The bags are $6 **each**.\" How much is one bag?",
+       "choices": [
+        "1 dollar",
+        "We cannot know.",
+        "6 dollars",
+        "12 dollars"
+       ],
+       "answer": 2,
+       "explain": "each = ใบละ 6 ดอลลาร์"
+      },
+      {
+       "q": "There are 7 cars with 4 wheels each. How many wheels are there?",
+       "choices": [
+        "28 wheels",
+        "11 wheels",
+        "24 wheels",
+        "3 wheels"
+       ],
+       "answer": 0,
+       "explain": "7 × 4 = 28"
+      }
+     ],
+     "games": [
+      {
+       "title": "Multiply or divide?",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "× or ÷ ?",
+         "groups": [
+          "× multiply",
+          "÷ divide"
+         ],
+         "items": [
+          [
+           "5 boxes, 4 pens in each. How many pens?",
+           0
+          ],
+          [
+           "Share 20 candies among 4 kids.",
+           1
+          ],
+          [
+           "6 bags at $3 each. How much?",
+           0
+          ],
+          [
+           "30 kids, 5 in a team. How many teams?",
+           1
+          ]
+         ]
+        },
+        {
+         "type": "order",
+         "q": "Put the steps in order.",
+         "items": [
+          "Read the story",
+          "Circle the numbers and key words",
+          "Choose × or ÷",
+          "Answer with the unit"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vocab",
+     "title": "Vocabulary คำศัพท์",
+     "icon": "🔤",
+     "scope": "math words in English • คำศัพท์คณิตที่เจอในโจทย์",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Multiply and divide",
+       "table": {
+        "head": [
+         "English",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "multiply",
+          "คูณ"
+         ],
+         [
+          "divide",
+          "หาร"
+         ],
+         [
+          "product",
+          "ผลคูณ"
+         ],
+         [
+          "quotient",
+          "ผลหาร"
+         ],
+         [
+          "equation",
+          "สมการ"
+         ],
+         [
+          "missing number",
+          "ตัวเลขที่หายไป"
+         ],
+         [
+          "family of facts",
+          "ตระกูลข้อเท็จจริง (3, 6, 18)"
+         ]
+        ]
+       },
+       "listen": true
+      },
+      {
+       "title": "Words in the question",
+       "table": {
+        "head": [
+         "English",
+         "ไทย",
+         "ทำอะไร"
+        ],
+        "rows": [
+         [
+          "altogether / in total",
+          "ทั้งหมด",
+          "×"
+         ],
+         [
+          "each",
+          "แต่ละ / อันละ",
+          "ดูต่อว่าถามอะไร"
+         ],
+         [
+          "shared equally",
+          "แบ่งเท่า ๆ กัน",
+          "÷"
+         ],
+         [
+          "at $6 each",
+          "ชิ้นละ 6 ดอลลาร์",
+          "×"
+         ],
+         [
+          "a pair of",
+          "หนึ่งคู่ มี 2 ชิ้น",
+          "× 2"
+         ],
+         [
+          "cut into 7 pieces",
+          "ตัดเป็น 7 ชิ้น",
+          "อ่านต่อ"
+         ]
+        ]
+       },
+       "tip": "Look for the last sentence. It tells you what to find.",
+       "listen": true
+      },
+      {
+       "title": "Measuring words",
+       "table": {
+        "head": [
+         "English",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "length",
+          "ความยาว"
+         ],
+         [
+          "height",
+          "ความสูง"
+         ],
+         [
+          "mass",
+          "มวล / น้ำหนัก"
+         ],
+         [
+          "scale",
+          "เครื่องชั่ง"
+         ],
+         [
+          "unit",
+          "หน่วย"
+         ],
+         [
+          "total mass",
+          "น้ำหนักรวม"
+         ],
+         [
+          "measure",
+          "วัด"
+         ]
+        ]
+       },
+       "listen": true
+      },
+      {
+       "title": "Things in the story",
+       "table": {
+        "head": [
+         "English",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "booklet",
+          "สมุดเล่มเล็ก"
+         ],
+         [
+          "fish ball",
+          "ลูกชิ้นปลา"
+         ],
+         [
+          "bowl",
+          "ชาม"
+         ],
+         [
+          "case",
+          "ลัง"
+         ],
+         [
+          "lollipop",
+          "อมยิ้ม"
+         ],
+         [
+          "brick",
+          "อิฐ"
+         ],
+         [
+          "doughnut",
+          "โดนัท"
+         ],
+         [
+          "cherry",
+          "เชอร์รี"
+         ]
+        ]
+       },
+       "tip": "ไม่รู้คำนี้ก็ทำโจทย์ได้ ดูตัวเลขกับคำสำคัญ",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🔤 Math words",
+      "children": [
+       {
+        "label": "×",
+        "children": [
+         "multiply คูณ",
+         "product ผลคูณ",
+         "altogether ทั้งหมด"
+        ]
+       },
+       {
+        "label": "÷",
+        "children": [
+         "divide หาร",
+         "quotient ผลหาร",
+         "shared equally แบ่งเท่ากัน"
+        ]
+       },
+       {
+        "label": "Measure",
+        "children": [
+         "length ความยาว",
+         "mass น้ำหนัก",
+         "unit หน่วย"
+        ]
+       },
+       {
+        "label": "Things",
+        "children": [
+         "bowl ชาม",
+         "case ลัง",
+         "brick อิฐ"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "multiply คูณ → **product** ผลคูณ",
+      "divide หาร → **quotient** ผลหาร",
+      "altogether / in total = **ทั้งหมด** • each = **แต่ละ / อันละ**",
+      "length ความยาว • height ความสูง • mass น้ำหนัก"
+     ],
+     "quiz": [
+      {
+       "q": "What does **multiply** mean?",
+       "choices": [
+        "แบ่งเท่า ๆ กัน",
+        "ทั้งหมด",
+        "ผลหาร",
+        "คูณ"
+       ],
+       "answer": 3,
+       "explain": "multiply = คูณ"
+      },
+      {
+       "q": "Which word means \"หาร\"?",
+       "choices": [
+        "product",
+        "multiply",
+        "divide",
+        "height"
+       ],
+       "answer": 2,
+       "explain": "divide = หาร"
+      },
+      {
+       "q": "What does **product** mean?",
+       "choices": [
+        "ผลคูณ",
+        "หาร",
+        "หนึ่งคู่",
+        "หน่วย"
+       ],
+       "answer": 0,
+       "explain": "product = ผลคูณ"
+      },
+      {
+       "q": "Which word means \"ผลหาร\"?",
+       "choices": [
+        "multiply",
+        "quotient",
+        "length",
+        "altogether"
+       ],
+       "answer": 1,
+       "explain": "quotient = ผลหาร"
+      },
+      {
+       "q": "What does **equation** mean?",
+       "choices": [
+        "หนึ่งคู่",
+        "ผลหาร",
+        "ส่วนที่แบ่งให้",
+        "สมการ"
+       ],
+       "answer": 3,
+       "explain": "equation = สมการ"
+      },
+      {
+       "q": "Which word means \"ตัวเลขที่หายไป\"?",
+       "choices": [
+        "shared equally",
+        "multiply",
+        "missing number",
+        "divide"
+       ],
+       "answer": 2,
+       "explain": "missing number = ตัวเลขที่หายไป"
+      },
+      {
+       "q": "What does **altogether** mean?",
+       "choices": [
+        "แบ่งเท่า ๆ กัน",
+        "ทั้งหมด",
+        "ผลหาร",
+        "หาร"
+       ],
+       "answer": 1,
+       "explain": "altogether = ทั้งหมด"
+      },
+      {
+       "q": "Which word means \"แบ่งเท่า ๆ กัน\"?",
+       "choices": [
+        "shared equally",
+        "divide",
+        "altogether",
+        "a pair of"
+       ],
+       "answer": 0,
+       "explain": "shared equally = แบ่งเท่า ๆ กัน"
+      },
+      {
+       "q": "What does **each** mean?",
+       "choices": [
+        "หาร",
+        "คูณ",
+        "แต่ละ / อันละ",
+        "ความยาว"
+       ],
+       "answer": 2,
+       "explain": "each = แต่ละ / อันละ"
+      },
+      {
+       "q": "Which word means \"หนึ่งคู่\"?",
+       "choices": [
+        "quotient",
+        "a pair of",
+        "height",
+        "unit"
+       ],
+       "answer": 1,
+       "explain": "a pair of = หนึ่งคู่"
+      },
+      {
+       "q": "What does **length** mean?",
+       "choices": [
+        "ความยาว",
+        "คูณ",
+        "ส่วนที่แบ่งให้",
+        "หนึ่งคู่"
+       ],
+       "answer": 0,
+       "explain": "length = ความยาว"
+      },
+      {
+       "q": "Which word means \"ความสูง\"?",
+       "choices": [
+        "multiply",
+        "a pair of",
+        "altogether",
+        "height"
+       ],
+       "answer": 3,
+       "explain": "height = ความสูง"
+      },
+      {
+       "q": "What does **mass** mean?",
+       "choices": [
+        "คูณ",
+        "ผลหาร",
+        "แต่ละ / อันละ",
+        "มวล / น้ำหนัก"
+       ],
+       "answer": 3,
+       "explain": "mass = มวล / น้ำหนัก"
+      },
+      {
+       "q": "Which word means \"เครื่องชั่ง\"?",
+       "choices": [
+        "unit",
+        "equation",
+        "scale",
+        "product"
+       ],
+       "answer": 2,
+       "explain": "scale = เครื่องชั่ง"
+      },
+      {
+       "q": "What does **unit** mean?",
+       "choices": [
+        "ผลคูณ",
+        "หน่วย",
+        "ทั้งหมด",
+        "แต่ละ / อันละ"
+       ],
+       "answer": 1,
+       "explain": "unit = หน่วย"
+      },
+      {
+       "q": "Which word means \"ส่วนที่แบ่งให้\"?",
+       "choices": [
+        "portion",
+        "divide",
+        "length",
+        "equation"
+       ],
+       "answer": 0,
+       "explain": "portion = ส่วนที่แบ่งให้"
+      },
+      {
+       "q": "What does **booklet** mean?",
+       "choices": [
+        "อิฐ",
+        "ชาม",
+        "สมุดเล่มเล็ก",
+        "โดนัท"
+       ],
+       "answer": 2,
+       "explain": "booklet = สมุดเล่มเล็ก"
+      },
+      {
+       "q": "Which word means \"ลูกชิ้นปลา\"?",
+       "choices": [
+        "brick",
+        "doughnut",
+        "booklet",
+        "fish ball"
+       ],
+       "answer": 3,
+       "explain": "fish ball = ลูกชิ้นปลา"
+      },
+      {
+       "q": "What does **bowl** mean?",
+       "choices": [
+        "ลูกชิ้นปลา",
+        "ชาม",
+        "ลัง",
+        "โดนัท"
+       ],
+       "answer": 1,
+       "explain": "bowl = ชาม"
+      },
+      {
+       "q": "Which word means \"ลัง\"?",
+       "choices": [
+        "case",
+        "cherry",
+        "booklet",
+        "brick"
+       ],
+       "answer": 0,
+       "explain": "case = ลัง"
+      },
+      {
+       "q": "What does **lollipop** mean?",
+       "choices": [
+        "สมุดเล่มเล็ก",
+        "เชอร์รี",
+        "อมยิ้ม",
+        "อิฐ"
+       ],
+       "answer": 2,
+       "explain": "lollipop = อมยิ้ม"
+      },
+      {
+       "q": "Which word means \"อิฐ\"?",
+       "choices": [
+        "brick",
+        "fish ball",
+        "case",
+        "lollipop"
+       ],
+       "answer": 0,
+       "explain": "brick = อิฐ"
+      },
+      {
+       "q": "What does **doughnut** mean?",
+       "choices": [
+        "ชาม",
+        "เชอร์รี",
+        "ลัง",
+        "โดนัท"
+       ],
+       "answer": 3,
+       "explain": "doughnut = โดนัท"
+      },
+      {
+       "q": "Which word means \"เชอร์รี\"?",
+       "choices": [
+        "bowl",
+        "cherry",
+        "case",
+        "lollipop"
+       ],
+       "answer": 1,
+       "explain": "cherry = เชอร์รี"
+      }
+     ],
+     "games": [
+      {
+       "title": "Match the words",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "multiply",
+           "คูณ"
+          ],
+          [
+           "divide",
+           "หาร"
+          ],
+          [
+           "product",
+           "ผลคูณ"
+          ],
+          [
+           "quotient",
+           "ผลหาร"
+          ]
+         ]
+        },
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "length",
+           "ความยาว"
+          ],
+          [
+           "height",
+           "ความสูง"
+          ],
+          [
+           "mass",
+           "มวล / น้ำหนัก"
+          ],
+          [
+           "scale",
+           "เครื่องชั่ง"
+          ]
+         ]
+        },
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "booklet",
+           "สมุดเล่มเล็ก"
+          ],
+          [
+           "fish ball",
+           "ลูกชิ้นปลา"
+          ],
+          [
+           "bowl",
+           "ชาม"
+          ],
+          [
+           "case",
+           "ลัง"
+          ],
+          [
+           "lollipop",
+           "อมยิ้ม"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "exam2",
+     "title": "ข้อสอบปลายภาค (Lv2)",
+     "icon": "🔥",
+     "scope": "โจทย์ประยุกต์ ยากกว่า Lv1",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "level2": true,
+     "inExam": false,
+     "quiz": [
+      {
+       "q": "9 × 8 = ?",
+       "type": "number",
+       "answer": 72,
+       "unit": "",
+       "explain": "9 × 8 = 72"
+      },
+      {
+       "q": "___ × 7 = 42",
+       "type": "number",
+       "answer": 6,
+       "unit": "",
+       "explain": "6 × 7 = 42"
+      },
+      {
+       "q": "56 ÷ 8 = ?",
+       "type": "number",
+       "answer": 7,
+       "unit": "",
+       "explain": "8 × 7 = 56"
+      },
+      {
+       "q": "72 ÷ ___ = 9",
+       "type": "number",
+       "answer": 8,
+       "unit": "",
+       "explain": "9 × 8 = 72"
+      },
+      {
+       "q": "___ ÷ 6 = 9",
+       "type": "number",
+       "answer": 54,
+       "unit": "",
+       "explain": "9 × 6 = 54"
+      },
+      {
+       "q": "2 × 3 × 4 = ?",
+       "type": "number",
+       "answer": 24,
+       "unit": "",
+       "explain": "2 × 3 = 6 แล้ว 6 × 4 = 24"
+      },
+      {
+       "q": "5 × 6 + 4 = ?",
+       "type": "number",
+       "answer": 34,
+       "unit": "",
+       "explain": "30 + 4 = 34"
+      },
+      {
+       "q": "10 × 10 − 1 = ?",
+       "type": "number",
+       "answer": 99,
+       "unit": "",
+       "explain": "100 − 1 = 99"
+      },
+      {
+       "q": "Which one is **not** equal to 24?",
+       "choices": [
+        "5 × 5",
+        "8 × 3",
+        "3 × 8",
+        "4 × 6"
+       ],
+       "answer": 0,
+       "explain": "5 × 5 = 25"
+      },
+      {
+       "q": "Which one is the same as 40 ÷ 4?",
+       "choices": [
+        "20 ÷ 4",
+        "4 × 4",
+        "2 × 5",
+        "4 + 4"
+       ],
+       "answer": 2,
+       "explain": "40 ÷ 4 = 10 และ 2 × 5 = 10"
+      },
+      {
+       "q": "The family of facts for 7, 8, 56 does **not** have ___.",
+       "choices": [
+        "56 ÷ 7 = 8",
+        "7 × 8 = 56",
+        "56 ÷ 8 = 7",
+        "8 + 7 = 15"
+       ],
+       "answer": 3,
+       "explain": "ตระกูลมีแต่คูณกับหาร"
+      },
+      {
+       "q": "6 × 7 ___ 5 × 8. Choose the correct words.",
+       "choices": [
+        "is half of",
+        "is more than",
+        "is equal to",
+        "is less than"
+       ],
+       "answer": 1,
+       "explain": "42 มากกว่า 40"
+      },
+      {
+       "q": "How do you write 7 × 6 in words?",
+       "choices": [
+        "twenty-four",
+        "fourty-two",
+        "forty-two",
+        "forty-six"
+       ],
+       "answer": 2,
+       "explain": "7 × 6 = 42 = forty-two"
+      },
+      {
+       "q": "24 ÷ 4 = 6. Which one checks the answer?",
+       "choices": [
+        "6 × 4 = 24",
+        "24 − 6 = 18",
+        "24 × 4 = 96",
+        "6 + 4 = 10"
+       ],
+       "answer": 0,
+       "explain": "ผลหาร × ตัวหาร = ตัวตั้ง"
+      },
+      {
+       "q": "A box has 6 red balls and 4 blue balls. How many balls are there in 5 boxes?",
+       "type": "number",
+       "answer": 50,
+       "unit": "balls",
+       "explain": "6 + 4 = 10 แล้ว 10 × 5 = 50"
+      },
+      {
+       "q": "Tom has $50. He buys 6 books at $7 each. How much money is left?",
+       "type": "number",
+       "answer": 8,
+       "unit": "dollars",
+       "explain": "6 × 7 = 42 แล้ว 50 − 42 = 8"
+      },
+      {
+       "q": "There are 28 cherries. Mom keeps 4. She shares the rest equally among 3 children. How many does each child get?",
+       "type": "number",
+       "answer": 8,
+       "unit": "cherries",
+       "explain": "28 − 4 = 24 แล้ว 24 ÷ 3 = 8"
+      },
+      {
+       "q": "9 pairs of shoes and 1 more shoe. How many shoes are there?",
+       "type": "number",
+       "answer": 19,
+       "unit": "shoes",
+       "explain": "9 × 2 = 18 แล้ว 18 + 1 = 19"
+      },
+      {
+       "q": "Ann has 2 piano lessons a week. Ben has 3 lessons a week. How many lessons do they have altogether in 4 weeks?",
+       "type": "number",
+       "answer": 20,
+       "unit": "lessons",
+       "explain": "2 + 3 = 5 แล้ว 5 × 4 = 20"
+      },
+      {
+       "q": "One portion is 4 fish balls. How many people can 2 bowls of 18 fish balls feed?",
+       "type": "number",
+       "answer": 9,
+       "unit": "people",
+       "explain": "2 × 18 = 36 แล้ว 36 ÷ 4 = 9"
+      },
+      {
+       "q": "A ribbon is 45 cm long. It is cut into pieces of 5 cm. How many pieces are there?",
+       "type": "number",
+       "answer": 9,
+       "unit": "pieces",
+       "explain": "45 ÷ 5 = 9"
+      },
+      {
+       "q": "3 bags of rice are 5 kg each. 2 bags of sugar are 2 kg each. What is the total mass?",
+       "type": "number",
+       "answer": 19,
+       "unit": "kg",
+       "explain": "15 + 4 = 19"
+      },
+      {
+       "q": "A square has 4 equal sides. Each side is 9 cm. What is the total length of the sides?",
+       "type": "number",
+       "answer": 36,
+       "unit": "cm",
+       "explain": "4 × 9 = 36"
+      },
+      {
+       "q": "2 kg = ___ g",
+       "type": "number",
+       "answer": 2000,
+       "unit": "g",
+       "explain": "1 kg = 1,000 g → 2 kg = 2,000 g"
+      },
+      {
+       "q": "Which list goes from **light** to **heavy**?",
+       "choices": [
+        "a book, a man, a coin",
+        "a coin, a book, a man",
+        "a man, a book, a coin",
+        "a coin, a man, a book"
+       ],
+       "answer": 1,
+       "explain": "เหรียญเบาสุด คนหนักสุด"
+      },
+      {
+       "q": "Which one is **wrong**?",
+       "choices": [
+        "A tree is 8 m tall.",
+        "A spoon is 30 g.",
+        "A man is 70 kg.",
+        "A pencil is 15 m long."
+       ],
+       "answer": 3,
+       "explain": "ดินสอยาวประมาณ 15 cm ไม่ใช่ m"
+      },
+      {
+       "q": "Sam runs 2 km. Joe runs 900 m. Who runs farther?",
+       "choices": [
+        "They run the same.",
+        "Joe",
+        "We cannot know.",
+        "Sam"
+       ],
+       "answer": 3,
+       "explain": "2 km = 2,000 m มากกว่า 900 m"
+      },
+      {
+       "q": "There are 32 children. 8 children sit at each table. How many tables do they need?",
+       "choices": [
+        "40 tables",
+        "24 tables",
+        "4 tables",
+        "5 tables"
+       ],
+       "answer": 2,
+       "explain": "32 ÷ 8 = 4"
+      },
+      {
+       "q": "Which story matches 7 × 5?",
+       "choices": [
+        "7 boxes with 5 pens in each",
+        "35 pens shared among 7 children",
+        "7 pens, give away 5",
+        "7 pens and 5 more pens"
+       ],
+       "answer": 0,
+       "explain": "7 กลุ่ม กลุ่มละ 5"
+      },
+      {
+       "q": "Which story matches 36 ÷ 4?",
+       "choices": [
+        "4 boxes with 36 candies in each",
+        "36 candies shared equally among 4 kids",
+        "36 candies and 4 more candies",
+        "36 candies, eat 4"
+       ],
+       "answer": 1,
+       "explain": "แบ่งเท่า ๆ กัน → หาร"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "science-ep",
+   "name": "Science",
+   "icon": "🔦",
+   "color": "#8338EC",
+   "lang": "en",
+   "scope": "Unit 2 Healthy Living",
+   "notice": "ทำจากใบงาน Science Unit 2 ในโฟลเดอร์ปลายภาค ไม่มีใบขอบเขตสอบ",
+   "slides": [
+    {
+     "title": "What we need to live",
+     "id": "1KjRHsL4uWCFAIhLTfELT_V9JUdspaPDiQaDr1aMRWJw"
+    },
+    {
+     "title": "Healthy and unhealthy food",
+     "id": "1hXpP_4wDYXtae6EbAdlWxf8sdyAPgVant1b3Efeb5JM"
+    },
+    {
+     "title": "Healthy meals and habits",
+     "id": "1CPYax6xECt59zhYDznBHynjf8aT_lOwcdcvtgzxba-4"
+    }
+   ],
+   "exam": {
+    "title": "ข้อสอบปลายภาค (Lv1)",
+    "size": 30
+   },
+   "chapters": [
+    {
+     "id": "needs",
+     "title": "What we need to live",
+     "icon": "🌱",
+     "scope": "air • water • food • sleep • shelter • light • being clean",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Things people need",
+       "table": {
+        "head": [
+         "We need",
+         "ไทย",
+         "Why?"
+        ],
+        "rows": [
+         [
+          "**air**",
+          "อากาศ",
+          "to breathe (oxygen)"
+         ],
+         [
+          "**water**",
+          "น้ำ",
+          "to drink, so our body can work"
+         ],
+         [
+          "**food**",
+          "อาหาร",
+          "for energy and to grow"
+         ],
+         [
+          "**sleep, rest**",
+          "การนอนพักผ่อน",
+          "to feel fresh and strong again"
+         ],
+         [
+          "**shelter**",
+          "ที่อยู่อาศัย",
+          "to keep us safe from rain and heat"
+         ],
+         [
+          "**light**",
+          "แสง",
+          "to see"
+         ]
+        ]
+       },
+       "th": "คนเราต้องการ อากาศ น้ำ อาหาร การพักผ่อน และที่อยู่อาศัย จึงจะมีชีวิตอยู่ได้",
+       "listen": true
+      },
+      {
+       "title": "Need or want?",
+       "points": [
+        "A **need** = we cannot live without it: air, water, food.",
+        "A **want** = nice to have, but we can live without it: toys, games, candy."
+       ],
+       "tip": "Ask: Can I live without it? No → need • Yes → want",
+       "th": "**need** ขาดไม่ได้ • **want** อยากได้ แต่ไม่มีก็อยู่ได้",
+       "listen": true
+      },
+      {
+       "title": "Keep clean",
+       "points": [
+        "Wash your hands **before eating**.",
+        "Take a bath and brush your teeth every day.",
+        "Being clean helps to keep **sickness** away."
+       ],
+       "th": "ความสะอาดช่วยป้องกันไม่ให้ป่วย ล้างมือก่อนกินอาหารทุกครั้ง",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🌱 We need",
+      "children": [
+       {
+        "label": "air",
+        "children": [
+         "breathe",
+         "oxygen"
+        ]
+       },
+       {
+        "label": "water",
+        "children": [
+         "drink"
+        ]
+       },
+       {
+        "label": "food",
+        "children": [
+         "energy",
+         "grow"
+        ]
+       },
+       {
+        "label": "sleep",
+        "children": [
+         "rest"
+        ]
+       },
+       {
+        "label": "shelter",
+        "children": [
+         "safe from rain",
+         "safe from heat"
+        ]
+       },
+       {
+        "label": "clean",
+        "children": [
+         "no sickness"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "We need **air, water, food, sleep and shelter**.",
+      "air → breathe • food → **energy** and **grow** • shelter → safe from rain and heat",
+      "**need** = cannot live without it • **want** = nice to have",
+      "Wash hands before eating to keep sickness away."
+     ],
+     "quiz": [
+      {
+       "q": "What do we need to breathe?",
+       "choices": [
+        "toys",
+        "soda",
+        "light",
+        "air"
+       ],
+       "answer": 3,
+       "explain": "เราหายใจเอาอากาศ (ออกซิเจน) เข้าไป"
+      },
+      {
+       "q": "Which gas in the air do we need?",
+       "choices": [
+        "smoke",
+        "steam",
+        "oxygen",
+        "cloud"
+       ],
+       "answer": 2,
+       "explain": "oxygen = ออกซิเจน"
+      },
+      {
+       "q": "Why do we need food?",
+       "choices": [
+        "for energy and to grow",
+        "to stay dry",
+        "to see at night",
+        "to breathe"
+       ],
+       "answer": 0,
+       "explain": "อาหารให้พลังงานและช่วยให้โต"
+      },
+      {
+       "q": "Why do we need shelter?",
+       "choices": [
+        "It gives us food and makes us grow.",
+        "It keeps us safe from rain and heat.",
+        "It gives us oxygen to breathe.",
+        "It gives our body vitamins."
+       ],
+       "answer": 1,
+       "explain": "shelter = ที่อยู่อาศัย กันแดดกันฝน"
+      },
+      {
+       "q": "Which one is a shelter?",
+       "choices": [
+        "a bicycle",
+        "a house",
+        "a sandwich",
+        "a pencil"
+       ],
+       "answer": 1,
+       "explain": "บ้านเป็นที่อยู่อาศัย"
+      },
+      {
+       "q": "You are tired at night. What does your body need?",
+       "choices": [
+        "candy",
+        "a toy",
+        "sleep",
+        "a game"
+       ],
+       "answer": 2,
+       "explain": "เหนื่อย → นอนพักผ่อน"
+      },
+      {
+       "q": "You are thirsty. What is the best drink?",
+       "choices": [
+        "water",
+        "syrup",
+        "soft drink",
+        "soda"
+       ],
+       "answer": 0,
+       "explain": "น้ำเปล่าดีที่สุด"
+      },
+      {
+       "q": "Why do we need light?",
+       "choices": [
+        "to eat",
+        "to sleep",
+        "to breathe",
+        "to see"
+       ],
+       "answer": 3,
+       "explain": "light = แสง ช่วยให้มองเห็น"
+      },
+      {
+       "q": "Which one is a **need**?",
+       "choices": [
+        "a doll",
+        "water",
+        "a kite",
+        "a video game"
+       ],
+       "answer": 1,
+       "explain": "ขาดน้ำเราอยู่ไม่ได้"
+      },
+      {
+       "q": "Which one is a **want**?",
+       "choices": [
+        "air",
+        "food",
+        "sleep",
+        "a toy robot"
+       ],
+       "answer": 3,
+       "explain": "ของเล่นไม่มีก็อยู่ได้"
+      },
+      {
+       "q": "When should we wash our hands?",
+       "choices": [
+        "before eating",
+        "never",
+        "only on Sunday",
+        "only when it rains"
+       ],
+       "answer": 0,
+       "explain": "ล้างมือก่อนกินอาหาร"
+      },
+      {
+       "q": "Why should we keep our body clean?",
+       "choices": [
+        "to be taller than trees",
+        "to need no food",
+        "to keep sickness away",
+        "to see in the dark"
+       ],
+       "answer": 2,
+       "explain": "สะอาดแล้วไม่ป่วยง่าย"
+      },
+      {
+       "q": "Which group has only needs?",
+       "choices": [
+        "water, games, cake",
+        "air, toys, candy",
+        "food, dolls, soda",
+        "air, water, food"
+       ],
+       "answer": 3,
+       "explain": "need = สิ่งที่ขาดไม่ได้"
+      },
+      {
+       "q": "What may happen if we do not sleep enough?",
+       "choices": [
+        "We can fly.",
+        "We feel tired.",
+        "We do not need water.",
+        "We become a plant."
+       ],
+       "answer": 1,
+       "explain": "นอนไม่พอ → เหนื่อย ไม่สดชื่น"
+      },
+      {
+       "q": "\"To breathe\" means ___.",
+       "choices": [
+        "หายใจ",
+        "ล้างมือ",
+        "กระโดด",
+        "ดื่มน้ำ"
+       ],
+       "answer": 0,
+       "explain": "breathe = หายใจ"
+      },
+      {
+       "q": "\"Energy\" means ___.",
+       "choices": [
+        "ความยาว",
+        "ความสะอาด",
+        "พลังงาน",
+        "ที่อยู่อาศัย"
+       ],
+       "answer": 2,
+       "explain": "energy = พลังงาน"
+      }
+     ],
+     "games": [
+      {
+       "title": "Need or want?",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "Is it a need or a want?",
+         "groups": [
+          "need",
+          "want"
+         ],
+         "items": [
+          [
+           "air",
+           0
+          ],
+          [
+           "a toy car",
+           1
+          ],
+          [
+           "water",
+           0
+          ],
+          [
+           "a video game",
+           1
+          ],
+          [
+           "food",
+           0
+          ],
+          [
+           "a balloon",
+           1
+          ]
+         ]
+        },
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "air",
+           "to breathe"
+          ],
+          [
+           "food",
+           "for energy"
+          ],
+          [
+           "shelter",
+           "safe from rain"
+          ],
+          [
+           "light",
+           "to see"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "food",
+     "title": "Healthy and unhealthy food",
+     "icon": "🥕",
+     "scope": "healthy food • sometimes food • what each food gives us",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Two kinds of food",
+       "table": {
+        "head": [
+         "Healthy: eat every day",
+         "Unhealthy: eat only sometimes"
+        ],
+        "rows": [
+         [
+          "carrot, apple, grapes 🥕",
+          "cake, doughnut, candy 🍩"
+         ],
+         [
+          "milk, yogurt, water 🥛",
+          "soda, soft drink 🥤"
+         ],
+         [
+          "fish, nuts, rice 🐟",
+          "French fries, chips, fried chicken 🍟"
+         ]
+        ]
+       },
+       "tip": "Sometimes food is OK in small amounts.",
+       "th": "**healthy** มีประโยชน์ กินได้ทุกวัน • **unhealthy** หวาน มัน เค็ม กินนาน ๆ ครั้ง ทีละน้อย",
+       "listen": true
+      },
+      {
+       "title": "What does it give us?",
+       "table": {
+        "head": [
+         "Food",
+         "Gives us",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "banana",
+          "energy",
+          "พลังงาน"
+         ],
+         [
+          "fish",
+          "protein",
+          "โปรตีน"
+         ],
+         [
+          "milk",
+          "strong bones",
+          "กระดูกแข็งแรง"
+         ],
+         [
+          "carrot",
+          "good for eyes",
+          "บำรุงสายตา"
+         ],
+         [
+          "apple",
+          "vitamins",
+          "วิตามิน"
+         ]
+        ]
+       },
+       "th": "อาหารแต่ละอย่างช่วยร่างกายต่างกัน จึงควรกินให้หลากหลาย",
+       "listen": true
+      },
+      {
+       "title": "Why only sometimes?",
+       "table": {
+        "head": [
+         "Food",
+         "It has a lot of",
+         "ไทย"
+        ],
+        "rows": [
+         [
+          "candy, soft drink",
+          "**sugar**",
+          "น้ำตาล"
+         ],
+         [
+          "doughnut",
+          "**sugar and fat**",
+          "น้ำตาลและไขมัน"
+         ],
+         [
+          "chips",
+          "**salt**",
+          "เกลือ"
+         ],
+         [
+          "French fries",
+          "**fat**",
+          "ไขมัน"
+         ]
+        ]
+       },
+       "tip": "Too much may make us sick and weak.",
+       "th": "หวานจัด มันจัด เค็มจัด ถ้ากินมากเกินไปอาจทำให้ป่วยและไม่แข็งแรง",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🥕 Food",
+      "children": [
+       {
+        "label": "Healthy",
+        "children": [
+         "fruit and vegetables",
+         "milk, yogurt",
+         "fish, nuts, rice"
+        ]
+       },
+       {
+        "label": "Sometimes",
+        "children": [
+         "candy, soda",
+         "chips, French fries",
+         "cake, doughnut"
+        ]
+       },
+       {
+        "label": "Gives us",
+        "children": [
+         "fish → protein",
+         "milk → strong bones",
+         "carrot → eyes"
+        ]
+       },
+       {
+        "label": "A lot of",
+        "children": [
+         "candy → sugar",
+         "chips → salt",
+         "fries → fat"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "Healthy food: fruit, vegetables, milk, fish, rice, water",
+      "Sometimes food: candy, soda, chips, French fries, cake",
+      "fish → **protein** • milk → **strong bones** • carrot → **eyes** • banana → **energy**",
+      "candy → **sugar** • chips → **salt** • French fries → **fat**"
+     ],
+     "quiz": [
+      {
+       "q": "Which one is healthy food?",
+       "choices": [
+        "lollipop 🍭",
+        "carrot 🥕",
+        "cake 🍰",
+        "French fries 🍟"
+       ],
+       "answer": 1,
+       "explain": "แครอทเป็นผัก มีประโยชน์"
+      },
+      {
+       "q": "Which one should we eat only sometimes?",
+       "choices": [
+        "doughnut 🍩",
+        "apple 🍎",
+        "rice 🍚",
+        "grapes 🍇"
+       ],
+       "answer": 0,
+       "explain": "โดนัทมีน้ำตาลและไขมันมาก"
+      },
+      {
+       "q": "Which drink is the healthiest?",
+       "choices": [
+        "soft drink",
+        "syrup",
+        "soda",
+        "water"
+       ],
+       "answer": 3,
+       "explain": "น้ำเปล่าไม่มีน้ำตาล"
+      },
+      {
+       "q": "Which food makes our bones strong?",
+       "choices": [
+        "candy 🍬",
+        "soda 🥤",
+        "milk 🥛",
+        "chips"
+       ],
+       "answer": 2,
+       "explain": "นมช่วยให้กระดูกแข็งแรง"
+      },
+      {
+       "q": "Fish gives us ___.",
+       "choices": [
+        "protein",
+        "oxygen",
+        "light",
+        "a lot of sugar"
+       ],
+       "answer": 0,
+       "explain": "ปลาให้โปรตีน"
+      },
+      {
+       "q": "Carrots are good for our ___.",
+       "choices": [
+        "house",
+        "shoes",
+        "eyes",
+        "hair only"
+       ],
+       "answer": 2,
+       "explain": "แครอทบำรุงสายตา"
+      },
+      {
+       "q": "A banana gives us ___.",
+       "choices": [
+        "light",
+        "energy",
+        "salt",
+        "shelter"
+       ],
+       "answer": 1,
+       "explain": "กล้วยให้พลังงาน"
+      },
+      {
+       "q": "Apples are rich in ___.",
+       "choices": [
+        "oil",
+        "fat",
+        "salt",
+        "vitamins"
+       ],
+       "answer": 3,
+       "explain": "แอปเปิลมีวิตามิน"
+      },
+      {
+       "q": "Chips are high in ___.",
+       "choices": [
+        "air",
+        "water",
+        "salt",
+        "vitamins"
+       ],
+       "answer": 2,
+       "explain": "มันฝรั่งทอดกรอบมีเกลือมาก"
+      },
+      {
+       "q": "Candy has too much ___.",
+       "choices": [
+        "sugar",
+        "water",
+        "vitamin",
+        "protein"
+       ],
+       "answer": 0,
+       "explain": "ลูกอมมีน้ำตาลมาก"
+      },
+      {
+       "q": "French fries are high in ___.",
+       "choices": [
+        "water",
+        "fat",
+        "vitamins",
+        "air"
+       ],
+       "answer": 1,
+       "explain": "เฟรนช์ฟรายส์มีไขมันมาก"
+      },
+      {
+       "q": "Which group is all healthy food?",
+       "choices": [
+        "fish, doughnut, cola",
+        "apple, candy, soda",
+        "cake, milk, chips",
+        "apple, milk, fish"
+       ],
+       "answer": 3,
+       "explain": "ทั้งสามอย่างมีประโยชน์"
+      },
+      {
+       "q": "Which group is all \"sometimes\" food?",
+       "choices": [
+        "soda, candy, cake",
+        "milk, candy, rice",
+        "cake, carrot, fish",
+        "soda, apple, water"
+       ],
+       "answer": 0,
+       "explain": "ทั้งสามอย่างหวานมาก"
+      },
+      {
+       "q": "What may happen if we eat too much unhealthy food?",
+       "choices": [
+        "We may not need any sleep.",
+        "We may get sick and weak.",
+        "We may get very, very strong.",
+        "We may see better at night."
+       ],
+       "answer": 1,
+       "explain": "กินมากไปอาจป่วยและอ่อนแอ"
+      },
+      {
+       "q": "Which snack is the best for health?",
+       "choices": [
+        "fried chicken",
+        "chips and soda",
+        "candy",
+        "yogurt with fruit"
+       ],
+       "answer": 3,
+       "explain": "โยเกิร์ตกับผลไม้มีประโยชน์"
+      },
+      {
+       "q": "\"Vegetables\" means ___.",
+       "choices": [
+        "ขนมหวาน",
+        "น้ำอัดลม",
+        "ผัก",
+        "เนื้อสัตว์"
+       ],
+       "answer": 2,
+       "explain": "vegetables = ผัก"
+      },
+      {
+       "q": "How should we eat cake?",
+       "choices": [
+        "three times a day",
+        "sometimes, in small amounts",
+        "every meal, as much as we want",
+        "every day, instead of rice"
+       ],
+       "answer": 1,
+       "explain": "กินนาน ๆ ครั้ง ทีละน้อย"
+      }
+     ],
+     "games": [
+      {
+       "title": "Sort the food",
+       "acts": [
+        {
+         "type": "sort",
+         "q": "Healthy every day, or only sometimes?",
+         "groups": [
+          "every day",
+          "sometimes"
+         ],
+         "items": [
+          [
+           "carrot 🥕",
+           0
+          ],
+          [
+           "candy 🍬",
+           1
+          ],
+          [
+           "apple 🍎",
+           0
+          ],
+          [
+           "French fries 🍟",
+           1
+          ],
+          [
+           "milk 🥛",
+           0
+          ],
+          [
+           "doughnut 🍩",
+           1
+          ]
+         ]
+        },
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "fish",
+           "protein"
+          ],
+          [
+           "milk",
+           "strong bones"
+          ],
+          [
+           "carrot",
+           "good for eyes"
+          ],
+          [
+           "candy",
+           "a lot of sugar"
+          ],
+          [
+           "chips",
+           "a lot of salt"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "meals",
+     "title": "Healthy meals and habits",
+     "icon": "🍽️",
+     "scope": "breakfast • lunch • dinner • good habits • making healthy food",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "explain": [
+      {
+       "title": "Three meals a day",
+       "table": {
+        "head": [
+         "Meal",
+         "When",
+         "Healthy choice"
+        ],
+        "rows": [
+         [
+          "**breakfast**",
+          "in the morning ตอนเช้า",
+          "porridge, cereal, bread, eggs"
+         ],
+         [
+          "**lunch**",
+          "at noon ตอนเที่ยง",
+          "chicken sandwich"
+         ],
+         [
+          "**dinner**",
+          "in the evening ตอนเย็น",
+          "salad, grilled salmon, grilled chicken"
+         ]
+        ]
+       },
+       "tip": "Breakfast gives us energy to start the day.",
+       "th": "กินให้ครบ 3 มื้อ มื้อเช้าให้พลังงานเริ่มต้นวัน",
+       "listen": true
+      },
+      {
+       "title": "A balanced meal",
+       "points": [
+        "A **balanced meal** has different kinds of food.",
+        "Example: **rice + vegetables + fish + fruit**",
+        "**Grilled, steamed** or **stir-fried** is better than deep-fried."
+       ],
+       "th": "**balanced meal** = มื้อที่มีอาหารหลายหมู่ • grilled ย่าง steamed นึ่ง ดีกว่าทอดน้ำมันมาก ๆ",
+       "listen": true
+      },
+      {
+       "title": "Good eating habits",
+       "points": [
+        "**Wash your hands** before eating.",
+        "**Chew** your food well.",
+        "**Do not skip** meals.",
+        "Eat junk food only **sometimes**."
+       ],
+       "th": "ล้างมือก่อนกิน • เคี้ยวให้ละเอียด • ไม่อดมื้ออาหาร • ขนมกรุบกรอบกินนาน ๆ ครั้ง",
+       "listen": true
+      },
+      {
+       "title": "Make healthy food",
+       "table": {
+        "head": [
+         "Dish",
+         "What we need"
+        ],
+        "rows": [
+         [
+          "chicken salad sandwich",
+          "bread, tomatoes, lettuce, chicken"
+         ],
+         [
+          "steamed vegetables",
+          "carrots, broccoli, corn, beans, water"
+         ],
+         [
+          "tropical fruit salad",
+          "papaya, guava, banana, grapes, yogurt"
+         ]
+        ]
+       },
+       "tip": "Wash everything first. Ask an adult to help with knives and hot things.",
+       "th": "ล้างผักผลไม้ก่อนทำ และให้ผู้ใหญ่ช่วยเรื่องมีดกับของร้อน",
+       "listen": true
+      }
+     ],
+     "mindmap": {
+      "label": "🍽️ Healthy meals",
+      "children": [
+       {
+        "label": "breakfast",
+        "children": [
+         "morning",
+         "porridge, eggs"
+        ]
+       },
+       {
+        "label": "lunch",
+        "children": [
+         "noon",
+         "chicken sandwich"
+        ]
+       },
+       {
+        "label": "dinner",
+        "children": [
+         "evening",
+         "salad, grilled fish"
+        ]
+       },
+       {
+        "label": "Good habits",
+        "children": [
+         "wash hands",
+         "chew well",
+         "do not skip meals"
+        ]
+       },
+       {
+        "label": "Balanced meal",
+        "children": [
+         "rice + vegetables + fish + fruit"
+        ]
+       }
+      ]
+     },
+     "summary": [
+      "breakfast **morning** • lunch **noon** • dinner **evening**",
+      "Balanced meal = rice + vegetables + fish + fruit",
+      "Good habits: **wash hands, chew well, do not skip meals**",
+      "Grilled and steamed food is better than fried food."
+     ],
+     "quiz": [
+      {
+       "q": "Which meal do we eat in the morning?",
+       "choices": [
+        "snack",
+        "breakfast",
+        "lunch",
+        "dinner"
+       ],
+       "answer": 1,
+       "explain": "มื้อเช้า = breakfast"
+      },
+      {
+       "q": "Which meal do we eat at noon?",
+       "choices": [
+        "breakfast",
+        "dinner",
+        "lunch",
+        "midnight snack"
+       ],
+       "answer": 2,
+       "explain": "มื้อเที่ยง = lunch"
+      },
+      {
+       "q": "Which meal do we eat in the evening?",
+       "choices": [
+        "brunch",
+        "lunch",
+        "breakfast",
+        "dinner"
+       ],
+       "answer": 3,
+       "explain": "มื้อเย็น = dinner"
+      },
+      {
+       "q": "Why is breakfast important?",
+       "choices": [
+        "It gives us energy to start the day.",
+        "It is a meal for adults only.",
+        "It helps us sleep all day long.",
+        "It keeps us safe from the hot sun."
+       ],
+       "answer": 0,
+       "explain": "มื้อเช้าให้พลังงานเริ่มต้นวัน"
+      },
+      {
+       "q": "Which one is a healthy breakfast?",
+       "choices": [
+        "chocolate cake with syrup",
+        "porridge and a fried egg",
+        "a big bag of chips",
+        "candy and a can of soda"
+       ],
+       "answer": 1,
+       "explain": "โจ๊กกับไข่มีประโยชน์และให้พลังงาน"
+      },
+      {
+       "q": "Which one is a healthy lunch?",
+       "choices": [
+        "a bag of chips",
+        "pancakes with a lot of syrup",
+        "chicken sandwich",
+        "three doughnuts"
+       ],
+       "answer": 2,
+       "explain": "แซนด์วิชไก่มีขนมปัง ไก่ และผัก"
+      },
+      {
+       "q": "Which one is a healthy dinner?",
+       "choices": [
+        "grilled salmon and salad",
+        "French fries and doughnuts",
+        "fried calamari and a soda",
+        "a box of chocolate candy"
+       ],
+       "answer": 0,
+       "explain": "ปลาย่างกับสลัดมีโปรตีนและผัก"
+      },
+      {
+       "q": "Which meal is balanced?",
+       "choices": [
+        "cake, soda and ice cream",
+        "only a big box of French fries",
+        "rice, candy, cake and soda",
+        "rice, vegetables, fish and fruit"
+       ],
+       "answer": 3,
+       "explain": "มีอาหารหลายหมู่"
+      },
+      {
+       "q": "What should we do before eating?",
+       "choices": [
+        "go to sleep",
+        "wash our hands",
+        "run very fast",
+        "watch a cartoon"
+       ],
+       "answer": 1,
+       "explain": "ล้างมือก่อนกินอาหาร"
+      },
+      {
+       "q": "How should we eat?",
+       "choices": [
+        "Eat while we run around.",
+        "Swallow without chewing.",
+        "Chew the food well.",
+        "Eat very, very fast."
+       ],
+       "answer": 2,
+       "explain": "เคี้ยวให้ละเอียด"
+      },
+      {
+       "q": "Which one is **not** a good habit?",
+       "choices": [
+        "skipping meals",
+        "eating vegetables",
+        "washing hands",
+        "drinking water"
+       ],
+       "answer": 0,
+       "explain": "skip meals = อดมื้ออาหาร ไม่ดี"
+      },
+      {
+       "q": "Which way of cooking uses the most oil?",
+       "choices": [
+        "boiling",
+        "steaming",
+        "grilling",
+        "deep-frying"
+       ],
+       "answer": 3,
+       "explain": "ทอดใช้น้ำมันมากที่สุด"
+      },
+      {
+       "q": "What do we need for a chicken salad sandwich?",
+       "choices": [
+        "corn, water, syrup, chocolate",
+        "bread, lettuce, tomatoes, chicken",
+        "papaya, guava, grapes, yogurt",
+        "rice, candy, milk, a doughnut"
+       ],
+       "answer": 1,
+       "explain": "ขนมปัง ผักกาด มะเขือเทศ ไก่"
+      },
+      {
+       "q": "Which one is a fruit for a tropical fruit salad?",
+       "choices": [
+        "papaya",
+        "corn soup",
+        "broccoli",
+        "cauliflower"
+       ],
+       "answer": 0,
+       "explain": "papaya = มะละกอ"
+      },
+      {
+       "q": "We cook carrots and broccoli with steam. What is this dish?",
+       "choices": [
+        "deep-fried chicken",
+        "porridge with fried egg",
+        "steamed vegetables",
+        "tropical fruit salad"
+       ],
+       "answer": 2,
+       "explain": "steamed = นึ่ง"
+      },
+      {
+       "q": "\"Balanced meal\" means ___.",
+       "choices": [
+        "มื้อที่ไม่มีผักและผลไม้เลย",
+        "มื้อที่มีแต่ของหวานหลายอย่าง",
+        "มื้อที่ต้องกินให้เร็วที่สุด",
+        "มื้อที่มีอาหารหลายหมู่"
+       ],
+       "answer": 3,
+       "explain": "balanced meal มีข้าว ผัก เนื้อสัตว์ ผลไม้"
+      },
+      {
+       "q": "Who should help a child with a knife or a hot pot?",
+       "choices": [
+        "an adult",
+        "a baby",
+        "a pet cat",
+        "a small friend"
+       ],
+       "answer": 0,
+       "explain": "ให้ผู้ใหญ่ช่วยเรื่องมีดและของร้อน"
+      }
+     ],
+     "games": [
+      {
+       "title": "Healthy meals",
+       "acts": [
+        {
+         "type": "match",
+         "pairs": [
+          [
+           "breakfast",
+           "in the morning"
+          ],
+          [
+           "lunch",
+           "at noon"
+          ],
+          [
+           "dinner",
+           "in the evening"
+          ]
+         ]
+        },
+        {
+         "type": "sort",
+         "q": "Good habit or not?",
+         "groups": [
+          "good habit",
+          "not good"
+         ],
+         "items": [
+          [
+           "Wash hands before eating",
+           0
+          ],
+          [
+           "Skip breakfast",
+           1
+          ],
+          [
+           "Chew food well",
+           0
+          ],
+          [
+           "Drink soda every day",
+           1
+          ],
+          [
+           "Eat vegetables",
+           0
+          ]
+         ]
+        },
+        {
+         "type": "order",
+         "q": "Make a chicken salad sandwich. Put the steps in order.",
+         "items": [
+          "Wash your hands and the vegetables",
+          "Take two slices of bread",
+          "Put chicken, lettuce and tomatoes on one slice",
+          "Put the other slice on top",
+          "Eat it!"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "exam2",
+     "title": "ข้อสอบปลายภาค (Lv2)",
+     "icon": "🔥",
+     "scope": "โจทย์ประยุกต์ ยากกว่า Lv1",
+     "updated": "2026-12-22T15:37:00+07:00",
+     "level2": true,
+     "inExam": false,
+     "quiz": [
+      {
+       "q": "Mia sleeps very late every night. What does she need more of?",
+       "choices": [
+        "sleep",
+        "light",
+        "toys",
+        "soda"
+       ],
+       "answer": 0,
+       "explain": "นอนดึก → ต้องการพักผ่อนเพิ่ม"
+      },
+      {
+       "q": "It is raining hard. Which need keeps Ben dry?",
+       "choices": [
+        "sleep",
+        "water",
+        "shelter",
+        "food"
+       ],
+       "answer": 2,
+       "explain": "ที่อยู่อาศัยกันฝน"
+      },
+      {
+       "q": "Which one can we live without?",
+       "choices": [
+        "water",
+        "food",
+        "air",
+        "a phone"
+       ],
+       "answer": 3,
+       "explain": "โทรศัพท์เป็น want"
+      },
+      {
+       "q": "A plant and a person both need ___.",
+       "choices": [
+        "a bed",
+        "water",
+        "breakfast",
+        "shoes"
+       ],
+       "answer": 1,
+       "explain": "ทั้งพืชและคนต้องการน้ำ"
+      },
+      {
+       "q": "Tom plays football all morning. He is thirsty. What should he drink?",
+       "choices": [
+        "soda",
+        "water",
+        "syrup",
+        "a sweet soft drink"
+       ],
+       "answer": 1,
+       "explain": "กระหายน้ำ → ดื่มน้ำเปล่า"
+      },
+      {
+       "q": "Which pair is correct?",
+       "choices": [
+        "food → see",
+        "light → eat",
+        "shelter → drink",
+        "air → breathe"
+       ],
+       "answer": 3,
+       "explain": "อากาศใช้หายใจ"
+      },
+      {
+       "q": "Which pair is correct for food?",
+       "choices": [
+        "soda → strong bones",
+        "candy → protein",
+        "fish → protein",
+        "chips → a lot of vitamins"
+       ],
+       "answer": 2,
+       "explain": "ปลาให้โปรตีน"
+      },
+      {
+       "q": "Which pair is **wrong**?",
+       "choices": [
+        "French fries → rich in vitamins",
+        "candy → a lot of sugar",
+        "milk → strong bones",
+        "carrot → good for eyes"
+       ],
+       "answer": 0,
+       "explain": "เฟรนช์ฟรายส์มีไขมันมาก"
+      },
+      {
+       "q": "Ann wants strong bones. Which one should she choose?",
+       "choices": [
+        "a lollipop",
+        "a bag of chips",
+        "a glass of milk",
+        "a soft drink"
+       ],
+       "answer": 2,
+       "explain": "นมช่วยกระดูกแข็งแรง"
+      },
+      {
+       "q": "Chips and French fries are \"sometimes\" food because they have a lot of ___.",
+       "choices": [
+        "air and water",
+        "salt and fat",
+        "vitamins and water",
+        "protein only"
+       ],
+       "answer": 1,
+       "explain": "เกลือและไขมันมาก"
+      },
+      {
+       "q": "Which lunch box is the healthiest?",
+       "choices": [
+        "burger, French fries, soda",
+        "chips, soda, doughnut, cake",
+        "cake, candy, lollipop, milk",
+        "rice, fish, broccoli, orange"
+       ],
+       "answer": 3,
+       "explain": "มีหลายหมู่ ครบที่สุด"
+      },
+      {
+       "q": "Sam had candy and soda for breakfast. What is a better choice?",
+       "choices": [
+        "porridge and a banana",
+        "only a chocolate bar",
+        "chips and a bottle of soda",
+        "more candy and a cake"
+       ],
+       "answer": 0,
+       "explain": "โจ๊กกับกล้วยให้พลังงานและมีประโยชน์"
+      },
+      {
+       "q": "Which food is made of milk?",
+       "choices": [
+        "bread",
+        "yogurt",
+        "nuts",
+        "rice"
+       ],
+       "answer": 1,
+       "explain": "โยเกิร์ตทำจากนม"
+      },
+      {
+       "q": "Which one is a vegetable?",
+       "choices": [
+        "cereal",
+        "salmon",
+        "cauliflower",
+        "yogurt"
+       ],
+       "answer": 2,
+       "explain": "cauliflower = ดอกกะหล่ำ"
+      },
+      {
+       "q": "Which one gives us protein?",
+       "choices": [
+        "soda",
+        "lollipop",
+        "grape juice",
+        "grilled chicken"
+       ],
+       "answer": 3,
+       "explain": "เนื้อไก่ให้โปรตีน"
+      },
+      {
+       "q": "Put the meals in order from morning to evening.",
+       "choices": [
+        "breakfast, lunch, dinner",
+        "dinner, lunch, breakfast",
+        "lunch, breakfast, dinner",
+        "breakfast, dinner, lunch"
+       ],
+       "answer": 0,
+       "explain": "เช้า เที่ยง เย็น"
+      },
+      {
+       "q": "It is 7 o'clock in the morning. Which meal is it?",
+       "choices": [
+        "breakfast",
+        "supper",
+        "dinner",
+        "lunch"
+       ],
+       "answer": 0,
+       "explain": "เช้า → breakfast"
+      },
+      {
+       "q": "Ben eats very fast and does not chew. What should you tell him?",
+       "choices": [
+        "Skip your lunch today.",
+        "Chew your food well.",
+        "Drink a lot of soda.",
+        "Eat faster next time."
+       ],
+       "answer": 1,
+       "explain": "เคี้ยวให้ละเอียด"
+      },
+      {
+       "q": "Lily plays in the garden, then she wants to eat. What should she do first?",
+       "choices": [
+        "watch TV",
+        "go to her bed",
+        "wash her hands",
+        "eat right away"
+       ],
+       "answer": 2,
+       "explain": "ล้างมือก่อนกิน"
+      },
+      {
+       "q": "Which chicken is the healthiest choice?",
+       "choices": [
+        "a fried chicken burger",
+        "deep-fried chicken",
+        "fried chicken nuggets",
+        "grilled chicken"
+       ],
+       "answer": 3,
+       "explain": "ย่างใช้น้ำมันน้อยกว่าทอด"
+      },
+      {
+       "q": "We have bread, tomatoes, lettuce and chicken. What can we make?",
+       "choices": [
+        "a fruit salad",
+        "a milkshake",
+        "porridge",
+        "a sandwich"
+       ],
+       "answer": 3,
+       "explain": "แซนด์วิช"
+      },
+      {
+       "q": "We have papaya, guava, banana and yogurt. What can we make?",
+       "choices": [
+        "steamed vegetables",
+        "a fruit salad",
+        "a chicken sandwich",
+        "fried rice"
+       ],
+       "answer": 1,
+       "explain": "สลัดผลไม้"
+      },
+      {
+       "q": "What is the first thing to do with vegetables before cooking?",
+       "choices": [
+        "put sugar on them",
+        "throw them away",
+        "wash them",
+        "fry them"
+       ],
+       "answer": 2,
+       "explain": "ล้างผักก่อน"
+      },
+      {
+       "q": "Which sentence is true?",
+       "choices": [
+        "We can eat cake sometimes.",
+        "We should eat cake at every meal.",
+        "Vegetables are bad for us.",
+        "Soda is better than water."
+       ],
+       "answer": 0,
+       "explain": "กินได้ นาน ๆ ครั้ง"
+      },
+      {
+       "q": "Which sentence is **not** true?",
+       "choices": [
+        "Sleep helps our body.",
+        "We need water every day.",
+        "We do not need breakfast.",
+        "Fruit has vitamins."
+       ],
+       "answer": 2,
+       "explain": "มื้อเช้าให้พลังงาน"
+      },
+      {
+       "q": "Which child has good habits?",
+       "choices": [
+        "Kim eats vegetables and sleeps early.",
+        "Dan never washes his hands before eating.",
+        "Joe skips breakfast and eats candy.",
+        "Max drinks soda at every meal, every day."
+       ],
+       "answer": 0,
+       "explain": "กินผักและนอนเร็ว"
+      },
+      {
+       "q": "Food gives us energy. What do we use energy for?",
+       "choices": [
+        "to turn into a bright light",
+        "to run, play and learn",
+        "to make rain and clouds",
+        "to stop breathing at night"
+       ],
+       "answer": 1,
+       "explain": "พลังงานใช้ทำกิจกรรมต่าง ๆ"
+      },
+      {
+       "q": "Which meal is missing vegetables or fruit?",
+       "choices": [
+        "bread, egg and banana",
+        "noodles, chicken and carrots",
+        "rice, fish and broccoli",
+        "rice and fried chicken"
+       ],
+       "answer": 3,
+       "explain": "ไม่มีผักหรือผลไม้"
+      },
+      {
+       "q": "\"Do not skip meals\" means ___.",
+       "choices": [
+        "อย่ากินผัก",
+        "อย่าดื่มน้ำ",
+        "อย่าอดมื้ออาหาร",
+        "อย่าล้างมือ"
+       ],
+       "answer": 2,
+       "explain": "skip = ข้าม"
+      },
+      {
+       "q": "Why is it good to eat many kinds of healthy food?",
+       "choices": [
+        "Then we do not need to drink water.",
+        "Then we do not need to sleep at night.",
+        "All foods do the same thing for our body.",
+        "Each food helps our body in a different way."
+       ],
+       "answer": 3,
+       "explain": "อาหารแต่ละอย่างช่วยร่างกายต่างกัน"
+      }
+     ]
     }
    ]
   }

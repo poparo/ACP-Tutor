@@ -8,7 +8,7 @@ const { CFG, PLACES, SITE } = (() => {
   };
   let mode = '', saved = Promise.resolve(''), note = '', timer = 0, round = 0;
   const size = () => { const m = Math.min(innerWidth, innerHeight), port = innerHeight > innerWidth * 1.05; $('site').style.setProperty('--q', Math.max(.72, Math.min(m / 390, port ? 1.4 : 1.2))); }; // เท่ากับปุ่มของเกม
-  function show() { $('out').hidden = $('cup').hidden = !(mode === 'home' || mode === 'over'); $('cup').classList.toggle('home', mode === 'home'); if (mode === 'home') $('rank').textContent = ''; }
+  function show() { $('out').hidden = $('cup').hidden = !(mode === 'home' || mode === 'over'); if (host.free) $('cup').hidden = true; $('cup').classList.toggle('home', mode === 'home'); if (mode === 'home') $('rank').textContent = ''; }
   function row(r) { const li = document.createElement('li'); if (r.me) li.className = 'me'; for (const t of [r.rank, r.nick, r.n + ' คน']) { const s = document.createElement('span'); s.textContent = t; li.append(s); } $('bdl').append(li); }
   function board() {
     $('bd').hidden = false; $('bdl').textContent = ''; $('bdn').textContent = 'กำลังโหลด…'; $('bdx').focus();

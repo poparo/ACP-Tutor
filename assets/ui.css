@@ -255,6 +255,10 @@ body[data-ng] .ar-auto{justify-self:center}
 .u-dlg .u-bs{justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:calc(1.2*var(--u));transform:translateX(-50%);background:#1f2933;color:#fff;border-radius:calc(.6*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));z-index:60;font-size:calc(.92*var(--u));width:max-content;max-width:calc(100vw - calc(2*var(--u)))}
 .u-login{max-width:calc(25*var(--u));margin:calc(1.5*var(--u)) auto}
+.u-free{margin-top:var(--u);padding:calc(1*var(--u));display:grid;gap:calc(.35*var(--u));justify-items:center;text-align:center}
+.u-free .u-btn{border-color:var(--pri);color:var(--pri);font-weight:600;height:calc(2.8*var(--u))}
+.u-disc{display:grid;gap:calc(.5*var(--u))}
+body[data-free] .wg-best,body[data-free] .wg-stars{display:none} /* เล่นฟรีไม่เก็บสถิติ */
 .u-ban{display:block;width:100%;height:auto;aspect-ratio:65/16;object-fit:cover}
 @media (max-width:760px){
 .u-home,.u-split,.u-g2{grid-template-columns:minmax(0,1fr)}

@@ -673,14 +673,32 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .ld-grid{font-size:var(--fs,2rem)}
  .playing .ld-name{font-size:11px}
  .playing .ld-table{padding:.35rem .5rem;font-size:.85rem;min-width:0}
- .playing .ld-table ol,.playing .ar-scratch ol{columns:1;font-size:.85rem;margin:.15rem 0 0;line-height:1.35}
- .playing .ld-table li{padding:0 .2rem;white-space:nowrap}
+ .playing .ld-table ol,.playing .ar-scratch ol{columns:1;font-size:.85rem;margin:.15rem 0 0;line-height:1.2}
+ .playing .ld-table li{padding:.05rem .2rem;white-space:nowrap}
  .playing .ld-table .btn{min-height:36px;padding:.1rem .5rem;font-size:.85rem}
+ .playing .tb-low .ld-layout{flex-wrap:wrap}
+ .playing .tb-low .ar-scratch{flex:1 1 0}
+ .playing .tb-low .ld-table:not(.ar-scratch){flex:1 0 100%;box-sizing:border-box;display:flex;align-items:center;gap:.5rem}
+ .playing .tb-low .ld-table:not(.ar-scratch)>:first-child{flex:0 1 5.2rem;line-height:1.2;padding-inline:.3rem}
+ .playing .tb-low .ld-table:not(.ar-scratch) ol{flex:1;margin:0;columns:3;column-gap:.2rem}
+ .playing .tb-low .ld-table>.btn:only-child{flex:1}
+ .playing .pk-l{margin:.2rem .2rem 0;font-size:.85rem}
+ .playing .pk-m{height:24px;margin:.1rem 0 0}
+ .playing .pk-t{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:.3rem;margin:.35rem 0 0}
+ .playing .pk-i{padding:.2rem 0;border-radius:12px;line-height:1.2;min-width:0}
+ .playing .pk-i span{font-size:1.6rem}
+ .playing .pk-i small{font-size:11px;white-space:nowrap}
+ .playing .pk-i b{font-size:.95rem}
+ .playing .rl-nudge{margin:.3rem 0 0;font-size:.85rem}
+ .playing .rl-nudge .btn{min-height:44px;padding:.1rem .8rem}
+ .playing .rl-zoom{margin:.25rem auto 0;line-height:1.2}
+ .playing .rl-zoom span{font-size:.8rem}
+ .playing .rl-zoom svg{border-width:3px;border-radius:12px;box-sizing:border-box}
 }
 @media (min-width:500px) and (max-height:500px){
  .playing .ar-play,.playing .ar-play.sg-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
 }
-@media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}.sg-wide .ar-side .keypad{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}}
 :root[data-theme=dark] .hs-top{border-bottom-color:#C9CCD8}
 :root[data-theme=dark] .sg-f.on{background:#4A3E12;color:#FFE08A}
 

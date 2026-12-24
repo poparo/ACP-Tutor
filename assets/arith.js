@@ -286,7 +286,7 @@
         h.render('<div class="ar-top">' + head() + levelBar() + '</div><div class="ar-play">' +
           '<div class="ld-layout"><div>' + gridHtml() + '</div>' + scratchHtml() + '</div><div class="ar-side">' +
           '<div class="score"><div class="num">' + st.a + ' ' + O.sign + ' ' + st.b + ' = ' + ans + '</div><div>' + esc(check) + '</div><div>' + msg + '</div></div>' +
-          '<div class="actions"><button class="btn green" data-next data-autofocus>ข้อต่อไป ▶</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div></div></div>');
+          '<div class="actions"><button class="btn green" data-next data-autofocus>ข้อถัดไป ▶</button><button class="btn" data-menu>เปลี่ยนระดับ</button><a class="btn alt" href="#/">🏠 หน้าแรก</a></div></div></div>');
         app.querySelector('[data-next]').onclick = newProblem;
         app.querySelector('[data-menu]').onclick = menu;
         bindLevels();

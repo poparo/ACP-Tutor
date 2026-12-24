@@ -187,7 +187,7 @@
         (st.hint ? '<div class="ld-hint">' + st.hint + '</div>' : '') + '<div class="score"><div class="num">' + p.x + ' ÷ ' + p.d + ' = ' + q + (r ? ' เศษ ' + r : '') + '</div>' +
         '<div>ตรวจคำตอบ: ' + q + ' × ' + p.d + (r ? ' + ' + r : '') + ' = ' + p.x + ' ✔</div>' +
         '<div>' + (ok ? '⭐ เก่งมาก ไม่ผิดเลย!' : 'ทำเสร็จแล้ว ผิดไป ' + st.mistakes + ' ครั้ง ไม่เป็นไรนะ') + '</div></div>' +
-        '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อต่อไป ▶') + '</button></div></div></div>');
+        '<div class="actions"><button class="btn green" data-next data-autofocus>' + (last ? 'ดูผลรอบนี้ ▶' : 'ข้อถัดไป ▶') + '</button></div></div></div>');
       app.querySelector('[data-next]').onclick = function () {
         st.counted = false;
         if (last) return drawRound();

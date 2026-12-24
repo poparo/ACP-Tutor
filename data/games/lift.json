@@ -1,0 +1,211 @@
+{
+ "schema": 2,
+ "game": "lift",
+ "floors": [5, 4, 3, 2],
+ "noRepeatGhost": true,
+ "showModes": ["kid", "full"],
+ "vary": {
+  "events": { "none": 6, "dark": 2, "fog": 2, "long": 2, "doors": 2, "red": 2 },
+  "tints": ["plain", "blue", "rose", "gold", "violet"],
+  "patterns": ["mix", "zigzag", "single", "waves", "middle"],
+  "chasers": ["chaser", "blind", "climb", "corner", "mirror", "child"],
+  "longX": 1.45,
+  "sight": 1.6
+ },
+ "safe": { "kid": [0.8, 1.1], "full": [0.54, 0.72] },
+ "rhythm": {
+  "kid": { "burst": [0.85, 2, 3], "flow": [1, 1, 3], "lull": [1.35, 1, 2] },
+  "full": { "burst": [0.8, 3, 6], "flow": [1, 1, 3], "lull": [1.7, 1, 2] }
+ },
+ "shaftHint": 0.5,
+ "doorSpeed": 0.75,
+ "crack": { "from": 4, "every": 3, "max": 6 },
+ "pullCrack": { "from": 3, "every": 4, "max": 5, "at": 0.6 },
+ "rare": { "duel": 0.5 },
+ "modes": {
+  "kid": {
+   "name": "โหมดเด็ก",
+   "waitForReady": true,
+   "chase": { "sec": [13, 14, 16, 17], "speed": [6.4, 7, 7.6, 8.2], "every": [1.75, 1.6, 1.5, 1.4], "two": [0, 0.15, 0.25, 0.35], "hit": 0.24, "heal": 0.03 },
+   "pop": { "many": [0, 1, 1, 2], "sec": 1.15, "clear": 1.3, "kinds": ["up", "side"] },
+   "exit": { "sec": 9, "speed": 8.4, "every": 1.4, "two": 0.3 },
+   "lobby": {
+    "opens": { "one1": 3, "one0": 3, "two2": 2, "two1": 4 },
+    "maxEmpty": 2,
+    "first": 1.2,
+    "stay": [2.6, 3.4],
+    "pause": 0.8,
+    "callLimit": 16,
+    "reach": 14,
+    "many": 4,
+    "nearCall": 6,
+    "near": 2.9
+   },
+   "shut": { "run": [6.6, 5], "tap": 0.125, "calm": 1.4, "dark": 0.8 },
+   "blind": { "sec": [7, 8, 9, 10] },
+   "behind": { "sec": [10, 11, 12, 13], "pull": [0.34, 0.4, 0.46, 0.52], "push": 1.25 },
+   "climb": {
+    "start": 0.6,
+    "step": [0.085, 0.08, 0.075, 0.07],
+    "every": [1.5, 1.35, 1.2, 1.1],
+    "pair": 0,
+    "grow": [0.014, 0.015, 0.016, 0.017],
+    "most": 2,
+    "idle": 0.02
+   },
+   "child": { "n": [9, 9, 12, 12], "sec": [26, 23, 28, 25], "miss": 1 },
+   "crowd": { "ghosts": [3, 4, 4, 5], "rounds": [1, 2, 2, 2], "sec": [30, 38, 34, 34], "min": 1, "max": 9, "miss": 2, "showSum": true },
+   "corner": { "n": [3, 3, 4, 4], "sec": [30, 27, 34, 30], "miss": 2, "sums": ["+10", "+-10", "+-20", "+-20"] },
+   "mirror": { "pairs": [4, 4, 6, 6], "sec": [36, 32, 50, 45], "peek": 2 },
+   "duel": { "pairs": [4, 4, 6, 6], "miss": [[2, 4], [2, 4], [3, 5], [3, 5]], "mem": [0.25, 0.3, 0.35, 0.4], "think": 1, "turn": [0], "mustWin": false },
+   "seek": {
+    "cross": 0,
+    "wrong": 0,
+    "english": true,
+    "hunt": {
+     "n": [3, 3, 4, 4],
+     "len": [[3, 4], [3, 4], [3, 5], [4, 5]],
+     "rows": 6,
+     "cols": 6,
+     "dirs": 2,
+     "decoy": [0],
+     "sly": false,
+     "sec": [90, 85, 110, 105]
+    }
+   }
+  },
+  "full": {
+   "name": "โหมดหลอนเต็มที่",
+   "waitForReady": false,
+   "ruleSec": 3.2,
+   "chase": {
+    "sec": [14, 16, 18, 20],
+    "speed": [6.4, 7, 7.6, 8.2],
+    "every": [0.78, 0.72, 0.68, 0.64],
+    "two": [0.5, 0.58, 0.66, 0.72],
+    "hit": 0.32,
+    "heal": 0.015
+   },
+   "pop": { "many": [0, 1, 1, 2], "sec": 0.95, "clear": 0.95, "kinds": ["top", "low", "face", "dark", "hands"] },
+   "exit": { "sec": 11, "speed": 8.4, "every": 0.64, "two": 0.72 },
+   "lobby": {
+    "opens": { "one1": 3, "one0": 3, "two2": 2, "two1": 4 },
+    "maxEmpty": 2,
+    "first": 1,
+    "stay": [1.7, 2.4],
+    "pause": 0.6,
+    "callLimit": 9,
+    "reach": 8,
+    "many": 3,
+    "nearCall": 3.6,
+    "near": 2
+   },
+   "shut": { "run": [4.4, 3.2], "tap": 0.09, "calm": 1.2, "dark": 1 },
+   "blind": { "sec": [12, 14, 17, 20] },
+   "behind": { "sec": [14, 17, 20, 23], "pull": [0.64, 0.75, 0.86, 0.97], "push": 1.55 },
+   "climb": {
+    "start": 0.75,
+    "step": [0.045, 0.041, 0.038, 0.036],
+    "every": [0.76, 0.7, 0.64, 0.58],
+    "pair": 0.25,
+    "grow": [0.026, 0.029, 0.031, 0.033],
+    "most": 3,
+    "idle": 0.015
+   },
+   "child": { "n": [16, 20, 20, 25], "sec": [21, 25, 23, 28], "miss": 2 },
+   "crowd": { "ghosts": [4, 5, 5, 6], "rounds": [2, 2, 3, 3], "sec": [32, 32, 46, 46], "min": 12, "max": 59, "carry": 0.8, "miss": 3, "showSum": false },
+   "corner": {
+    "n": [4, 5, 5, 6],
+    "sec": [30, 34, 32, 36],
+    "miss": 3,
+    "sums": ["+-100", "+-100", "+-x100", "+-x100"],
+    "min": 12,
+    "carry": 0.8,
+    "times": [3, 12, 4, 9],
+    "close": true
+   },
+   "mirror": { "pairs": [6, 8, 8, 8], "sec": [32, 45, 41, 37], "peek": 0 },
+   "duel": {
+    "pairs": [6, 6, 8, 8],
+    "miss": [[2, 4], [2, 3], [3, 5], [3, 4]],
+    "mem": [0.35, 0.42, 0.5, 0.55],
+    "think": 0.8,
+    "turn": [8, 7.5, 7, 6.5],
+    "mustWin": true
+   },
+   "seek": {
+    "cross": 0.5,
+    "wrong": 3,
+    "english": false,
+    "hunt": {
+     "n": [4, 4, 5, 5],
+     "len": [[4, 6], [5, 6], [5, 7], [5, 8]],
+     "rows": 8,
+     "cols": 8,
+     "dirs": 8,
+     "decoy": [2, 3, 3, 4],
+     "sly": true,
+     "sec": [44, 42, 50, 47]
+    },
+    "words": { "n": [3, 3, 4, 4], "len": [[4, 6], [5, 7], [5, 7], [5, 8]], "rows": 7, "cols": 8, "extra": [3, 4, 4, 5], "sec": [38, 40, 50, 48] }
+   }
+  }
+ },
+ "words": [
+  [{"en": "hat", "th": "หมวก", "icon": "👒"}, {"en": "cap", "th": "หมวกแก๊ป", "icon": "🧢"}],
+  [{"en": "laptop", "th": "โน้ตบุ๊ก", "icon": "💻"}],
+  [{"en": "watch", "th": "นาฬิกาข้อมือ", "icon": "⌚"}, {"en": "clock", "th": "นาฬิกา", "icon": "🕐"}],
+  [
+   { "en": "bag", "th": "กระเป๋า", "icon": "🎒" },
+   { "en": "handbag", "th": "กระเป๋าถือ", "icon": "👜" },
+   { "en": "wallet", "th": "กระเป๋าสตางค์", "icon": "👛" },
+   { "en": "suitcase", "th": "กระเป๋าเดินทาง", "icon": "🧳" }
+  ],
+  [
+   { "en": "shoes", "th": "รองเท้า", "icon": "👟" },
+   { "en": "boots", "th": "รองเท้าบูต", "icon": "👢" },
+   { "en": "sandals", "th": "รองเท้าแตะ", "icon": "👡" }
+  ],
+  [{"en": "socks", "th": "ถุงเท้า", "icon": "🧦"}],
+  [{"en": "gloves", "th": "ถุงมือ", "icon": "🧤"}],
+  [{"en": "pen", "th": "ปากกา", "icon": "🖊️"}, {"en": "pencil", "th": "ดินสอ", "icon": "✏️"}, {"en": "crayon", "th": "สีเทียน", "icon": "🖍️"}],
+  [{"en": "ball", "th": "ลูกบอล", "icon": "⚽"}, {"en": "balloon", "th": "ลูกโป่ง", "icon": "🎈"}],
+  [{"en": "candle", "th": "เทียน", "icon": "🕯️"}],
+  [{"en": "paper", "th": "กระดาษ", "icon": "📄"}, {"en": "receipt", "th": "ใบเสร็จ", "icon": "🧾"}, {"en": "ticket", "th": "ตั๋ว", "icon": "🎫"}],
+  [{"en": "medal", "th": "เหรียญรางวัล", "icon": "🏅"}, {"en": "trophy", "th": "ถ้วยรางวัล", "icon": "🏆"}],
+  [{"en": "book", "th": "หนังสือ", "icon": "📕"}],
+  [{"en": "phone", "th": "โทรศัพท์", "icon": "📱"}],
+  [{"en": "map", "th": "แผนที่", "icon": "🗺️"}],
+  [{"en": "bike", "th": "จักรยาน", "icon": "🚲"}],
+  [{"en": "chair", "th": "เก้าอี้", "icon": "🪑"}],
+  [{"en": "ring", "th": "แหวน", "icon": "💍"}],
+  [{"en": "box", "th": "กล่อง", "icon": "📦"}],
+  [{"en": "toy", "th": "ของเล่น", "icon": "🧸"}],
+  [{"en": "robot", "th": "หุ่นยนต์", "icon": "🤖"}],
+  [{"en": "umbrella", "th": "ร่ม", "icon": "☂️"}],
+  [{"en": "camera", "th": "กล้องถ่ายรูป", "icon": "📷"}],
+  [{"en": "kite", "th": "ว่าว", "icon": "🪁"}],
+  [{"en": "drum", "th": "กลอง", "icon": "🥁"}],
+  [{"en": "guitar", "th": "กีตาร์", "icon": "🎸"}, {"en": "violin", "th": "ไวโอลิน", "icon": "🎻"}],
+  [{"en": "trumpet", "th": "ทรัมเป็ต", "icon": "🎺"}],
+  [{"en": "radio", "th": "วิทยุ", "icon": "📻"}],
+  [{"en": "bell", "th": "กระดิ่ง", "icon": "🔔"}],
+  [{"en": "key", "th": "กุญแจ", "icon": "🔑"}],
+  [{"en": "hammer", "th": "ค้อน", "icon": "🔨"}],
+  [{"en": "sponge", "th": "ฟองน้ำ", "icon": "🧽"}],
+  [{"en": "broom", "th": "ไม้กวาด", "icon": "🧹"}],
+  [{"en": "soap", "th": "สบู่", "icon": "🧼"}],
+  [{"en": "basket", "th": "ตะกร้า", "icon": "🧺"}],
+  [{"en": "crown", "th": "มงกุฎ", "icon": "👑"}],
+  [{"en": "dress", "th": "ชุดกระโปรง", "icon": "👗"}, {"en": "jacket", "th": "เสื้อแจ็กเก็ต", "icon": "🧥"}],
+  [{"en": "glasses", "th": "แว่นตา", "icon": "👓"}],
+  [{"en": "ribbon", "th": "ริบบิ้น", "icon": "🎀"}],
+  [{"en": "calendar", "th": "ปฏิทิน", "icon": "📅"}],
+  [{"en": "printer", "th": "เครื่องพิมพ์", "icon": "🖨️"}],
+  [{"en": "battery", "th": "ถ่านไฟฉาย", "icon": "🔋"}],
+  [{"en": "dice", "th": "ลูกเต๋า", "icon": "🎲"}],
+  [{"en": "puzzle", "th": "จิกซอว์", "icon": "🧩"}],
+  [{"en": "spoon", "th": "ช้อน", "icon": "🥄"}],
+  [{"en": "palette", "th": "จานสี", "icon": "🎨"}]
+ ]
+}

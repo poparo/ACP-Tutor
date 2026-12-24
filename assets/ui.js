@@ -24,6 +24,7 @@
    print:'<path d="M7 8.500V3.500h10v5M7 17H4.500A1.500 1.500 0 0 1 3 15.500v-5A2 2 0 0 1 5 8.500h14a2 2 0 0 1 2 2v5a1.500 1.500 0 0 1-1.500 1.500H17M7 14h10v6.500H7z"/>',
    copy:'<rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/>', check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
    down:'<path d="M6 9l6 6 6-6"/>', go:'<path d="M9 5l7 7-7 7"/>', cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+   grid:'<rect x="3.500" y="4" width="7.500" height="7" rx="1.500"/><rect x="13.500" y="4" width="7.500" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7.500" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7.500" height="7" rx="1.500"/>',
    list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>', dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',
    bars:'<path d="M5 20v-5M12 20V10M19 20V4M3 20h18"/>', case:'<rect x="3" y="8" width="18" height="12" rx="2.500"/><path d="M9 8V5.500A1.500 1.500 0 0 1 10.500 4h3A1.500 1.500 0 0 1 15 5.500V8M8 8v12M16 8v12"/>',
    detect:'<circle cx="10" cy="10" r="6.500"/><path d="M10 6.800V10l2.200 1.500M14.800 14.800L20.500 20.500"/>',
@@ -38,6 +39,7 @@
    plot:'<path d="M4 3.500V20h17M8 16l4-5 3.500 2.500L20 7M8 16h.01M12 11h.01M15.500 13.500h.01M20 7h.01"/>',
    percent:'<path d="M18.500 5.500l-13 13M7.500 5a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM16.500 14a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"/>',
    fracadd:'<path d="M2.500 12h6M15.500 12h6M12 9.700v4.600M9.700 12h4.600M5.500 6v2.500M5.500 15.500V18M18.500 6v2.500M18.500 15.500V18"/>',
+   lift:'<rect x="4" y="6.500" width="16" height="14.500" rx="1.500"/><path d="M12 6.500V21M10 3.500L12 2l2 1.500M8.500 12v3.500M15.500 12v3.500"/>',
    play:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10.500 9v5l4-2.500z"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', pie:'<path d="M12 12V3.500A8.500 8.500 0 1 0 20.500 12zM15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'
   };
   function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } // 65 → 1:05
@@ -114,5 +116,14 @@
   });
   top.addEventListener('change', function (e) { if (e.target.id === 'lv' && e.target.value) on.level(e.target.value); });
 
-  window.UI = { esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, clock: clock, dur: dur, header: header, on: on };
+  // จบข้อแล้วมีปุ่ม "ข้อถัดไป" ขึ้นตรงที่เดิมของปุ่มตรวจ calm() = ไม่รับการแตะครู่หนึ่ง กันแตะรัวแล้วข้ามข้อ
+  var quiet = 0;
+  function calm() { quiet = Date.now() + 450; }
+  document.addEventListener('click', function (e) { if (Date.now() < quiet) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  function reach(b) { // เลือกปุ่มให้พร้อมกด และเลื่อนจอให้เห็นถ้าปุ่มอยู่ใต้ขอบจอ
+    if (!b) return;
+    b.focus({ preventScroll: true }); var d = b.getBoundingClientRect().bottom + 12 - window.innerHeight; if (d > 0) window.scrollBy(0, d);
+  }
+
+  window.UI = { calm: calm, reach: reach, esc: esc, svg: svg, sty: sty, PRI: PRI, icon: icon, has: function (k) { return !!P[k]; }, RBX: RBX, dlg: dlg, close: close, toast: toast, clock: clock, dur: dur, header: header, on: on };
 })();

@@ -83,7 +83,7 @@
       var d = q.kind === 'cut' ? q.c : N.d, n = (N.w || 0) * d + N.n, ok = d && n * q.ans[1] === q.ans[0] * d, g = d ? gcd(N.n, d) : 1;
       if (ok && q.kind === 'ans' && g > 1) { R.msg = 'ค่าถูกแล้ว ทำเป็นอย่างต่ำอีกนิด หารบนกับล่างด้วย ' + g; R.yes = true; return R.draw(); }
       if (ok && N.w && N.n >= d) { R.msg = 'ค่าถูกแล้ว แต่เศษต้องน้อยกว่าส่วน'; R.yes = true; return R.draw(); }
-      if (ok) return R.right('ถูกต้อง ' + sum(q) + ' = ' + (q.kind === 'cut' && g > 1 ? Rnd.fr(n, d) + ' = ' : '') + best(q), 2200);
+      if (ok) return R.right('ถูกต้อง ' + sum(q) + ' = ' + (q.kind === 'cut' && g > 1 ? Rnd.fr(n, d) + ' = ' : '') + best(q));
       if (R.tries) return R.wrong(same(q, q.c || q.d) + ' = ' + (q.kind === 'cut' ? Rnd.fr(q.ans[0] * q.c / q.ans[1], q.c) : best(q)));
       R.wrong(q.kind === 'cut' ? (q.op === '+' ? 'นับช่องที่ระบายทั้งสองสี' : 'นับช่องสีฟ้าที่เหลืออยู่') : q.kind === 'ans' ? 'ทำตัวส่วนให้เป็น ' + q.d + ' ทั้งสองจำนวนก่อน' : d === q.a.d + q.b.d || d === q.c * 2 ? 'ตัวส่วนไม่ต้อง' + (q.op === '+' ? 'บวก' : 'ลบ') + 'กัน ใช้ ' + q.c + ' เหมือนเดิม' : (q.op === '+' ? 'บวก' : 'ลบ') + 'เฉพาะตัวเศษ ตัวส่วนเป็น ' + q.c + ' เหมือนเดิม');
     }

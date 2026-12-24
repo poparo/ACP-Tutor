@@ -25,7 +25,7 @@
     c.got.push(x); q.at++; q.last = i;
     var ok = why(R, x) + ' อยู่' + c.m.name;
     if (q.at < q.items.length) return R.step(ok);
-    R.right(ok + ' รถไฟออกได้', 2600);
+    R.right(ok + ' รถไฟออกได้');
   }
   var ENGINE = '<svg class="mt-eng" viewBox="0 0 120 100" aria-hidden="true"><g class="mt-puff"><circle cx="34" cy="14" r="8"/><circle cx="48" cy="8" r="6"/><circle cx="60" cy="12" r="5"/></g>' +
     '<path d="M26 26h16l-3 16H29z" fill="#39424e"/><rect x="14" y="40" width="58" height="34" rx="12" fill="#d8453e"/><path d="M66 20h42v54H66z" fill="#b5342f"/><rect x="60" y="14" width="54" height="9" rx="4.500" fill="#39424e"/><rect x="76" y="30" width="22" height="20" rx="4" fill="#ffe9b0"/>' +

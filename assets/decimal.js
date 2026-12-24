@@ -96,8 +96,8 @@
       g = '<rect x="-8" y="' + y + '" width="376" height="' + (top - y + BODY * z + 10) + '" rx="12" class="de-glass';
       s += (i ? g + ' de-pan"/>' : '') + strip(cell(i), i + 1, top, z, !last) + (i ? g + ' de-rim"/>' : '');
       if (last) return s;
-      x = 6 + cell(i + 1) % 10 * 32; // กรอบแว่นคร่อมขีดหัวท้ายพร้อมตัวเลขของช่องที่ขยาย
-      s += '<path d="M' + x + ' ' + (top + BODY * z + 5) + 'h60L366 ' + (pane(i + 1) + 4) + 'H-6Z" class="de-fan"/><rect x="' + x + '" y="' + (top - 5) + '" width="60" height="' + (BODY * z + 10) + '" rx="7" class="de-lens"/>';
+      x = 2 + cell(i + 1) % 10 * 32; // กรอบแว่นคร่อมขีดหัวท้ายพร้อมตัวเลขของช่องที่ขยาย
+      s += '<path d="M' + x + ' ' + (top + BODY * z + 5) + 'h68L366 ' + (pane(i + 1) + 4) + 'H-6Z" class="de-fan"/><rect x="' + x + '" y="' + (top - 5) + '" width="68" height="' + (BODY * z + 10) + '" rx="7" class="de-lens"/>';
     }
   }
   function pane(i) { return i && 8 + BODY + 24 + (i - 1) * (8 + BODY * BIG + 24); } // แว่นชั้นที่ i เริ่มที่ความสูงนี้

@@ -79,8 +79,8 @@
     function make() { for (var n = 0, q; n < 30; n++) { q = def.make(R); if (S.seen.indexOf(q.key) < 0) break; } S.seen.push(q.key); return q; } // รอบเดียวกันไม่ถามซ้ำ
     function next() { R.q = make(); R.tries = 0; R.num = ''; R.clear(); R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); top(); auto(tell()); }
     function go() { if (!S.wait) return; UI.calm(); if (S.i + 1 === N) return end(); S.wait = false; S.i++; next(); } // กด "ข้อถัดไป" หรือ "ดูผล"
-    function top() { // ข้อใหม่ต้องเห็นโจทย์ก่อนเสมอ ไม่ให้หลบอยู่ใต้เมนูตอนจอเลื่อนลงมา
-      var p = document.querySelector('.u-play .u-pls'), t = document.getElementById('top'); if (!p) return;
+    function top() { // ข้อใหม่ต้องเห็นโจทย์ก่อนเสมอ: จออยู่ที่เดิม เลื่อนขึ้นเฉพาะเมื่อโจทย์หลบอยู่ใต้เมนู และเลื่อนแค่พอเห็น
+      var p = document.querySelector('.u-play .u-sa'), t = document.getElementById('top'); if (!p) return;
       var d = p.getBoundingClientRect().top - Math.max(0, t ? t.getBoundingClientRect().bottom : 0) - 8; if (d < 0) window.scrollBy(0, d);
     }
     function tell() { return def.tell ? def.tell(R.q, R) : [def.ask(R.q, R)]; }

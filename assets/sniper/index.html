@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ตำรวจสไนเปอร์</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- หน้านี้เปิดผ่าน assets/sniper.js ในหน้าเกมของเว็บเท่านั้น เปิดตรงๆ จะพากลับไปที่หน้าเกม -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@600&display=swap">
+<style>
+:root{color-scheme:light}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:#56c4ef;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:Mitr,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+/* ส่วนของเว็บที่วางทับเกม: ปุ่มออก ปุ่มถ้วย และ Score Board */
+#site{position:fixed;inset:0;pointer-events:none;color:#17263f;font:600 16px/1.35 Mitr,'Noto Sans Thai',Thonburi,sans-serif}
+#site [hidden]{display:none!important}
+#site button{pointer-events:auto;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.rb{position:absolute;top:calc(10px*var(--q) + env(safe-area-inset-top,0px));height:calc(46px*var(--q));min-width:calc(46px*var(--q));padding:0 calc(11px*var(--q));display:flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:99px;background:#fff;box-shadow:0 calc(6px*var(--q)) 0 #8c93a3,0 calc(8px*var(--q)) 4px #0f1a3355;font-size:calc(17px*var(--q))!important}
+.rb:active{transform:translateY(4px)}.rb svg{width:calc(24px*var(--q));height:calc(24px*var(--q));flex:none}
+#out{left:calc(14px*var(--q) + env(safe-area-inset-left,0px))}#cup{right:calc(14px*var(--q) + env(safe-area-inset-right,0px))}#cup.home{right:calc(72px*var(--q) + env(safe-area-inset-right,0px))}
+#site :focus-visible{outline:4px solid #ffd22e;outline-offset:3px}
+#bd{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#101b33b8;pointer-events:auto;overflow:auto;touch-action:pan-y}
+.bx{box-sizing:border-box;width:min(420px,100%);background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 0 #0f1a3366}
+.bx h1{margin:0;font-size:22px}.bx p{margin:2px 0 0;color:#4d5b76;font-size:15px}
+.bx ol{list-style:none;margin:12px 0;padding:0;display:grid;gap:4px}.bx li{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:6px 12px;border-radius:12px;background:#eef3fb}
+.bx li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bx li.me{background:#ffe58a}.bx li.gap{background:none;padding:0;display:block;text-align:center}
+.bx button{width:100%;border:0;border-radius:14px;padding:12px;background:#2563c9;color:#fff!important}
+@media (max-height:420px){.bx{padding:12px 16px;width:min(520px,100%)}.bx ol{margin:8px 0;grid-auto-flow:row}.bx li{padding:2px 12px}.bx button{padding:7px}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="application" tabindex="0" aria-label="เกมตำรวจสไนเปอร์ ลากนิ้วเพื่อเล็ง ปุ่มซ้ายซูม ปุ่มขวายิงตาข่าย บนคีย์บอร์ดใช้ลูกศรเล็ง Z ซูม เว้นวรรคยิง"></canvas>
+<div id="safe"></div>
+<div id="site">
+<button type="button" class="rb" id="out" hidden aria-label="กลับหน้าเกม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+<button type="button" class="rb" id="cup" hidden aria-label="Score Board"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2v3h4v3H7v-3h4v-3a5 5 0 0 1-3-2 5 5 0 0 1-5-5V5h4z" fill="#f2a900"/><path d="M5 7v1a3 3 0 0 0 2 2.800V7zM19 7v1a3 3 0 0 1-2 2.800V7z" fill="#fff"/></svg><span id="rank"></span></button>
+<div id="bd" hidden><div class="bx" role="dialog" aria-labelledby="bdh"><h1 id="bdh">Score Board</h1><p id="bdn"></p><ol id="bdl"></ol><button type="button" id="bdx">ปิด</button></div></div>
+</div>
+<script>
+if (parent === window || !parent.SniperHost) location.replace('../../#/game/sniper');
+else ['site', 'sound', 'people', 'scenes', 'mall', 'game'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+</script>
+</body>
+</html>

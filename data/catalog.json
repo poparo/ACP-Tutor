@@ -374,6 +374,16 @@
    "href": "#/game/lift",
    "benefit": "ฝึกสังเกต จำภาพ คิดเลขไว มีโหมดเด็กกับโหมดหลอน",
    "cat": "mind"
+  },
+  {
+   "id": "sniper",
+   "name": "ตำรวจสไนเปอร์",
+   "en": "Police Sniper",
+   "icon": "sniper",
+   "pic": "assets/games/sniper.svg",
+   "href": "#/game/sniper",
+   "benefit": "ฝึกสังเกตหน้าตาและการแต่งตัว หาคนร้ายในฝูงชนให้ทัน",
+   "cat": "mind"
   }
  ]
 }

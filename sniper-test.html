@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>sniper test</title></head>
+<body style="margin:0;display:flex;background:#777"><div id="h"></div>
+<div style="background:#fff;font:12px monospace;padding:6px;width:330px"><button id="crook">aim crook</button> <button id="wrong">aim innocent</button> <button id="one">one heart</button> <button id="far">score 20</button><pre id="o" style="white-space:pre-wrap"></pre></div>
+<script>
+// หน้าลองเกมสไนเปอร์ในเว็บจริงด้วยนักเรียนสมมติ ห้าม merge
+var q = new URLSearchParams(location.search), z = (q.get('frame') || '390x664').split('x'), F = document.createElement('iframe'), errs = [], pass = 0, slow = 0, last = new Map(), fr = 0, t0 = performance.now(), fps = 0;
+F.width = z[0]; F.height = z[1]; F.style.border = 0; F.src = 'preview.html?g=p2#/game/sniper'; document.getElementById('h').appendChild(F);
+function G() { try { var f = F.contentDocument.querySelector('#snipbox iframe'); return f && f.contentWindow.dbg ? f.contentWindow : null; } catch (e) { return null; } }
+function foc(g) { F.contentWindow.focus(); g.focus(); g.document.getElementById('cv').focus(); }
+function aim(f, g) { var h = g.dbg.headOf(f), a = g.dbg.s.aim; a.x = h.x; a.y = h.y; foc(g); }
+var B = function (id, fn) { document.getElementById(id).onclick = function () { var g = G(); if (g) fn(g, g.dbg.s); }; };
+B('crook', function (g, s) { var w = s.wants.filter(function (w) { return w && !(w.f.delay > 0) && !w.f.net; })[0]; if (w) { w.f.pause = 4; aim(w.f, g); } });
+B('wrong', function (g, s) { var f = s.folk.filter(function (f) { return !f.guilty && f.want == null && !f.ev && !f.via && f.slot.kind === 'lane' && f.x > s.P.x0 + 3 * s.U && f.x < s.P.x1 - 3 * s.U && !(f.delay > 0) && !s.folk.some(function (o) { return o !== f && Math.hypot(o.x - f.x, o.y - f.y) < s.U * 3; }); })[0]; if (f) { f.pause = 4; aim(f, g); } });
+B('one', function (g) { g.dbg.set({ hearts: 1 }); foc(g); }); B('far', function (g) { g.dbg.set({ score: 20 }); foc(g); });
+var hooked = null;
+(function tick() {
+  requestAnimationFrame(tick); fr++; var n = performance.now(); if (n - t0 > 1000) { fps = Math.round(fr * 1000 / (n - t0)); fr = 0; t0 = n; }
+  var g = G(); if (!g) { document.getElementById('o').textContent = 'loading ' + F.contentWindow.location.hash; return; }
+  if (hooked !== g) { hooked = g; g.addEventListener('error', function (e) { errs.push(e.message); }); last = new Map(); }
+  var s = g.dbg.s, l = s.folk.filter(function (f) { return f.slot.kind === 'lane' && !f.via && !f.net && !(f.delay > 0); }), now = new Map(), i, j;
+  for (i = 0; i < l.length; i++) for (j = 0; j < l.length; j++) { var a = l[i], b = l[j]; if (a === b || a.slot.lane !== b.slot.lane || a.vx * b.vx <= 0 || Math.abs(a.vx) <= Math.abs(b.vx) || Math.abs(a.x - b.x) > s.U * 3) continue; a.__id = a.__id || Math.random(); b.__id = b.__id || Math.random(); var k = a.__id + '|' + b.__id, behind = (b.x - a.x) * a.vx > 0; if (last.get(k) === true && !behind) pass++; now.set(k, behind); }
+  last = now;
+  document.getElementById('o').textContent = JSON.stringify({ mode: s.mode, place: s.scene.id, score: s.score, hearts: s.hearts, best: s.best, locked: !!s.locked, lockedWanted: !!(s.locked && s.locked.want != null), wants: s.wants.length, folk: s.folk.length, overtakes: pass, offBad: s.folk.filter(function (f) { return Math.abs(f.off || 0) > .8 || !isFinite(f.x) || !isFinite(f.y); }).length, fps: fps, errs: errs, site: F.contentWindow.location.hash, posts: F.contentWindow.__posts || [] }, null, 1);
+})();
+</script></body></html>

@@ -60,6 +60,7 @@
     Promise.all([load(env.cfg), add('link', { rel: 'stylesheet', href: DIR + 'game.css' + VER }, sh)]).then(function () {
       if (!e.alive() || !box.isConnected) return;
       box.querySelector('.u-liftm').remove();
+      if (e.free) { var x = document.createElement('style'); x.textContent = '[data-sc],.bb{display:none!important}'; sh.appendChild(x); } // เล่นฟรีไม่มี Score Board
       quit = window.LiftGame.mount(sh, { score: SC, who: String(e.who || '').toLowerCase(), onExit: function () { location.hash = '#/games'; } });
     }).catch(function () {
       if (!box.isConnected) return;

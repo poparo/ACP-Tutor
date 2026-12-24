@@ -1,4 +1,5 @@
-// ACP-Tutor · Apps Script รุ่น 7 (รุ่น 6 ทั้งหมด + รับสถิติของเกมใหม่ที่เล่นรอบละ 5 ข้อได้เอง ไม่ต้องอัปเดตทุกครั้งที่มีเกมเพิ่ม)
+// ACP-Tutor · Apps Script รุ่น 8 (รุ่น 7 ทั้งหมด + จดว่าใครเข้ามาเล่นเกมฟรี ลงแท็บ FreeGames_Log)
+// รุ่น 7 (รุ่น 6 ทั้งหมด + รับสถิติของเกมใหม่ที่เล่นรอบละ 5 ข้อได้เอง ไม่ต้องอัปเดตทุกครั้งที่มีเกมเพิ่ม)
 // รุ่น 6 (รุ่น 5 ทั้งหมด + สถิติเกมศัพท์อังกฤษ และเกมรอบละ 5 ข้ออีก 5 เกม ธ.ค. 2569)
 // ผูกกับไฟล์ Kids Scores · วางทับโค้ดเดิมทั้งไฟล์ แล้ว Deploy > Manage deployments > แก้ deployment เดิม (...KPFd73w) > Version: New version
 // ห้ามสร้าง deployment ใหม่ เพราะเว็บใช้ URL เดิม
@@ -14,6 +15,8 @@
 //      sort = จัดแถว: Size 1–3 น้ำหนัก ง่าย/กลาง/ยาก, 4–6 ส่วนสูง · Value = กดตรวจกี่ครั้ง (5 = ไม่ผิดเลย), Secs = วินาที
 //      shop = ร้านค้าทอนเงินไว, detect = นักสืบเวลา, chef = เชฟนักตวง, solid = นักสำรวจรูปทรง, matra = รถไฟมาตราตัวสะกด: Size 1–3 ง่าย/กลาง/ยาก (แบบที่ 2 = 4–6) · Value = 5 + ผิดกี่ครั้ง, Secs = วินาที
 //      words = ศัพท์อังกฤษ: Size = เลขชุดคำ (level n = n0, หมวด n = 1000 + n0) + ด่าน 1–3 · Value = ผิดกี่ครั้ง + 1, Secs = วินาที
+//  - ไฟล์ Kids Scores แท็บ FreeGames_Log : Time | Nickname | Age | School | Grade | Game   (เด็กโรงเรียนอื่นที่เล่นเกมฟรี 1 แถวต่อการเปิดเกม 1 ครั้ง)
+//      ไม่มีคำสั่งไหนอ่านแท็บนี้ออกไปที่เว็บ ดูได้ในชีตเท่านั้น · สร้างแท็บให้เองเมื่อมีคนเล่นคนแรก
 //  แท็บเดิม Kids / Scores เก็บไว้เหมือนเดิม ไม่ถูกแก้
 //
 // ลืมรหัส: Pyte กด "รีเซ็ต PIN" ในหน้า Admin (หรือลบช่อง PinHash ในแท็บ Students) เข้าครั้งหน้าจะให้ตั้งใหม่
@@ -138,7 +141,7 @@ function me_(k) {
   if (!e) enrollments_().forEach(function (x) { if (x.nick.toLowerCase() === k.nick.toLowerCase() && (!last || x.year > last.year)) last = x; });
   var admin = k.nick.toLowerCase() === ADMIN;
   return { r: 'ok', nick: k.nick, vip: k.vip || admin, admin: admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
-    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 7, show: k.show };
+    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 8, show: k.show };
 }
 
 function login_(p) {
@@ -291,6 +294,23 @@ function saveGame_(k, d) {
   return 'ok';
 }
 
+// ---------- คนที่เข้ามาเล่นเกมฟรี (ไม่มีบัญชี ไม่มีรหัส) ----------
+// ใครก็ส่งมาได้ จึงตรวจทุกช่อง เขียนได้แค่ต่อท้ายแท็บนี้แท็บเดียว และจำกัดจำนวนแถว
+var VISIT_TAB = 'FreeGames_Log', VISIT_HEAD = ['Time', 'Nickname', 'Age', 'School', 'Grade', 'Game'], VISIT_MAX = 20000, VISIT_PER_MIN = 60;
+function line_(v, n) { return cut_(String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\s]+/g, ' '), n); }
+function saveVisit_(d) {
+  var nick = line_(d.nick, 20), school = line_(d.school, 60), game = line_(d.game, 60), age = Number(d.age), grade = String(d.grade || '');
+  if (!nick || !school || !game || !(age >= 1 && age <= 99 && age % 1 === 0) || !okGrade_(grade)) return 'bad';
+  var c = CacheService.getScriptCache(), key = 'visit' + Math.floor(Date.now() / 60000), n = Number(c.get(key)) || 0;
+  if (n >= VISIT_PER_MIN) return 'busy'; // มีคนยิงรัวเข้ามา: ไม่รับเพิ่มในนาทีนี้
+  c.put(key, String(n + 1), 120);
+  var ss = scoreSS_(), sh = ss.getSheetByName(VISIT_TAB);
+  if (!sh) { sh = ss.insertSheet(VISIT_TAB); sh.appendRow(VISIT_HEAD); sh.setFrozenRows(1); }
+  if (sh.getLastRow() > VISIT_MAX) return 'full'; // เต็มแล้ว: เปลี่ยนชื่อแท็บเก็บไว้ แล้วแท็บใหม่จะสร้างเอง
+  sh.appendRow([new Date(), nick, age, school, gradeId_(grade).replace('p', 'ป.'), game]);
+  return 'ok';
+}
+
 // ---------- Admin (Pyte) ----------
 function admin_(p) {
   var k = auth_(p);
@@ -318,7 +338,7 @@ function admin_(p) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || '';
   try {
-    if (a === 'hello') return json_({ r: 'ok', v: 7, year: acadYear_() });
+    if (a === 'hello') return json_({ r: 'ok', v: 8, year: acadYear_() });
     if (a === 'kids') return json_(students_().map(function (k) { return { nick: k.nick, hasPin: !!k.pin }; }));
     if (a === 'login') return json_(login_(p));
     if (a === 'setPin') return json_(setPin_(p));
@@ -335,7 +355,7 @@ function doGet(e) {
     if (a === 'gameScores') return json_(gameScores_(Number(p.year) || acadYear_()));
     if (a === 'robloxList') return json_(robloxList_(p));
     if (/^admin(List|Vip|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
-    return json_({ r: 'ok', v: 7, msg: 'ACP-Tutor ready' });
+    return json_({ r: 'ok', v: 8, msg: 'ACP-Tutor ready' });
   } catch (err) {
     return json_({ r: 'error', msg: String(err && err.message || err) });
   }
@@ -343,10 +363,12 @@ function doGet(e) {
 
 // ส่งคะแนน: {kid, grade, period, subject, kind, score, total, wrong, wrongText, gid, pid, sid, cid}
 // หรือสถิติเกม: {type:'game', kid, pin, game, size, value, secs}
+// หรือคนเล่นเกมฟรี: {type:'visit', nick, age, school, grade, game} ไม่ต้องมีรหัส ลงแท็บ FreeGames_Log อย่างเดียว
 // ลงแท็บ Scores_<ปีการศึกษาตอนนี้>_T<ภาคของเนื้อหา>
 function doPost(e) {
   return withLock_(function () {
     var d = JSON.parse(e.postData.contents);
+    if (d.type === 'visit') return ContentService.createTextOutput(saveVisit_(d));
     var k = auth_({ nick: d.kid, pin: d.pin }); // บันทึกได้เฉพาะเจ้าของชื่อ (รหัสตรงกับชีต)
     if (!k) return ContentService.createTextOutput('auth');
     if (d.type === 'game') return ContentService.createTextOutput(saveGame_(k, d));

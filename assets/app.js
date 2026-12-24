@@ -34,6 +34,8 @@
 
   /* ---------- ผู้ใช้ (session ในเครื่อง ตรวจกับชีตทุกครั้งที่เปิดเว็บ) ---------- */
   var SESS = 'acp:sess', me = lsGet(SESS, null), checked = false;
+  // ผู้มาเยือน (เด็กโรงเรียนอื่น): เล่นได้เฉพาะเกม ไม่มีบัญชี ไม่บันทึกคะแนน { nick, age, school, grade } ถามครั้งเดียวต่อเครื่อง ใช้เมื่อไม่ได้เข้าสู่ระบบเท่านั้น
+  var GUEST = 'acp:guest', FREE = 'เล่นเกมสื่อการสอนฟรี', guest = lsGet(GUEST, null);
   function kid() { return me ? me.nick : ''; }
   function isVip() { return !!(me && (me.vip || me.admin)); }
   function isAdmin() { return !!(me && me.admin); }
@@ -1406,7 +1408,9 @@
     var last = lsGet('acp:lastNick', '');
     page('<div class="u-login"><section class="u-card"><img class="u-ban" src="assets/logo/banner-login.jpg" alt="ACP-Tutor" width="1040" height="256"><header><h2>เข้าสู่ระบบ</h2></header><form class="u-form" data-login>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
       '<label class="u-fld">ชื่อเล่นภาษาอังกฤษ<input class="u-in" name="nick" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="12" value="' + esc(last) + '" placeholder="เช่น Pune" required></label>' +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ต่อไป</button><p class="u-mut">ยังไม่มีชื่อ? <a href="#/register">สมัครใหม่</a></p></form></section></div>');
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ต่อไป</button><p class="u-mut">ยังไม่มีชื่อ? <a href="#/register">สมัครใหม่</a></p></form></section>' +
+      '<section class="u-card u-free"><a class="u-btn u-wide" href="#/free">' + UI.svg('pad') + FREE + '</a><small class="u-mut">ไม่ต้องสมัคร</small></section></div>');
+    ACPOK = false;
     var f = app.querySelector('[data-login]');
     if (!last && !discOpen) try { f.nick.focus(); } catch (e) {}
     f.onsubmit = function (e) {
@@ -1463,6 +1467,42 @@
   function rbField(v) { return '<label class="u-fld">ชื่อใน Roblox (ไม่ใส่ก็ได้)<input class="u-in" name="rb" maxlength="21" autocomplete="off" spellcheck="false" value="' + esc(v || '') + '" placeholder="เพื่อนที่เข้าสู่ระบบจะเห็น"></label>'; }
   var RB_RE = /^[A-Za-z0-9_]{3,20}$/;
   var REG = null; // ค่าที่กรอกค้างไว้ ตอนกลับมาแก้
+  var ACPOK = false; // ตอบแล้วว่าเรียนที่ ACP ถามใหม่ทุกครั้งที่กลับไปหน้าเข้าสู่ระบบ
+  // สมัครได้เฉพาะเด็ก ACP: ถามก่อน ไม่ใช่ = ไปหน้าเล่นเกมฟรี
+  function askAcpPage() {
+    setCrumbs([]);
+    page('<div class="u-login"><section class="u-card"><header><h2>เรียนที่ ACP ไหม</h2></header><div class="u-form">' +
+      '<div class="u-note u-disc"><p>เว็บนี้ทำขึ้นเองเพื่อช่วยลูกและเพื่อนๆ ทบทวนบทเรียน <b>ไม่ใช่เว็บทางการของโรงเรียน</b></p>' +
+      '<p>เนื้อหาและตารางสอบอ้างอิงตามของ ACP จึงเปิดให้สมัครเฉพาะนักเรียน ACP</p><p>เพื่อนโรงเรียนอื่นเล่นเกมสื่อการสอนได้ฟรี ไม่ต้องสมัคร</p></div>' +
+      '<button type="button" class="u-btn u-p u-wide" data-acp>ใช่ เรียนที่ ACP</button><a class="u-btn u-wide" href="#/free">ไม่ใช่ ไปเล่นเกมฟรี</a>' +
+      '<p class="u-mut">มีชื่อแล้ว? <a href="#/login">เข้าสู่ระบบ</a></p></div></section></div>');
+    app.querySelector('[data-acp]').onclick = function () { ACPOK = true; registerPage(); };
+  }
+  /* ---------- เล่นเกมฟรี (เด็กโรงเรียนอื่น) ---------- */
+  function freePage() {
+    setCrumbs([]);
+    page('<div class="u-login"><section class="u-card"><header><h2>' + FREE + '</h2></header><form class="u-form" data-free>' +
+      '<label class="u-fld">ชื่อเล่น (ไม่ต้องใส่ชื่อจริง)<input class="u-in" name="nick" maxlength="20" autocomplete="off" spellcheck="false" required></label>' +
+      '<div class="u-two"><label class="u-fld">อายุ (ปี)<input class="u-in" name="age" type="number" inputmode="numeric" min="1" max="99" step="1" autocomplete="off" required></label><label class="u-fld">ชั้น' + gradeSel('') + '</label></div>' +
+      '<label class="u-fld">โรงเรียน<input class="u-in" name="school" maxlength="60" autocomplete="off" spellcheck="false" required></label>' +
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">เข้าไปเล่นเกม</button>' +
+      '<p class="u-mut u-sm">เก็บข้อมูลนี้กับชื่อเกมที่เปิดเล่นไว้ดูว่าใครมาเล่นบ้าง ไม่แสดงบนเว็บ</p><p class="u-mut">เรียนที่ ACP? <a href="#/login">เข้าสู่ระบบ</a></p></form></section></div>');
+    var f = app.querySelector('[data-free]'); f.noValidate = true;
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var g = { nick: f.nick.value.trim(), age: Number(f.age.value), school: f.school.value.trim(), grade: f.grade.value };
+      var bad = !g.nick ? 'ใส่ชื่อเล่นด้วย' : !(g.age >= 1 && g.age <= 99 && g.age % 1 === 0) ? 'ใส่อายุเป็นตัวเลข เช่น 8' : !g.grade ? 'เลือกชั้น' : !g.school ? 'ใส่ชื่อโรงเรียนด้วย' : '';
+      if (bad) { f.querySelector('.fmsg').textContent = bad; return; }
+      guest = g; lsSet(GUEST, g); location.hash = '#/games';
+    };
+  }
+  // จดว่าใครเปิดเกมอะไร ลงแท็บ FreeGames_Log (Apps Script รุ่น 8 ขึ้นไป รุ่นเก่ากว่ายังไม่มีที่เก็บ = ไม่ส่ง) เกมเดิมภายใน 1 นาทีนับครั้งเดียว
+  var VISIT = {};
+  function logVisit(name) {
+    if (Date.now() - (VISIT[name] || 0) < 60000) return;
+    VISIT[name] = Date.now();
+    var g = guest; serverV().then(function (v) { if (v >= 8) postSheet({ type: 'visit', nick: g.nick, age: g.age, school: g.school, grade: g.grade, game: name }); });
+  }
   function registerPage(msg) {
     setCrumbs([]);
     var v = REG || {};
@@ -1766,12 +1806,22 @@
   // "boards" ใน catalog.json: ชั้นที่โจทย์เป็นคนละชุดกับชั้นอื่น เก็บสถิติแยกขนาด (ขนาดเดิม + เลขนี้) ไม่ปนกับสถิติเก่าของชุดเดิม
   function bdOff(id, gid) { var g = (CAT.games || []).filter(function (x) { return x.id === id; })[0]; return (g && g.boards && g.boards[gid]) || 0; }
   function bdSize(id, m, gid) { return [m[0] + bdOff(id, gid)].concat(m.slice(1)); }
-  function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
+  // หน้าต่างจบเกมมีปุ่ม "ดู Score Board" ซึ่งพากลับหน้าเลือกระดับ ผู้มาเยือนไม่มี Score Board จึงเห็นเป็น "เลือก Level"
+  var dlg0 = UI.dlg; UI.dlg = function (h, must) { return dlg0(me ? h : h.replace('>ดู Score Board<', '>เลือก Level<'), must); };
+  function gameGrade() { if (!me) return Promise.resolve(guest.grade); return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
     var hash = '#/game/' + id, first = true; // เพิ่งเปิดเกม = เริ่มที่บนสุดเสมอ
-    return { esc: esc, speak: speak, who: me.nick,
+    var base = { esc: esc, speak: speak, who: kid(),
       render: function (h, keep) { page(h, keep && !first); first = false; },
-      alive: function () { return location.hash === hash; },
+      alive: function () { return location.hash === hash; } };
+    if (!me) { // ผู้มาเยือน: เห็นผลตอนจบเกม แต่ไม่มีอะไรถูกบันทึกและไม่มี Score Board
+      base.free = true; base.mine = function () { return null; };
+      base.sync = function () { return Promise.resolve([]); }; base.best = function () { return Promise.resolve(''); };
+      base.top = function () { return Promise.resolve({ name: '', rows: [] }); };
+      base.board = function (size, el) { if (!el) return; var h = el.previousElementSibling; el.hidden = true; if (h && h.tagName === 'H2') h.hidden = true; };
+      return base;
+    }
+    var full = {
       sync: gameRows,
       mine: function (size) { // สถิติของฉัน (ในเครื่อง หรือจากชีตที่โหลดแล้ว อันที่ดีกว่า) ยังไม่เคยเล่น = null
         if (!me || isAdmin()) return null; size += bdOff(id, me.grade);
@@ -1806,6 +1856,8 @@
           return (!old ? 'บันทึกสถิติแล้ว' : win ? 'สถิติใหม่! ครั้งก่อน' + say(old) : 'ครั้งที่ดีที่สุดของฉัน: ' + say(old)) + (r && onSheet(id, rows.sv) ? ' อันดับ ' + r.rank + ' ของ ' + gradeOf(me.grade).name : '');
         });
       } };
+    for (var k in full) base[k] = full[k];
+    return base;
   }
 
   /* ---------- ทบทวนข้อที่เคยทำผิด (VIP) ---------- */
@@ -1903,7 +1955,7 @@
     function chip(id, name, icon, sty) { return '<button type="button" class="u-chip" data-gc="' + esc(id) + '" aria-pressed="' + (id === GCAT) + '"' + sty + '>' + UI.svg(icon) + esc(name) + '</button>'; }
     function vw(v, name, icon) { return '<button type="button" data-gv="' + v + '" aria-pressed="' + ((v === 'list') === list) + '">' + UI.svg(icon) + name + '</button>'; }
     page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1><div class="u-bs"><span class="u-vw" role="group" aria-label="แบบที่แสดงเกม">' + vw('card', 'รูปใหญ่', 'grid') + vw('list', 'รายการ', 'list') + '</span>' +
-      '<a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a></div></div>' +
+      (me ? '<a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a>' : '<a class="u-btn" href="#/login">หน้าเข้าสู่ระบบ</a>') + '</div></div>' +
       '<div class="u-chips u-gc" role="group" aria-label="หมวดเกม">' + chip('', 'ทั้งหมด', 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, x.c.name, x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
       cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
         return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + leadFirst(byGrade(x.games, gid), x.c.lead).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
@@ -1933,6 +1985,7 @@
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
     if (!gm || !info) return notFound();
     delete BSET[id];
+    if (!me) logVisit(info.name);
     if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
     setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
     return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { renderGame(gameBar(id) + html); } }); });
@@ -2090,7 +2143,7 @@
   }
 
   /* ---------- เส้นทาง ----------
-     ทุกหน้า (ยกเว้น login/register) ต้องเข้าสู่ระบบ · หน้า VIP ตรวจสิทธิ์ก่อนเปิดเสมอ คนที่ไม่ใช่ VIP กลับหน้าแรก */
+     ทุกหน้า (ยกเว้น login/register/free) ต้องเข้าสู่ระบบ ผู้มาเยือนเปิดได้แค่หน้าเกมกับเกม (ไม่รวม Score Board) · หน้า VIP ตรวจสิทธิ์ก่อนเปิดเสมอ คนที่ไม่ใช่ VIP กลับหน้าแรก */
   var VIP_ROUTES = { lessons: 1, weak: 1 };
   function route() {
     stopSpeech(); pinKeys = null;
@@ -2105,8 +2158,12 @@
     boot().then(checkMe).then(function () {
       topBar(top);
       if (!inQuiz) disclaimer();
-      if (top === 'register') return me ? location.replace('#/') : registerPage();
+      document.body.toggleAttribute('data-free', !me && !!guest);
+      if (top === 'register') return me ? location.replace('#/') : ACPOK ? registerPage() : askAcpPage();
       if (top === 'login') return me ? location.replace('#/') : loginPage();
+      if (top === 'free') return me || guest ? location.replace('#/games') : freePage();
+      if (!me && guest && top === 'games' && parts[1] !== 'board') return gamesPage();
+      if (!me && guest && top === 'game') return gamePage(parts[1]);
       if (!me) return location.replace('#/login');
       if ((me.needEnroll || me.needReal) && !isAdmin()) return welcomePage();
       if (VIP_ROUTES[top] && !isVip()) return location.replace('#/');
@@ -2119,10 +2176,11 @@
       if (top === 'game') return gamePage(parts[1]);
       if (!top) return homePage();
       if (top === 'board' && /^g-/.test(parts[1])) return location.replace('#/games/board/' + parts[1].slice(2)); // ลิงก์ Score Board เกมแบบเก่า
+      // Score Board เกมไม่ต้องมีเนื้อหาบทเรียนของชั้นนั้น เปิดได้ทุกชั้น
+      if (top === 'games') return examsFile().then(function (ex) { return gameBoardPage({ g: gradeOf(level(ex).g || 'p1'), y: acadYear() }, parts[2]); });
       return curCtx().then(function (ctx) {
         if (!ctx || ctx.none) return location.replace('#/');
         if (top === 'board') return boardPage(ctx, parts[1]);
-        if (top === 'games') return gameBoardPage(ctx, parts[2]);
         if (top === 'timetable' || top === 'scope') return examPage(ctx, top);
         if (top === 'weak') {
           if (!parts[1]) return weakPage(ctx);

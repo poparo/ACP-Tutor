@@ -233,7 +233,7 @@
     }
     for (i = 0; i < 8 && pics.length && over() > 0; i++) {
       var hs = pics.map(function (v) { return v.getBoundingClientRect().height; }), sum = Math.max.apply(null, hs), k = Math.max(.5, 1 - over() / sum);
-      pics.forEach(function (v, j) { v.style.maxHeight = Math.max(Math.min(hs[j], pics.length < 2 ? 90 : v.hasAttribute('data-zoom') ? 78 : 64), Math.floor(hs[j] * k)) + 'px'; });
+      pics.forEach(function (v, j) { v.style.maxHeight = Math.max(Math.min(hs[j], pics.length < 2 ? 72 : v.hasAttribute('data-zoom') ? 78 : 64), Math.floor(hs[j] * k)) + 'px'; });
     }
   }
   window.addEventListener('resize', fitGame);

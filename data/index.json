@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-24T12:07:25Z",
- "catalog": "3468267",
+ "generated": "2026-12-24T16:21:16Z",
+ "catalog": "f2b5706",
  "games": {
   "area": "d1e0d8f",
   "chef": "26af5e1",
@@ -21,40 +21,40 @@
  },
  "periods": {
   "p1": {
-   "t1-final": "82eb10e",
-   "t1-mid": "be9db32",
-   "t2-final": "49c2409",
-   "t2-mid": "722d20a"
+   "t1-final": "100b193",
+   "t1-mid": "b97e24b",
+   "t2-final": "0fca965",
+   "t2-mid": "4edf1fe"
   },
   "p2": {
-   "t1-final": "0480e71",
-   "t1-mid": "f3b79f9",
-   "t2-final": "ad48553",
-   "t2-mid": "35e164a"
+   "t1-final": "04c3390",
+   "t1-mid": "d2d7052",
+   "t2-final": "a9315a3",
+   "t2-mid": "f06f0d5"
   },
   "p3": {
-   "t1-final": "f1de562",
-   "t1-mid": "64f7930",
-   "t2-final": "596dfed",
-   "t2-mid": "69817d1"
+   "t1-final": "503b1e5",
+   "t1-mid": "79ea956",
+   "t2-final": "df4c268",
+   "t2-mid": "07b9b91"
   },
   "p4": {
-   "t1-final": "65a2649",
-   "t1-mid": "bf9a489",
-   "t2-final": "bbd0ab1",
-   "t2-mid": "7d879de"
+   "t1-final": "aa01573",
+   "t1-mid": "e630139",
+   "t2-final": "2db1032",
+   "t2-mid": "e7a1b32"
   },
   "p5": {
-   "t1-final": "5318846",
-   "t1-mid": "0da1492",
-   "t2-final": "a733432",
-   "t2-mid": "0961f15"
+   "t1-final": "966e6b0",
+   "t1-mid": "fda0bc4",
+   "t2-final": "e866bd1",
+   "t2-mid": "18a5748"
   },
   "p6": {
-   "t1-final": "482e653",
-   "t1-mid": "25b99f3",
-   "t2-final": "80b31ff",
-   "t2-mid": "1fe27ec"
+   "t1-final": "a705d01",
+   "t1-mid": "7087d91",
+   "t2-final": "bd2cfa4",
+   "t2-mid": "07a2100"
   }
  },
  "source": {

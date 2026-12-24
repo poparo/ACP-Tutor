@@ -5,7 +5,8 @@
  "title": "ป.2 เทอม 1 ปลายภาค",
  "source": "school",
  "updated": "2026-12-22",
- "notice": "ตอนนี้มี 3 วิชา คือ English, Mathematics และ Science วิชาอื่นรอเอกสาร",
+ "notice": "ตอนนี้มี 3 วิชา คือ English, Mathematics และ Science",
+ "noticeEn": "There are 3 subjects for now: English, Mathematics and Science",
  "subjects": [
   {
    "id": "english",
@@ -15,6 +16,7 @@
    "lang": "en",
    "scope": "Pronouns • Question words • Comparatives • Present continuous • Food and rooms • Reading",
    "notice": "ทำจากใบงานทบทวนปลายภาคของโรงเรียน ไม่มีใบขอบเขตสอบ",
+   "noticeEn": "Made from the school’s final exam review worksheets. There was no exam outline",
    "slides": [
     {
      "title": "Topic 1 Mine, yours, his, hers, theirs",
@@ -3082,6 +3084,7 @@
    "lang": "en",
    "scope": "Multiplication • Division • Length and mass • Word problems",
    "notice": "ทำจากใบงานคณิต EP ในโฟลเดอร์ปลายภาค ไม่มีใบขอบเขตสอบ",
+   "noticeEn": "Made from the EP math worksheets in the final exam folder. There was no exam outline",
    "slides": [
     {
      "title": "Multiplication",
@@ -5510,6 +5513,7 @@
    "lang": "en",
    "scope": "Unit 2 Healthy Living",
    "notice": "ทำจากใบงาน Science Unit 2 ในโฟลเดอร์ปลายภาค ไม่มีใบขอบเขตสอบ",
+   "noticeEn": "Made from the Science Unit 2 worksheets in the final exam folder. There was no exam outline",
    "slides": [
     {
      "title": "What we need to live",

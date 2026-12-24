@@ -6,6 +6,7 @@
  "source": "starter",
  "updated": "2026-12-15",
  "notice": "**เนื้อหาตั้งต้น** เดาจากหลักสูตรแกนกลาง ยังไม่ใช่ขอบเขตสอบของโรงเรียน พอได้ขอบเขตจริงแล้วค่อยแก้",
+ "noticeEn": "**Starter content** estimated from the national curriculum, not the school’s exam outline. It will be updated when the real outline arrives",
  "subjects": [
   {
    "id": "thai",

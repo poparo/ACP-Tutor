@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T07:00:49Z",
+ "generated": "2026-12-24T09:20:13Z",
  "catalog": "3468267",
  "games": {
   "area": "d1e0d8f",
@@ -27,8 +27,8 @@
    "t2-mid": "722d20a"
   },
   "p2": {
-   "t1-final": "06b4e50",
-   "t1-mid": "4cde0b5",
+   "t1-final": "0480e71",
+   "t1-mid": "f3b79f9",
    "t2-final": "ad48553",
    "t2-mid": "35e164a"
   },
@@ -65,7 +65,7 @@
    "t2-mid": "school"
   },
   "p2": {
-   "t1-final": "outline",
+   "t1-final": "school",
    "t1-mid": "school",
    "t2-final": "starter",
    "t2-mid": "school"

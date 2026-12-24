@@ -43,7 +43,7 @@
     var box = document.getElementById('snipbox'), e = env, r = rules(e.cfg), f = document.createElement('iframe');
     function mine() { var x = e.mine(SIZE); return x ? flip(x.v) : 0; }
     window.SniperHost = {
-      cfg: r.cfg, places: r.places, who: String(e.who || '').toLowerCase(), best: mine,
+      cfg: r.cfg, places: r.places, free: !!e.free, who: String(e.who || '').toLowerCase(), best: mine, // free = เล่นฟรี ไม่มี Score Board
       sync: function () { return e.sync().then(mine); },
       save: function (n) { return e.best(SIZE, flip(n)); },
       top: function () { return e.top(SIZE).then(function (t) { return { name: t.name, rows: t.rows.map(function (x) { return { rank: x.rank, nick: x.nick, n: flip(x.v), me: x.me }; }) }; }); },

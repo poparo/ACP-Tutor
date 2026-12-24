@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>fit test</title></head>
+<body style="margin:0;background:#fff;font:12px/1.4 monospace"><div id="st">running</div><pre id="out" style="white-space:pre-wrap;margin:4px"></pre><div id="fr"></div>
+<script>
+// ?size=360x600&games=add&n=60&keep=game:level:steps  วัดว่าหน้าเล่นล้นจอกี่ px ทุกขั้น ทุกระดับ
+(function(){var q=new URLSearchParams(location.search),sz=(q.get('size')||'360x600').split('x').map(Number),n=+(q.get('n')||50),out=[],left=0;
+var IDS=(q.get('games')||'add,sub,mul,hanyao,hansan,weigh,pack,ruler').split(',');
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function rnd(l){return l[Math.floor(Math.random()*l.length)]}
+async function run(id){
+ var f=document.createElement('iframe');f.width=sz[0];f.height=sz[1];f.style.cssText='border:1px solid #888;margin:2px';f.src='preview.html?g='+(q.get('g')||'p4')+'#/game/'+id;document.getElementById('fr').appendChild(f);var W;
+ for(var i=0;i<100;i++){await wait(100);try{W=f.contentWindow;if(W.document.querySelector('#app .tile'))break}catch(e){}}
+ W.speechSynthesis&&(W.speechSynthesis.speak=function(){});var err=[];W.addEventListener('error',function(e){err.push(e.message)});
+ var D=W.document,only=q.get('lv')!=null?+q.get('lv'):-1,cnt=D.querySelectorAll('#app [data-level],#app [data-go]').length,max=+(q.get('stop')||n);
+ for(var L=0;L<cnt;L++){ if(only>=0&&only!==L)continue;
+  var t=D.querySelectorAll('#app [data-level],#app [data-go]')[L]; if(!t){out.push(id+' no tile '+L);break}
+  var nm=t.textContent.slice(0,24);t.click();await wait(60);
+  var S={st:0,over:0,ox:0,mx:0,pads:{},fs:99,pic:9999,ex:'',adv:0};
+  for(i=0;i<max;i++){
+   var de=D.documentElement,o=de.scrollHeight-sz[1],ox=de.scrollWidth-sz[0];S.st++;
+   if(D.querySelector('.ar-side')){ if(o>0){S.over++;if(o>S.mx){S.mx=o;S.ex=(D.querySelector('.ld-prompt')||D.querySelector('.score')).textContent.slice(0,60)+(D.querySelector('.ld-hint')?' [hint]':'')}} if(ox>0)S.ox=Math.max(S.ox,ox);
+    var k=D.querySelector('.ar-side .keypad');if(k){var y=Math.round(k.getBoundingClientRect().top);S.pads[y]=(S.pads[y]||0)+1}
+    var g=D.querySelector('.ld-grid');if(g)S.fs=Math.min(S.fs,parseFloat(W.getComputedStyle(g).fontSize));
+    D.querySelectorAll('.sg-scene svg').forEach(function(v){if(!v.closest('button'))S.pic=Math.min(S.pic,Math.round(v.getBoundingClientRect().height))});
+    D.querySelectorAll('.ar-play *').forEach(function(e){if(e.closest('svg'))return;var r=e.getBoundingClientRect();if(r.width&&r.right>sz[0]+1)S.ox=Math.max(S.ox,Math.round(r.right-sz[0]))});}
+   if(max!==n&&i===max-1)break;
+   var b=D.querySelector('[data-next]')||D.querySelector('[data-again]')||D.querySelector('.ar-side [data-ok]');
+   if(b)b.click();else{var en=D.querySelector('[data-enter]'),ks=[].slice.call(D.querySelectorAll('[data-key]')),ch=D.querySelectorAll('[data-ch],.sg-scene [data-put],.sg-scene button');if(ks.length){D.querySelectorAll('[data-f]').length>1&&rnd(D.querySelectorAll('[data-f]')).click();rnd(D.querySelectorAll('[data-key]')).click();if(i%2&&(en=D.querySelector('[data-enter]')))en.click()}else if(ch.length){var c=rnd(ch);c.click?c.click():c.dispatchEvent(new W.MouseEvent('click',{bubbles:true}))}}
+   if(ch&&ch.length&&i%3===0){var ok=D.querySelector('.ar-side [data-ok]');ok&&ok.click()}
+   await wait(15);}
+  out.push((id+' '+nm).padEnd(34)+' states '+S.st+' over '+S.over+' max '+S.mx+'px | wide '+S.ox+' | pads '+JSON.stringify(S.pads)+' | minfont '+S.fs+' | minpic '+S.pic+(S.ex?' | '+S.ex:'')+(err.length?' ERR '+err.slice(0,2):''));show();
+  if(max===n){W.location.hash='#/games';await wait(500);W.location.hash='#/game/'+id;for(i=0;i<40;i++){await wait(100);if(D.querySelector('#app [data-level],#app [data-go]')&&!D.querySelector('.ar-side'))break}}
+ }
+ if(max===n)f.remove();
+}
+function show(){document.getElementById('out').textContent=sz.join('x')+'\n'+out.join('\n')}
+Promise.all(IDS.map(function(i){return run(i).catch(function(e){out.push(i+' FAIL '+e.stack);show()})})).then(function(){document.getElementById('st').textContent='DONE'});
+})();
+</script></body></html>

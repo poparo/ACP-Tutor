@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><title>scroll test</title></head>
+<body style="margin:0;background:#fff;font:12px/1.4 monospace">
+<div id="st">running</div><pre id="out" style="white-space:pre-wrap;margin:4px"></pre><div id="fr"></div>
+<script>
+// เล่นทุกเกมเองแบบเด็กบนมือถือ (เลื่อนลงให้เห็นปุ่ม แล้วกด) จดตำแหน่งจอก่อน/หลังกด · ?size=390x664&games=add,sub&n=60&par=4&g=p4&v=1
+(function () {
+  var q = new URLSearchParams(location.search), sz = (q.get('size') || '390x664').split('x').map(Number), n = Number(q.get('n') || 60), par = Number(q.get('par') || 4), g = q.get('g') || 'p4', verb = q.get('v');
+  var ALL = 'add sub weigh shop detect chef solid matra sort pack mul hanyao hansan equation ruler clock fraction fracadd decimal percent area plot words match pattern hunt lift'.split(' ');
+  var todo = q.get('games') ? q.get('games').split(',') : ALL, left = todo.length, res = {};
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pick(l) { return l[Math.floor(Math.random() * l.length)]; }
+  var NEXT = '[data-next],[data-rg="next"],[data-pt="next"],[data-so="next"],[data-w="next"],#mNext,#fNext';
+  var ANS = '[data-key],[data-enter],[data-ch],.ar-side [data-ok],[data-ra],[data-rg="ok"],[data-mc],[data-pt^="op"],[data-nh]:not([data-nh="go"]):not([data-nh="set"]),[data-so="ok"],[data-w^="a:"],[data-w^="b:"],[data-w^="k:"],[data-w="ok"],#mBox button,.sg-scene button';
+  function run(id) {
+    var f = document.createElement('iframe'); f.width = sz[0]; f.height = sz[1]; f.style.cssText = 'border:1px solid #888;margin:2px'; f.src = 'preview.html?g=' + g + '#/game/' + id;
+    document.getElementById('fr').appendChild(f);
+    var R = { ans: 0, next: 0, up: {}, down: {}, top: 0, log: [], start: '', err: [] }, W;
+    function $(s) { return [].slice.call(W.document.querySelectorAll('#app ' + s.split(',').join(',#app '))).filter(function (b) { return !b.disabled && b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden'; }); }
+    function y() { return Math.round(W.pageYOffset); }
+    function click(b) {
+      if (b.hasAttribute('data-sc')) { var o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; b.onpointerdown && b.onpointerdown(new W.PointerEvent('pointerdown', o)); b.onpointerup && b.onpointerup(new W.PointerEvent('pointerup', o)); return; }
+      if (b.click) b.click(); else b.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
+    }
+    async function press(b, kind) {
+      var r = b.getBoundingClientRect(), bar = W.document.getElementById('top'), hb = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0);
+      if (r.bottom > sz[1] - 8) W.scrollBy(0, r.bottom - sz[1] + 60); else if (r.top < hb) W.scrollBy(0, r.top - hb - 60);
+      await wait(20);
+      var y0 = y(), t0 = Math.round(b.getBoundingClientRect().top), nm = (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 14), h0 = W.document.documentElement.scrollHeight; click(b); await wait(70);
+      var y1 = y(), d = y1 - y0, h1 = W.document.documentElement.scrollHeight;
+      R[kind]++; if (y0 > 30 && y1 <= 3) R.top++;
+      if (d < 0) { var u = R.up[kind] = R.up[kind] || { n: 0, max: 0 }; u.n++; u.max = Math.max(u.max, -d); } else if (d > 0) { var w = R.down[kind] = R.down[kind] || { n: 0, max: 0 }; w.n++; w.max = Math.max(w.max, d); }
+      var pr = $('.ld-prompt,.u-sa,.wg-ask,.wg-word,#mBox')[0], pv = pr ? Math.round(pr.getBoundingClientRect().top - hb) : null; // โจทย์อยู่ใต้แถบหัวไหม (ติดลบ = ถูกบัง)
+      if (pv != null && (pv < 0 || pv > sz[1] - hb - 40)) { R.hid = (R.hid || 0) + 1; R.hidMax = Math.min(R.hidMax || 0, pv); }
+      R.log.push(kind + ' "' + nm + '" y ' + y0 + '->' + y1 + ' h ' + h0 + '->' + h1 + ' btn@' + t0 + ' q@' + pv);
+    }
+    async function begin() { // เข้าหน้าเล่นจากเมนู
+      var b;
+      if (id === 'words') { b = $('[data-w^="set:"]')[0]; if (b) { click(b); await wait(60); } b = $('[data-w="go:' + pick([0, 1, 2]) + '"]')[0]; if (b) click(b); }
+      else if (id === 'clock') { b = $('[data-lvl="4"]')[0]; if (b) click(b); await wait(50); b = $('#cMission')[0]; if (b && !$('.mchoice').length) click(b); }
+      else if (id === 'fraction') { b = $('[data-lvl]'); if (b.length) click(pick(b)); await wait(50); b = $('#fMission')[0]; if (b) click(b); }
+      else { b = $('[data-level],[data-go],[data-rg="go"],[data-ms],[data-pt="go"],[data-nh="go"],[data-so="go"]'); if (b.length) click(id === 'match' || b[0].hasAttribute('data-rg') ? b[0] : pick(b)); else { b = $('[data-rg="set"]')[0]; if (b) { click(b); await wait(60); b = $('[data-rg="go"]')[0]; if (b) click(b); } } }
+      await wait(80);
+    }
+    return (async function () {
+      for (var i = 0; i < 100; i++) { await wait(100); try { W = f.contentWindow; if (W.document.querySelector('#app h1,#app .tile,#app #liftbox') && !W.document.querySelector('#app .loading')) break; } catch (e) { /* */ } }
+      W.addEventListener('error', function (e) { R.err.push(e.message); });
+      W.speechSynthesis && (W.speechSynthesis.speak = function () {});
+      await wait(300); R.start = 'open y=' + y();
+      if (id === 'lift') { W.scrollTo(0, 200); R.start += ' lift: page cannot scroll, y=' + y() + ' h=' + W.document.documentElement.scrollHeight; return; }
+      W.scrollTo(0, 120); await wait(30); await begin(); R.start += ' play y=' + y() + ' h=' + W.document.documentElement.scrollHeight; R.max = 0;
+      var G = W.Games[id], T = G && G.test, k = 0;
+      for (i = 0; i < n; i++) {
+        var nx = $(NEXT); R.max = Math.max(R.max, W.document.documentElement.scrollHeight - sz[1]);
+        if (nx.length) { await wait(470); await press($(NEXT)[0] || nx[0], 'next'); k = 0; continue; }
+        var dl = W.document.querySelector('#ov:not([hidden]) .u-p,#app [data-again]'); if (dl) { click(dl); await wait(80); if (id === 'words') await begin(); continue; }
+        if (id === 'words' && $('.wg-end').length) { click($('[data-w^="go:"]')[0]); await wait(60); continue; }
+        if (T && T.q && !T.lock && ++k > 6 && T.right) { var y0 = y(); T.right('ถูกต้อง'); await wait(60); if (y() < y0 - 3) { R.up.right = R.up.right || { n: 0, max: 0 }; R.up.right.n++; R.up.right.max = Math.max(R.up.right.max, y0 - y()); } continue; }
+        if (id === 'sort' && i % 3) { var c = $('[data-sc]'); if (c.length) { await press(pick(c), 'ans'); continue; } }
+        if (id === 'hunt') { var no = W.document.getElementById('nx'), b2 = $('[data-nh="' + (no && no.textContent) + '"]')[0]; if (b2) { await press(b2, 'ans'); continue; } }
+        var l = $(ANS); if (id === 'clock' || id === 'fraction') { if (!l.length) { l = $('#cMission,#fMission'); } }
+        if (i % 4 === 3) { var o = $('[data-enter],[data-rg="ok"],[data-w="ok"],[data-so="ok"]'); if (o.length) l = o; }
+        if (!l.length) { R.log.push('no button'); await begin(); continue; }
+        await press(pick(l), 'ans');
+      }
+    })().catch(function (e) { R.err.push(String(e && e.stack || e).slice(0, 200)); }).then(function () { res[id] = R; f.remove(); left--; show(); });
+  }
+  function s(o) { return Object.keys(o).map(function (k) { return k + ' ' + o[k].n + 'x max ' + o[k].max; }).join(', ') || '-'; }
+  function show() {
+    document.getElementById('st').textContent = left ? 'left ' + left : 'DONE'; 
+    document.getElementById('out').textContent = navigator.userAgent.slice(-60) + ' ' + sz.join('x') + '\n' + todo.filter(function (i) { return res[i]; }).map(function (i) { var r = res[i]; return (i + '         ').slice(0, 9) + 'ans ' + r.ans + ' next ' + r.next + ' | TOTOP ' + r.top + ' | up: ' + s(r.up) + ' | down: ' + s(r.down) + ' | qhid ' + (r.hid || 0) + ' ' + (r.hidMax || 0) + ' | ' + r.start + ' max ' + r.max + (r.err.length ? ' ERR ' + r.err.slice(0, 2).join(' / ') : '') + (verb ? '\n   ' + r.log.join('\n   ') : ''); }).join('\n');
+  }
+  var l = todo.slice(); function w() { if (l.length) return run(l.shift()).then(w); }
+  for (var i = 0; i < par; i++) w();
+})();
+</script></body></html>

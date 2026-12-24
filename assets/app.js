@@ -220,10 +220,14 @@
     if (!document.body.classList.contains('playing')) return;
     var root = document.documentElement, H = window.innerHeight, play = app.querySelector('.ar-play'), pics = [].slice.call(app.querySelectorAll('.sg-scene svg')).filter(function (v) { return !v.closest('button'); }), i;
     function over() { return root.scrollHeight - H; }
+    function wide() { var l = app.querySelector('.ld-layout'), w = l.querySelector('.ld-wrap'); return l.scrollWidth > l.clientWidth + 1 || w && w.getBoundingClientRect().right > l.getBoundingClientRect().right + 1; }
     play.style.removeProperty('--fs'); play.style.minHeight = ''; pics.forEach(function (v) { v.style.maxHeight = ''; });
     if (!COMPACT.matches) return;
     play.style.minHeight = Math.floor(H - (play.getBoundingClientRect().top + window.pageYOffset) - 6) + 'px'; // แป้นตอบชิดล่างจอ อยู่ที่เดิมทุกขั้น
-    if (app.querySelector('.ld-grid')) for (i = 34; i >= 16; i--) { play.style.setProperty('--fs', i + 'px'); if (over() <= 0) return; }
+    if (app.querySelector('.ld-grid')) {
+      play.classList.toggle('tb-low', !!app.querySelector('.ar-scratch,.hs-grid')); // ตารางเตี้ย (คูณ หารสั้น) วางสูตรคูณไว้ข้างล่าง 3 คอลัมน์ หารยาวตารางสูงวางไว้ข้างๆ
+      for (i = 34; i >= 16; i--) { play.style.setProperty('--fs', i + 'px'); if (over() <= 0 && !wide()) return; }
+    }
     for (i = 0; i < 8 && pics.length && over() > 0; i++) {
       var hs = pics.map(function (v) { return v.getBoundingClientRect().height; }), sum = Math.max.apply(null, hs), k = Math.max(.5, 1 - over() / sum);
       pics.forEach(function (v, j) { v.style.maxHeight = Math.max(Math.min(hs[j], 90), Math.floor(hs[j] * k)) + 'px'; });

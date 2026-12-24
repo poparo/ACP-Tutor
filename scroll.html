@@ -26,9 +26,9 @@
       var r = b.getBoundingClientRect(), bar = W.document.getElementById('top'), hb = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0);
       if (r.bottom > sz[1] - 8) W.scrollBy(0, r.bottom - sz[1] + 60); else if (r.top < hb) W.scrollBy(0, r.top - hb - 60);
       await wait(20);
-      var y0 = y(), t0 = Math.round(b.getBoundingClientRect().top), nm = (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 14), h0 = W.document.documentElement.scrollHeight; click(b); await wait(70);
+      var y0 = y(), t0 = Math.round(b.getBoundingClientRect().top), nm = (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 14), h0 = W.document.documentElement.scrollHeight; var pd = W.document.querySelector('.ar-side .keypad,.ar-side'), pt = pd && pd.getBoundingClientRect().top; click(b); await wait(70);
       var y1 = y(), d = y1 - y0, h1 = W.document.documentElement.scrollHeight;
-      R[kind]++; if (y0 > 30 && y1 <= 3) R.top++;
+      R[kind]++; var pd2 = pd && W.document.querySelector(pd.className.indexOf('keypad') >= 0 ? '.ar-side .keypad' : '.ar-side'); if (pd2) { var sh = Math.round(pd2.getBoundingClientRect().top - pt); R.pad = R.pad || { n: 0, max: 0 }; if (Math.abs(sh) > 2) { R.pad.n++; if (Math.abs(sh) > Math.abs(R.pad.max)) R.pad.max = sh; } } var nb = $(NEXT)[0]; if (nb && nb.getBoundingClientRect().bottom > sz[1]) R.nhid = (R.nhid || 0) + 1; if (y0 > 30 && y1 <= 3) R.top++;
       if (d < 0) { var u = R.up[kind] = R.up[kind] || { n: 0, max: 0 }; u.n++; u.max = Math.max(u.max, -d); } else if (d > 0) { var w = R.down[kind] = R.down[kind] || { n: 0, max: 0 }; w.n++; w.max = Math.max(w.max, d); }
       var pr = $('.ld-prompt,.u-sa,.wg-ask,.wg-word,#mBox')[0], pv = pr ? Math.round(pr.getBoundingClientRect().top - hb) : null; // โจทย์อยู่ใต้แถบหัวไหม (ติดลบ = ถูกบัง)
       if (pv != null && (pv < 0 || pv > sz[1] - hb - 40)) { R.hid = (R.hid || 0) + 1; R.hidMax = Math.min(R.hidMax || 0, pv); }
@@ -68,7 +68,7 @@
   function s(o) { return Object.keys(o).map(function (k) { return k + ' ' + o[k].n + 'x max ' + o[k].max; }).join(', ') || '-'; }
   function show() {
     document.getElementById('st').textContent = left ? 'left ' + left : 'DONE'; 
-    document.getElementById('out').textContent = navigator.userAgent.slice(-60) + ' ' + sz.join('x') + '\n' + todo.filter(function (i) { return res[i]; }).map(function (i) { var r = res[i]; return (i + '         ').slice(0, 9) + 'ans ' + r.ans + ' next ' + r.next + ' | TOTOP ' + r.top + ' | up: ' + s(r.up) + ' | down: ' + s(r.down) + ' | qhid ' + (r.hid || 0) + ' ' + (r.hidMax || 0) + ' | ' + r.start + ' max ' + r.max + (r.err.length ? ' ERR ' + r.err.slice(0, 2).join(' / ') : '') + (verb ? '\n   ' + r.log.join('\n   ') : ''); }).join('\n');
+    document.getElementById('out').textContent = navigator.userAgent.slice(-60) + ' ' + sz.join('x') + '\n' + todo.filter(function (i) { return res[i]; }).map(function (i) { var r = res[i]; return (i + '         ').slice(0, 9) + 'ans ' + r.ans + ' next ' + r.next + ' | TOTOP ' + r.top + ' | up: ' + s(r.up) + ' | down: ' + s(r.down) + ' | qhid ' + (r.hid || 0) + ' ' + (r.hidMax || 0) + ' | pad ' + (r.pad ? r.pad.n + 'x ' + r.pad.max : '-') + ' | nexthid ' + (r.nhid || 0) + ' | ' + r.start + ' max ' + r.max + (r.err.length ? ' ERR ' + r.err.slice(0, 2).join(' / ') : '') + (verb ? '\n   ' + r.log.join('\n   ') : ''); }).join('\n');
   }
   var l = todo.slice(); function w() { if (l.length) return run(l.shift()).then(w); }
   for (var i = 0; i < par; i++) w();

@@ -702,7 +702,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .rl-zoom svg{border-width:3px;border-radius:12px;box-sizing:border-box}
 }
 @media (max-width:699px) and (max-height:640px),(max-height:500px){.playing .sg-modes{display:none}} /* จอเตี้ย: เปลี่ยนแบบได้จากหน้าเลือกด่าน */
-@media (max-width:699px) and (max-height:620px){
+@media (max-width:699px) and (max-height:620px),(max-height:500px){
  .playing .gb-back{min-height:40px}
  .playing .ar-top .qhead h1{font-size:1.1rem}
  .playing .lvls3 .lvl{min-height:30px}
@@ -718,6 +718,9 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
 }
 @media (min-width:500px) and (max-height:500px){
  .playing .ar-play,.playing .ar-play.sg-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
+ .playing main{grid-template-columns:auto minmax(0,1fr) minmax(0,330px)}
+ .playing .ar-top .lvls3{grid-column:3;align-self:center}
+ .playing .ar-side{margin-top:0}
 }
 @media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}}
 :root[data-theme=dark] .hs-top{border-bottom-color:#C9CCD8}

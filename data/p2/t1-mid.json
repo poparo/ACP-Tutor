@@ -6,6 +6,7 @@
  "source": "school",
  "updated": "2026-12-22",
  "notice": "เนื้อหาตาม **หนังสือเรียนพระพุทธศาสนา ป.2** ที่ใช้สอบกลางภาค เทอม 1 ตอนนี้มีวิชาสังคมศึกษา (พระพุทธศาสนา) วิชาเดียว",
+ "noticeEn": "Based on the **P.2 Buddhism textbook** used for the Term 1 midterm. Only สังคมศึกษา (Buddhism) is here for now",
  "subjects": [
   {
    "id": "social",

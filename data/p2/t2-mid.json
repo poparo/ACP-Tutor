@@ -7,6 +7,7 @@
  "source": "school",
  "updated": "2026-12-15",
  "notice": "เนื้อหาตาม **ขอบเขตสอบกลางภาค 2/2569** ของโรงเรียน และสไลด์สรุป",
+ "noticeEn": "Based on the school’s **Term 2 midterm outline, school year 2026**, and summary slides",
  "subjects": [
   {
    "id": "math",
@@ -20253,6 +20254,7 @@
    "lang": "en",
    "scope": "Unit 7 Word Problems • Unit 8 Fractions • Unit 9 Shapes, Solid figures and Patterns",
    "notice": "คำตอบที่เป็นเศษส่วน พิมพ์แบบ **5/8** (ตัวบน / ตัวล่าง)",
+   "noticeEn": "Type fraction answers like **5/8** (top / bottom)",
    "slides": [
     {
      "title": "Word Problems, Fractions and Shapes",

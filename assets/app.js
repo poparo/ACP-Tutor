@@ -7,6 +7,11 @@
 (function () {
   'use strict';
   var CFG = window.SITE_CONFIG || { sheetUrl: '' };
+  // 2 ภาษา (assets/lang.js): tl(ข้อความไทย, ค่า)  = ข้อความตามภาษาที่เลือก, K = ค่าคงที่ที่ไปแปลตอนแสดง, nm(o) = ชื่อชั้น/ช่วง/เกมตามภาษา
+  // ค่าที่ส่งขึ้นชีตหรือใช้เป็นกุญแจเก็บคะแนน (kind, logSubject, names) เป็นไทยเสมอ ห้ามครอบด้วย tl
+  var LANG = window.LANG, tl = LANG.t, nm = LANG.name, K = function (s) { return s; };
+  function nm2(o) { return LANG.get() === 'en' ? o.name : o.en; } // ชื่ออีกภาษา ขึ้นเป็นบรรทัดเล็ก
+  function yr(y) { return LANG.get() === 'en' && Number(y) > 2400 ? Number(y) - 543 : y; } // ปีการศึกษา พ.ศ. → ค.ศ.
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -35,7 +40,7 @@
   /* ---------- ผู้ใช้ (session ในเครื่อง ตรวจกับชีตทุกครั้งที่เปิดเว็บ) ---------- */
   var SESS = 'acp:sess', me = lsGet(SESS, null), checked = false;
   // ผู้มาเยือน (เด็กโรงเรียนอื่น): เล่นได้เฉพาะเกม ไม่มีบัญชี ไม่บันทึกคะแนน { nick, age, school, grade } ถามครั้งเดียวต่อเครื่อง ใช้เมื่อไม่ได้เข้าสู่ระบบเท่านั้น
-  var GUEST = 'acp:guest', FREE = 'เล่นเกมสื่อการสอนฟรี', guest = lsGet(GUEST, null);
+  var GUEST = 'acp:guest', FREE = K('เล่นเกมสื่อการสอนฟรี'), guest = lsGet(GUEST, null);
   function kid() { return me ? me.nick : ''; }
   function isVip() { return !!(me && (me.vip || me.admin)); }
   function isAdmin() { return !!(me && me.admin); }
@@ -156,22 +161,22 @@
       return String(a.name).localeCompare(String(b.name), 'th');
     });
   }
-  var TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-  function thDate(iso) { var p = String(iso).split('-'); return Number(p[2]) + ' ' + TH_MON[Number(p[1]) - 1]; }
-  function classText(g, room) { var G = gradeOf(g); return G.name + (room ? '/' + room : ''); }
+  var TH_MON = [K('ม.ค.'), K('ก.พ.'), K('มี.ค.'), K('เม.ย.'), K('พ.ค.'), K('มิ.ย.'), K('ก.ค.'), K('ส.ค.'), K('ก.ย.'), K('ต.ค.'), K('พ.ย.'), K('ธ.ค.')];
+  function thDate(iso) { var p = String(iso).split('-'); return Number(p[2]) + ' ' + tl(TH_MON[Number(p[1]) - 1]); }
+  function classText(g, room) { var G = gradeOf(g); return nm(G) + (room ? '/' + room : ''); }
 
   var app = document.getElementById('app');
   var crumbs = document.getElementById('crumbs');
   var KEYS_TH = ['ก', 'ข', 'ค', 'ง', 'จ'], KEYS_EN = ['a', 'b', 'c', 'd', 'e'];
   function keysFor(lang) { return lang === 'en' ? KEYS_EN : KEYS_TH; }
   var TABS = [
-    { id: 'slides', label: '🎞️ สไลด์', need: 'slides' },
-    { id: 'explain', label: '📖 อธิบาย' },
-    { id: 'games', label: '🎮 เกม', chap: 'games' },
+    { id: 'slides', label: K('🎞️ สไลด์'), need: 'slides' },
+    { id: 'explain', label: K('📖 อธิบาย') },
+    { id: 'games', label: K('🎮 เกม'), chap: 'games' },
     { id: 'mindmap', label: '🧠 Mindmap' },
-    { id: 'summary', label: '📝 สรุป' },
-    { id: 'quiz', label: '✏️ แบบฝึกหัด' },
-    { id: 'answers', label: '🔑 เฉลย' }
+    { id: 'summary', label: K('📝 สรุป') },
+    { id: 'quiz', label: K('✏️ แบบฝึกหัด') },
+    { id: 'answers', label: K('🔑 เฉลย') }
   ];
   var quiz = null; // current quiz state
 
@@ -263,13 +268,13 @@
   }
   function notFound() {
     setCrumbs([]);
-    render('<div class="qintro"><h2>ไม่พบหน้านี้</h2><p class="sub">ลิงก์อาจเก่าแล้ว หรือยังไม่มีเนื้อหา</p><a class="btn" href="#/">กลับหน้าแรก</a></div>');
+    render('<div class="qintro"><h2>' + tl('ไม่พบหน้านี้') + '</h2><p class="sub">' + tl('ลิงก์อาจเก่าแล้ว หรือยังไม่มีเนื้อหา') + '</p><a class="btn" href="#/">' + tl('กลับหน้าแรก') + '</a></div>');
   }
   // บอกว่ากำลังโหลดเมื่อนานเกิน 0.25 วินาที หน้าจะได้ไม่กะพริบ
   var loadT = 0;
-  function loading(msg) { clearTimeout(loadT); loadT = setTimeout(function () { app.innerHTML = '<p class="loading">' + esc(msg || 'กำลังโหลด…') + '</p>'; }, 250); }
+  function loading(msg) { clearTimeout(loadT); loadT = setTimeout(function () { app.innerHTML = '<p class="loading">' + esc(msg || tl('กำลังโหลด…')) + '</p>'; }, 250); }
   function failed(err) {
-    render('<div class="qintro"><h2>โหลดไม่สำเร็จ</h2><p class="sub">' + esc(err && err.message || 'ตรวจอินเทอร์เน็ตแล้วลองใหม่') + '</p><div class="actions" style="justify-content:center"><button class="btn" data-reload>ลองใหม่</button></div></div>');
+    render('<div class="qintro"><h2>' + tl('โหลดไม่สำเร็จ') + '</h2><p class="sub">' + esc(err && err.message || tl('ตรวจอินเทอร์เน็ตแล้วลองใหม่')) + '</p><div class="actions" style="justify-content:center"><button class="btn" data-reload>' + tl('ลองใหม่') + '</button></div></div>');
     var b = app.querySelector('[data-reload]'); if (b) b.onclick = function () { route(); };
   }
   // สีประจำวิชามาจาก JSON (subject.color) ใส่เป็นตัวแปร --sc ให้ CSS ใช้
@@ -280,7 +285,7 @@
   function examChapters(s) { return (s.chapters || []).filter(function (c) { return c.inExam !== false && !c.level2; }); }
   function examQCount(s) { return examChapters(s).reduce(function (n, c) { return n + (c.quiz || []).length; }, 0); }
   function crumbsFor(ctx, s, extra) {
-    return [{ label: 'หน้าแรก', href: '#/' }].concat(s ? [{ label: s.name, href: '#/s/' + s.id }] : [], extra || []);
+    return [{ label: tl('หน้าแรก'), href: '#/' }].concat(s ? [{ label: s.name, href: '#/s/' + s.id }] : [], extra || []);
   }
 
   /* ---------- คะแนน ---------- */
@@ -348,7 +353,7 @@
 
   var SPEECH_RATE = 0.9;
   /* ความเร็วเสียง: ผู้ใช้เลือกเองได้ จำไว้ในเครื่อง คูณกับความเร็วพื้นฐานของแต่ละหน้า */
-  var SPEEDS = [{ f: 0.75, t: '🐢 ช้า' }, { f: 1, t: '🔈 ปกติ' }, { f: 1.25, t: '🐇 เร็ว' }, { f: 1.5, t: '🚀 เร็วมาก' }];
+  var SPEEDS = [{ f: 0.75, t: K('🐢 ช้า') }, { f: 1, t: K('🔈 ปกติ') }, { f: 1.25, t: K('🐇 เร็ว') }, { f: 1.5, t: K('🚀 เร็วมาก') }];
   function speedIdx() { var i = 1; try { i = parseInt(localStorage.getItem('speechSpeed'), 10); } catch (e) {} return (i >= 0 && i < SPEEDS.length) ? i : 1; }
   /* คำย่อภาษาไทยที่เสียงอ่านเครื่องอ่านผิด (เช่น พ.ศ. อ่านเป็น "พอ-พาน สอ-สา-ลา") เปลี่ยนเป็นคำอ่านก่อนพูด */
   var TH_ABBR = [
@@ -400,10 +405,10 @@
     if (!stopEl) {
       stopEl = document.createElement('button');
       stopEl.id = 'stopSay'; stopEl.className = 'stopsay'; stopEl.hidden = true;
-      stopEl.textContent = '⏹ หยุดเสียง';
       stopEl.addEventListener('click', stopSpeech);
       document.body.appendChild(stopEl);
     }
+    stopEl.textContent = tl('⏹ หยุดเสียง');
     return stopEl;
   }
   function stopShow(n) { stopGen++; stopLeft = n; stopBtn().hidden = !n; return stopGen; }
@@ -416,11 +421,11 @@
   /* ปุ่มฟังเนื้อเรื่อง: กดอีกครั้งเพื่อหยุด */
   var sayBtn = null;
   function sayReset() {
-    if (sayBtn) { sayBtn.textContent = sayBtn.getAttribute('data-label') || '🔊 ฟัง'; sayBtn.classList.remove('on'); }
+    if (sayBtn) { sayBtn.textContent = sayBtn.getAttribute('data-label') || tl('🔊 ฟัง'); sayBtn.classList.remove('on'); }
     sayBtn = null;
   }
   function sayToggle(btn, text, lang) {
-    if (!('speechSynthesis' in window)) { alert('เครื่องนี้อ่านออกเสียงไม่ได้'); return; }
+    if (!('speechSynthesis' in window)) { alert(tl('เครื่องนี้อ่านออกเสียงไม่ได้')); return; }
     var again = sayBtn === btn;
     speechSynthesis.cancel(); sayReset();
     if (again) { stopShow(0); return; }
@@ -428,12 +433,12 @@
     u.lang = lang || 'en-US'; u.rate = rateOf();
     var gen = stopShow(1);
     u.onend = u.onerror = function () { stopDone(gen); if (sayBtn === btn) sayReset(); };
-    sayBtn = btn; btn.textContent = '⏹ หยุด'; btn.classList.add('on');
+    sayBtn = btn; btn.textContent = tl('⏹ หยุด'); btn.classList.add('on');
     speechSynthesis.speak(u);
   }
   function storyText(s) { return plain(s).replace(/^\s*📖\s*/, ''); }
   function sayButton(text, lang, label) {
-    label = label || '🔊 ฟัง';
+    label = label || tl('🔊 ฟัง');
     return '<button class="speak say" data-say="' + esc(storyText(text)) + '" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" data-label="' + esc(label) + '">' + esc(label) + '</button>';
   }
   document.addEventListener('click', function (e) {
@@ -466,7 +471,7 @@
     return rich(q.choices[q.answer]);
   }
   function pickText(q, pick) {
-    if (pick === null || pick === undefined || pick === '') return 'ไม่ได้ตอบ';
+    if (pick === null || pick === undefined || pick === '') return tl('ไม่ได้ตอบ');
     if (isNum(q)) return esc(pick) + (q.unit ? ' ' + esc(q.unit) : '');
     return rich(q.choices[pick]);
   }
@@ -478,7 +483,7 @@
     h += figHtml(t);
     if (t.link) h += '<div class="actions"><a class="btn" href="' + esc(t.link.href) + '">' + esc(t.link.label) + '</a></div>';
     if (t.text) h += '<p>' + rich(t.text) + '</p>';
-    if (t.th) h += '<details class="trans"><summary>🇹🇭 ดูคำแปล</summary><p>' + rich(t.th) + '</p></details>';
+    if (t.th) h += '<details class="trans"><summary>' + tl('🇹🇭 ดูคำแปล') + '</summary><p>' + rich(t.th) + '</p></details>';
     if (t.points && t.points.length) h += '<ul>' + t.points.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>';
     if (t.steps && t.steps.length) h += '<ol class="steps">' + t.steps.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ol>';
     if (t.table) {
@@ -597,10 +602,10 @@
   }
   function gamesHtml(c, s) {
     var gs = gamesOf(c);
-    return '<section class="games" style="--c:' + (s.color || '#4C6EF5') + '"><h2>🎮 เกมในบท (' + gs.length + ' ด่าน)</h2><p class="sub">แตะชื่อด่านเพื่อเปิดเกม แตะคำตอบได้เลย ไม่ต้องพิมพ์</p>' +
+    return '<section class="games" style="--c:' + (s.color || '#4C6EF5') + '"><h2>' + tl('🎮 เกมในบท ({0} ด่าน)', gs.length) + '</h2><p class="sub">' + tl('แตะชื่อด่านเพื่อเปิดเกม แตะคำตอบได้เลย ไม่ต้องพิมพ์') + '</p>' +
       gs.map(function (g, i) {
         var t = String(g.title || '').replace(/^🎮\s*(เกม|Game)\s*\d+\s*:\s*/i, '').replace(/^ด่าน\s*\d+\s*:\s*/, '');
-        return '<details class="game"' + (i ? '' : ' open') + '><summary>🎮 ด่าน ' + (i + 1) + ': ' + rich(t) + '</summary><div class="gbody">' +
+        return '<details class="game"' + (i ? '' : ' open') + '><summary>' + tl('🎮 ด่าน {0}:', i + 1) + ' ' + rich(t) + '</summary><div class="gbody">' +
           (g.text ? '<p>' + rich(g.text) + '</p>' : '') + (g.th ? '<p class="gth">🇹🇭 ' + rich(g.th) + '</p>' : '') + actsHtml(g.acts) + '</div></details>';
       }).join('') + '</section>';
   }
@@ -613,9 +618,9 @@
     var S = window.STORY || { photos: {}, svg: {} }, lang = s.lang || 'th', n = panels.length;
     var h = '<section class="story" style="--c:' + (s.color || '#4C6EF5') + '">' +
       '<div class="storyhead"><h2>📖 ' + esc(st.title) + '</h2>' +
-      '<button class="speak bookplay" data-bookplay data-label="🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)">🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)</button></div>' +
+      '<button class="speak bookplay" data-bookplay data-label="' + tl('🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)') + '">' + tl('🔊 ฟังทั้งเรื่อง (พลิกหน้าเอง)') + '</button></div>' +
       (st.intro ? '<p class="sub">' + rich(st.intro) + '</p>' : '') +
-      '<div class="book" data-page="0" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" aria-roledescription="หนังสือภาพ"><div class="bpages">';
+      '<div class="book" data-page="0" data-lang="' + (lang === 'th' ? 'th-TH' : 'en-US') + '" aria-roledescription="' + tl('หนังสือภาพ') + '"><div class="bpages">';
     panels.forEach(function (p, i) {
       var art = '', cls = 'art', keys = [].concat(p.photo || []).filter(function (k) { return S.photos[k]; });
       if (keys.length) {
@@ -638,8 +643,8 @@
       var say = p.say || plain(p.text);
       // บทครูสอน (teach): ปุ่มฟังอ่านบทนี้แทนข้อความบนหน้า {…} = อ่านเป็นภาษาอังกฤษ ⏸ = หยุดให้คิด
       h += '<figure class="panel page' + (i ? '' : ' on') + '" data-text="' + esc(storyText(p.teach || say)) + '"' + (p.teach ? ' data-teach' : '') + (i ? ' aria-hidden="true"' : '') + '>' +
-        '<div class="pnum">หน้า ' + (i + 1) + '</div>' +
-        (p.exam === false ? '<div class="ptag extra">⭐ เสริม</div>' : '<div class="ptag">📝 ออกสอบ</div>') +
+        '<div class="pnum">' + tl('หน้า {0}', i + 1) + '</div>' +
+        (p.exam === false ? '<div class="ptag extra">' + tl('⭐ เสริม') + '</div>' : '<div class="ptag">' + tl('📝 ออกสอบ') + '</div>') +
         art +
         '<div class="ptext"><div class="chip">' + rich(p.chip) + '</div>' +
         (p.ex && p.ex.length ? '<div class="exrow">' + storyPics(p.ex, 'mini') + '</div>' : '') +
@@ -647,17 +652,17 @@
         (p.th ? '<div class="pth">🇹🇭 ' + rich(p.th) + '</div>' : '') +
         (p.note ? '<div class="pnote">' + rich(p.note) + '</div>' : '') +
         (p.acts ? actsHtml(p.acts) : '') +
-        '<div class="psay">' + (p.teach ? '<button class="speak say" data-psay data-label="🧑‍🏫 ฟังครูสอน">🧑‍🏫 ฟังครูสอน</button> ' + sayButton(say, lang, '🔤 อ่านข้อความ') :
-          '<button class="speak say" data-psay data-label="🔊 ฟังหน้านี้">🔊 ฟังหน้านี้</button>' +
-          (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', '🔊 ฟังภาษาไทย') : '')) + '</div></div>' +
-        (i === n - 1 ? '<div class="theend" aria-hidden="true">🎉 จบเรื่องแล้ว เก่งมาก! 🎉</div>' : '') +
+        '<div class="psay">' + (p.teach ? '<button class="speak say" data-psay data-label="' + tl('🧑‍🏫 ฟังครูสอน') + '">' + tl('🧑‍🏫 ฟังครูสอน') + '</button> ' + sayButton(say, lang, tl('🔤 อ่านข้อความ')) :
+          '<button class="speak say" data-psay data-label="' + tl('🔊 ฟังหน้านี้') + '">' + tl('🔊 ฟังหน้านี้') + '</button>' +
+          (p.th && lang !== 'th' ? ' ' + sayButton(p.sayTh || p.th, 'th', tl('🔊 ฟังภาษาไทย')) : '')) + '</div></div>' +
+        (i === n - 1 ? '<div class="theend" aria-hidden="true">' + tl('🎉 จบเรื่องแล้ว เก่งมาก! 🎉') + '</div>' : '') +
         '</figure>';
     });
     return h + '</div><div class="bnav">' +
-      '<button class="bbtn bprev" aria-label="หน้าก่อน" disabled>◀</button>' +
+      '<button class="bbtn bprev" aria-label="' + tl('หน้าก่อน') + '" disabled>◀</button>' +
       '<div class="bcount"><b>1</b> / ' + n + '</div>' +
-      '<button class="bbtn bnext" aria-label="หน้าถัดไป">▶</button>' +
-      '<button class="bbtn bfull" aria-label="เต็มจอ" title="เต็มจอ">⛶</button>' +
+      '<button class="bbtn bnext" aria-label="' + tl('หน้าถัดไป') + '">▶</button>' +
+      '<button class="bbtn bfull" aria-label="' + tl('เต็มจอ') + '" title="' + tl('เต็มจอ') + '">⛶</button>' +
       '</div><div class="bbar"><i style="width:' + (100 / n) + '%"></i></div></div></section>';
   }
   // ค่อย ๆ โผล่ทีละภาพตอนเลื่อนลงมา
@@ -675,14 +680,14 @@
   // sandbox ไม่มี allow-popups และ allow-top-navigation: ลิงก์ Google Slides ในกรอบจะเปิดหน้ารวมไฟล์ของบัญชีในเครื่องไม่ได้
   function slidesHtml(s) {
     var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
-    if (!decks.length) return '<p class="sub">วิชานี้ยังไม่มีสไลด์</p>';
+    if (!decks.length) return '<p class="sub">' + tl('วิชานี้ยังไม่มีสไลด์') + '</p>';
     var pick = decks.length > 1 ? '<div class="actions deckpick">' + decks.map(function (d, i) {
       return '<button class="btn' + (i ? ' alt' : '') + '" data-deck="' + i + '">🎞️ ' + esc(d.title) + '</button>';
     }).join('') + '</div>' : '<p class="sub">🎞️ ' + esc(decks[0].title) + '</p>';
-    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="สไลด์" src="' + slideSrc(decks[0].id) + '" sandbox="allow-scripts allow-same-origin" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
-      '<div class="actions"><button class="btn" data-slidefull>⛶ เต็มจอ</button>' +
-      '<a class="btn alt" id="slideopen" href="https://docs.google.com/presentation/d/' + encodeURIComponent(decks[0].id) + '/present" target="_blank" rel="noopener">เปิดใน Google Slides ↗</a></div>' +
-      '<p class="sub slidehint">ถ้าสไลด์ไม่ขึ้น ให้เข้าสู่ระบบ Google ด้วยบัญชีที่ดูไฟล์นี้ได้ หรือให้ผู้ปกครองเปิดสิทธิ์ดูไฟล์</p>';
+    return pick + '<div class="slidewrap" id="slidewrap"><iframe id="slideframe" title="' + tl('สไลด์') + '" src="' + slideSrc(decks[0].id) + '" sandbox="allow-scripts allow-same-origin" allowfullscreen mozallowfullscreen webkitallowfullscreen loading="lazy"></iframe></div>' +
+      '<div class="actions"><button class="btn" data-slidefull>' + tl('⛶ เต็มจอ') + '</button>' +
+      '<a class="btn alt" id="slideopen" href="https://docs.google.com/presentation/d/' + encodeURIComponent(decks[0].id) + '/present" target="_blank" rel="noopener">' + tl('เปิดใน Google Slides ↗') + '</a></div>' +
+      '<p class="sub slidehint">' + tl('ถ้าสไลด์ไม่ขึ้น ให้เข้าสู่ระบบ Google ด้วยบัญชีที่ดูไฟล์นี้ได้ หรือให้ผู้ปกครองเปิดสิทธิ์ดูไฟล์') + '</p>';
   }
   function bindSlides(s) {
     var decks = (s.slides || []).filter(function (d) { return /^[A-Za-z0-9_-]+$/.test(d.id); });
@@ -716,14 +721,14 @@
   }
   var MM_COLORS = ['#E76F51', '#2A9D8F', '#4C6EF5', '#F4A261', '#9B5DE5', '#2F9E44', '#E64980', '#1098AD'];
   function mindmapHtml(m) {
-    if (!m) return '<p class="sub">บทนี้ยังไม่มี mindmap</p>';
+    if (!m) return '<p class="sub">' + tl('บทนี้ยังไม่มี mindmap') + '</p>';
     var branches = (m.children || []).map(function (b, i) {
       b = typeof b === 'string' ? { label: b } : b;
       return '<div class="mm-branch" style="--c:' + (b.color || MM_COLORS[i % MM_COLORS.length]) + '"><details open><summary class="mm-head">' + rich(b.label) + '</summary>' +
         ((b.children || []).length ? '<ul class="mm-tree">' + b.children.map(function (k) { return mmNode(typeof k === 'string' ? { label: k } : k, 1); }).join('') + '</ul>' : '') +
         '</details></div>';
     }).join('');
-    return '<div class="actions small"><button class="btn alt small" data-mm="open">กางทั้งหมด</button><button class="btn alt small" data-mm="close">พับทั้งหมด</button></div>' +
+    return '<div class="actions small"><button class="btn alt small" data-mm="open">' + tl('กางทั้งหมด') + '</button><button class="btn alt small" data-mm="close">' + tl('พับทั้งหมด') + '</button></div>' +
       '<div class="mindmap"><div class="mm-root">' + rich(m.label) + '</div><div class="mm-branches">' + branches + '</div></div>';
   }
 
@@ -733,8 +738,8 @@
       var ch = isNum(q) ? '' : '<ol class="ans-choices">' + q.choices.map(function (x, k) {
         return '<li class="' + (k === q.answer ? 'ok' : '') + '"><span class="k">' + KEYS[k] + '</span> ' + rich(x) + (k === q.answer ? ' ✅' : '') + '</li>';
       }).join('') + '</ol>';
-      return '<div class="rev"><div class="q">ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) + ch +
-        '<div class="line">คำตอบ: <span class="ok">' + answerText(q) + '</span></div>' +
+      return '<div class="rev"><div class="q">' + tl('ข้อ {0}.', i + 1) + ' ' + rich(q.q) + '</div>' + figHtml(q) + ch +
+        '<div class="line">' + tl('คำตอบ:') + ' <span class="ok">' + answerText(q) + '</span></div>' +
         (q.explain ? '<div class="why">' + ic('💡') + rich(q.explain) + '</div>' : '') + '</div>';
     }).join('');
   }
@@ -744,12 +749,12 @@
     var c = chapterOf(s, cid); if (!c) return notFound();
     tab = tab || 'explain';
     var g = ctx.g, p = ctx.p, sbase = '#/lessons/' + s.id, base = sbase + '/c/' + c.id, qhref = '#/s/' + s.id + '/' + c.id;
-    setCrumbs(crumbsFor(ctx, null, [{ label: 'ทบทวนบทเรียน', href: '#/lessons' }, { label: s.name, href: sbase }, { label: c.title }]));
+    setCrumbs(crumbsFor(ctx, null, [{ label: tl('ทบทวนบทเรียน'), href: '#/lessons' }, { label: s.name, href: sbase }, { label: c.title }]));
     var idx = s.chapters.indexOf(c), prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
     var open = answersOpen(ctx, s, c);
     var tabs = '<div class="ctabs" role="tablist">' + TABS.filter(function (t) { return (!t.need || (s[t.need] && s[t.need].length)) && (!t.chap || gamesOf(c).length); }).map(function (t) {
       var lock = t.id === 'answers' && !open ? ' 🔒' : '';
-      return '<a role="tab" class="ctab' + (t.id === tab ? ' on' : '') + '" href="' + base + '/' + t.id + '"' + (t.id === tab ? ' aria-selected="true" data-autofocus' : '') + '>' + t.label + lock + '</a>';
+      return '<a role="tab" class="ctab' + (t.id === tab ? ' on' : '') + '" href="' + base + '/' + t.id + '"' + (t.id === tab ? ' aria-selected="true" data-autofocus' : '') + '>' + tl(t.label) + lock + '</a>';
     }).join('') + '</div>';
     var body = '';
     if (tab === 'slides' && s.slides && s.slides.length) {
@@ -757,34 +762,34 @@
     } else if (tab === 'explain') {
       var detail = (c.explain || []).map(function (t) { return topicHtml(t, s.color, s.lang); }).join('');
       body = c.story
-        ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)</summary>' + detail + '</details>' : '')
-        : (detail || '<p class="sub">บทนี้ยังไม่มีคำอธิบาย</p>');
+        ? storyHtml(c.story, s, idx + 1) + (detail ? '<details class="more"><summary>' + tl('📚 อ่านแบบละเอียด (ทบทวนกับพ่อแม่)') + '</summary>' + detail + '</details>' : '')
+        : (detail || '<p class="sub">' + tl('บทนี้ยังไม่มีคำอธิบาย') + '</p>');
       var ng = gamesOf(c).length;
-      if (ng) body = '<p><a class="btn green jumpg" href="' + base + '/games">🎮 เล่นเกมในบท (' + ng + ' ด่าน)</a></p>' + body;
+      if (ng) body = '<p><a class="btn green jumpg" href="' + base + '/games">' + tl('🎮 เล่นเกมในบท ({0} ด่าน)', ng) + '</a></p>' + body;
     } else if (tab === 'games' && gamesOf(c).length) {
       body = gamesHtml(c, s);
     } else if (tab === 'mindmap') {
       body = mindmapHtml(c.mindmap);
     } else if (tab === 'summary') {
       body = c.summary && c.summary.length
-        ? '<section class="topic summary" style="--c:' + (s.color || '#4C6EF5') + '"><h3>สรุปสั้น ๆ ก่อนสอบ</h3><ul>' + c.summary.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></section>'
-        : '<p class="sub">บทนี้ยังไม่มีสรุป</p>';
+        ? '<section class="topic summary" style="--c:' + (s.color || '#4C6EF5') + '"><h3>' + tl('สรุปสั้น ๆ ก่อนสอบ') + '</h3><ul>' + c.summary.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></section>'
+        : '<p class="sub">' + tl('บทนี้ยังไม่มีสรุป') + '</p>';
     } else if (tab === 'quiz') {
       var sc = getScore(g.id, p.id, s.id + '/' + c.id), n = (c.quiz || []).length;
-      body = n ? '<div class="qintro"><div class="big">✏️</div><h2>แบบฝึกหัด ' + n + ' ข้อ</h2>' +
-        '<p class="sub">ตอบให้ครบทุกข้อ แล้วกด "ส่งคำตอบ" จะเห็นคะแนนและเฉลยทันที' + (c.quiz.some(isNum) ? ' (บางข้อให้พิมพ์ตัวเลขคำตอบ)' : '') + '</p>' +
-        (sc ? '<p>ครั้งล่าสุดได้ <b>' + sc.last + '/' + sc.total + '</b> • ดีที่สุด ' + sc.best + '/' + sc.total + '</p>' : '') +
-        '<div class="actions" style="justify-content:center"><a class="btn green" href="' + qhref + '" data-autofocus>เริ่มทำแบบฝึกหัด ▶</a>' +
-        (isVip() ? lastBtn(qhref + '/last', lastOf(g.id, p.id, s.id + '/' + c.id)) : '') + '</div></div>' : '<p class="sub">บทนี้ยังไม่มีแบบฝึกหัด</p>';
+      body = n ? '<div class="qintro"><div class="big">✏️</div><h2>' + tl('แบบฝึกหัด {0} ข้อ', n) + '</h2>' +
+        '<p class="sub">' + tl('ตอบให้ครบทุกข้อ แล้วกด "ส่งคำตอบ" จะเห็นคะแนนและเฉลยทันที') + (c.quiz.some(isNum) ? ' ' + tl('(บางข้อให้พิมพ์ตัวเลขคำตอบ)') : '') + '</p>' +
+        (sc ? '<p>' + tl('ครั้งล่าสุดได้') + ' <b>' + sc.last + '/' + sc.total + '</b> ' + tl('• ดีที่สุด {0}/', sc.best) + sc.total + '</p>' : '') +
+        '<div class="actions" style="justify-content:center"><a class="btn green" href="' + qhref + '" data-autofocus>' + tl('เริ่มทำแบบฝึกหัด ▶') + '</a>' +
+        (isVip() ? lastBtn(qhref + '/last', lastOf(g.id, p.id, s.id + '/' + c.id)) : '') + '</div></div>' : '<p class="sub">' + tl('บทนี้ยังไม่มีแบบฝึกหัด') + '</p>';
     } else if (tab === 'answers') {
-      body = open ? '<h2>เฉลยแบบฝึกหัด</h2>' + answerListHtml(c, s.lang)
-        : '<div class="qintro"><div class="big">🔒</div><h2>เฉลยจะเปิดหลังส่งคำตอบ</h2><p class="sub">ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู</p>' +
-          '<a class="btn green" href="' + qhref + '">ไปทำแบบฝึกหัด ▶</a></div>';
+      body = open ? '<h2>' + tl('เฉลยแบบฝึกหัด') + '</h2>' + answerListHtml(c, s.lang)
+        : '<div class="qintro"><div class="big">🔒</div><h2>' + tl('เฉลยจะเปิดหลังส่งคำตอบ') + '</h2><p class="sub">' + tl('ลองทำแบบฝึกหัดบทนี้ให้เสร็จก่อนนะ แล้วเฉลยจะเปิดให้ดู') + '</p>' +
+          '<a class="btn green" href="' + qhref + '">' + tl('ไปทำแบบฝึกหัด ▶') + '</a></div>';
     } else return notFound();
     var links = (c.links || []).map(function (l) { return '<a class="btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
     var chNav = '<div class="actions">' +
       (prev ? '<a class="btn alt" href="' + sbase + '/c/' + prev.id + '">◀ ' + esc(prev.title) + '</a>' : '') +
-      '<a class="btn alt" href="' + sbase + '">📚 รายชื่อบท</a>' +
+      '<a class="btn alt" href="' + sbase + '">' + tl('📚 รายชื่อบท') + '</a>' +
       (next ? '<a class="btn alt" href="' + sbase + '/c/' + next.id + '">' + esc(next.title) + ' ▶</a>' : '') + '</div>';
     render('<h1>' + (c.icon || s.icon) + ' ' + esc(c.title) + '</h1><p class="sub">' + esc(s.name) + (c.topics ? ' • ' + esc(c.topics) : c.scope ? ' • ' + rich(c.scope) : '') + '</p>' +
       tabs + (links ? '<div class="actions">' + links + '</div>' : '') + '<div class="tabbody">' + body + '</div>' + chNav);
@@ -833,9 +838,9 @@
     var src = quiz.src, n = quiz.items.length, done = quiz.items.filter(hasPick).length;
     setCrumbs(crumbsFor(src.ctx, src.s, src.crumbs));
     render('<div class="qintro resume"><div class="big">' + (pmode() ? '' : '✏️') + '</div><h2>' + (pmode() ? tHtml(src.title, src.topics) : esc(src.title)) + '</h2>' +
-      '<p class="sub">ทำค้างไว้ ตอบแล้ว ' + done + ' จาก ' + n + ' ข้อ คำตอบที่ตอบไว้ยังอยู่ครบ</p>' +
-      '<div class="actions" style="justify-content:center"><button class="btn green" data-resume data-autofocus>ทำต่อจากข้อ ' + (quiz.cur + 1) + '</button>' +
-      '<button class="btn alt" data-restart>เริ่มใหม่</button></div></div>');
+      '<p class="sub">' + tl('ทำค้างไว้ ตอบแล้ว {0} จาก {1} ข้อ คำตอบที่ตอบไว้ยังอยู่ครบ', done, n) + '</p>' +
+      '<div class="actions" style="justify-content:center"><button class="btn green" data-resume data-autofocus>' + tl('ทำต่อจากข้อ {0}', quiz.cur + 1) + '</button>' +
+      '<button class="btn alt" data-restart>' + tl('เริ่มใหม่') + '</button></div></div>');
     app.querySelector('[data-resume]').onclick = function () { drawQuestion(); };
     app.querySelector('[data-restart]').onclick = function () {
       var retry = quiz.retry, idx = quiz.items.map(function (x) { return x.qi; });
@@ -848,14 +853,14 @@
      ไป๊ (20 ธ.ค.): "เอาแค่รอบแรก" */
   function lastKey(gid, pid, scoreId) { return 'quizLast:' + (kid() || '') + ':' + gid + ':' + pid + ':' + scoreId; }
   function lastOf(gid, pid, scoreId) { return lsGet(lastKey(gid, pid, scoreId), null); }
-  function lastBtn(href, L) { return L ? '<a class="btn" href="' + href + '">📋 ดูผลครั้งล่าสุด (' + L.right + '/' + L.items.length + ')</a>' : ''; }
+  function lastBtn(href, L) { return L ? '<a class="btn" href="' + href + '">' + tl('📋 ดูผลครั้งล่าสุด ({0}/{1})', L.right, L.items.length) + '</a>' : ''; }
   function showLast(src) {
     if (resumeQuiz(src)) return; // กำลังทำข้อที่ผิดซ้ำจากหน้านี้แล้วรีเฟรช
     var L = lastOf(src.ctx.g.id, src.ctx.p.id, src.scoreId);
     if (!L || L.sig !== quizSig(src.questions) || !validItems(L.items, src.questions)) {
       setCrumbs(crumbsFor(src.ctx, src.s, src.crumbs));
-      return render('<div class="qintro"><div class="big">' + (pmode() ? '' : '📋') + '</div><h2>ยังไม่มีผลครั้งล่าสุด</h2><p class="sub">ทำแบบฝึกหัดให้ครบก่อน แล้วจะกลับมาดูข้อที่ผิดได้ที่นี่</p>' +
-        '<a class="btn green" href="' + src.again + '" data-autofocus>เริ่มทำแบบฝึกหัด' + (pmode() ? '' : ' ▶') + '</a></div>');
+      return render('<div class="qintro"><div class="big">' + (pmode() ? '' : '📋') + '</div><h2>' + tl('ยังไม่มีผลครั้งล่าสุด') + '</h2><p class="sub">' + tl('ทำแบบฝึกหัดให้ครบก่อน แล้วจะกลับมาดูข้อที่ผิดได้ที่นี่') + '</p>' +
+        '<a class="btn green" href="' + src.again + '" data-autofocus>' + tl('เริ่มทำแบบฝึกหัด') + (pmode() ? '' : ' ▶') + '</a></div>');
     }
     quiz = { src: src, cur: 0, retry: false, items: L.items, done: true, right: L.right, viewAt: L.at };
     drawResult(L.right);
@@ -889,8 +894,7 @@
   /* ---------- ทบทวนข้อที่เคยทำผิด (VIP) ----------
      แต่ละวิชารวมเฉพาะข้อที่คนนั้นทำผิดใน "รอบทำครบทั้งชุด" ครั้งล่าสุดของแต่ละบท
      ฝึกชุดนี้กี่รอบก็ไม่ลบข้อออก (บันทึกเป็น "ทบทวนจุดอ่อน" ไม่นับในกระดานคะแนน) */
-  var WEAK_NOTE = 'ชุดนี้รวมข้อที่เคยตอบผิดตอนทำแบบฝึกหัดแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ' +
-    'ข้อจะอยู่ในชุดนี้ไปจนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ทำชุดนี้กี่รอบก็ไม่ลบข้อออก ฝึกได้เรื่อย ๆ จนจำได้';
+  var WEAK_NOTE = K('ชุดนี้รวมข้อที่เคยตอบผิดตอนทำแบบฝึกหัดแต่ละบทครบทั้งชุด (ใช้รอบล่าสุดของแต่ละบท) ข้อจะอยู่ในชุดนี้ไปจนกว่าจะทำบทนั้นครบทั้งชุดใหม่ ทำชุดนี้กี่รอบก็ไม่ลบข้อออก ฝึกได้เรื่อย ๆ จนจำได้');
   function weakPool(ctx, s) {
     return sheetRows(ctx).then(function (rows) {
       var who = String(kid()).toLowerCase();
@@ -917,9 +921,9 @@
   function weakSource(ctx, s, pool) {
     var qs = [], tags = [];
     pool.forEach(function (b) { b.qi.forEach(function (i) { qs.push(b.c.quiz[i]); tags.push(b.c.title); }); });
-    return { ctx: ctx, s: s, title: s.name + ' • ทบทวนข้อที่เคยทำผิด', questions: qs, tags: tags, scoreId: s.id + '/weak', logSubject: s.name + ' › ทบทวนจุดอ่อน',
-      sid: s.id, cid: 'weak', kind: 'ทบทวนจุดอ่อน', noKeep: true, note: WEAK_NOTE, crumbs: [{ label: 'ทบทวนข้อที่เคยทำผิด', href: '#/weak' }, { label: s.name }],
-      back: '#/weak', backLabel: 'กลับหน้าทบทวนข้อที่เคยทำผิด', again: '#/weak/' + s.id };
+    return { ctx: ctx, s: s, title: s.name + ' • ' + tl('ทบทวนข้อที่เคยทำผิด'), questions: qs, tags: tags, scoreId: s.id + '/weak', logSubject: s.name + ' › ทบทวนจุดอ่อน',
+      sid: s.id, cid: 'weak', kind: 'ทบทวนจุดอ่อน', noKeep: true, note: tl(WEAK_NOTE), crumbs: [{ label: tl('ทบทวนข้อที่เคยทำผิด'), href: '#/weak' }, { label: s.name }],
+      make: function () { return weakSource(ctx, s, pool); }, back: '#/weak', backLabel: tl('กลับหน้าทบทวนข้อที่เคยทำผิด'), again: '#/weak/' + s.id };
   }
 
   function startQuiz(src, onlyIdx, fresh) {
@@ -948,11 +952,11 @@
     var it = quiz.items[quiz.cur], q = src.questions[it.qi], n = quiz.items.length, par = isParent();
     var answered = quiz.items.filter(hasPick).length;
     var dots = quiz.items.map(function (x, i) {
-      return '<button class="dot' + (hasPick(x) ? ' answered' : '') + (i === quiz.cur ? ' current' : '') + '" data-go="' + i + '" aria-label="ข้อ ' + (i + 1) + '">' + (i + 1) + '</button>';
+      return '<button class="dot' + (hasPick(x) ? ' answered' : '') + (i === quiz.cur ? ' current' : '') + '" data-go="' + i + '" aria-label="' + tl('ข้อ {0}', i + 1) + '">' + (i + 1) + '</button>';
     }).join('');
     var body, spoken;
     if (isNum(q)) {
-      body = '<div class="numans"><input id="numin" class="numin" type="text" inputmode="' + (String([].concat(q.answer)[0]).indexOf('/') >= 0 ? 'text' : 'decimal') + '" autocomplete="off" placeholder="พิมพ์คำตอบ" value="' + esc(it.pick == null ? '' : it.pick) + '">' +
+      body = '<div class="numans"><input id="numin" class="numin" type="text" inputmode="' + (String([].concat(q.answer)[0]).indexOf('/') >= 0 ? 'text' : 'decimal') + '" autocomplete="off" placeholder="' + tl('พิมพ์คำตอบ') + '" value="' + esc(it.pick == null ? '' : it.pick) + '">' +
         (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</div>';
       spoken = plain(q.q);
     } else {
@@ -962,22 +966,22 @@
       }).join('') + '</div>';
       spoken = [plain(q.q)].concat(it.order.map(function (k, j) { return (s.lang === 'en' ? '' : 'ข้อ ') + keysFor(s.lang)[j] + ', ' + plain(q.choices[k]); }));
     }
-    var peek = par ? '<div class="peek">' + ic('🔑') + 'เฉลย: <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
+    var peek = par ? '<div class="peek">' + ic('🔑') + tl('เฉลย:') + ' <b>' + answerText(q) + '</b>' + (q.explain ? '<div>' + rich(q.explain) + '</div>' : '') + '</div>' : '';
     var last = quiz.cur === n - 1;
-    render('<div class="qhead"><h1>' + ic('✏️') + (pmode() ? tHtml(src.title, src.topics) : esc(src.title)) + (quiz.retry ? ' (ทำข้อที่ผิดอีกครั้ง)' : '') + '</h1><span id="qcount">ตอบแล้ว ' + answered + '/' + n + '</span></div>' +
+    render('<div class="qhead"><h1>' + ic('✏️') + (pmode() ? tHtml(src.title, src.topics) : esc(src.title)) + (quiz.retry ? ' ' + tl('(ทำข้อที่ผิดอีกครั้ง)') : '') + '</h1><span id="qcount">' + tl('ตอบแล้ว {0}/{1}', answered, n) + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
-      '<div class="qcard"><div class="qhead"><b>ข้อ ' + (quiz.cur + 1) + (src.tags ? ' <span class="sub">• ' + esc(src.tags[it.qi]) + '</span>' : '') + '</b><button class="speak" data-speak title="ฟังคำถาม">' + ic('🔊') + 'ฟังคำถาม</button></div>' +
-      (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, ic('🔊') + 'ฟังเรื่อง') + '</div>' : '') + rich(q.passage) + '</div>' : '') +
+      '<div class="qcard"><div class="qhead"><b>' + tl('ข้อ {0}', quiz.cur + 1) + (src.tags ? ' <span class="sub">• ' + esc(src.tags[it.qi]) + '</span>' : '') + '</b><button class="speak" data-speak title="' + tl('ฟังคำถาม') + '">' + ic('🔊') + tl('ฟังคำถาม') + '</button></div>' +
+      (q.passage ? '<div class="passage">' + (s.lang === 'en' ? '<div class="passhead">' + sayButton(q.passage, s.lang, ic('🔊') + tl('ฟังเรื่อง')) + '</div>' : '') + rich(q.passage) + '</div>' : '') +
       figHtml(q) + '<div class="qtext">' + rich(q.q) + '</div>' + body + peek + '</div>' +
-      '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>◀ ข้อก่อน</button>' +
-      (last ? '<button class="btn green" data-submit>' + ic('✅') + 'ส่งคำตอบ</button>' : '<button class="btn" data-next>ข้อต่อไป ▶</button>') + '</div>');
+      '<div class="qnav"><button class="btn alt" data-prev ' + (quiz.cur === 0 ? 'disabled' : '') + '>' + tl('◀ ข้อก่อน') + '</button>' +
+      (last ? '<button class="btn green" data-submit>' + ic('✅') + tl('ส่งคำตอบ') + '</button>' : '<button class="btn" data-next>' + tl('ข้อต่อไป ▶') + '</button>') + '</div>');
     app.querySelector('[data-speak]').onclick = function () { speak(spoken, s.lang === 'en' ? 'en-US' : 'th-TH'); };
     var inp = app.querySelector('#numin');
     if (inp) {
       inp.oninput = function () {
         it.pick = inp.value.trim() === '' ? null : inp.value.trim();
         var d = app.querySelectorAll('.dot')[quiz.cur]; if (d) d.classList.toggle('answered', hasPick(it));
-        var cnt = document.getElementById('qcount'); if (cnt) cnt.textContent = 'ตอบแล้ว ' + quiz.items.filter(hasPick).length + '/' + n;
+        var cnt = document.getElementById('qcount'); if (cnt) cnt.textContent = tl('ตอบแล้ว {0}/{1}', quiz.items.filter(hasPick).length, n);
         saveNow();
       };
       inp.onkeydown = function (e) {
@@ -995,7 +999,7 @@
 
   function submitQuiz() {
     var missing = quiz.items.filter(function (x) { return !hasPick(x); }).length;
-    if (missing && !confirm('ยังไม่ได้ตอบ ' + missing + ' ข้อ จะส่งเลยไหม?')) return;
+    if (missing && !confirm(tl('ยังไม่ได้ตอบ {0} ข้อ จะส่งเลยไหม?', missing))) return;
     var src = quiz.src, ctx = src.ctx, qs = src.questions, right = 0;
     quiz.items.forEach(function (x) { if (isRight(qs[x.qi], x.pick)) right++; });
     if (!isParent() && !src.noKeep) {
@@ -1019,26 +1023,26 @@
     setCrumbs(crumbsFor(ctx, src.s, src.crumbs));
     var pct = n ? right / n : 0;
     var stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
-    var msg = pmode() ? (pct === 1 ? 'ถูกทุกข้อ' : 'ผิด ' + (n - right) + ' ข้อ ดูเฉลยด้านล่าง') : pct === 1 ? 'เก่งมาก ถูกทุกข้อเลย!' : pct >= 0.8 ? 'เก่งมาก เกือบเต็มแล้ว!' : pct >= 0.5 ? 'ดีแล้ว ลองดูข้อที่ผิดอีกนิดนะ' : 'ไม่เป็นไร อ่านสรุปแล้วลองใหม่นะ';
+    var msg = pmode() ? (pct === 1 ? tl('ถูกทุกข้อ') : tl('ผิด {0} ข้อ ดูเฉลยด้านล่าง', n - right)) : pct === 1 ? tl('เก่งมาก ถูกทุกข้อเลย!') : pct >= 0.8 ? tl('เก่งมาก เกือบเต็มแล้ว!') : pct >= 0.5 ? tl('ดีแล้ว ลองดูข้อที่ผิดอีกนิดนะ') : tl('ไม่เป็นไร อ่านสรุปแล้วลองใหม่นะ');
     var wrongIdx = [];
     var rev = quiz.items.map(function (x, i) {
       var q = qs[x.qi], ok = isRight(q, x.pick);
       if (!ok) wrongIdx.push(x.qi);
       return '<div class="rev' + (ok ? '' : ' wrong') + '" data-kind="' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="q">' + (pmode() ? '<span class="mark ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'ถูก' : 'ผิด') + '</span>' : (ok ? '✅' : '❌')) + ' ข้อ ' + (i + 1) + '. ' + rich(q.q) + '</div>' + figHtml(q) +
-        '<div class="line">' + (pmode() ? 'คำตอบที่เลือก' : 'หนูตอบ') + ': <span class="' + (ok ? 'ok' : 'bad') + '">' + pickText(q, x.pick) + '</span></div>' +
-        (ok ? '' : '<div class="line">คำตอบที่ถูก: <span class="ok">' + answerText(q) + '</span></div>') +
+        '<div class="q">' + (pmode() ? '<span class="mark ' + (ok ? 'ok' : 'bad') + '">' + (ok ? tl('ถูก') : tl('ผิด')) + '</span>' : (ok ? '✅' : '❌')) + ' ' + tl('ข้อ {0}.', i + 1) + ' ' + rich(q.q) + '</div>' + figHtml(q) +
+        '<div class="line">' + (pmode() ? tl('คำตอบที่เลือก') : tl('หนูตอบ')) + ': <span class="' + (ok ? 'ok' : 'bad') + '">' + pickText(q, x.pick) + '</span></div>' +
+        (ok ? '' : '<div class="line">' + tl('คำตอบที่ถูก:') + ' <span class="ok">' + answerText(q) + '</span></div>') +
         (q.explain ? '<div class="why">' + ic('💡') + rich(q.explain) + '</div>' : '') + '</div>';
     }).join('');
-    var when = quiz.viewAt ? new Date(quiz.viewAt).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-    render((when ? '<p class="sub">' + ic('📋') + 'ผลรอบทำครบครั้งล่าสุด • ' + esc(when) + '</p><div class="notice">นี่คือผลตอนทำครบทั้งชุดครั้งล่าสุด ข้อที่ผิดคือจุดที่ควรทวน กด "ทำเฉพาะข้อที่ผิด" ฝึกได้กี่รอบก็ได้ ผลนี้จะไม่เปลี่ยน จนกว่าจะทำใหม่ครบทั้งชุด</div>' : '') +
-      (src.note && !when ? '<div class="notice">' + esc(src.note) + '</div>' : '') +
-      '<div class="score"><div>' + esc(pmode() ? tParts(src.title).t : src.title) + ' • ' + esc(g.name) + ' ' + esc(p.name) + '</div>' +
+    var when = quiz.viewAt ? new Date(quiz.viewAt).toLocaleString(LANG.get() === 'en' ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    render(((when ? '<p class="sub">' + ic('📋') + tl('ผลรอบทำครบครั้งล่าสุด •') + ' ' + esc(when) + '</p><div class="notice">' + tl('นี่คือผลตอนทำครบทั้งชุดครั้งล่าสุด ข้อที่ผิดคือจุดที่ควรทวน กด "ทำเฉพาะข้อที่ผิด" ฝึกได้กี่รอบก็ได้ ผลนี้จะไม่เปลี่ยน จนกว่าจะทำใหม่ครบทั้งชุด') + '</div>' : '') +
+      (src.note && !when ? '<div class="notice">' + esc(src.note) + '</div>' : '')) +
+      '<div class="score"><div>' + esc(pmode() ? tParts(src.title).t : src.title) + ' • ' + esc(nm(g)) + ' ' + esc(nm(p)) + '</div>' +
       '<div class="num">' + right + ' / ' + n + '</div>' + (pmode() ? '<div class="pct">' + Math.round(pct * 100) + '%</div>' : '<div class="stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>') + '<div>' + msg + '</div></div>' +
-      '<div class="actions">' + (wrongIdx.length ? '<button class="btn" data-retry data-autofocus>' + ic('🔁') + 'ทำเฉพาะข้อที่ผิด (' + wrongIdx.length + ')</button>' : '') +
-      '<button class="btn green" data-again>' + ic('✏️') + 'ทำใหม่ทั้งหมด</button><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || '📖 กลับไปอ่านสรุป') + '</a></div>' +
-      '<div class="tabs"><button class="btn alt" data-filter="all">ดูทุกข้อ</button><button class="btn alt" data-filter="bad">ดูเฉพาะข้อผิด</button></div>' +
-      '<h2>ตรวจคำตอบ</h2><div id="revs">' + rev + '</div>');
+      '<div class="actions">' + (wrongIdx.length ? '<button class="btn" data-retry data-autofocus>' + ic('🔁') + tl('ทำเฉพาะข้อที่ผิด ({0})', wrongIdx.length) + '</button>' : '') +
+      '<button class="btn green" data-again>' + ic('✏️') + tl('ทำใหม่ทั้งหมด') + '</button><a class="btn alt" href="' + src.back + '">' + esc(src.backLabel || tl('📖 กลับไปอ่านสรุป')) + '</a></div>' +
+      '<div class="tabs"><button class="btn alt" data-filter="all">' + tl('ดูทุกข้อ') + '</button><button class="btn alt" data-filter="bad">' + tl('ดูเฉพาะข้อผิด') + '</button></div>' +
+      '<h2>' + tl('ตรวจคำตอบ') + '</h2><div id="revs">' + rev + '</div>');
     var r = app.querySelector('[data-retry]');
     if (r) r.onclick = function () { startQuiz(src, wrongIdx); };
     app.querySelector('[data-again]').onclick = function () {
@@ -1057,16 +1061,17 @@
 
   function chapterSource(ctx, s, c) {
     var base = '#/s/' + s.id + '/' + c.id;
-    return { ctx: ctx, s: s, title: (c.level2 ? 'สอบรวม: ' : '') + c.title, topics: c.topics || '', questions: c.quiz, scoreId: s.id + '/' + c.id, logSubject: s.name + ' › ' + c.title,
-      sid: s.id, cid: c.id, crumbs: [{ label: tParts(c.title).t }], back: '#/s/' + s.id, backLabel: 'กลับรายการแบบฝึกหัด',
-      again: base, doneKey: doneKey(ctx, s, c) };
+    return { ctx: ctx, s: s, title: (c.level2 ? tl('สอบรวม:') + ' ' : '') + c.title, topics: c.topics || '', questions: c.quiz, scoreId: s.id + '/' + c.id, logSubject: s.name + ' › ' + c.title,
+      sid: s.id, cid: c.id, crumbs: [{ label: tParts(c.title).t }], back: '#/s/' + s.id, backLabel: tl('กลับรายการแบบฝึกหัด'),
+      make: function () { return chapterSource(ctx, s, c); }, again: base, doneKey: doneKey(ctx, s, c) };
   }
   function examSource(ctx, s) {
     var pool = [];
     examChapters(s).forEach(function (c) { (c.quiz || []).forEach(function (q) { pool.push(q); }); });
     var title = (s.exam && s.exam.title) || 'ข้อสอบรวม';
-    return { ctx: ctx, s: s, title: 'สอบรวม: ' + title, questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
-      logSubject: s.name + ' › ' + title, sid: s.id, cid: 'exam', kind: 'สอบรวม', crumbs: [{ label: 'สอบรวม' }], back: '#/s/' + s.id, backLabel: 'กลับรายการแบบฝึกหัด', again: '#/s/' + s.id + '/exam' };
+    return { ctx: ctx, s: s, title: tl('สอบรวม:') + ' ' + (s.exam && s.exam.title || tl('ข้อสอบรวม')), questions: pool, size: s.exam && s.exam.size, scoreId: s.id + '/exam',
+      logSubject: s.name + ' › ' + title, sid: s.id, cid: 'exam', kind: 'สอบรวม', crumbs: [{ label: tl('สอบรวม') }], back: '#/s/' + s.id, backLabel: tl('กลับรายการแบบฝึกหัด'), again: '#/s/' + s.id + '/exam',
+      make: function () { return examSource(ctx, s); } };
   }
 
   app.addEventListener('click', function (e) {
@@ -1118,14 +1123,14 @@
   function prBoards(s) {
     var chs = (s.chapters || []).filter(function (c) { return c.quiz && c.quiz.length; });
     function board(c) {
-      return { id: s.id + '/' + c.id, s: s, c: c, cid: c.id, lv2: !!c.level2, title: (c.level2 ? 'สอบรวม: ' : '') + c.title, topics: c.topics || '',
+      return { id: s.id + '/' + c.id, s: s, c: c, cid: c.id, lv2: !!c.level2, title: (c.level2 ? tl('สอบรวม:') + ' ' : '') + c.title, topics: c.topics || '',
         names: oldNames(s, c), kind: 'แบบฝึกหัด', total: c.quiz.length, href: '#/s/' + s.id + '/' + c.id };
     }
     var out = chs.filter(function (c) { return !c.level2; }).map(board), lv2 = chs.filter(function (c) { return c.level2; }).map(board);
     var pool = examQCount(s);
     if (pool) {
       var t = (s.exam && s.exam.title) || 'ข้อสอบรวม';
-      out.push({ id: s.id + '/exam', s: s, cid: 'exam', exam: true, title: 'สอบรวม: ' + t, names: oldNames(s, { title: t, was: s.exam && s.exam.was }), kind: 'สอบรวม',
+      out.push({ id: s.id + '/exam', s: s, cid: 'exam', exam: true, title: tl('สอบรวม:') + ' ' + (s.exam && s.exam.title || tl('ข้อสอบรวม')), names: oldNames(s, { title: t, was: s.exam && s.exam.was }), kind: 'สอบรวม',
         total: Math.min((s.exam && s.exam.size) || pool, pool), href: '#/s/' + s.id + '/exam' });
     }
     return out.concat(lv2);
@@ -1198,19 +1203,19 @@
     stars.forEach(function (b) { seen.stars[b.id] = 1; });
     lsSet(key, seen);
     if (!champ && !stars.length) return;
-    var lv = champ ? 3 : 1, title = champ ? 'สุดยอด! ผ่านครบทุกชุดแล้ว' : 'เต็ม 100% ชุดนี้!';
+    var lv = champ ? 3 : 1, title = champ ? tl('สุดยอด! ผ่านครบทุกชุดแล้ว') : tl('เต็ม 100% ชุดนี้!');
     celebrating = true;
     fireworks(lv, title, function () { celebrating = false; rewardBox(champ, stars); });
   }
   function rewardBox(champ, stars) {
     var parts = [];
-    if (champ) parts.push('<li><b>ได้ถ้วยแชมป์ 🏆</b><br><span class="muted">ถ้วยจะขึ้นข้างชื่อของคุณบน Score Board</span></li>');
-    if (stars.length) parts.push('<li><b>ได้ดาว ⭐ ' + (stars.length === 1 ? 'ชุดนี้' : stars.length + ' ชุด') + '</b><br><span class="muted">' +
-      stars.map(function (b) { return esc(b.s.name + ' • ' + tParts(b.title).t); }).join('<br>') + '</span><br><span class="muted">ดาวจะขึ้นที่ชุดนั้นในหน้าแบบฝึกหัด</span></li>');
+    if (champ) parts.push('<li><b>' + tl('ได้ถ้วยแชมป์ 🏆') + '</b><br><span class="muted">' + tl('ถ้วยจะขึ้นข้างชื่อของคุณบน Score Board') + '</span></li>');
+    if (stars.length) parts.push('<li><b>' + tl('ได้ดาว ⭐') + ' ' + (stars.length === 1 ? tl('ชุดนี้') : tl('{0} ชุด', stars.length)) + '</b><br><span class="muted">' +
+      stars.map(function (b) { return esc(b.s.name + ' • ' + tParts(b.title).t); }).join('<br>') + '</span><br><span class="muted">' + tl('ดาวจะขึ้นที่ชุดนั้นในหน้าแบบฝึกหัด') + '</span></li>');
     var ov = document.createElement('div');
     ov.className = 'delov cel-box';
-    ov.innerHTML = '<div class="delbox" role="dialog" aria-modal="true" aria-labelledby="rwtitle"><h2 id="rwtitle">รางวัลที่ได้รับ</h2><ul class="rwlist">' + parts.join('') + '</ul>' +
-      '<div class="delact"><button type="button" class="btn alt" data-rwclose>ปิด</button></div></div>';
+    ov.innerHTML = '<div class="delbox" role="dialog" aria-modal="true" aria-labelledby="rwtitle"><h2 id="rwtitle">' + tl('รางวัลที่ได้รับ') + '</h2><ul class="rwlist">' + parts.join('') + '</ul>' +
+      '<div class="delact"><button type="button" class="btn alt" data-rwclose>' + tl('ปิด') + '</button></div></div>';
     document.body.appendChild(ov);
     function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); document.removeEventListener('keydown', esck); }
     function esck(e) { if (e.key === 'Escape') close(); }
@@ -1223,7 +1228,7 @@
     var ov = document.createElement('div'), still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     ov.className = 'cel-ov';
     ov.innerHTML = '<canvas></canvas><div class="cel-msg" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' + (lv === 3 ? '<div class="cel-ic big" aria-hidden="true">🏆</div>' : lv === 1 ? '<div class="cel-ic" aria-hidden="true">⭐</div>' : '') + '<div class="cel-t">' + esc(title) + '</div>' +
-      '<button type="button" class="btn" data-celclose>ปิด</button></div>';
+      '<button type="button" class="btn" data-celclose>' + tl('ปิด') + '</button></div>';
     document.body.appendChild(ov);
     var cv = ov.querySelector('canvas'), c2 = null, parts = [], raf = 0, timer = 0, shots = 0, stop = false;
     try { c2 = cv.getContext('2d'); } catch (e) {}
@@ -1311,13 +1316,13 @@
     render('<div class="pm-pin"><h2>' + esc(opt.title) + '</h2>' + (opt.sub ? '<p class="sub">' + esc(opt.sub) + '</p>' : '') +
       '<div class="pinboxes"><span></span><span></span><span></span><span></span></div><p class="pinmsg" role="alert"></p>' +
       '<div class="pinpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button class="pk" data-d="' + n + '">' + n + '</button>'; }).join('') +
-      '<span></span><button class="pk" data-d="0">0</button><button class="pk alt" data-del aria-label="ลบ">ลบ</button></div>' +
+      '<span></span><button class="pk" data-d="0">0</button><button class="pk alt" data-del aria-label="' + tl('ลบ') + '">' + tl('ลบ') + '</button></div>' +
       (opt.note ? '<p class="pinnote">' + esc(opt.note) + '</p>' : '') +
-      '<div class="actions" style="justify-content:center"><a class="btn alt" href="' + (opt.cancel || '#/') + '" data-pcancel>ยกเลิก</a></div></div>');
+      '<div class="actions" style="justify-content:center"><a class="btn alt" href="' + (opt.cancel || '#/') + '" data-pcancel>' + tl('ยกเลิก') + '</a></div></div>');
     var pin = '', busy = false, root = app.querySelector('.pm-pin');
     function show() { root.querySelectorAll('.pinboxes span').forEach(function (b, i) { b.className = i < pin.length ? 'on' : ''; }); }
     var ui = { err: function (m) { busy = false; pin = ''; show(); root.querySelector('.pinmsg').textContent = m; root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); },
-      wait: function (m) { root.querySelector('.pinmsg').textContent = m || 'กำลังตรวจ…'; } };
+      wait: function (m) { root.querySelector('.pinmsg').textContent = m || tl('กำลังตรวจ…'); } };
     function press(d) {
       if (busy) return;
       if (d === 'del') pin = pin.slice(0, -1); else if (pin.length < 4) pin += d;
@@ -1336,29 +1341,29 @@
   }
   // ตั้งรหัสใหม่: ใส่ 2 รอบให้ตรงกัน แล้วเรียก done(pin)
   function newPin(title, sub, cancel, done) {
-    pinPad({ title: title, sub: sub, cancel: cancel, note: 'จำรหัสนี้ไว้ ใช้ทุกครั้งที่เข้าเว็บ ลืมรหัสให้บอกครู/ผู้ปกครองล้างรหัสให้', onPin: function (p1) {
-      pinPad({ title: 'ใส่รหัสเดิมอีกครั้ง', sub: 'เพื่อยืนยันว่าจำได้', cancel: cancel, onPin: function (p2, ui) {
-        if (p2 !== p1) return newPin(title, 'รหัสสองครั้งไม่ตรงกัน ตั้งใหม่อีกครั้ง', cancel, done);
+    pinPad({ title: title, sub: sub, cancel: cancel, note: tl('จำรหัสนี้ไว้ ใช้ทุกครั้งที่เข้าเว็บ ลืมรหัสให้บอกครู/ผู้ปกครองล้างรหัสให้'), onPin: function (p1) {
+      pinPad({ title: tl('ใส่รหัสเดิมอีกครั้ง'), sub: tl('เพื่อยืนยันว่าจำได้'), cancel: cancel, onPin: function (p2, ui) {
+        if (p2 !== p1) return newPin(title, tl('รหัสสองครั้งไม่ตรงกัน ตั้งใหม่อีกครั้ง'), cancel, done);
         done(p1, ui);
       } });
     } });
   }
   var NICK_RE = /^[A-Za-z]{2,12}$/;
-  function netErr(ui) { ui.err('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+  function netErr(ui) { ui.err(tl('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')); }
   function afterLogin() { pinKeys = null; if (location.hash === '#/') route(); else location.hash = '#/'; }
 
   /* ---------- หน้าตาแบบใหม่ (ui.css / ui.js) ---------- */
   var OPEN = {}; // กระดานที่กด "ดูครบ" ไว้
-  var HINT = 'เพื่อนเห็นชื่อจริงบน Score Board แต่ไม่เห็นนามสกุล ถ้าไม่สะดวกใส่ชื่อจริง จะใส่ชื่ออะไรก็ได้';
-  function lvName(ctx) { return ctx.g.name + ' ' + perName(ctx.p); }
-  function perName(p) { return String(p.name).replace('ภาคเรียนที่ ', 'เทอม ').replace(' · ', ' '); }
+  var HINT = K('เพื่อนเห็นชื่อจริงบน Score Board แต่ไม่เห็นนามสกุล ถ้าไม่สะดวกใส่ชื่อจริง จะใส่ชื่ออะไรก็ได้');
+  function lvName(ctx) { return nm(ctx.g) + ' ' + perName(ctx.p); }
+  function perName(p) { return String(nm(p)).replace('ภาคเรียนที่ ', 'เทอม ').replace(' · ', ' '); }
   // ปีการศึกษาของเนื้อหาสอบ: จาก year ในไฟล์ช่วงสอบ ไม่มีก็ใช้ปีของตารางสอบ
   function yearOf(ctx) { return ctx.d.year || (ctx.ex.length ? ctx.exYear : '') || ''; }
   function sic(s) { return UI.icon(s.id, s.name); }
   function bar(p) { return '<span class="u-pb"><i style="width:' + Math.round((p || 0) * 100) + '%"></i></span>'; }
-  function st(e) { return passed(e) ? '<span class="u-st u-ok">ผ่าน</span>' : '<span class="u-st">ยังไม่ผ่าน</span>'; }
+  function st(e) { return passed(e) ? '<span class="u-st u-ok">' + tl('ผ่าน') + '</span>' : '<span class="u-st">' + tl('ยังไม่ผ่าน') + '</span>'; }
   function dayGap(d) { return Math.round((Date.parse(d) - Date.parse(todayStr())) / 864e5); }
-  function gapText(d) { var n = dayGap(d); return n < 0 ? 'สอบแล้ว' : n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : 'อีก ' + n + ' วัน'; }
+  function gapText(d) { var n = dayGap(d); return n < 0 ? tl('สอบแล้ว') : n === 0 ? tl('วันนี้') : n === 1 ? tl('พรุ่งนี้') : tl('อีก {0} วัน', n); }
 
   /* ---------- ชื่อจริงบน Score Board: เฉพาะคนที่กดรับทราบแล้ว ไม่มีนามสกุล ---------- */
   function firstName(real) {
@@ -1375,7 +1380,7 @@
   }
   function nameCell(nick, N, cup) {
     var f = N[String(nick).toLowerCase()];
-    return '<span class="u-k"><b>' + esc(nick) + (cup ? ' <span title="ผ่านครบทุกชุด">🏆</span>' : '') + '</b>' + (f ? '<small>(' + esc(f) + ')</small>' : '') + '</span>';
+    return '<span class="u-k"><b>' + esc(nick) + (cup ? ' <span title="' + tl('ผ่านครบทุกชุด') + '">🏆</span>' : '') + '</b>' + (f ? '<small>(' + esc(f) + ')</small>' : '') + '</span>';
   }
   function rank1(r) { return '<span class="u-rk' + (r < 4 ? ' u-r' + r : '') + '">' + r + '</span>'; }
   // แถวของกระดาน: คะแนนเท่ากันอยู่แถวเดียวกัน limit = จำนวนอันดับที่โชว์
@@ -1393,8 +1398,8 @@
     }).join('');
   }
   function overallHtml(T, N, limit) {
-    if (!T.overall.length) return '<p class="u-mut u-pad">ยังไม่มีใครทำแบบฝึกหัด</p>';
-    return '<table><thead><tr><th>อันดับ</th><th>ชื่อ</th><th class="u-r">คะแนนรวม</th><th class="u-r">ผ่าน</th></tr></thead><tbody>' +
+    if (!T.overall.length) return '<p class="u-mut u-pad">' + tl('ยังไม่มีใครทำแบบฝึกหัด') + '</p>';
+    return '<table><thead><tr><th>' + tl('อันดับ') + '</th><th>' + tl('ชื่อ') + '</th><th class="u-r">' + tl('คะแนนรวม') + '</th><th class="u-r">' + tl('ผ่าน') + '</th></tr></thead><tbody>' +
       bRows(groupsOf(T.overall).slice(0, limit || 9999), N, T.champ, function (ks) {
         var ps = ks.map(function (k) { return k.pass; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
         return '<td class="u-r"><b>' + pct(ks[0].pct) + '</b></td><td class="u-r">' + ps.join(', ') + '/' + T.boards.length + '</td>';
@@ -1403,8 +1408,8 @@
   // การ์ดกระดานหนึ่งใบ โชว์ 5 อันดับ กดดูครบได้
   function boardCard(id, head, list, N, champ, cells, color) {
     var g = groupsOf(list), op = OPEN[id];
-    return '<section class="u-card"><header class="u-sj"' + color + '>' + head + '</header>' + (g.length ? '<table><tbody>' + bRows(op ? g : g.slice(0, 5), N, champ, cells) + '</tbody></table>' : '<p class="u-mut u-pad">ยังไม่มีใครทำ</p>') +
-      (g.length > 5 ? '<button type="button" class="u-more" data-open="' + esc(id) + '">' + (op ? 'ย่อ' : 'ดูครบ ' + g.length + ' อันดับ') + '</button>' : '') + '</section>';
+    return '<section class="u-card"><header class="u-sj"' + color + '>' + head + '</header>' + (g.length ? '<table><tbody>' + bRows(op ? g : g.slice(0, 5), N, champ, cells) + '</tbody></table>' : '<p class="u-mut u-pad">' + tl('ยังไม่มีใครทำ') + '</p>') +
+      (g.length > 5 ? '<button type="button" class="u-more" data-open="' + esc(id) + '">' + (op ? tl('ย่อ') : tl('ดูครบ {0} อันดับ', g.length)) + '</button>' : '') + '</section>';
   }
 
   /* ---------- popup แรก: เปิดทุก 30 วันต่อเครื่อง หรือเมื่อข้อความเปลี่ยน (เปลี่ยน DISC_V) ---------- */
@@ -1420,11 +1425,14 @@
     if (discOpen) return;
     if (discOk) return accepted();
     if (fresh && !need) return;
-    discOpen = true;
-    UI.dlg('<h1 id="dlgt">ก่อนเริ่มใช้งาน</h1><p>เว็บนี้ทำไว้ให้เด็กๆ ทบทวนบทเรียน ไม่ใช่เว็บของโรงเรียน</p>' +
-      '<div><h2>เนื้อหาและเฉลย</h2><ul><li>เนื้อหาอาจไม่ตรงกับที่สอบจริง ขึ้นอยู่กับปีการศึกษา</li><li>เฉลยบางข้ออาจผิด</li></ul></div>' +
-      '<div><h2>ชื่อและคะแนน</h2><ul><li>ชื่อเล่น ชื่อจริง (ไม่มีนามสกุล) และคะแนน จะแสดงบน Score Board ให้เพื่อนที่ล็อกอินเห็น</li><li><b>ถ้าไม่สะดวกใส่ชื่อจริง จะใส่ชื่ออะไรก็ได้</b></li></ul></div>' +
-      '<button type="button" class="u-btn u-p" data-disc>รับทราบ</button>', true);
+    discOpen = true; discDraw();
+  }
+  function discDraw() {
+    UI.dlg('<div class="u-dh"><h1 id="dlgt">' + tl('ก่อนเริ่มใช้งาน') + '</h1><button type="button" class="u-hb u-lng" data-lng' + UI.langAttr() + '>' + UI.langFace() + '</button></div><p>' + tl('เว็บนี้ทำไว้ให้เด็กๆ ทบทวนบทเรียน ไม่ใช่เว็บของโรงเรียน') + '</p>' +
+      '<div><h2>' + tl('เนื้อหาและเฉลย') + '</h2><ul><li>' + tl('เนื้อหาอาจไม่ตรงกับที่สอบจริง ขึ้นอยู่กับปีการศึกษา') + '</li><li>' + tl('เฉลยบางข้ออาจผิด') + '</li></ul></div>' +
+      '<div><h2>' + tl('ชื่อและคะแนน') + '</h2><ul><li>' + tl('ชื่อเล่น ชื่อจริง (ไม่มีนามสกุล) และคะแนน จะแสดงบน Score Board ให้เพื่อนที่ล็อกอินเห็น') + '</li><li><b>' + tl('ถ้าไม่สะดวกใส่ชื่อจริง จะใส่ชื่ออะไรก็ได้') + '</b></li></ul></div>' +
+      '<button type="button" class="u-btn u-p" data-disc>' + tl('รับทราบ') + '</button>', true);
+    document.querySelector('[data-lng]').onclick = function () { UI.on.lang(); document.querySelector('[data-lng]').focus(); }; // popup บังปุ่มที่หัวเว็บ จึงมีปุ่มเดียวกันในนี้
     document.querySelector('[data-disc]').onclick = function () { discOpen = false; discOk = true; lsSet('acp:disc', { t: Date.now(), v: DISC_V }); UI.close(); accepted(); };
   }
 
@@ -1432,36 +1440,38 @@
   function loginPage(msg) {
     setCrumbs([]);
     var last = lsGet('acp:lastNick', '');
-    page('<div class="u-login"><section class="u-card"><img class="u-ban" src="assets/logo/banner-login.jpg" alt="ACP-Tutor" width="1040" height="256"><header><h2>เข้าสู่ระบบ</h2></header><form class="u-form" data-login>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
-      '<label class="u-fld">ชื่อเล่นภาษาอังกฤษ<input class="u-in" name="nick" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="12" value="' + esc(last) + '" placeholder="เช่น Pune" required></label>' +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ต่อไป</button><p class="u-mut">ยังไม่มีชื่อ? <a href="#/register">สมัครใหม่</a></p></form></section>' +
-      '<section class="u-card u-free"><a class="u-btn u-wide" href="#/free">' + UI.svg('pad') + FREE + '</a><small class="u-mut">ไม่ต้องสมัคร</small></section></div>');
+    page('<div class="u-login"><section class="u-card"><img class="u-ban" src="assets/logo/banner-login.jpg" alt="ACP-Tutor" width="1040" height="256"><header><h2>' + tl('เข้าสู่ระบบ') + '</h2></header><form class="u-form" data-login>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
+      '<label class="u-fld">' + tl('ชื่อเล่นภาษาอังกฤษ') + '<input class="u-in" name="nick" autocomplete="username" autocapitalize="words" spellcheck="false" maxlength="12" value="' + esc(last) + '" placeholder="' + tl('เช่น Pune') + '" required></label>' +
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('ต่อไป') + '</button><p class="u-mut">' + tl('ยังไม่มีชื่อ?') + ' <a href="#/register">' + tl('สมัครใหม่') + '</a></p></form></section>' +
+      '<section class="u-card u-free"><a class="u-btn u-wide" href="#/free">' + UI.svg('pad') + tl(FREE) + '</a><small class="u-mut">' + tl('ไม่ต้องสมัคร') + '</small></section></div>');
     ACPOK = false;
     var f = app.querySelector('[data-login]');
     if (!last && !discOpen) try { f.nick.focus(); } catch (e) {}
     f.onsubmit = function (e) {
       e.preventDefault();
       var nick = f.nick.value.trim();
-      if (!NICK_RE.test(nick)) { f.querySelector('.fmsg').textContent = 'ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค'; return; }
+      if (!NICK_RE.test(nick)) { f.querySelector('.fmsg').textContent = tl('ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค'); return; }
       askPin(nick);
     };
   }
+  var PNICK = ''; // ชื่อที่พิมพ์ไว้ก่อนถึงหน้าใส่รหัส ใช้ตอนเปลี่ยนภาษา
   function askPin(nick) {
-    pinPad({ title: 'รหัส 4 หลักของ ' + nick, cancel: '#/login', onPin: function (pin, ui) {
+    PNICK = nick;
+    pinPad({ title: tl('รหัส 4 หลักของ {0}', nick), cancel: '#/login', onPin: function (pin, ui) {
       pinHash(nick, pin).then(function (h) {
         return api('login', { nick: nick, pin: h }).then(function (r) {
           if (r.r === 'ok') { checked = true; setMe(r, h); return afterLogin(); }
-          if (r.r === 'nouser') return loginPage('ไม่พบชื่อ ' + nick + ' ตรวจตัวสะกด หรือกดสมัครใหม่');
+          if (r.r === 'nouser') return loginPage(tl('ไม่พบชื่อ {0} ตรวจตัวสะกด หรือกดสมัครใหม่', nick));
           if (r.r === 'nopin') { // ชื่อเดิมที่ยังไม่มีรหัส หรือผู้ดูแลล้างรหัสให้: ตั้งรหัสใหม่
-            return pinPad({ title: 'ตั้งรหัสใหม่ของ ' + nick, sub: 'ชื่อนี้ยังไม่มีรหัส ใส่รหัสเดิมอีกครั้งเพื่อตั้งเป็นรหัสใหม่', cancel: '#/login', onPin: function (p2, ui2) {
-              if (p2 !== pin) return ui2.err('รหัสไม่ตรงกับครั้งแรก ลองใหม่');
+            return pinPad({ title: tl('ตั้งรหัสใหม่ของ {0}', nick), sub: tl('ชื่อนี้ยังไม่มีรหัส ใส่รหัสเดิมอีกครั้งเพื่อตั้งเป็นรหัสใหม่'), cancel: '#/login', onPin: function (p2, ui2) {
+              if (p2 !== pin) return ui2.err(tl('รหัสไม่ตรงกับครั้งแรก ลองใหม่'));
               api('setPin', { nick: nick, pin: h }).then(function (s) {
-                if (s.r !== 'ok') return ui2.err('ตั้งรหัสไม่สำเร็จ ลองใหม่');
-                return api('login', { nick: nick, pin: h }).then(function (r2) { if (r2.r !== 'ok') return ui2.err('เข้าไม่ได้ ลองใหม่'); checked = true; setMe(r2, h); afterLogin(); });
+                if (s.r !== 'ok') return ui2.err(tl('ตั้งรหัสไม่สำเร็จ ลองใหม่'));
+                return api('login', { nick: nick, pin: h }).then(function (r2) { if (r2.r !== 'ok') return ui2.err(tl('เข้าไม่ได้ ลองใหม่')); checked = true; setMe(r2, h); afterLogin(); });
               }, function () { netErr(ui2); });
             } });
           }
-          ui.err('รหัสไม่ถูก ลองใหม่');
+          ui.err(tl('รหัสไม่ถูก ลองใหม่'));
         });
       }).catch(function () { netErr(ui); });
     } });
@@ -1469,13 +1479,13 @@
 
   /* ---------- สมัครใหม่ / ยืนยันชั้นปีใหม่ ---------- */
   function gradeSel(val) {
-    return '<select class="u-in" name="grade" required><option value="">เลือกชั้น</option>' + (CAT.grades || []).map(function (g) {
-      return '<option value="' + esc(g.id) + '"' + (g.id === val ? ' selected' : '') + '>' + esc(g.name) + '</option>';
+    return '<select class="u-in" name="grade" required><option value="">' + tl('เลือกชั้น') + '</option>' + (CAT.grades || []).map(function (g) {
+      return '<option value="' + esc(g.id) + '"' + (g.id === val ? ' selected' : '') + '>' + esc(nm(g)) + '</option>';
     }).join('') + '</select>';
   }
   function roomSel(val) {
-    var o = '<select class="u-in" name="room" required><option value="">เลือกห้อง</option>';
-    for (var i = 1; i <= 10; i++) o += '<option value="' + i + '"' + (Number(val) === i ? ' selected' : '') + '>ห้อง ' + i + '</option>';
+    var o = '<select class="u-in" name="room" required><option value="">' + tl('เลือกห้อง') + '</option>';
+    for (var i = 1; i <= 10; i++) o += '<option value="' + i + '"' + (Number(val) === i ? ' selected' : '') + '>' + tl('ห้อง {0}', i) + '</option>';
     return o + '</select>';
   }
   function realParts(real) { // "ด.ช. กร ใจดี" → ["ด.ช. กร", "ใจดี"]
@@ -1485,39 +1495,39 @@
   }
   function realFields(real) {
     var p = realParts(real);
-    return '<div class="u-two"><label class="u-fld">ชื่อจริง (ภาษาไทยได้)<input class="u-in" name="real" maxlength="30" autocomplete="off" value="' + esc(p[0]) + '" required></label>' +
-      '<label class="u-fld">นามสกุล (เพื่อนไม่เห็น)<input class="u-in" name="last" maxlength="29" autocomplete="off" value="' + esc(p[1]) + '"></label></div><p class="u-mut u-sm">' + HINT + '</p>';
+    return '<div class="u-two"><label class="u-fld">' + tl('ชื่อจริง (ภาษาไทยได้)') + '<input class="u-in" name="real" maxlength="30" autocomplete="off" value="' + esc(p[0]) + '" required></label>' +
+      '<label class="u-fld">' + tl('นามสกุล (เพื่อนไม่เห็น)') + '<input class="u-in" name="last" maxlength="29" autocomplete="off" value="' + esc(p[1]) + '"></label></div><p class="u-mut u-sm">' + tl(HINT) + '</p>';
   }
   function realVal(f) { return (f.real.value.trim() + ' ' + f.last.value.trim()).trim(); }
-  function classFields(g, room, year) { return '<div class="u-two"><label class="u-fld">ชั้น' + (year ? ' (ปี ' + year + ')' : '') + gradeSel(g) + '</label><label class="u-fld">ห้อง' + roomSel(room) + '</label></div>'; }
-  function rbField(v) { return '<label class="u-fld">ชื่อใน Roblox (ไม่ใส่ก็ได้)<input class="u-in" name="rb" maxlength="21" autocomplete="off" spellcheck="false" value="' + esc(v || '') + '" placeholder="เพื่อนที่เข้าสู่ระบบจะเห็น"></label>'; }
+  function classFields(g, room, year) { return '<div class="u-two"><label class="u-fld">' + tl('ชั้น') + (year ? ' ' + tl('(ปี {0})', yr(year)) : '') + gradeSel(g) + '</label><label class="u-fld">' + tl('ห้อง') + roomSel(room) + '</label></div>'; }
+  function rbField(v) { return '<label class="u-fld">' + tl('ชื่อใน Roblox (ไม่ใส่ก็ได้)') + '<input class="u-in" name="rb" maxlength="21" autocomplete="off" spellcheck="false" value="' + esc(v || '') + '" placeholder="' + tl('เพื่อนที่เข้าสู่ระบบจะเห็น') + '"></label>'; }
   var RB_RE = /^[A-Za-z0-9_]{3,20}$/;
   var REG = null; // ค่าที่กรอกค้างไว้ ตอนกลับมาแก้
   var ACPOK = false; // ตอบแล้วว่าเรียนที่ ACP ถามใหม่ทุกครั้งที่กลับไปหน้าเข้าสู่ระบบ
   // สมัครได้เฉพาะเด็ก ACP: ถามก่อน ไม่ใช่ = ไปหน้าเล่นเกมฟรี
   function askAcpPage() {
     setCrumbs([]);
-    page('<div class="u-login"><section class="u-card"><header><h2>เรียนที่ ACP ไหม</h2></header><div class="u-form">' +
-      '<div class="u-note u-disc"><p>เว็บนี้ทำขึ้นเองเพื่อช่วยลูกและเพื่อนๆ ทบทวนบทเรียน <b>ไม่ใช่เว็บทางการของโรงเรียน</b></p>' +
-      '<p>เนื้อหาและตารางสอบอ้างอิงตามของ ACP จึงเปิดให้สมัครเฉพาะนักเรียน ACP</p><p>เพื่อนโรงเรียนอื่นเล่นเกมสื่อการสอนได้ฟรี ไม่ต้องสมัคร</p></div>' +
-      '<button type="button" class="u-btn u-p u-wide" data-acp>ใช่ เรียนที่ ACP</button><a class="u-btn u-wide" href="#/free">ไม่ใช่ ไปเล่นเกมฟรี</a>' +
-      '<p class="u-mut">มีชื่อแล้ว? <a href="#/login">เข้าสู่ระบบ</a></p></div></section></div>');
+    page('<div class="u-login"><section class="u-card"><header><h2>' + tl('เรียนที่ ACP ไหม') + '</h2></header><div class="u-form">' +
+      '<div class="u-note u-disc"><p>' + tl('เว็บนี้ทำขึ้นเองเพื่อช่วยลูกและเพื่อนๆ ทบทวนบทเรียน') + ' <b>' + tl('ไม่ใช่เว็บทางการของโรงเรียน') + '</b></p>' +
+      '<p>' + tl('เนื้อหาและตารางสอบอ้างอิงตามของ ACP จึงเปิดให้สมัครเฉพาะนักเรียน ACP') + '</p><p>' + tl('เพื่อนโรงเรียนอื่นเล่นเกมสื่อการสอนได้ฟรี ไม่ต้องสมัคร') + '</p></div>' +
+      '<button type="button" class="u-btn u-p u-wide" data-acp>' + tl('ใช่ เรียนที่ ACP') + '</button><a class="u-btn u-wide" href="#/free">' + tl('ไม่ใช่ ไปเล่นเกมฟรี') + '</a>' +
+      '<p class="u-mut">' + tl('มีชื่อแล้ว?') + ' <a href="#/login">' + tl('เข้าสู่ระบบ') + '</a></p></div></section></div>');
     app.querySelector('[data-acp]').onclick = function () { ACPOK = true; registerPage(); };
   }
   /* ---------- เล่นเกมฟรี (เด็กโรงเรียนอื่น) ---------- */
   function freePage() {
     setCrumbs([]);
-    page('<div class="u-login"><section class="u-card"><header><h2>' + FREE + '</h2></header><form class="u-form" data-free>' +
-      '<label class="u-fld">ชื่อเล่น (ไม่ต้องใส่ชื่อจริง)<input class="u-in" name="nick" maxlength="20" autocomplete="off" spellcheck="false" required></label>' +
-      '<div class="u-two"><label class="u-fld">อายุ (ปี)<input class="u-in" name="age" type="number" inputmode="numeric" min="1" max="99" step="1" autocomplete="off" required></label><label class="u-fld">ชั้น' + gradeSel('') + '</label></div>' +
-      '<label class="u-fld">โรงเรียน<input class="u-in" name="school" maxlength="60" autocomplete="off" spellcheck="false" required></label>' +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">เข้าไปเล่นเกม</button>' +
-      '<p class="u-mut u-sm">เก็บข้อมูลนี้กับชื่อเกมที่เปิดเล่นไว้ดูว่าใครมาเล่นบ้าง ไม่แสดงบนเว็บ</p><p class="u-mut">เรียนที่ ACP? <a href="#/login">เข้าสู่ระบบ</a></p></form></section></div>');
+    page('<div class="u-login"><section class="u-card"><header><h2>' + tl(FREE) + '</h2></header><form class="u-form" data-free>' +
+      '<label class="u-fld">' + tl('ชื่อเล่น (ไม่ต้องใส่ชื่อจริง)') + '<input class="u-in" name="nick" maxlength="20" autocomplete="off" spellcheck="false" required></label>' +
+      '<div class="u-two"><label class="u-fld">' + tl('อายุ (ปี)') + '<input class="u-in" name="age" type="number" inputmode="numeric" min="1" max="99" step="1" autocomplete="off" required></label><label class="u-fld">' + tl('ชั้น') + gradeSel('') + '</label></div>' +
+      '<label class="u-fld">' + tl('โรงเรียน') + '<input class="u-in" name="school" maxlength="60" autocomplete="off" spellcheck="false" required></label>' +
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('เข้าไปเล่นเกม') + '</button>' +
+      '<p class="u-mut u-sm">' + tl('เก็บข้อมูลนี้กับชื่อเกมที่เปิดเล่นไว้ดูว่าใครมาเล่นบ้าง ไม่แสดงบนเว็บ') + '</p><p class="u-mut">' + tl('เรียนที่ ACP?') + ' <a href="#/login">' + tl('เข้าสู่ระบบ') + '</a></p></form></section></div>');
     var f = app.querySelector('[data-free]'); f.noValidate = true;
     f.onsubmit = function (e) {
       e.preventDefault();
       var g = { nick: f.nick.value.trim(), age: Number(f.age.value), school: f.school.value.trim(), grade: f.grade.value };
-      var bad = !g.nick ? 'ใส่ชื่อเล่นด้วย' : !(g.age >= 1 && g.age <= 99 && g.age % 1 === 0) ? 'ใส่อายุเป็นตัวเลข เช่น 8' : !g.grade ? 'เลือกชั้น' : !g.school ? 'ใส่ชื่อโรงเรียนด้วย' : '';
+      var bad = !g.nick ? tl('ใส่ชื่อเล่นด้วย') : !(g.age >= 1 && g.age <= 99 && g.age % 1 === 0) ? tl('ใส่อายุเป็นตัวเลข เช่น 8') : !g.grade ? tl('เลือกชั้น') : !g.school ? tl('ใส่ชื่อโรงเรียนด้วย') : '';
       if (bad) { f.querySelector('.fmsg').textContent = bad; return; }
       guest = g; lsSet(GUEST, g); location.hash = '#/games';
     };
@@ -1532,23 +1542,23 @@
   function registerPage(msg) {
     setCrumbs([]);
     var v = REG || {};
-    page('<div class="u-login" style="max-width:calc(32*var(--u))"><section class="u-card"><header><h2>สมัครใหม่</h2></header><form class="u-form" data-reg>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
-      '<label class="u-fld">ชื่อเล่นภาษาอังกฤษ (ใช้เข้าเว็บ)<input class="u-in" name="nick" maxlength="12" autocapitalize="words" autocomplete="off" spellcheck="false" value="' + esc(v.nick || '') + '" placeholder="A–Z 2–12 ตัว" required></label>' +
+    page('<div class="u-login" style="max-width:calc(32*var(--u))"><section class="u-card"><header><h2>' + tl('สมัครใหม่') + '</h2></header><form class="u-form" data-reg>' + (msg ? '<p class="u-note">' + esc(msg) + '</p>' : '') +
+      '<label class="u-fld">' + tl('ชื่อเล่นภาษาอังกฤษ (ใช้เข้าเว็บ)') + '<input class="u-in" name="nick" maxlength="12" autocapitalize="words" autocomplete="off" spellcheck="false" value="' + esc(v.nick || '') + '" placeholder="' + tl('A–Z 2–12 ตัว') + '" required></label>' +
       realFields(v.real) + classFields(v.grade, v.room, acadYear()) + rbField(v.rb) +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ตั้งรหัส 4 ตัว</button><p class="u-mut">มีชื่อแล้ว? <a href="#/login">เข้าสู่ระบบ</a></p></form></section></div>');
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('ตั้งรหัส 4 ตัว') + '</button><p class="u-mut">' + tl('มีชื่อแล้ว?') + ' <a href="#/login">' + tl('เข้าสู่ระบบ') + '</a></p></form></section></div>');
     var f = app.querySelector('[data-reg]');
     f.onsubmit = function (e) {
       e.preventDefault();
       var r = { nick: f.nick.value.trim(), real: realVal(f), grade: f.grade.value, room: f.room.value, rb: f.rb.value.trim().replace(/^@+/, '') };
-      var bad = !NICK_RE.test(r.nick) ? 'ชื่อเล่นต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค' : r.nick.toLowerCase() === 'pyte' ? 'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น' :
-        !f.real.value.trim() ? 'ใส่ชื่อจริงด้วย' : !r.grade || !r.room ? 'เลือกชั้นและห้อง' : r.rb && !RB_RE.test(r.rb) ? 'ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว' : '';
+      var bad = !NICK_RE.test(r.nick) ? tl('ชื่อเล่นต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว ไม่มีเว้นวรรค') : r.nick.toLowerCase() === 'pyte' ? tl('ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น') :
+        !f.real.value.trim() ? tl('ใส่ชื่อจริงด้วย') : !r.grade || !r.room ? tl('เลือกชั้นและห้อง') : r.rb && !RB_RE.test(r.rb) ? tl('ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว') : '';
       if (bad) { f.querySelector('.fmsg').textContent = bad; return; }
       REG = r;
-      newPin('ตั้งรหัส 4 หลักของ ' + r.nick, '', '#/register', function (pin, ui) {
+      newPin(tl('ตั้งรหัส 4 หลักของ {0}', r.nick), '', '#/register', function (pin, ui) {
         pinHash(r.nick, pin).then(function (h) {
           return api('register', { nick: r.nick, pin: h, real: r.real, grade: r.grade, room: r.room, rb: r.rb, ok: '1' }).then(function (res) {
             if (res.r === 'ok') { REG = null; checked = true; setMe(res, h); return afterLogin(); }
-            registerPage(res.r === 'exists' ? 'มีคนใช้ชื่อ ' + r.nick + ' แล้ว ลองชื่ออื่น (ถ้าเป็นชื่อของคุณ ให้กลับไปเข้าสู่ระบบ)' : res.r === 'reserved' ? 'ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น' : 'ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง');
+            registerPage(res.r === 'exists' ? tl('มีคนใช้ชื่อ {0} แล้ว ลองชื่ออื่น (ถ้าเป็นชื่อของคุณ ให้กลับไปเข้าสู่ระบบ)', r.nick) : res.r === 'reserved' ? tl('ชื่อนี้ใช้ไม่ได้ ลองชื่ออื่น') : tl('ข้อมูลไม่ครบหรือไม่ถูกต้อง ตรวจอีกครั้ง'));
           });
         }).catch(function () { netErr(ui); });
       });
@@ -1559,22 +1569,22 @@
   function welcomePage() {
     setCrumbs([]);
     var g = me.grade || (me.lastGrade ? (me.lastYear < me.year ? nextGrade(me.lastGrade) : me.lastGrade) : '');
-    page('<div class="u-login" style="max-width:calc(32*var(--u))"><section class="u-card"><header><h2>สวัสดี ' + esc(me.nick) + '</h2></header><form class="u-form" data-wel>' +
-      (me.needEnroll ? '<p>ปีการศึกษา ' + me.year + ' เรียนชั้นไหน ห้องอะไร' + (me.lastGrade ? ' <small>(ปีที่แล้ว ' + esc(classText(me.lastGrade)) + ')</small>' : '') + '</p>' + classFields(g, me.room) : '') +
+    page('<div class="u-login" style="max-width:calc(32*var(--u))"><section class="u-card"><header><h2>' + tl('สวัสดี {0}', esc(me.nick)) + '</h2></header><form class="u-form" data-wel>' +
+      (me.needEnroll ? '<p>' + tl('ปีการศึกษา {0} เรียนชั้นไหน ห้องอะไร', yr(me.year)) + (me.lastGrade ? ' <small>' + tl('(ปีที่แล้ว {0})', esc(classText(me.lastGrade))) + '</small>' : '') + '</p>' + classFields(g, me.room) : '') +
       (me.needReal ? realFields('') : '') +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">บันทึก</button><button class="u-btn u-wide" type="button" data-out>ไม่ใช่ฉัน</button></form></section></div>');
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('บันทึก') + '</button><button class="u-btn u-wide" type="button" data-out>' + tl('ไม่ใช่ฉัน') + '</button></form></section></div>');
     var f = app.querySelector('[data-wel]'), err = f.querySelector('.fmsg');
     f.querySelector('[data-out]').onclick = logout;
     f.onsubmit = function (e) {
       e.preventDefault();
       var q = {};
-      if (me.needEnroll) { q.grade = f.grade.value; q.room = f.room.value; if (!q.grade || !q.room) { err.textContent = 'เลือกชั้นและห้อง'; return; } }
-      if (me.needReal) { if (!f.real.value.trim()) { err.textContent = 'ใส่ชื่อจริงด้วย'; return; } q.real = realVal(f); q.ok = '1'; }
-      err.textContent = 'กำลังบันทึก…';
+      if (me.needEnroll) { q.grade = f.grade.value; q.room = f.room.value; if (!q.grade || !q.room) { err.textContent = tl('เลือกชั้นและห้อง'); return; } }
+      if (me.needReal) { if (!f.real.value.trim()) { err.textContent = tl('ใส่ชื่อจริงด้วย'); return; } q.real = realVal(f); q.ok = '1'; }
+      err.textContent = tl('กำลังบันทึก…');
       api('profile', withAuth(q)).then(function (r) {
-        if (r.r !== 'ok') { err.textContent = 'บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'; return; }
+        if (r.r !== 'ok') { err.textContent = tl('บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'); return; }
         setMe(r); lsSet(lvlKey(), null); afterLogin();
-      }, function () { err.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่'; });
+      }, function () { err.textContent = tl('เชื่อมต่อไม่ได้ ลองใหม่'); });
     };
   }
 
@@ -1585,22 +1595,22 @@
     var hash = location.hash;
     curCtx().then(function (ctx) {
       if (location.hash !== hash) return;
-      if (!ctx || ctx.none) return page('<div class="u-pg"><p class="u-note">ยังไม่มีเนื้อหาของ ' + esc(ctx && ctx.g ? ctx.g.name : 'ชั้นนี้') + ' เลือกดูชั้นอื่นได้จากช่องเลือกระดับด้านบน</p></div>');
+      if (!ctx || ctx.none) return page('<div class="u-pg"><p class="u-note">' + tl('ยังไม่มีเนื้อหาของ {0} เลือกดูชั้นอื่นได้จากช่องเลือกระดับด้านบน', esc(ctx && ctx.g ? nm(ctx.g) : tl('ชั้นนี้'))) + '</p></div>');
       return Promise.all([sheetRows(ctx), getNames()]).then(function (r) {
         if (location.hash !== hash) return;
         var T = prTable(ctx, r[0]), low = String(kid()).toLowerCase(), exAt = examMap(ctx);
         var up = ctx.ex.filter(function (x) { return x.date >= todayStr() && subjectOf(ctx, x.subject); }), d = up.map(function (x) { return x.date; }).sort()[0];
         var now = up.filter(function (x) { return x.date === d; }).sort(function (a, b) { return examAt(a) - examAt(b); }).map(function (x) { return subjectOf(ctx, x.subject).name; });
-        page('<div class="u-pg"><div class="u-exam"><p>' + (d ? '<b>' + gapText(d) + ' สอบ ' + now.length + ' วิชา</b> ' + thDate(d) + '<br><small>' + now.map(esc).join(', ') + '</small>' :
-          '<b>' + esc(lvName(ctx)) + '</b><br><small>' + (ctx.ex.length ? 'สอบเสร็จแล้ว' : 'ยังไม่มีตารางสอบของช่วงนี้') + '</small>') + '</p><div class="u-bs">' +
-          (ctx.ex.length ? '<a class="u-btn" href="#/timetable">' + UI.svg('cal') + 'ตารางสอบ</a>' : '') + (hasScope(ctx) ? '<a class="u-btn" href="#/scope">' + UI.svg('list') + 'เนื้อหาสอบ</a>' : '') + '</div></div>' +
-          '<div class="u-home"><section class="u-card"><header><h2>ฝึกทำแบบฝึกหัด</h2>' + (T.mine ? '<small>ผ่านแล้ว ' + T.mine.pass + '/' + T.boards.length + ' ชุด</small>' : '') + '</header>' +
+        page('<div class="u-pg"><div class="u-exam"><p>' + (d ? '<b>' + gapText(d) + ' ' + tl('สอบ {0} วิชา', now.length) + '</b> ' + thDate(d) + '<br><small>' + now.map(esc).join(', ') + '</small>' :
+          '<b>' + esc(lvName(ctx)) + '</b><br><small>' + (ctx.ex.length ? tl('สอบเสร็จแล้ว') : tl('ยังไม่มีตารางสอบของช่วงนี้')) + '</small>') + '</p><div class="u-bs">' +
+          (ctx.ex.length ? '<a class="u-btn" href="#/timetable">' + UI.svg('cal') + tl('ตารางสอบ') + '</a>' : '') + (hasScope(ctx) ? '<a class="u-btn" href="#/scope">' + UI.svg('list') + tl('เนื้อหาสอบ') + '</a>' : '') + '</div></div>' +
+          '<div class="u-home"><section class="u-card"><header><h2>' + tl('ฝึกทำแบบฝึกหัด') + '</h2>' + (T.mine ? '<small>' + tl('ผ่านแล้ว {0}/{1} ชุด', T.mine.pass, T.boards.length) + '</small>' : '') + '</header>' +
           (T.subs.map(function (s) {
             var bs = T.boards.filter(function (b) { return b.s === s; }), p = bs.filter(function (b) { return !isParent() && passed(b.kids[low]); }).length, x = exAt[s.id];
-            return '<a class="u-row" href="#/s/' + s.id + '"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + (x ? '<small>สอบ ' + thDate(x.date) + (x.time ? ' ' + esc(x.time) + ' น.' : '') + '</small>' : '') + '</span>' +
-              '<span class="u-n">' + p + '/' + bs.length + ' ชุด' + bar(p / bs.length) + '</span>' + UI.svg('go') + '</a>';
-          }).join('') || '<p class="u-mut u-pad">ช่วงนี้ยังไม่มีแบบฝึกหัด</p>') + '</section>' +
-          '<section class="u-card"><header><h2>Score Board</h2><a href="#/board">ดูทั้งหมด</a></header>' + overallHtml(T, r[1], 5) + '</section></div>' + (ctx.d.notice ? '<p class="u-mut u-sm">' + rich(ctx.d.notice) + '</p>' : '') + '</div>');
+            return '<a class="u-row" href="#/s/' + s.id + '"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + (x ? '<small>' + tl('สอบ') + ' ' + thDate(x.date) + (x.time ? ' ' + tl('{0} น.', esc(x.time)) : '') + '</small>' : '') + '</span>' +
+              '<span class="u-n">' + tl('{0}/{1} ชุด', p, bs.length) + bar(p / bs.length) + '</span>' + UI.svg('go') + '</a>';
+          }).join('') || '<p class="u-mut u-pad">' + tl('ช่วงนี้ยังไม่มีแบบฝึกหัด') + '</p>') + '</section>' +
+          '<section class="u-card"><header><h2>Score Board</h2><a href="#/board">' + tl('ดูทั้งหมด') + '</a></header>' + overallHtml(T, r[1], 5) + '</section></div>' + (ctx.d.notice ? '<p class="u-mut u-sm">' + rich(LANG.pick(ctx.d, 'notice')) + '</p>' : '') + '</div>');
       });
     }).catch(failed);
   }
@@ -1613,19 +1623,19 @@
     var at = examMap(ctx), subs = orderedSubjects(ctx), y = tab === 'scope' ? yearOf(ctx) : ctx.exYear, h;
     if (tab === 'scope') {
       h = hasScope(ctx) ? '<div class="u-g2">' + subs.filter(function (s) { return s.scope; }).map(function (s) {
-        return '<section class="u-card"><header class="u-sj"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2>' + (at[s.id] ? '<small class="u-nw">สอบ ' + thDate(at[s.id].date) + '</small>' : '') + '</header><ul class="u-scope">' +
+        return '<section class="u-card"><header class="u-sj"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2>' + (at[s.id] ? '<small class="u-nw">' + tl('สอบ') + ' ' + thDate(at[s.id].date) + '</small>' : '') + '</header><ul class="u-scope">' +
           String(s.scope).split(/\s*•\s*/).filter(Boolean).map(function (t) { return '<li>' + rich(t) + '</li>'; }).join('') + '</ul></section>';
-      }).join('') + '</div>' : '<p class="u-note">ยังไม่มีเนื้อหาสอบของช่วงนี้</p>';
+      }).join('') + '</div>' : '<p class="u-note">' + tl('ยังไม่มีเนื้อหาสอบของช่วงนี้') + '</p>';
     } else {
       var days = ctx.ex.map(function (x) { return x.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
       h = days.length ? '<section class="u-card">' + days.map(function (d) {
         return '<div class="u-day"><b>' + thDate(d) + '<small>' + gapText(d) + '</small></b><div class="u-chips">' + subs.filter(function (s) { return at[s.id] && at[s.id].date === d; }).map(function (s) {
-          return '<span class="u-chip"' + UI.sty(s.color) + '><i></i>' + esc(s.name) + (at[s.id].time ? ' <small>' + esc(at[s.id].time) + ' น.</small>' : '') + '</span>';
+          return '<span class="u-chip"' + UI.sty(s.color) + '><i></i>' + esc(s.name) + (at[s.id].time ? ' <small>' + tl('{0} น.', esc(at[s.id].time)) + '</small>' : '') + '</span>';
         }).join('') + '</div></div>';
-      }).join('') + '</section>' : '<p class="u-note">ยังไม่มีตารางสอบของช่วงนี้</p>';
+      }).join('') + '</section>' : '<p class="u-note">' + tl('ยังไม่มีตารางสอบของช่วงนี้') + '</p>';
     }
-    page('<div class="u-pg"><h1>' + (tab === 'scope' ? 'เนื้อหาสอบ' : 'ตารางสอบ') + ' <span>' + esc(lvName(ctx)) + (y ? ' ปีการศึกษา ' + y : '') + '</span></h1><div class="u-chips">' +
-      '<a class="u-chip" href="#/timetable" aria-pressed="' + (tab !== 'scope') + '">' + UI.svg('cal') + 'ตารางสอบ</a><a class="u-chip" href="#/scope" aria-pressed="' + (tab === 'scope') + '">' + UI.svg('list') + 'เนื้อหาสอบ</a></div>' + h + '</div>');
+    page('<div class="u-pg"><h1>' + (tab === 'scope' ? tl('เนื้อหาสอบ') : tl('ตารางสอบ')) + ' <span>' + esc(lvName(ctx)) + (y ? ' ' + tl('ปีการศึกษา {0}', yr(y)) : '') + '</span></h1><div class="u-chips">' +
+      '<a class="u-chip" href="#/timetable" aria-pressed="' + (tab !== 'scope') + '">' + UI.svg('cal') + tl('ตารางสอบ') + '</a><a class="u-chip" href="#/scope" aria-pressed="' + (tab === 'scope') + '">' + UI.svg('list') + tl('เนื้อหาสอบ') + '</a></div>' + h + '</div>');
   }
 
   /* ---------- หน้าวิชา: รายการแบบฝึกหัด ---------- */
@@ -1636,16 +1646,16 @@
     sheetRows(ctx).then(function (rows) {
       if (location.hash !== hash || quiz) return;
       var bs = prTable(ctx, rows, { subs: [s] }).boards, ok = bs.filter(function (b) { return passed(b.kids[mine]); }).length;
-      page('<div class="u-pg"><section class="u-card"><header class="u-sj u-sp"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2><small class="u-nw">ผ่านแล้ว ' + ok + '/' + bs.length + ' ชุด</small><a class="u-btn u-prt" href="#/print/' + s.id + '">' + UI.svg('print') + 'พิมพ์ / PDF</a></header>' +
+      page('<div class="u-pg"><section class="u-card"><header class="u-sj u-sp"' + UI.sty(s.color) + '><h2 class="u-hi">' + sic(s) + esc(s.name) + '</h2><small class="u-nw">' + tl('ผ่านแล้ว {0}/{1} ชุด', ok, bs.length) + '</small><a class="u-btn u-prt" href="#/print/' + s.id + '">' + UI.svg('print') + tl('พิมพ์ / PDF') + '</a></header>' +
         bs.map(function (b) {
-          var e = b.kids[mine], L = isVip() && lastOf(ctx.g.id, ctx.p.id, b.id), p = tParts(b.title, b.topics), sub = [b.total + ' ข้อ'].concat(p.d).join(' • ');
-          return '<div class="u-row u-lk"' + UI.sty(s.color) + '><span class="u-t u-one"><a href="' + b.href + '">' + esc(p.t) + '</a>' + (e && e.score >= e.total ? ' <span title="ได้ดาว 100%">⭐</span>' : '') +
-            '<small title="' + esc(sub) + '">' + esc(sub) + '</small>' + (needRedo(b.id, e && e.last) ? '<span class="u-st u-new">อัปเดตแบบฝึกหัด</span>' : '') + '</span>' +
-            (L ? '<a class="u-last" href="' + b.href + '/last">ผลล่าสุด</a>' : '') +
-            (e ? '<span class="u-nr">' + st(e) + '</span><span class="u-n"><b>' + e.score + '/' + e.total + '</b>' + bar(e.pct) + '</span>' : '<span class="u-n u-mut">ยังไม่ทำ</span>') + UI.svg('go') + '</div>';
-        }).join('') + '</section><p class="u-mut u-sm">ผ่าน = ได้ 70% ขึ้นไป ใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด</p><div class="u-bs"><a class="u-btn" href="#/">กลับหน้าแรก</a>' +
-        (isVip() && hasLessons(s) ? '<a class="u-btn" href="#/lessons/' + s.id + '">ทบทวนบทเรียนวิชานี้</a>' : '') + (isVip() ? '<a class="u-btn" href="#/weak/' + s.id + '">ข้อที่เคยผิด</a>' : '') +
-        '<a class="u-btn" href="#/board/' + s.id + '">Score Board วิชานี้</a></div></div>');
+          var e = b.kids[mine], L = isVip() && lastOf(ctx.g.id, ctx.p.id, b.id), p = tParts(b.title, b.topics), sub = [tl('{0} ข้อ', b.total)].concat(p.d).join(' • ');
+          return '<div class="u-row u-lk"' + UI.sty(s.color) + '><span class="u-t u-one"><a href="' + b.href + '">' + esc(p.t) + '</a>' + (e && e.score >= e.total ? ' <span title="' + tl('ได้ดาว 100%') + '">⭐</span>' : '') +
+            '<small title="' + esc(sub) + '">' + esc(sub) + '</small>' + (needRedo(b.id, e && e.last) ? '<span class="u-st u-new">' + tl('อัปเดตแบบฝึกหัด') + '</span>' : '') + '</span>' +
+            (L ? '<a class="u-last" href="' + b.href + '/last">' + tl('ผลล่าสุด') + '</a>' : '') +
+            (e ? '<span class="u-nr">' + st(e) + '</span><span class="u-n"><b>' + e.score + '/' + e.total + '</b>' + bar(e.pct) + '</span>' : '<span class="u-n u-mut">' + tl('ยังไม่ทำ') + '</span>') + UI.svg('go') + '</div>';
+        }).join('') + '</section><p class="u-mut u-sm">' + tl('ผ่าน = ได้ 70% ขึ้นไป ใช้คะแนนดีที่สุดของรอบที่ทำครบทั้งชุด') + '</p><div class="u-bs"><a class="u-btn" href="#/">' + tl('กลับหน้าแรก') + '</a>' +
+        (isVip() && hasLessons(s) ? '<a class="u-btn" href="#/lessons/' + s.id + '">' + tl('ทบทวนบทเรียนวิชานี้') + '</a>' : '') + (isVip() ? '<a class="u-btn" href="#/weak/' + s.id + '">' + tl('ข้อที่เคยผิด') + '</a>' : '') +
+        '<a class="u-btn" href="#/board/' + s.id + '">' + tl('Score Board วิชานี้') + '</a></div></div>');
       prCelebrate(prTable(ctx, rows), kid(), ctx);
     }).catch(failed);
   }
@@ -1683,10 +1693,10 @@
     });
     flush();
     var t = tParts(b.title), name = esc(s.name) + (t.t === s.name ? '' : ' • ' + esc(t.t));
-    return '<h1>' + name + (t.d.length ? ' (' + esc(t.d.join(' • ')) + ')' : '') + '</h1><p class="pr-sub">' + esc(lvName(ctx)) + ' • ' + n + ' ข้อ</p>' +
-      '<div class="pr-who"><span>ชื่อ <i></i></span><span>ห้อง <i></i></span><span>คะแนน <i></i>/ ' + n + '</span></div>' + out.join('') +
-      '<p class="pr-foot">ACP-Tutor • เนื้อหาอาจไม่ตรงกับที่สอบจริง เฉลยบางข้ออาจผิด</p>' +
-      (key ? '<section class="pr-key"><h2>เฉลย ' + name + '</h2><div class="pr-cols">' + qs.map(function (q, i) {
+    return '<h1>' + name + (t.d.length ? ' (' + esc(t.d.join(' • ')) + ')' : '') + '</h1><p class="pr-sub">' + esc(lvName(ctx)) + ' • ' + tl('{0} ข้อ', n) + '</p>' +
+      '<div class="pr-who"><span>' + tl('ชื่อ') + ' <i></i></span><span>' + tl('ห้อง') + ' <i></i></span><span>' + tl('คะแนน') + ' <i></i>/ ' + n + '</span></div>' + out.join('') +
+      '<p class="pr-foot">ACP-Tutor • ' + tl('เนื้อหาอาจไม่ตรงกับที่สอบจริง เฉลยบางข้ออาจผิด') + '</p>' +
+      (key ? '<section class="pr-key"><h2>' + tl('เฉลย {0}', name) + '</h2><div class="pr-cols">' + qs.map(function (q, i) {
         return '<div class="pr-q"><span class="pr-n">' + (i + 1) + '.</span><b>' + (isNum(q) ? '' : keysFor(s.lang)[q.answer] + '. ') + '</b>' + answerText(q) + (q.explain ? '<small>' + rich(q.explain) + '</small>' : '') + '</div>';
       }).join('') + '</div></section>' : '');
   }
@@ -1694,13 +1704,13 @@
     var bs = prBoards(s), b = bs.filter(function (x) { return x.cid === cid; })[0] || bs[0];
     if (!b) return notFound();
     var pool = b.exam ? examSource(ctx, s).questions : b.c.quiz, key = !!lsGet('print-key', false);
-    setCrumbs(crumbsFor(ctx, s, [{ label: 'พิมพ์ / PDF' }]));
-    render('<div class="u pr-bar"><section class="u-card"><label class="pr-set">ชุด <select data-pset>' + bs.map(function (x) {
-      return '<option value="' + esc(x.cid) + '"' + (x === b ? ' selected' : '') + '>' + esc(tParts(x.title).t) + ' (' + x.total + ' ข้อ)</option>';
-    }).join('') + '</select></label><label><input type="checkbox" data-pkey' + (key ? ' checked' : '') + '> ใส่เฉลยหน้าสุดท้าย</label>' +
-      (b.exam && b.total < pool.length ? '<button type="button" class="u-btn" data-pmix>สุ่มชุดใหม่</button>' : '') +
-      '<button type="button" class="u-btn u-p" data-print>' + UI.svg('print') + 'พิมพ์ / PDF</button></section>' +
-      '<p class="u-mut u-sm">ถ้าอยากเก็บเป็นไฟล์ ให้เลือก Save as PDF หรือบันทึกเป็น PDF ในหน้าต่างพิมพ์</p></div>' +
+    setCrumbs(crumbsFor(ctx, s, [{ label: tl('พิมพ์ / PDF') }]));
+    render('<div class="u pr-bar"><section class="u-card"><label class="pr-set">' + tl('ชุด') + ' <select data-pset>' + bs.map(function (x) {
+      return '<option value="' + esc(x.cid) + '"' + (x === b ? ' selected' : '') + '>' + esc(tParts(x.title).t) + ' ' + tl('({0} ข้อ)', x.total) + '</option>';
+    }).join('') + '</select></label><label><input type="checkbox" data-pkey' + (key ? ' checked' : '') + '> ' + tl('ใส่เฉลยหน้าสุดท้าย') + '</label>' +
+      (b.exam && b.total < pool.length ? '<button type="button" class="u-btn" data-pmix>' + tl('สุ่มชุดใหม่') + '</button>' : '') +
+      '<button type="button" class="u-btn u-p" data-print>' + UI.svg('print') + tl('พิมพ์ / PDF') + '</button></section>' +
+      '<p class="u-mut u-sm">' + tl('ถ้าอยากเก็บเป็นไฟล์ ให้เลือก Save as PDF หรือบันทึกเป็น PDF ในหน้าต่างพิมพ์') + '</p></div>' +
       '<div class="pr-view"><article class="pr"></article></div>');
     var paper = app.querySelector('.pr'), view = app.querySelector('.pr-view');
     function draw() { paper.innerHTML = printSheet(ctx, s, b, printPicks(b, pool).map(function (i) { return pool[i]; }), key); }
@@ -1708,10 +1718,10 @@
     draw(); fit(); window.addEventListener('resize', fit);
     app.querySelector('[data-pset]').onchange = function () { location.replace('#/print/' + s.id + '/' + this.value); };
     app.querySelector('[data-pkey]').onchange = function () { key = this.checked; lsSet('print-key', key); draw(); };
-    var mix = app.querySelector('[data-pmix]'); if (mix) mix.onclick = function () { PR_PICK = {}; draw(); UI.toast('สุ่มชุดใหม่แล้ว'); };
+    var mix = app.querySelector('[data-pmix]'); if (mix) mix.onclick = function () { PR_PICK = {}; draw(); UI.toast(tl('สุ่มชุดใหม่แล้ว')); };
     app.querySelector('[data-print]').onclick = function () {
       var old = document.title;
-      if (typeof window.print !== 'function') return UI.toast('เบราว์เซอร์นี้พิมพ์ไม่ได้ ลองเปิดใน Chrome หรือ Safari');
+      if (typeof window.print !== 'function') return UI.toast(tl('เบราว์เซอร์นี้พิมพ์ไม่ได้ ลองเปิดใน Chrome หรือ Safari'));
       document.title = [s.name].concat(tParts(b.title).t === s.name ? [] : tParts(b.title).t, lvName(ctx)).join(' ').replace(/[\\/:*?"<>|]+/g, ' '); // เบราว์เซอร์ใช้เป็นชื่อไฟล์ PDF
       function back() { document.title = old; window.removeEventListener('afterprint', back); }
       window.addEventListener('afterprint', back);
@@ -1730,7 +1740,7 @@
     rows.forEach(function (x) { if (x.game === gm.id && x.gid === gid) bd.sizes.forEach(function (m) { if (m[0] === x.size) has[m[3]] = 1; }); });
     var all = bd.groups.reduce(function (a, g) { return a.concat(g[1]); }, []), hot = all.filter(function (o) { return has[o.id]; }), on = BSET[gm.id] || (BSET[gm.id] = bd.last() || (hot[0] || all[0]).id);
     function opts(l, sel) { return l.map(function (o) { return '<option value="' + esc(o.id) + '"' + (sel && o.id === on ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join(''); }
-    return '<label class="u-fld u-bset">ชุดคำ<select class="u-in" data-bset>' + (hot.length ? '<optgroup label="มีคนเล่นแล้ว">' + opts(hot, true) + '</optgroup>' : '') +
+    return '<label class="u-fld u-bset">' + tl('ชุดคำ') + '<select class="u-in" data-bset>' + (hot.length ? '<optgroup label="' + tl('มีคนเล่นแล้ว') + '">' + opts(hot, true) + '</optgroup>' : '') +
       bd.groups.map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + opts(g[1], !has[on]) + '</optgroup>'; }).join('') + '</select></label><div class="u-g2">';
   }
   // Score Board ของบทเรียน (ของเกมอยู่ที่ gameBoardPage ในหมวดเกม)
@@ -1742,12 +1752,12 @@
       if (location.hash !== hash) return;
       var T = prTable(ctx, r[0]), N = r[1], s = T.subs.filter(function (x) { return x.id === sid; })[0];
       function draw(keep) {
-        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + esc(lvName(ctx)) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด</small></div>' +
-          '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือก Score Board">' + railBtn('#/board', !s, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', 'รวมทุกวิชา') +
+        page('<div class="u-pg"><div class="u-hd"><h1>Score Board <span>' + esc(lvName(ctx)) + ' ' + tl('ปีการศึกษา {0}', yr(ctx.y)) + '</span></h1><small>' + tl('ผ่าน = ได้ 70% ขึ้นไป 🏆 = ผ่านครบทุกชุด') + '</small></div>' +
+          '<div class="u-split"><nav class="u-rail u-card" aria-label="' + tl('เลือก Score Board') + '">' + railBtn('#/board', !s, UI.PRI, '<span class="u-ic">' + UI.svg('star') + '</span>', tl('รวมทุกวิชา')) +
           T.subs.map(function (x) { return railBtn('#/board/' + x.id, x === s, UI.sty(x.color), sic(x), x.name); }).join('') + '</nav>' +
           (!s ? '<section class="u-card">' + overallHtml(T, N) + '</section>' :
             '<div class="u-g2">' + T.boards.filter(function (b) { return b.s === s; }).map(function (b) {
-              return boardCard(b.id, '<h2>' + esc(tParts(b.title).t) + '</h2><small class="u-nw">' + b.total + ' ข้อ</small>', b.list, N, T.champ, function (ks) {
+              return boardCard(b.id, '<h2>' + esc(tParts(b.title).t) + '</h2><small class="u-nw">' + tl('{0} ข้อ', b.total) + '</small>', b.list, N, T.champ, function (ks) {
                 return '<td class="u-r"><b>' + ks[0].score + '/' + ks[0].total + '</b></td><td class="u-r">' + st(ks[0]) + '</td>';
               }, UI.sty(s.color));
             }).join('') + '</div>') + '</div></div>', keep);
@@ -1760,16 +1770,16 @@
   function gameBoardPage(ctx, id) {
     var cs = gameCats(function (g) { return bdOf(g.id); }), all = cs.reduce(function (a, x) { return a.concat(x.games); }, []);
     var gm = all.filter(function (g) { return g.id === id; })[0] || all.filter(function (g) { return g.cat === GCAT; })[0] || all[0];
-    setCrumbs([{ label: 'เกม', href: '#/games' }, { label: 'Score Board เกม' }]);
-    if (!gm) return page('<div class="u-pg"><p class="u-note">ยังไม่มีเกมที่มี Score Board</p></div>');
+    setCrumbs([{ label: tl('เกม'), href: '#/games' }, { label: tl('Score Board เกม') }]);
+    if (!gm) return page('<div class="u-pg"><p class="u-note">' + tl('ยังไม่มีเกมที่มี Score Board') + '</p></div>');
     if (!app.querySelector('.u-split')) loading();
     var hash = location.hash, bd = bdOf(gm.id);
     Promise.all([gameRows(), getNames(), bd.load ? cfgOf(gm.id).then(bd.load) : null]).then(function (r) {
       if (location.hash !== hash) return;
       function draw(keep) {
-        page('<div class="u-pg"><div class="u-hd"><h1>Score Board เกม' + esc(gm.name) + ' <span>' + esc(ctx.g.name) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + bd.note + '</small></div>' +
-          '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือกเกม">' + cs.map(function (x) {
-            return '<p class="u-rg">' + esc(x.c.name) + '</p>' + x.games.map(function (g) { return railBtn('#/games/board/' + g.id, g === gm, UI.sty(x.c.color), UI.icon(g.icon), g.name); }).join('');
+        page('<div class="u-pg"><div class="u-hd"><h1>' + tl('Score Board เกม{0}', esc(nm(gm))) + ' <span>' + esc(nm(ctx.g)) + ' ' + tl('ปีการศึกษา {0}', yr(ctx.y)) + '</span></h1><small>' + bd.note + '</small></div>' +
+          '<div class="u-split"><nav class="u-rail u-card" aria-label="' + tl('เลือกเกม') + '">' + cs.map(function (x) {
+            return '<p class="u-rg">' + esc(nm(x.c)) + '</p>' + x.games.map(function (g) { return railBtn('#/games/board/' + g.id, g === gm, UI.sty(x.c.color), UI.icon(g.icon), nm(g)); }).join('');
           }).join('') + '</nav><div>' + boardSets(gm, r[0], ctx.g.id) + bd.sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, bdSize(gm.id, m, ctx.g.id), r[0], ctx.g.id, r[1]); }).join('') + '</div></div></div></div>', keep);
         wireOpen(function () { draw(true); });
         var bs = app.querySelector('[data-bset]'); if (bs) bs.onchange = function () { BSET[gm.id] = bs.value; draw(true); var n = app.querySelector('[data-bset]'); if (n) n.focus({ preventScroll: true }); };
@@ -1889,25 +1899,25 @@
   /* ---------- ทบทวนข้อที่เคยทำผิด (VIP) ---------- */
   function weakPage(ctx) {
     setCrumbs([]);
-    loading('กำลังรวบรวมข้อที่เคยผิด…');
+    loading(tl('กำลังรวบรวมข้อที่เคยผิด…'));
     var hash = location.hash, subs = prSubjects(ctx);
     Promise.all(subs.map(function (s) { return weakPool(ctx, s); })).then(function (pools) {
       if (location.hash !== hash) return;
-      page('<div class="u-pg"><h1>ข้อที่เคยทำผิด</h1><section class="u-card">' + subs.map(function (s, i) {
+      page('<div class="u-pg"><h1>' + tl('ข้อที่เคยทำผิด') + '</h1><section class="u-card">' + subs.map(function (s, i) {
         var pool = pools[i], n = pool.reduce(function (a, b) { return a + b.qi.length; }, 0), chs = pool.filter(function (b) { return b.qi.length; }).length;
-        return n ? '<a class="u-row" href="#/weak/' + s.id + '"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + '<small>จาก ' + chs + ' ชุด</small></span><span class="u-n"><b>' + n + ' ข้อ</b></span>' + UI.svg('go') + '</a>' :
-          '<div class="u-row"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + '</span><span class="u-n u-mut">' + (pool.length ? 'ไม่มีข้อผิด' : 'ยังไม่ได้ทำชุดไหนครบ') + '</span></div>';
-      }).join('') + '</section><p class="u-mut u-sm">' + esc(WEAK_NOTE) + '</p></div>');
+        return n ? '<a class="u-row" href="#/weak/' + s.id + '"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + '<small>' + tl('จาก {0} ชุด', chs) + '</small></span><span class="u-n"><b>' + tl('{0} ข้อ', n) + '</b></span>' + UI.svg('go') + '</a>' :
+          '<div class="u-row"' + UI.sty(s.color) + '>' + sic(s) + '<span class="u-t">' + esc(s.name) + '</span><span class="u-n u-mut">' + (pool.length ? tl('ไม่มีข้อผิด') : tl('ยังไม่ได้ทำชุดไหนครบ')) + '</span></div>';
+      }).join('') + '</section><p class="u-mut u-sm">' + esc(tl(WEAK_NOTE)) + '</p></div>');
     }).catch(failed);
   }
   function weakGo(ctx, s) {
     var hash = location.hash;
-    loading('กำลังรวบรวมข้อที่เคยผิด…');
+    loading(tl('กำลังรวบรวมข้อที่เคยผิด…'));
     weakPool(ctx, s).then(function (pool) {
       if (location.hash !== hash) return;
       if (!pool.some(function (b) { return b.qi.length; })) {
-        setCrumbs(crumbsFor(ctx, null, [{ label: 'ทบทวนข้อที่เคยทำผิด', href: '#/weak' }, { label: s.name }]));
-        return render('<div class="qintro"><h2>ยังไม่มีข้อที่เคยผิดใน ' + esc(s.name) + '</h2><p class="sub">' + esc(WEAK_NOTE) + '</p><a class="btn" href="#/weak">กลับ</a></div>');
+        setCrumbs(crumbsFor(ctx, null, [{ label: tl('ทบทวนข้อที่เคยทำผิด'), href: '#/weak' }, { label: s.name }]));
+        return render('<div class="qintro"><h2>' + tl('ยังไม่มีข้อที่เคยผิดใน {0}', esc(s.name)) + '</h2><p class="sub">' + esc(tl(WEAK_NOTE)) + '</p><a class="btn" href="#/weak">' + tl('กลับ') + '</a></div>');
       }
       startQuiz(weakSource(ctx, s, pool));
     });
@@ -1919,24 +1929,24 @@
   function lessonsPage(ctx, sid) {
     setCrumbs([]);
     var subs = orderedSubjects(ctx).filter(hasLessons), s = subs.filter(function (x) { return x.id === sid; })[0] || subs[0], y = yearOf(ctx), was = !!app.querySelector('.u-split');
-    var h = '<h1>ทบทวนบทเรียน' + (y ? ' <span>(ตามเนื้อหาสอบประจำปีการศึกษา ' + y + ')</span>' : '') + '</h1>';
-    if (!s) return page('<div class="u-pg">' + h + '<p class="u-note">ช่วงนี้ยังไม่มีบทเรียน</p></div>');
+    var h = '<h1>' + tl('ทบทวนบทเรียน') + (y ? ' <span>' + tl('(ตามเนื้อหาสอบประจำปีการศึกษา {0})', yr(y)) + '</span>' : '') + '</h1>';
+    if (!s) return page('<div class="u-pg">' + h + '<p class="u-note">' + tl('ช่วงนี้ยังไม่มีบทเรียน') + '</p></div>');
     var base = '#/lessons/' + s.id, chs = lessonChapters(s);
     var more = (s.tools || []).map(function (t) { return '<a class="u-btn" href="' + esc(t.href) + '">' + esc(t.name) + '</a>'; }).join('') + (s.links || []).map(function (l) { return '<a class="u-btn" href="' + esc(l.href) + '">' + esc(l.label) + '</a>'; }).join('');
-    page('<div class="u-pg">' + h + '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือกวิชา">' + subs.map(function (x) {
-      return railBtn('#/lessons/' + x.id, x === s, UI.sty(x.color), sic(x), x.name, '<span class="u-n u-mut">' + lessonChapters(x).length + ' บท</span>');
-    }).join('') + '</nav><div class="u-pg"><section class="u-card"><header class="u-sj"' + UI.sty(s.color) + '><h2>' + esc(s.name) + ' <small>' + chs.length + ' บท</small></h2>' +
-      ((s.slides || []).length ? '<a class="u-btn" href="' + base + '/slides">' + UI.svg('play') + 'สไลด์ ' + s.slides.length + ' ชุด</a>' : '') + '</header>' +
+    page('<div class="u-pg">' + h + '<div class="u-split"><nav class="u-rail u-card" aria-label="' + tl('เลือกวิชา') + '">' + subs.map(function (x) {
+      return railBtn('#/lessons/' + x.id, x === s, UI.sty(x.color), sic(x), x.name, '<span class="u-n u-mut">' + tl('{0} บท', lessonChapters(x).length) + '</span>');
+    }).join('') + '</nav><div class="u-pg"><section class="u-card"><header class="u-sj"' + UI.sty(s.color) + '><h2>' + esc(s.name) + ' <small>' + tl('{0} บท', chs.length) + '</small></h2>' +
+      ((s.slides || []).length ? '<a class="u-btn" href="' + base + '/slides">' + UI.svg('play') + tl('สไลด์ {0} ชุด', s.slides.length) + '</a>' : '') + '</header>' +
       chs.map(function (c) {
         var sc = getScore(ctx.g.id, ctx.p.id, s.id + '/' + c.id), p = tParts(c.title, c.topics), sub = p.d.join(' • ');
         return '<a class="u-row" href="' + base + '/c/' + c.id + '"' + UI.sty(s.color) + '><span class="u-t u-one">' + esc(p.t) + (sub ? '<small title="' + esc(sub) + '">' + esc(sub) + '</small>' : '') + '</span>' +
-          ((c.quiz || []).length ? '<span class="u-n">' + (sc ? '<small>ดีที่สุด</small> <b>' + sc.best + '/' + sc.total + '</b>' : '<small>ยังไม่ได้ฝึก</small>') + '</span>' : '') + UI.svg('go') + '</a>';
-      }).join('') + '</section>' + (s.notice ? '<p class="u-note">' + rich(s.notice) + '</p>' : '') +
-      '<div class="u-bs">' + (prBoards(s).length ? '<a class="u-btn" href="#/s/' + s.id + '">ทำแบบฝึกหัดวิชานี้</a>' : '') + more + '</div></div></div></div>', was);
+          ((c.quiz || []).length ? '<span class="u-n">' + (sc ? '<small>' + tl('ดีที่สุด') + '</small> <b>' + sc.best + '/' + sc.total + '</b>' : '<small>' + tl('ยังไม่ได้ฝึก') + '</small>') + '</span>' : '') + UI.svg('go') + '</a>';
+      }).join('') + '</section>' + (s.notice ? '<p class="u-note">' + rich(LANG.pick(s, 'notice')) + '</p>' : '') +
+      '<div class="u-bs">' + (prBoards(s).length ? '<a class="u-btn" href="#/s/' + s.id + '">' + tl('ทำแบบฝึกหัดวิชานี้') + '</a>' : '') + more + '</div></div></div></div>', was);
   }
   function lessonSlidesPage(ctx, s) {
-    setCrumbs(crumbsFor(ctx, null, [{ label: 'ทบทวนบทเรียน', href: '#/lessons' }, { label: s.name, href: '#/lessons/' + s.id }, { label: 'สไลด์' }]));
-    render('<h1>สไลด์ ' + esc(s.name) + '</h1>' + slidesHtml(s) + '<div class="actions"><a class="btn alt" href="#/lessons/' + s.id + '">รายชื่อบท</a></div>');
+    setCrumbs(crumbsFor(ctx, null, [{ label: tl('ทบทวนบทเรียน'), href: '#/lessons' }, { label: s.name, href: '#/lessons/' + s.id }, { label: tl('สไลด์') }]));
+    render('<h1>' + tl('สไลด์ {0}', esc(s.name)) + '</h1>' + slidesHtml(s) + '<div class="actions"><a class="btn alt" href="#/lessons/' + s.id + '">' + tl('รายชื่อบท') + '</a></div>');
     bindSlides(s);
   }
 
@@ -1963,12 +1973,12 @@
   // การ์ดใหญ่: รูปจาก "pic" ใน catalog.json ไม่มีรูปหรือโหลดไม่ได้ = ไอคอนใหญ่บนพื้นสีหมวด
   function gameCardBig(g, c) {
     return '<a class="u-gk" href="' + esc(g.href) + '"' + UI.sty(c.color) + '><span class="u-gp">' + UI.icon(g.icon || 'pad') + (g.pic ? '<img src="' + esc(g.pic) + '" alt="" width="320" height="200" loading="lazy" decoding="async">' : '') +
-      '</span><span class="u-gn"><b>' + esc(g.name) + '</b>' + (g.en ? '<span class="u-rn">' + esc(g.en) + '</span>' : '') +
-      (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + (g.grade ? '<span class="u-gt">' + esc(gradeOf(g.grade).name) + ' ขึ้นไป</span>' : '') + '</span></a>';
+      '</span><span class="u-gn"><b>' + esc(nm(g)) + '</b>' + (g.en ? '<span class="u-rn">' + esc(nm2(g)) + '</span>' : '') +
+      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + (g.grade ? '<span class="u-gt">' + tl('{0} ขึ้นไป', esc(nm(gradeOf(g.grade)))) + '</span>' : '') + '</span></a>';
   }
   function gameRow(g, c) {
-    return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(g.name) + (g.en ? ' <span class="u-rn">' + esc(g.en) + '</span>' : '') +
-      (g.benefit || g.desc ? '<small>' + esc(g.benefit || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + esc(gradeOf(g.grade).name) + ' <span>ขึ้นไป</span></span>' : '') + '</a>';
+    return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(nm(g)) + (g.en ? ' <span class="u-rn">' + esc(nm2(g)) + '</span>' : '') +
+      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + tl('{0} <span>ขึ้นไป</span>', esc(nm(gradeOf(g.grade)))) + '</span>' : '') + '</a>';
   }
   var GVIEW = 'acp:gview'; // มุมมองหน้าเกม จำไว้ในเครื่อง: 'list' = รายการ นอกนั้น = การ์ดใหญ่
   function gamesPage() {
@@ -1980,11 +1990,11 @@
     var cs = gameCats(), list = lsGet(GVIEW, '') === 'list'; if (!cs.some(function (x) { return x.c.id === GCAT; })) GCAT = '';
     function chip(id, name, icon, sty) { return '<button type="button" class="u-chip" data-gc="' + esc(id) + '" aria-pressed="' + (id === GCAT) + '"' + sty + '>' + UI.svg(icon) + esc(name) + '</button>'; }
     function vw(v, name, icon) { return '<button type="button" data-gv="' + v + '" aria-pressed="' + ((v === 'list') === list) + '">' + UI.svg(icon) + name + '</button>'; }
-    page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + 'เกม</h1><div class="u-bs"><span class="u-vw" role="group" aria-label="แบบที่แสดงเกม">' + vw('card', 'รูปใหญ่', 'grid') + vw('list', 'รายการ', 'list') + '</span>' +
-      (me ? '<a class="u-btn" href="#/games/board">' + UI.svg('star') + 'Score Board เกม</a>' : '<a class="u-btn" href="#/login">หน้าเข้าสู่ระบบ</a>') + '</div></div>' +
-      '<div class="u-chips u-gc" role="group" aria-label="หมวดเกม">' + chip('', 'ทั้งหมด', 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, x.c.name, x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
+    page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + tl('เกม') + '</h1><div class="u-bs"><span class="u-vw" role="group" aria-label="' + tl('แบบที่แสดงเกม') + '">' + vw('card', tl('รูปใหญ่'), 'grid') + vw('list', tl('รายการ'), 'list') + '</span>' +
+      (me ? '<a class="u-btn" href="#/games/board">' + UI.svg('star') + tl('Score Board เกม') + '</a>' : '<a class="u-btn" href="#/login">' + tl('หน้าเข้าสู่ระบบ') + '</a>') + '</div></div>' +
+      '<div class="u-chips u-gc" role="group" aria-label="' + tl('หมวดเกม') + '">' + chip('', tl('ทั้งหมด'), 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, nm(x.c), x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
       cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
-        return (GCAT ? '' : '<h2>' + esc(x.c.name) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + leadFirst(byGrade(x.games, gid), x.c.lead).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
+        return (GCAT ? '' : '<h2>' + esc(nm(x.c)) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + leadFirst(byGrade(x.games, gid), x.c.lead).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
       }).join('') + '</div>', keep);
     app.querySelectorAll('.u-gp img').forEach(function (i) { i.onerror = function () { i.remove(); }; });
     app.querySelectorAll('[data-gc]').forEach(function (b) {
@@ -1996,8 +2006,8 @@
   }
   function gameBar(id) {
     var others = gamesList().filter(function (g) { return g.href !== '#/game/' + id; });
-    return '<div class="gamebar"><a class="btn alt gb-back" href="#/games" aria-label="กลับหน้าเกม">↩ <span>กลับหน้าเกม</span></a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
-      others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc(g.name) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
+    return '<div class="gamebar"><a class="btn alt gb-back" href="#/games" aria-label="' + tl('กลับหน้าเกม') + '">↩ <span>' + tl('กลับหน้าเกม') + '</span></a>' + (others.length ? '<details class="gb-more"><summary>' + tl('เกมอื่นๆ') + '</summary><div class="chips">' +
+      others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc(nm(g)) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
   }
   // เกมที่ตั้งค่าใน data/games/<id>.json โหลดก่อนเริ่ม (ตามชั้นของเด็ก) เกมที่ไม่มีไฟล์เริ่มได้เลย
   function gameCfg(id, go) {
@@ -2007,13 +2017,14 @@
     return cfgOf(id).then(function (c) { if (location.hash === hash) { clearTimeout(loadT); go(c); } });
   }
   function cfgOf(id) { return Promise.all([load('data/games/' + id + '.json', IDX.games[id]), gameGrade()]).then(function (r) { return window.GameCfg(r[0], r[1]); }); }
+  function gameCrumbs(info, ui) { setCrumbs([{ label: tl('เกม'), href: '#/games' }, { label: nm(info) + (!ui && info.en && LANG.get() !== 'en' ? ' ' + info.en : '') }]); }
   function gamePage(id) {
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
     if (!gm || !info) return notFound();
     delete BSET[id];
     if (!me) logVisit(info.name);
-    if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
-    setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
+    gameCrumbs(info, gm.ui);
+    if (gm.ui) return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); });
     return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { renderGame(gameBar(id) + html); } }); });
   }
 
@@ -2021,41 +2032,41 @@
   function mePage(msg) {
     setCrumbs([]);
     var adm = isAdmin();
-    page('<div class="u-pg u-narrow"><h1>ข้อมูลของฉัน <span>' + esc(me.nick) + (isVip() && !adm ? ' VIP' : '') + '</span></h1>' + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
-      '<section class="u-card"><form class="u-form" data-prof>' + (adm ? '' : realFields(me.real) + '<div class="u-prev"><small>เพื่อนจะเห็นแบบนี้</small><span id="pv"></span></div>' + classFields(me.grade, me.room, me.year)) + rbField(me.rb) +
-      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">บันทึก</button></form></section>' +
-      '<section class="u-card" data-renbox hidden><header><h2>เปลี่ยนชื่อเล่น</h2></header><form class="u-form" data-ren><p class="u-mut u-sm">คะแนนเดิมย้ายตามไปด้วย ต้องใส่รหัส 4 หลักใหม่ (ใช้รหัสเดิมก็ได้)</p>' +
-      '<label class="u-fld">ชื่อใหม่<input class="u-in" name="to" maxlength="12" spellcheck="false" autocomplete="off" placeholder="A–Z 2–12 ตัว"></label><p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">ต่อไป</button></form></section>' +
-      '<div class="u-bs">' + (adm ? '' : '<button type="button" class="u-btn" data-renb>เปลี่ยนชื่อเล่น</button>') + '<button type="button" class="u-btn" data-out>ออกจากระบบ</button>' + (adm ? '' : '<button type="button" class="u-btn u-d" data-del>ลบชื่อของฉัน</button>') + '</div></div>');
+    page('<div class="u-pg u-narrow"><h1>' + tl('ข้อมูลของฉัน') + ' <span>' + esc(me.nick) + (isVip() && !adm ? ' VIP' : '') + '</span></h1>' + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
+      '<section class="u-card"><form class="u-form" data-prof>' + (adm ? '' : realFields(me.real) + '<div class="u-prev"><small>' + tl('เพื่อนจะเห็นแบบนี้') + '</small><span id="pv"></span></div>' + classFields(me.grade, me.room, me.year)) + rbField(me.rb) +
+      '<p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('บันทึก') + '</button></form></section>' +
+      '<section class="u-card" data-renbox hidden><header><h2>' + tl('เปลี่ยนชื่อเล่น') + '</h2></header><form class="u-form" data-ren><p class="u-mut u-sm">' + tl('คะแนนเดิมย้ายตามไปด้วย ต้องใส่รหัส 4 หลักใหม่ (ใช้รหัสเดิมก็ได้)') + '</p>' +
+      '<label class="u-fld">' + tl('ชื่อใหม่') + '<input class="u-in" name="to" maxlength="12" spellcheck="false" autocomplete="off" placeholder="' + tl('A–Z 2–12 ตัว') + '"></label><p class="u-err fmsg" role="alert"></p><button class="u-btn u-p u-wide" type="submit">' + tl('ต่อไป') + '</button></form></section>' +
+      '<div class="u-bs">' + (adm ? '' : '<button type="button" class="u-btn" data-renb>' + tl('เปลี่ยนชื่อเล่น') + '</button>') + '<button type="button" class="u-btn" data-out>' + tl('ออกจากระบบ') + '</button>' + (adm ? '' : '<button type="button" class="u-btn u-d" data-del>' + tl('ลบชื่อของฉัน') + '</button>') + '</div></div>');
     var f = app.querySelector('[data-prof]'), err = f.querySelector('.fmsg');
     function pv() { var n = {}, x = firstName(f.real.value); if (x && x.toLowerCase() !== me.nick.toLowerCase()) n[me.nick.toLowerCase()] = x; app.querySelector('#pv').innerHTML = nameCell(me.nick, n); }
     if (!adm) { f.real.oninput = pv; pv(); }
     f.onsubmit = function (e) {
       e.preventDefault();
       var q = { rb: f.rb.value.trim().replace(/^@+/, '') };
-      if (q.rb && !RB_RE.test(q.rb)) { err.textContent = 'ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว'; return; }
+      if (q.rb && !RB_RE.test(q.rb)) { err.textContent = tl('ชื่อ Roblox ใช้ได้เฉพาะ A–Z ตัวเลข และ _ ยาว 3–20 ตัว'); return; }
       if (!adm) {
         q.real = realVal(f); q.grade = f.grade.value; q.room = f.room.value; q.ok = '1';
-        if (!f.real.value.trim() || !q.grade || !q.room) { err.textContent = 'ใส่ชื่อจริง ชั้น และห้องให้ครบ'; return; }
+        if (!f.real.value.trim() || !q.grade || !q.room) { err.textContent = tl('ใส่ชื่อจริง ชั้น และห้องให้ครบ'); return; }
       }
-      err.textContent = 'กำลังบันทึก…';
+      err.textContent = tl('กำลังบันทึก…');
       api('profile', withAuth(q)).then(function (r) {
-        if (r.r !== 'ok') { err.textContent = 'บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'; return; }
+        if (r.r !== 'ok') { err.textContent = tl('บันทึกไม่สำเร็จ ตรวจข้อมูลแล้วลองใหม่'); return; }
         var gChanged = r.grade !== me.grade; setMe(r); if (gChanged) lsSet(lvlKey(), null);
-        topBar(); mePage('บันทึกแล้ว');
-      }, function () { err.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่'; });
+        topBar(); mePage(tl('บันทึกแล้ว'));
+      }, function () { err.textContent = tl('เชื่อมต่อไม่ได้ ลองใหม่'); });
     };
     var ren = app.querySelector('[data-ren]'), rb = app.querySelector('[data-renb]');
     if (rb) rb.onclick = function () { var x = app.querySelector('[data-renbox]'); x.hidden = !x.hidden; if (!x.hidden) ren.to.focus(); };
     ren.onsubmit = function (e) {
       e.preventDefault();
       var to = ren.to.value.trim();
-      if (!NICK_RE.test(to)) { ren.querySelector('.fmsg').textContent = 'ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว'; return; }
-      newPin('รหัส 4 หลักสำหรับชื่อ ' + to, '', '#/me', function (pin, ui) {
+      if (!NICK_RE.test(to)) { ren.querySelector('.fmsg').textContent = tl('ชื่อต้องเป็นตัวอักษรภาษาอังกฤษ A–Z 2–12 ตัว'); return; }
+      newPin(tl('รหัส 4 หลักสำหรับชื่อ {0}', to), '', '#/me', function (pin, ui) {
         pinHash(to, pin).then(function (np) {
           return api('rename', withAuth({ to: to, npin: np })).then(function (r) {
-            if (r.r === 'ok') { var oldLvl = lsGet(lvlKey(), null), ft = fontGet(); setMe(r, np); lsSet(lvlKey(), oldLvl); fontSet(ft); scoreCache = {}; NAMES = GR = null; return mePage('เปลี่ยนชื่อเป็น ' + r.nick + ' แล้ว'); }
-            mePage(r.r === 'exists' ? 'มีคนใช้ชื่อ ' + to + ' แล้ว' : 'เปลี่ยนชื่อไม่สำเร็จ');
+            if (r.r === 'ok') { var oldLvl = lsGet(lvlKey(), null), ft = fontGet(); setMe(r, np); lsSet(lvlKey(), oldLvl); fontSet(ft); scoreCache = {}; NAMES = GR = null; return mePage(tl('เปลี่ยนชื่อเป็น {0} แล้ว', r.nick)); }
+            mePage(r.r === 'exists' ? tl('มีคนใช้ชื่อ {0} แล้ว', to) : tl('เปลี่ยนชื่อไม่สำเร็จ'));
           });
         }).catch(function () { netErr(ui); });
       });
@@ -2063,8 +2074,8 @@
     app.querySelector('[data-out]').onclick = logout;
     var del = app.querySelector('[data-del]');
     if (del) del.onclick = function () {
-      if (!confirm('ลบชื่อ ' + me.nick + ' ออกจากเว็บ? ชื่อจะหายจาก Score Board และต้องสมัครใหม่ถ้าจะใช้อีก')) return;
-      api('deleteSelf', auth()).then(function (r) { if (r.r === 'ok') logout(); else alert('ลบไม่สำเร็จ'); }, function () { alert('เชื่อมต่อไม่ได้'); });
+      if (!confirm(tl('ลบชื่อ {0} ออกจากเว็บ? ชื่อจะหายจาก Score Board และต้องสมัครใหม่ถ้าจะใช้อีก', me.nick))) return;
+      api('deleteSelf', auth()).then(function (r) { if (r.r === 'ok') logout(); else alert(tl('ลบไม่สำเร็จ')); }, function () { alert(tl('เชื่อมต่อไม่ได้')); });
     };
   }
 
@@ -2090,23 +2101,23 @@
     var hash = location.hash;
     api('robloxList', auth()).then(function (r) {
       if (location.hash !== hash) return;
-      if (r.r !== 'ok' && r.r !== 'locked') return failed(new Error('อ่านรายชื่อไม่ได้'));
+      if (r.r !== 'ok' && r.r !== 'locked') return failed(new Error(tl('อ่านรายชื่อไม่ได้')));
       var list = (r.list || []).slice().sort(function (a, b) { return a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1; });
-      page('<div class="u-pg" style="max-width:calc(44*var(--u));margin:auto"><div class="u-hd"><h1 class="u-ih">' + UI.RBX + 'เพื่อน Roblox</h1><small>ชื่อของฉัน: <b>' + (me.rb ? '@' + esc(me.rb) : 'ยังไม่ได้ใส่') + '</b> <a href="#/me">แก้ไข</a></small></div>' +
-        (r.r === 'locked' ? '<p class="u-note">ยังเปิดรายชื่อไม่ได้ กำลังอัปเดตระบบ ลองใหม่ภายหลัง</p>' : !list.length ? '<p class="u-note">ยังไม่มีเพื่อนใส่ชื่อ Roblox</p>' :
+      page('<div class="u-pg" style="max-width:calc(44*var(--u));margin:auto"><div class="u-hd"><h1 class="u-ih">' + UI.RBX + tl('เพื่อน Roblox') + '</h1><small>' + tl('ชื่อของฉัน:') + ' <b>' + (me.rb ? '@' + esc(me.rb) : tl('ยังไม่ได้ใส่')) + '</b> <a href="#/me">' + tl('แก้ไข') + '</a></small></div>' +
+        (r.r === 'locked' ? '<p class="u-note">' + tl('ยังเปิดรายชื่อไม่ได้ กำลังอัปเดตระบบ ลองใหม่ภายหลัง') + '</p>' : !list.length ? '<p class="u-note">' + tl('ยังไม่มีเพื่อนใส่ชื่อ Roblox') + '</p>' :
           '<section class="u-card">' + list.map(function (x) {
             return '<div class="u-row u-rb"><span class="u-t">' + esc(x.nick) + (x.real && x.real.toLowerCase() !== x.nick.toLowerCase() ? ' <span class="u-rn">(' + esc(x.real) + ')</span>' : '') + '<small>@<span data-rb>' + esc(x.rb) + '</span></small></span>' +
               '<button type="button" class="u-btn u-a u-cp" data-cp aria-label="Copy ID ' + esc(x.rb) + '">' + UI.svg('copy') + '<span>Copy ID</span></button>' +
               '<a class="u-btn u-a" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/profile?username=' + encodeURIComponent(x.rb) + '" aria-label="Add Friend ' + esc(x.nick) + '">' + UI.svg('add') + 'Add Friend</a></div>';
-          }).join('') + '</section><p class="u-mut u-sm">มือถือ/แท็บเล็ต: กด Copy ID แล้ววางในช่องค้นหาของแอป Roblox<br>คอมพิวเตอร์: กด Add Friend แล้วเพิ่มเพื่อนในหน้าเว็บ Roblox</p>') + '</div>');
+          }).join('') + '</section><p class="u-mut u-sm">' + tl('มือถือ/แท็บเล็ต: กด Copy ID แล้ววางในช่องค้นหาของแอป Roblox') + '<br>' + tl('คอมพิวเตอร์: กด Add Friend แล้วเพิ่มเพื่อนในหน้าเว็บ Roblox') + '</p>') + '</div>');
       app.querySelectorAll('[data-cp]').forEach(function (b) {
         b.onclick = function () {
           var el = b.parentNode.querySelector('[data-rb]'), t = el.textContent;
           copyText(t, el).then(function (ok) {
             app.querySelectorAll('.u-cp.u-ok').forEach(function (o) { o.classList.remove('u-ok'); o.innerHTML = UI.svg('copy') + '<span>Copy ID</span>'; });
-            if (!ok) return UI.toast('คัดลอกเองไม่ได้ กดค้างที่ชื่อ ' + t + ' แล้วเลือก Copy');
+            if (!ok) return UI.toast(tl('คัดลอกเองไม่ได้ กดค้างที่ชื่อ {0} แล้วเลือก Copy', t));
             b.classList.add('u-ok'); b.innerHTML = UI.svg('check') + '<span>Copied</span>';
-            UI.toast('คัดลอก ' + t + ' แล้ว วางในช่องค้นหาของแอป Roblox');
+            UI.toast(tl('คัดลอก {0} แล้ว วางในช่องค้นหาของแอป Roblox', t));
           });
         };
       });
@@ -2120,11 +2131,11 @@
     var hash = location.hash;
     api('adminList', auth()).then(function (r) {
       if (location.hash !== hash) return;
-      if (r.r !== 'ok') return failed(new Error('อ่านรายชื่อไม่ได้'));
+      if (r.r !== 'ok') return failed(new Error(tl('อ่านรายชื่อไม่ได้')));
       var list = r.list.slice().sort(function (a, b) { return a.grade !== b.grade ? (a.grade < b.grade ? -1 : 1) : a.room - b.room || (a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1); }), F = 'all', menu = -1;
-      page('<div class="u-pg"><div class="u-hd"><h1>Admin <span>' + list.length + ' คน</span></h1><div class="u-bs"><div class="u-chips">' + [['all', 'ทั้งหมด'], ['vip', 'VIP'], ['nopin', 'ไม่มีรหัส']].map(function (x) { return '<button type="button" class="u-chip" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-        '</div><input class="u-in" data-q style="width:calc(11*var(--u));height:calc(2.2*var(--u))" placeholder="ค้นหาชื่อ" aria-label="ค้นหาชื่อ"></div></div>' + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
-        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr><th>ชื่อ</th><th>ห้อง</th><th>VIP</th><th></th></tr></thead><tbody></tbody></table></section></div>');
+      page('<div class="u-pg"><div class="u-hd"><h1>Admin <span>' + tl('{0} คน', list.length) + '</span></h1><div class="u-bs"><div class="u-chips">' + [['all', tl('ทั้งหมด')], ['vip', 'VIP'], ['nopin', tl('ไม่มีรหัส')]].map(function (x) { return '<button type="button" class="u-chip" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        '</div><input class="u-in" data-q style="width:calc(11*var(--u));height:calc(2.2*var(--u))" placeholder="' + tl('ค้นหาชื่อ') + '" aria-label="' + tl('ค้นหาชื่อ') + '"></div></div>' + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
+        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr><th>' + tl('ชื่อ') + '</th><th>' + tl('ห้อง') + '</th><th>VIP</th><th></th></tr></thead><tbody></tbody></table></section></div>');
       var tb = app.querySelector('tbody'), q = app.querySelector('[data-q]');
       function draw() {
         var v = q.value.trim().toLowerCase();
@@ -2132,15 +2143,15 @@
         tb.innerHTML = list.map(function (k, i) {
           var adm = k.nick.toLowerCase() === 'pyte';
           if (F === 'vip' && !k.vip || F === 'nopin' && k.hasPin || v && (k.nick + ' ' + k.real).toLowerCase().indexOf(v) < 0) return '';
-          return '<tr><td><span class="u-k"><b>' + esc(k.nick) + '</b><small>' + esc(k.real) + (k.rb ? ' @' + esc(k.rb) : '') + '</small></span>' + (k.hasPin ? '' : '<span class="u-st">ไม่มีรหัส</span>') + '</td><td class="u-nw">' + (k.grade ? esc(classText(k.grade, k.room)) : '<small>ยังไม่ยืนยัน</small>') + '</td>' +
+          return '<tr><td><span class="u-k"><b>' + esc(k.nick) + '</b><small>' + esc(k.real) + (k.rb ? ' @' + esc(k.rb) : '') + '</small></span>' + (k.hasPin ? '' : '<span class="u-st">' + tl('ไม่มีรหัส') + '</span>') + '</td><td class="u-nw">' + (k.grade ? esc(classText(k.grade, k.room)) : '<small>' + tl('ยังไม่ยืนยัน') + '</small>') + '</td>' +
             '<td>' + (adm ? '' : '<input type="checkbox" data-vip="' + i + '"' + (k.vip ? ' checked' : '') + ' aria-label="VIP ' + esc(k.nick) + '">') + '</td><td class="u-r">' +
-            (adm ? '' : '<button type="button" class="u-dots" data-menu="' + i + '" aria-label="จัดการ ' + esc(k.nick) + '" aria-expanded="' + (menu === i) + '">' + UI.svg('dots') + '</button>' +
-              (menu === i ? '<div class="u-menu"><button type="button" data-act="cls">แก้ชั้น/ห้อง</button>' + (k.hasPin ? '<button type="button" data-act="pin">ล้างรหัส</button>' : '') + '<button type="button" data-act="del" style="color:var(--bad)">ลบ</button></div>' : '')) + '</td></tr>';
-        }).join('') || '<tr><td colspan="4">ไม่พบชื่อนี้</td></tr>';
+            (adm ? '' : '<button type="button" class="u-dots" data-menu="' + i + '" aria-label="' + tl('จัดการ {0}', esc(k.nick)) + '" aria-expanded="' + (menu === i) + '">' + UI.svg('dots') + '</button>' +
+              (menu === i ? '<div class="u-menu"><button type="button" data-act="cls">' + tl('แก้ชั้น/ห้อง') + '</button>' + (k.hasPin ? '<button type="button" data-act="pin">' + tl('ล้างรหัส') + '</button>' : '') + '<button type="button" data-act="del" style="color:var(--bad)">' + tl('ลบ') + '</button></div>' : '')) + '</td></tr>';
+        }).join('') || '<tr><td colspan="4">' + tl('ไม่พบชื่อนี้') + '</td></tr>';
       }
       function act(a, k, extra, ok) {
         var p = withAuth({ who: k.nick }); for (var x in extra) p[x] = extra[x];
-        return api(a, p).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); }).catch(function (e) { alert('ไม่สำเร็จ: ' + e.message); adminPage(); });
+        return api(a, p).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); }).catch(function (e) { alert(tl('ไม่สำเร็จ:') + ' ' + e.message); adminPage(); });
       }
       draw();
       q.oninput = function () { menu = -1; draw(); };
@@ -2151,8 +2162,8 @@
         if (b.hasAttribute('data-menu')) { var i = +b.getAttribute('data-menu'); menu = menu === i ? -1 : i; draw(); var n = app.querySelector('[data-menu="' + i + '"]'); if (n) n.focus({ preventScroll: true }); return; }
         var a = b.getAttribute('data-act'); if (!a || menu < 0) return;
         k = list[menu]; menu = -1; draw();
-        if (a === 'pin' && confirm('ล้างรหัสของ ' + k.nick + '? เข้าครั้งถัดไปจะตั้งรหัสใหม่')) act('adminResetPin', k, {}, 'ล้างรหัสของ ' + k.nick + ' แล้ว');
-        if (a === 'del' && confirm('ลบชื่อ ' + k.nick + '? คะแนนยังอยู่ในชีต แต่ชื่อจะหายจาก Score Board')) act('adminDelete', k, {}, 'ลบ ' + k.nick + ' แล้ว');
+        if (a === 'pin' && confirm(tl('ล้างรหัสของ {0}? เข้าครั้งถัดไปจะตั้งรหัสใหม่', k.nick))) act('adminResetPin', k, {}, tl('ล้างรหัสของ {0} แล้ว', k.nick));
+        if (a === 'del' && confirm(tl('ลบชื่อ {0}? คะแนนยังอยู่ในชีต แต่ชื่อจะหายจาก Score Board', k.nick))) act('adminDelete', k, {}, tl('ลบ {0} แล้ว', k.nick));
         if (a === 'cls') classDlg(k);
       });
       tb.addEventListener('change', function (e) {
@@ -2161,9 +2172,9 @@
         act('adminVip', k, { vip: b.checked ? '1' : '0' }).then(function () { b.disabled = false; });
       });
       function classDlg(k) {
-        var ov = UI.dlg('<h1 id="dlgt">ชั้น/ห้องของ ' + esc(k.nick) + ' ปี ' + r.year + '</h1><form class="u" style="display:grid;gap:var(--u)">' + classFields(k.grade, k.room) + '<div class="u-bs"><button type="button" class="u-btn" data-no>ยกเลิก</button><button type="submit" class="u-btn u-p">บันทึก</button></div></form>'), f = ov.querySelector('form');
+        var ov = UI.dlg('<h1 id="dlgt">' + tl('ชั้น/ห้องของ {0} ปี {1}', esc(k.nick), yr(r.year)) + '</h1><form class="u" style="display:grid;gap:var(--u)">' + classFields(k.grade, k.room) + '<div class="u-bs"><button type="button" class="u-btn" data-no>' + tl('ยกเลิก') + '</button><button type="submit" class="u-btn u-p">' + tl('บันทึก') + '</button></div></form>'), f = ov.querySelector('form');
         ov.querySelector('[data-no]').onclick = UI.close;
-        f.onsubmit = function (e) { e.preventDefault(); if (!f.grade.value || !f.room.value) return; var q = { grade: f.grade.value, room: f.room.value }; UI.close(); act('adminClass', k, q, 'ตั้งชั้นของ ' + k.nick + ' แล้ว'); };
+        f.onsubmit = function (e) { e.preventDefault(); if (!f.grade.value || !f.room.value) return; var q = { grade: f.grade.value, room: f.room.value }; UI.close(); act('adminClass', k, q, tl('ตั้งชั้นของ {0} แล้ว', k.nick)); };
       }
     }).catch(failed);
   }
@@ -2181,7 +2192,7 @@
     app.classList.toggle('gamemode', top === 'game' && !ng);
     document.body.setAttribute('data-v', ng ? parts[1] : top || 'home'); document.body.toggleAttribute('data-ng', !!ng); // data-ng = กำลังเล่นเกมแบบใหม่
     topBar(top);
-    boot().then(checkMe).then(function () {
+    return boot().then(checkMe).then(function () {
       topBar(top);
       if (!inQuiz) disclaimer();
       document.body.toggleAttribute('data-free', !me && !!guest);
@@ -2247,12 +2258,12 @@
     document.documentElement.style.setProperty('--f', "'" + fontGet() + "'");
     var tab = v === 's' || v === 'print' || v === 'timetable' || v === 'scope' ? '' : v === 'game' ? 'games' : v, inn = !!me;
     var o = { v: tab, inn: inn, lv: '', levels: [], dark: isDark(), speed: speedIdx(), fonts: FONTS, font: fontGet(),
-      speeds: SPEEDS.map(function (x) { return [x.f + 'x', x.t.replace(/^\S+\s/, '')]; }),
-      nav: [isVip() && ['lessons', 'ทบทวนบทเรียน'], ['', 'แบบฝึกหัด'], ['board', 'Score Board'], isVip() && ['weak', 'ข้อที่เคยผิด'], ['games', 'เกม', UI.svg('pad')], ['roblox', 'เพื่อน Roblox', UI.RBX], isAdmin() && ['admin', 'Admin']].filter(Boolean) };
+      speeds: SPEEDS.map(function (x) { return [x.f + 'x', tl(x.t).replace(/^\S+\s/, '')]; }),
+      nav: [isVip() && ['lessons', tl('ทบทวนบทเรียน')], ['', tl('แบบฝึกหัด')], ['board', 'Score Board'], isVip() && ['weak', tl('ข้อที่เคยผิด')], ['games', tl('เกม'), UI.svg('pad')], ['roblox', tl('เพื่อน Roblox'), UI.RBX], isAdmin() && ['admin', 'Admin']].filter(Boolean) };
     if (!inn || !CAT) return UI.header(o);
     o.levels = contentGrades().map(function (g) {
       var G = gradeOf(g);
-      return { label: G.name + (me.grade === g ? ' (ชั้นของฉัน)' : ''), items: contentPeriods(g).map(function (p) { return [g + '|' + p, G.name + ' ' + perName(periodOf(p))]; }) };
+      return { label: nm(G) + (me.grade === g ? ' ' + tl('(ชั้นของฉัน)') : ''), items: contentPeriods(g).map(function (p) { return [g + '|' + p, nm(G) + ' ' + perName(periodOf(p))]; }) };
     });
     var w = me;
     examsFile().then(function (ex) { if (me !== w || TOPV !== v) return; var L = level(ex); o.lv = L.none ? '' : L.g + '|' + L.p; UI.header(o); });
@@ -2266,6 +2277,37 @@
   UI.on.speed = function (i) { try { localStorage.setItem('speechSpeed', String(i)); } catch (e) {} topBar(); };
   UI.on.theme = function () { var t = isDark() ? 'light' : 'dark'; try { localStorage.setItem('theme', t); } catch (e) {} document.documentElement.setAttribute('data-theme', t); topBar(); };
   UI.on.font = function (f) { fontSet(f); topBar(); };
+  // สลับไทย/อังกฤษ: วาดหน้าเดิมใหม่ คำตอบที่ทำค้าง ช่องที่กรอกไว้ และตำแหน่งที่เลื่อนไว้ต้องอยู่ครบ เกมที่กำลังเล่นไม่เริ่มใหม่
+  UI.on.lang = function () {
+    LANG.set(LANG.get() === 'en' ? 'th' : 'en');
+    if (discOpen) discDraw();
+    if (stopEl) stopBtn();
+    topBar();
+    var y = window.pageYOffset, h = location.hash, id = (h.match(/^#\/game\/([^\/]+)/) || [])[1];
+    if (id) {
+      var gb = app.querySelector('.gamebar'), info = CAT && gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];
+      if (gb) gb.outerHTML = gameBar(id);
+      if (info) gameCrumbs(info, window.Games[id] && window.Games[id].ui);
+      return;
+    }
+    if (quiz) {
+      var q = quiz.src, n = q.make();
+      ['title', 'note', 'crumbs', 'backLabel'].forEach(function (k) { q[k] = n[k]; });
+      if (quiz.done) drawResult(quiz.right); else if (app.querySelector('.resume')) askResume(); else drawQuestion();
+      return window.scrollTo(0, y);
+    }
+    var keep = [], pin = app.querySelector('.pm-pin'), ren = app.querySelector('[data-renbox]'), open = ren && !ren.hidden;
+    app.querySelectorAll('form').forEach(function (f, i) { f.querySelectorAll('[name]').forEach(function (e) { keep.push([i, e.name, e.value]); }); });
+    if (pin && /^#\/login/.test(h)) keep = [[0, 'nick', PNICK]];
+    route().then(function () {
+      if (location.hash !== h) return;
+      var fs = app.querySelectorAll('form');
+      keep.forEach(function (k) { var e = fs[k[0]] && fs[k[0]].querySelector('[name="' + k[1] + '"]'); if (e) { e.value = k[2]; if (e.oninput) e.oninput(); } });
+      if (open && app.querySelector('[data-renbox]')) app.querySelector('[data-renbox]').hidden = false;
+      window.scrollTo(0, y);
+      var b = document.getElementById('lng'); if (b && !discOpen) b.focus({ preventScroll: true });
+    });
+  };
   window.addEventListener('hashchange', route);
   route();
 

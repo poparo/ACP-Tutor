@@ -6,6 +6,7 @@
  "source": "outline",
  "updated": "2026-12-15",
  "notice": "ตอนนี้มีแค่ **หัวข้อตามหลักสูตรแกนกลาง** (ประมาณการ) พอได้ขอบเขตสอบจริงของโรงเรียนแล้วค่อยใส่เนื้อหาและแบบฝึกหัด",
+ "noticeEn": "For now there are only **topics from the national curriculum** (an estimate). Content and practice will be added when the school’s real exam outline arrives",
  "subjects": [
   {
    "id": "math",

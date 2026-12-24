@@ -4,6 +4,7 @@
 // 3) ไฟล์ข้อมูลถูกตาม docs/content-spec.md และ data/index.json ไม่ค้าง
 // 4) ข้อสอบทุกข้อต้องครบ: มีโจทย์ มีตัวเลือก/เฉลยที่ถูกต้อง
 // 5) รูปที่ข้อสอบอ้างถึง (fig, img) ต้องมีจริง
+// 6) ข้อความเว็บทุกข้อความมีคำแปลอังกฤษใน assets/lang.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -38,6 +39,18 @@ for (const f of jsFiles) {
 }
 console.log(`✓ ตรวจ syntax ${jsFiles.length} ไฟล์ JS`);
 
+// ---------- 6) คำแปลใน assets/lang.js ----------
+{
+  const box = { document: { documentElement: {}, getElementById: () => null }, localStorage: { getItem: () => null, setItem() {} } };
+  box.window = box;
+  try {
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/lang.js'), 'utf8'), box);
+    const keys = new Set(['app.js', 'ui.js', 'lang.js'].flatMap((f) => [...fs.readFileSync(path.join(root, 'assets', f), 'utf8').matchAll(/(?<![\w.$])(?:tl|K|t)\('((?:[^'\\]|\\.)*[\u0E00-\u0E7F](?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\(.)/g, '$1'))));
+    for (const k of keys) if (!box.LANG.has('en', k)) fail(`assets/lang.js: ไม่มีคำแปลอังกฤษของ "${k}"`);
+    console.log(`✓ คำแปลอังกฤษครบ ${keys.size} ข้อความ`);
+  } catch (e) { fail(`assets/lang.js: ${e.message}`); }
+}
+
 // ---------- 3) ไฟล์ข้อมูล schema 2 (docs/content-spec.md หัวข้อ 7) + data/index.json ----------
 function listJson(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
@@ -61,6 +74,7 @@ function noHtml(x, where) {
 }
 const cat = fromJson['data/catalog.json'] || {};
 if (cat.schema !== 2) fail('data/catalog.json: schema ต้องเป็น 2');
+for (const k of ['grades', 'periods', 'gameCats']) (cat[k] || []).forEach((x, i) => { if (!x.en) fail(`data/catalog.json: ${k}[${i}] ไม่มีชื่ออังกฤษ (en)`); });
 const catGrades = (cat.grades || []).map((g) => g.id), catPeriods = (cat.periods || []).map((p) => p.id);
 (cat.grades || []).forEach((g, i) => { if (!/^p[1-6]$/.test(g.id) || !g.name || !g.icon || !COLOR.test(g.color || '')) fail(`data/catalog.json: grades[${i}] ไม่ครบหรือผิดรูปแบบ`); });
 const gameCats = (cat.gameCats || []).map((c) => c.id);

@@ -26,7 +26,7 @@
           P('M' + (x + a + 9) + ' ' + (y - 12) + 'q-26 -26 -26 -4q7 8 26 4q26 -26 26 -4q-7 8 -26 4', '#FFD25A', 'stroke="#E3A92A" stroke-width="2"') + C(c, y + h / 2 + 4, r, '#fff') + exx(c, y + h / 2 + 4 + r * .42, f1(r * 1.6));
       },
       who: function () { return R(-23, -17, 46, 38, '#1F64AD', 9) + R(-23, -21, 46, 37, '#4FA9EE', 9) + R(-17, -15, 34, 25, '#DDF0FF', 6); },
-      tray: ['#DDF0FF', '#2F86DB']
+      tray: ['#DDF0FF', '#2F86DB'], plain: true // ไม่มีหน้าคนหรือรังบนกลุ่ม
     },
     chick: {
       defs: grad('eq-chick', ['#FFF0A0', '#FFD23B', '#F2B01E'], true) + grad('eq-house', ['#F28B6B', '#D85F43']),
@@ -42,7 +42,7 @@
     },
     candy: {
       defs: grad('eq-candy', ['#FFB3CF', '#FF5C93', '#D9306C'], true) + grad('eq-hat', ['#4A4290', '#2A2458']),
-      thing: P('M-16 0l-8 -9v18zM16 0l8 -9v18z', '#FF8FB5') + C(0, 0, 17, 'url(#eq-candy)') + P('M-10 11q11 -4 13 -22M-1 16q12 -8 14 -23', '', 'stroke="#fff" stroke-width="4" opacity=".75"') + P('M-10 -7q3 -6 8 -6', '', 'stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"'),
+      thing: '<g transform="scale(.84)">' + P('M-16 0l-8 -9v18zM16 0l8 -9v18z', '#FF8FB5') + C(0, 0, 17, 'url(#eq-candy)') + P('M-10 11q11 -4 13 -22M-1 16q12 -8 14 -23', '', 'stroke="#fff" stroke-width="4" opacity=".75"') + P('M-10 -7q3 -6 8 -6', '', 'stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"') + '</g>',
       box: function (x, y, w, h) {
         var m = x + w / 2, a = Math.min(26, w * .17), b = a + Math.min(12, w * .07), z = Math.min(38, w * .34);
         return P('M' + (x + a) + ' ' + (y - 6) + 'H' + (x + w - a) + 'L' + (x + w - b) + ' ' + (y + h - 8) + 'H' + (x + b) + 'Z', 'url(#eq-hat)') + R(x + b - 3, y + h - 28, w - 2 * b + 6, 13, '#E8447C') +
@@ -64,7 +64,7 @@
   // กรอบรอบของที่วางอยู่แล้ว (ของไม่ขยับ) ของที่ข้ามแถวได้กรอบแถวละอัน
   function wrap(l, cls, g) {
     var rows = {}; g = g == null ? 25 : g; l.forEach(function (p) { (rows[p[1]] = rows[p[1]] || []).push(p[0]); });
-    return Object.keys(rows).map(function (y) { var a = Math.min.apply(0, rows[y]), b = Math.max.apply(0, rows[y]); return R(a - g, y - 28, b - a + 2 * g, 58, 'none', 14, 'class="' + cls + '"'); }).join('');
+    return Object.keys(rows).map(function (y) { var a = Math.min.apply(0, rows[y]), b = Math.max.apply(0, rows[y]); var h = Object.keys(rows).length > 1 ? 26 : 29; return R(a - g, y - h + 1, b - a + 2 * g, 2 * h, 'none', 14, 'class="' + cls + '"'); }).join('');
   }
   function tray(st, x, y, w, h) { return R(x, y, w, h, KIT[st].tray[0], 14, 'stroke="' + KIT[st].tray[1] + '" stroke-width="3"'); }
   function mid(l) { var a = l.map(function (p) { return p[0]; }); return (Math.min.apply(0, a) + Math.max.apply(0, a)) / 2; }
@@ -91,7 +91,7 @@
     if (q.geo) return q.geo;
     var f = q.first, o = f.ops[f.ops.length - 1], all = [f.c], x = q.x, big = 1, two = f.ops.length > 1, cols, rows, many = f.ops.some(function (p) { return p.k === '×' || p.k === '÷'; });
     f.ops.forEach(function (p) { x = p.k === '+' ? x + p.n : p.k === '−' ? x - p.n : p.k === '×' ? x * p.n : x / p.n; all.push(x); }); all.push(q.x);
-    big = Math.max.apply(0, all); cols = many || two ? 10 : Math.max(6, Math.min(10, Math.max(big, Math.ceil(4.4 + Math.min(o.n, 5)))));
+    big = Math.max.apply(0, all); cols = two ? 10 : many ? Math.max(6, Math.min(10, Math.max(big, o.n * 2))) : Math.max(6, Math.min(10, Math.max(big, Math.ceil(4.4 + Math.min(o.n, 5)))));
     rows = Math.max(Math.ceil(big / cols), many ? 2 : Math.ceil(o.n / 5));
     if (many) f.ops.forEach(function (p) { var c = p.k === '×' ? q.x : q.first.c, w; if (p.k !== '×' && p.k !== '÷') return; w = Math.floor((cols - .4) / p.n); rows = Math.max(rows, Math.ceil(c / per(c, w, 3))); });
     q.geo = geo(cols, rows, many ? 66 : 54, 58);
@@ -102,7 +102,7 @@
     for (i = 0; i < n; i++) {
       m = x0 + w * (i + .5); y = g.top + (g.rows - r) * S / 2; pos.push([]);
       if (!o.bare) s += tray(st, m - bw / 2, y - 2, bw, r * S + 4);
-      if (!o.bare) s += who(st, i, m, y - 26);
+      if (!o.bare && !KIT[st].plain) s += who(st, i, m, y - 26);
       for (j = 0; j < c; j++) { cx = m - Math.min(k, c - Math.floor(j / k) * k) * S / 2 + j % k * S + S / 2; pos[i].push([cx, y + Math.floor(j / k) * S + S / 2]); }
     }
     pos.forEach(function (l, a) { l.forEach(function (p, b) {
@@ -134,9 +134,10 @@
       if (!ops.length && base && !two) gw = base.k === '×' ? 0 : Math.min(base.n, 5) * S + 8; // กล่องอยู่ที่เดิมหลังของย้ายไปแล้ว
       if (two && q.first.ops[1]) gw = Math.min(q.first.ops[1].n, 5) * S + 8;
       aw = nb * cw + (gw ? 8 + gw : 0); x0 = aR ? g.R0 : g.L1 - aw;
+      var wx = m ? x0 + m.n * cw / 2 : 0;
       if (m && act === m && !two) { nb = 1; bw = 4 * S - 10; x0 = aR ? g.R0 : g.L1 - bw; cw = bw; }
       if (!m && !low && !o) { cw = bw; if (base.k === '×' && !two) x0 = aR ? g.R0 : g.L1 - bw; }
-      if (m && two && act === m) nb = 1;
+      if (two && !low && (m ? act === m : !o)) { nb = 1; x0 = aR ? g.R0 : g.L1 - bw; cw = bw; } // เหลือกล่องเดียว ชิด =
       for (var i = 0; i < nb; i++) { s += KIT[st].box(x0 + i * cw + (cw - bw) / 2, y, bw, bh); if (m && !two && act !== m) parts.push([x0 + (i + .5) * cw, y - 38]); }
       if (o && low) { // กลุ่มที่บวกหรือลบอยู่
         var gy = g.top + (g.rows - Math.ceil(o.n / 5)) * S / 2 - 4, G = group(st, o.k, o.n, x0 + nb * cw + 8, gy, act === o && mode === 'over');
@@ -145,9 +146,9 @@
       }
       if (o && o.k === '÷') { var D = group(st, '÷', o.n, x0 + cw + 8, g.top + g.rows * S / 2 - 31, act === o && mode === 'over'); s += act === o ? '' : '<g class="eqt-grab" data-i="' + (ops.length - 1) + '">' + D.html + '</g>'; mv = act === o ? D : mv; }
       if (m) { // × n: กลุ่ม n กลุ่มที่ได้ x เท่ากัน
-        var mi = ops.indexOf(m), sign = 'eqt-n', wx = x0 + m.n * cw / 2;
+        var mi = ops.indexOf(m), sign = 'eqt-n';
         if (act === m) { var M = group(st, '×', m.n, wx - (Math.min(m.n, 5) * S + 8) / 2, g.top + g.rows * S / 2 - 31, mode === 'over'); mv = M; }
-        else s += '<g class="eqt-grab" data-i="' + mi + '">' + R(x0, y - 62, m.n * cw, bh + 120, '#fff', 0, 'opacity="0"') + parts.map(function (a, j) { return who(st, j, a[0], a[1]); }).join('') + T(wx, g.bot + 42, '× ' + m.n, sign) + '</g>';
+        else s += '<g class="eqt-grab" data-i="' + mi + '">' + R(x0, y - 62, m.n * cw, bh + 120, '#fff', 0, 'opacity="0"') + (KIT[st].plain ? '' : parts.map(function (a, j) { return who(st, j, a[0], a[1]); }).join('')) + T(wx, g.bot + 42, '× ' + m.n, sign) + '</g>';
       }
     }
     // ---- ฝั่งตัวเลข ----
@@ -198,6 +199,7 @@
       }
       if (t) t.classList.add('eq-off'); bar.classList.add('eq-drag'); document.body.classList.add('eq-hold');
       try { el.setPointerCapture(v.pointerId); } catch (x) { /* */ }
+      ['pointermove', 'pointerup', 'pointercancel'].forEach(function (k) { document.addEventListener(k, k === 'pointermove' ? move : off); }); // ฟังทั้งหน้า ลากหลุดจากปุ่มก็ยังตามนิ้ว
       o.start(i);
     }
     function move(v) {
@@ -218,17 +220,17 @@
     }
     function off(v) {
       if (!st || v.pointerId !== st.id) return;
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', off); document.removeEventListener('pointercancel', off);
       var s = st, ok = s.over && v.type === 'pointerup'; st = null; if (s.g) s.g.remove(); if (s.tile) s.tile.classList.remove('eq-off');
       bar.classList.remove('eq-drag', 'eq-over'); document.body.classList.remove('eq-hold'); if (slot) slot.textContent = slot.getAttribute('data-t');
       if (ok) return o.drop(s.i);
       o.back(s.i); if (!s.go && s.pic && o.tap) o.tap(s.i);
     }
-    function on(el) { el.addEventListener('pointermove', move); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); }
-    bar.querySelectorAll('.eq-m').forEach(function (e) { e.addEventListener('pointerdown', function (v) { begin(v, Number(e.getAttribute('data-ra').slice(1)), e, true); }); on(e); });
+    bar.querySelectorAll('.eq-m').forEach(function (e) { e.addEventListener('pointerdown', function (v) { begin(v, Number(e.getAttribute('data-ra').slice(1)), e, true); }); });
     if (o.svg && o.pic !== false) {
       o.svg.addEventListener('pointerdown', function (v) { var g = v.target.closest && v.target.closest('[data-i]'); if (g) begin(v, Number(g.getAttribute('data-i')), o.svg, false); });
       o.svg.addEventListener('touchstart', function (v) { if (v.target.closest && v.target.closest('[data-i]') && v.cancelable) v.preventDefault(); }, { passive: false }); // จับของ = ไม่เลื่อนหน้าจอ
-      o.svg.addEventListener('touchmove', function (v) { if (st && v.cancelable) v.preventDefault(); }, { passive: false }); on(o.svg);
+      o.svg.addEventListener('touchmove', function (v) { if (st && v.cancelable) v.preventDefault(); }, { passive: false });
     }
   }
 

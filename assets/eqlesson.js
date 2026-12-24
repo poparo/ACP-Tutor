@@ -45,12 +45,12 @@
     }
     return { g: g, html: sc(g, s + (mv ? mv.html : '')), mv: mv };
   }
+  function pile(rows, top, low) { var g = E.geo(6, rows, top, low); g.cols = 12; g.W = 12 * E.S; g.w = g.W + 32; g.R0 = 16; g.L1 = 16 + g.W; return g; }
   function share(mode) { // บท 2: 12 เหรียญ แบ่ง b กล่อง กล่องละ a
     var g, C, s, mv = null, all = 12, k, h, x;
     if (L.at === 'pick' || L.at === 'deal') { // กองเดียว ยังไม่มีสองข้าง
-      g = E.geo(6, 2, 6, 6); g.w = 12 * E.S + 32; g.cols = 12; g.W = 12 * E.S; g.R0 = 16;
-      C = g.cell(true, all, all); if (L.at === 'pick') { g.rows = 2; return { g: g, html: E.defs(ST) + bits(C) }; }
-      g = E.geo(6, 2, 66, 10); g.w = 12 * E.S + 32; g.cols = 12; g.W = 12 * E.S; g.R0 = 16; C = g.cell(true, all, all);
+      C = pile(1, 6, 6).cell(true, all, all); if (L.at === 'pick') return { g: pile(1, 6, 6), html: E.defs(ST) + bits(C) };
+      g = pile(2, 74, 10); // เหรียญเรียงแถวเดียวอยู่ข้างบน แล้วแจกลงกล่องทีละเหรียญ
       return { g: g, html: E.defs(ST) + E.plates(ST, g, true, L.b, L.a, { from: L.anim ? C : null, gap: 260 }) };
     }
     g = E.geo(10, 3, 66, 60); C = g.cell(true, all, all); s = ''; x = E.plates(ST, g, false, L.b, L.a, {}); k = g.L1 - g.W / 2;

@@ -228,6 +228,7 @@
     tip: function (q) { return q.pend ? '' : q.pic !== 'bar' && q.ops.length < 2 ? 'จับ ' + last(q.ops).k + ' ' + last(q.ops).n + ' หรือจับในภาพ แล้วลากข้าม = ไปอีกฝั่ง' : q.ops.length > 1 ? 'ลากตัวเลขข้าม = ทีละตัว ตัวที่อยู่ไกล x ย้ายก่อน' : 'จับตัวเลขที่อยู่กับ x แล้วลากข้าม = ไปอีกฝั่ง'; },
     btn: function (q, R) { return q.pend && !R.lock ? 'ตรวจคำตอบ' : ''; },
     bind: function (app, R) {
+      var ok = R.q.pend && !R.lock && R.q.pic !== 'bar' && app.querySelector('[data-rg="ok"],[data-el="ok"]'); if (ok) ok.scrollIntoView({ block: 'nearest' }); // จอเตี้ย: ให้เห็นปุ่มตรวจคำตอบเสมอ
       var q = R.q; if (q.pic === 'bar') paint(q, q.bad == null ? look(q, '', 0, R.lock) : look(q, 'over', q.bad)); drag(app, R);
     },
     act: function (a, R, c, e) { // แป้นพิมพ์ (Enter) ย้ายได้เลย แตะเฉย ๆ บอกให้ลาก

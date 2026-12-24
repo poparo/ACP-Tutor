@@ -475,7 +475,8 @@ button.mt-c:active{transform:translateY(2px)}button.mt-c:disabled{cursor:default
 @media (prefers-reduced-motion:reduce){.eq-fly.eq-new{animation:none}}
 #eqs .eq-fill{fill:var(--card)}
 /* ย้ายข้างสมการ: ภาพของนับได้ (ป.1–3 กับบทสอน) */
-.eq-tale{font-weight:600;line-height:1.45}
+.u-sa .eq-tale,.eq-cap span{text-wrap:balance}.eq-toys~.u-sg:has(span:empty){display:none}
+.u .u-sa .eq-tale{color:var(--ink);font-size:calc(1.35*var(--u));font-weight:600;line-height:1.45}
 .eq-toys{padding:calc(.6*var(--u)) calc(.7*var(--u));display:grid;gap:calc(.35*var(--u))}
 .eq-coin{--toy:#F4F1FF}.eq-chick{--toy:#FFF8E6}.eq-candy{--toy:#EFFAFA}
 :root[data-theme=dark] .eq-coin{--toy:#2a2740}:root[data-theme=dark] .eq-chick{--toy:#352d1c}:root[data-theme=dark] .eq-candy{--toy:#1d3336}
@@ -501,10 +502,10 @@ button.mt-c:active{transform:translateY(2px)}button.mt-c:disabled{cursor:default
 .eq-in.eq-mi{background:var(--bad);color:var(--card)}
 .eq-row{grid-template-columns:auto minmax(0,1fr);align-items:center}.eq-row .rg-num{min-width:calc(5*var(--u))}
 .eq-row .rg-kp{grid-template-columns:repeat(11,minmax(0,1fr));width:100%}
-.eq-pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:calc(.4*var(--u))}.eq-pick .u-btn{padding:0;font-size:calc(1.15*var(--u));font-weight:700;white-space:nowrap}
+.eq-les .u-bs{justify-content:center}.eq-pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:calc(.4*var(--u))}.eq-pick .u-btn{padding:0;justify-content:center;text-align:center;font-size:calc(1.15*var(--u));font-weight:700;white-space:nowrap}
 .eq-p3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:760px){.eq-pick:not(.eq-p3){grid-template-columns:repeat(5,minmax(0,1fr))}.eq-row{grid-template-columns:minmax(0,1fr)}.eq-row .rg-kp{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:560px){.eq-toys{padding:calc(.4*var(--u)) calc(.25*var(--u))}}
+@media (max-width:560px){.eq-toys{padding:calc(.4*var(--u)) calc(.25*var(--u))}.eqt text{font-size:54px}.eq-slot{font-size:calc(.72*var(--u));white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.eqt-deal,.eqt-pop,.eqt-go{animation:none}}
 .fa-grid{stroke:var(--ink);stroke-width:1.500;opacity:.55}
 /* เกมทศนิยม */

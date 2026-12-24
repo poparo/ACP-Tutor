@@ -10,7 +10,7 @@ async function run(id){
  var f=document.createElement('iframe');f.width=sz[0];f.height=sz[1];f.style.cssText='border:1px solid #888;margin:2px';f.src='preview.html?g='+(q.get('g')||'p4')+'#/game/'+id;document.getElementById('fr').appendChild(f);var W;
  for(var i=0;i<100;i++){await wait(100);try{W=f.contentWindow;if(W.document.querySelector('#app .tile'))break}catch(e){}}
  W.speechSynthesis&&(W.speechSynthesis.speak=function(){});var err=[];W.addEventListener('error',function(e){err.push(e.message)});
- var D=W.document;D.addEventListener('DOMContentLoaded',function(){});var sty=D.createElement('style');sty.textContent='dialog,.modal,[role=dialog],.stop,.stopbtn{display:none!important}';D.head.appendChild(sty);var only=q.get('lv')!=null?+q.get('lv'):-1,cnt=D.querySelectorAll('#app [data-level],#app [data-go]').length,max=+(q.get('stop')||n);
+ var D=W.document;D.addEventListener('DOMContentLoaded',function(){});var sty=D.createElement('style');sty.textContent='.u-ov,.u-ovl,.u-dlg{display:none!important}';D.head.appendChild(sty);var only=q.get('lv')!=null?+q.get('lv'):-1,cnt=D.querySelectorAll('#app [data-level],#app [data-go]').length,max=+(q.get('stop')||n);
  for(var L=0;L<cnt;L++){ if(only>=0&&only!==L)continue;
   var t=D.querySelectorAll('#app [data-level],#app [data-go]')[L]; if(!t){out.push(id+' no tile '+L);break}
   var nm=t.textContent.slice(0,24);t.click();await wait(60);

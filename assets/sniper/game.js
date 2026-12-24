@@ -340,7 +340,13 @@ function viaStep(f, dt) {
 function walk(f, dt) {
   if (f.delay > 0) { f.delay -= dt; return; } if (f.pause > 0) { f.pause -= dt; if (f.pause <= 0) { f.mood = null; f.bub = null; } return; } if (f.busy) return;
   if (f.exit > 0) { f.exit = Math.max(0, f.exit - dt * 2.5); f.y = Math.min(rowY(f), f.y + U * 3 * dt); if (f.y < rowY(f)) return; }
-  const jam = !f.run && folk.some(o => o !== f && !o.via && o.slot.lane === f.slot.lane && o.vx * f.vx > 0 && !o.net && (o.x - f.x) * f.vx > 0 && Math.abs(o.x - f.x) < U * 2.4); f.x += f.vx * dt * (jam ? .45 : 1) * (f.fear > 0 ? .5 : 1);
+  // คนที่เดินเร็วกว่าจะเดินแซงคนข้างหน้า (ทุกคนทำแบบเดียวกัน) ไม่เดินติดหลังจนบังหน้า: แซงด้านหน้า แต่ถ้าคนข้างหน้าเป็นโจรจะแซงด้านหลัง ให้ยังเห็นหน้าโจร
+  const o = !f.run && folk.find(o => o !== f && !o.via && o.slot.lane === f.slot.lane && o.vx * f.vx > 0 && !o.net && (o.x - f.x) * f.vx > 0 && Math.abs(o.x - f.x) < U * 2.4), crook = q => q.guilty || q.want != null;
+  let jam = !!o; if (o) { const ov = o.pause > 0 || o.busy || o.stand || o.oops > 0 || o.delay > 0 ? 0 : Math.abs(o.vx) * (o.fear > 0 ? .5 : 1);
+    if (Math.abs(f.vx) * (f.fear > 0 ? .5 : 1) > ov * 1.08 + U * .05) { jam = false; f.offHome ??= f.off || 0; const t = crook(o) && !crook(f) ? Math.max(-.55, (o.off || 0) - .24) : Math.min(.55, (o.off || 0) + .24), d = t - (f.off || 0);
+      if (crook(o) && !crook(f) ? d < 0 : d > 0) { f.off = (f.off || 0) + clamp(d, -1.3 * dt, 1.3 * dt); f.y = rowY(f); } } }
+  else if (f.offHome != null && !folk.some(o => o !== f && !o.via && o.slot.lane === f.slot.lane && Math.abs(o.x - f.x) < U * 3)) { const d = f.offHome - (f.off || 0); if (Math.abs(d) < .01) f.offHome = null; else { f.off = (f.off || 0) + clamp(d, -.3 * dt, .3 * dt); f.y = rowY(f); } }
+  f.x += f.vx * dt * (jam ? .45 : 1) * (f.fear > 0 ? .5 : 1);
   if (f.leave) return; const l = P.x0 + U * 1.5, r = P.x1 - U * 1.5; if (f.x < l && f.vx < 0 || f.x > r && f.vx > 0) { if (f.flow && Math.random() < .6) f.leave = true; else f.vx *= -1; }
 }
 function deal(set, deck, last) { // แบบที่ยังไม่เคยเห็นในเกมนี้มาก่อน แล้วค่อยสุ่มวนไม่ซ้ำติดกัน

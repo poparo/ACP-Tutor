@@ -720,7 +720,7 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .ar-play,.playing .ar-play.sg-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
  .playing main{grid-template-columns:auto minmax(0,1fr) minmax(0,330px)}
  .playing .ar-top .lvls3{grid-column:3;align-self:center}
- .playing .ar-side{margin-top:0}
+ .playing .ar-side{margin-top:0;align-self:end}
 }
 @media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}}
 :root[data-theme=dark] .hs-top{border-bottom-color:#C9CCD8}

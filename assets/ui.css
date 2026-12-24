@@ -560,7 +560,8 @@ button.mt-c:active{transform:translateY(2px)}button.mt-c:disabled{cursor:default
 @media (max-width:560px){.pl-two{grid-template-columns:minmax(0,1fr);gap:calc(.6*var(--u))}.pl-tab{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:calc(.3*var(--u))}.pl-tab>div{display:grid;justify-content:center;justify-items:center;gap:0;padding:calc(.3*var(--u)) 0;font-size:calc(1*var(--u))}.pl-tab b{font-size:1.2em}.pl-pics{grid-template-columns:auto minmax(0,1fr);gap:0 calc(.8*var(--u))}.pl-pics span{font-size:calc(1.25*var(--u))}}
 
 /* ---------- ลิฟต์หลอน: เกมเต็มจอ ทับหัวเว็บ (หน้าต่างลอยของเว็บยังอยู่บนสุด) ---------- */
-body[data-v=lift]{overflow:hidden;overscroll-behavior:none}
+body[data-v=lift],body[data-v=sniper]{overflow:hidden;overscroll-behavior:none}
 .u-lift{position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;background:#071414;color:#f3ead0;overflow:hidden}
 .u-lifth{height:100%}.u-liftm{position:absolute;inset:0;display:grid;place-content:center;gap:var(--u);text-align:center;padding:var(--u);font-size:calc(1.2*var(--u))}
+.u-snip{background:#17306e}.u-snip .u-lifth{position:absolute;inset:0;width:100%;border:0;visibility:hidden}.u-snip.u-on .u-lifth{visibility:visible}
 .u-liftm .u-btn{color:var(--ink)}.u-liftm .u-btn.u-p{color:var(--on)}

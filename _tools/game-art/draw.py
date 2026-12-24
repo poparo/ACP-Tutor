@@ -385,8 +385,25 @@ def lift():
     return wall + sh(160, 182, 96) + frame + ghost + door(98, 8) + door(196, 18) + sign + btn + fl(44, 74) + fl(280, 48) + spark(34, 130, 9) + spark(66, 34, 7)
 
 
+def sniper():
+    """ตำรวจสไนเปอร์: มองผ่านกล้องเล็ง เจอโจรถือถุงในหมู่คนเดินถนน (ปืนยิงตาข่าย)"""
+    def man(x, y, s, body, hair, hat='', mood='smile'):
+        return G(R(-24, 24, 48, 62, 18, body) + C(0, 0, 29, '#ffd9b0') + P('M-29-3q0-28 29-28t29 28q-29-15-58 0z', hair) + hat + face(0, 4, .9, mood), f'translate({x} {y}) scale({s})')
+    town = R(-10, 44, 78, 120, 6, '#ffb765') + R(252, 30, 84, 134, 6, '#8f9dff') + ''.join(R(x, y, 18, 22, 4, '#fff3c4', 4) for x, y in ((14, 62), (40, 62), (270, 48), (298, 48)))
+    cap = P('M-31-13q2-28 31-28t31 28z', '#2f7df0') + P('M-31-13q31-12 66 3-34 6-66-3z', '#1d5bbf') + star(0, -27, 8, '#ffd23f', 0)
+    left = man(38, 118, .95, '#ff9f1c', '#7a4a21', cap, 'open')
+    right = man(284, 120, .92, '#5cc84f', '#33284a')
+    mask = f'<path d="M-29-6q29-9 58 0v13q-14 7-24 0l-5-5-5 5q-10 7-24 0z" fill="{INK}"/>' + E(-13, 1, 6.5, 6, '#fff', 0) + E(13, 1, 6.5, 6, '#fff', 0) + f'<circle cx="-10" cy="1" r="3" fill="{INK}"/><circle cx="16" cy="1" r="3" fill="{INK}"/>'
+    crook = G(R(-29, 26, 58, 70, 20, '#fff') + L('M-27 44h54M-27 61h54M-27 78h54', 8) + C(0, 0, 31, '#ffd9b0') + P('M-31-6q0-29 31-29t31 29q-31-10-62 0z', '#ff5d5d') + mask + L('M-8 15q9 7 17-1', 3.6), 'translate(152 92)')
+    bag = P('M196 128q-7-10 2-15h20q9 5 2 15 17 11 15 27-2 15-27 15t-27-15q-2-16 15-27z', '#ffd23f') + star(208, 150, 10, '#9a6500', 0)
+    lens = '<circle cx="164" cy="104" r="80" fill="#c9f1ff"/>'
+    ring = f'<circle cx="164" cy="104" r="80" fill="none" stroke="{INK}" stroke-width="17"/><circle cx="164" cy="104" r="80" fill="none" stroke="#ff5d5d" stroke-width="7"/>' + L('M164 14v30M164 164v30M74 104h30M224 104h30', 6)
+    clip = '<clipPath id="lens"><circle cx="164" cy="104" r="80"/></clipPath>'
+    return bg('#8fe3ea', '#ffcf8f', 158) + cloud(86, 34, .8) + town + left + right + clip + f'<g clip-path="url(#lens)">{lens}<path d="M70 164h190v40H70z" fill="#ffcf8f"/>' + crook + bag + '</g>' + hl('M104 72q12-24 34-32', .7) + ring
+
+
 ART = {f.__name__: f for f in (add, sub, mul, hanyao, hansan, shop, pack, equation, weigh, detect, chef, sort, ruler, clock,
-                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift)}
+                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper)}
 
 
 def main():

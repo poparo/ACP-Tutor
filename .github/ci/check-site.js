@@ -1,6 +1,6 @@
 // ตรวจเว็บทบทวนก่อน merge (รันใน GitHub Actions และรันเองในเครื่องได้: node .github/ci/check-site.js)
 // 1) ไฟล์ที่ index.html เรียก (script/css) ต้องมีจริง
-// 2) assets/*.js และ assets/lift/*.js ทุกไฟล์ต้อง syntax ถูก
+// 2) assets/*.js, assets/lift/*.js และ assets/sniper/*.js ทุกไฟล์ต้อง syntax ถูก
 // 3) ไฟล์ข้อมูลถูกตาม docs/content-spec.md และ data/index.json ไม่ค้าง
 // 4) ข้อสอบทุกข้อต้องครบ: มีโจทย์ มีตัวเลือก/เฉลยที่ถูกต้อง
 // 5) รูปที่ข้อสอบอ้างถึง (fig, img) ต้องมีจริง
@@ -30,7 +30,7 @@ try {
 } catch (e) { fail(`manifest.webmanifest: ${e.message}`); }
 
 // ---------- 2) syntax ของ assets/*.js ----------
-const jsFiles = ['', 'lift/'].flatMap((d) => fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.js')).map((f) => d + f));
+const jsFiles = ['', 'lift/', 'sniper/'].flatMap((d) => fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.js')).map((f) => d + f));
 for (const f of jsFiles) {
   const code = fs.readFileSync(path.join(root, 'assets', f), 'utf8');
   try { new vm.Script(code, { filename: `assets/${f}` }); }

@@ -30,7 +30,7 @@
   function tale(q, R) {
     var st = (R.cfg.story || {})[q.pic], k = q.first.ops.map(function (o) { return o.k; }).join(''), l = st && st[k]; if (!l || !l.length) return null;
     var t = Rnd.of(l), a = q.first.ops, v = { c: q.first.c, n: last(a).n, m: a[0].n, x: q.x }, o = { unit: st.unit };
-    Object.keys(t).forEach(function (f) { o[f] = t[f].replace(/\{(\w)\}/g, function (s, c) { return v[c]; }); }); return o;
+    Object.keys(t).forEach(function (f) { o[f] = t[f].replace(/\{(\w)\}/g, function (s, c) { return v[c]; }).replace(/(\d) (?=[ก-๙])/g, '$1\u00a0'); }); return o; // เลขกับหน่วยไม่แยกบรรทัด
   }
   function build(R, ops, x, pic, right) {
     var v = run(ops, x), q = { key: text(ops) + '=' + v, ops: ops, x: x, c: v, first: { ops: ops, c: v }, right: right, pend: null, log: [], bad: null, pic: pic };
@@ -100,7 +100,7 @@
     return split(c, c + ' ÷ ' + p.n, p.n, 'eq-b1');
   }
   function sum(r) { return r.l.reduce(function (a, p) { return a + p.v; }, 0); }
-  function put(x, y, t, c, z, at) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + c + '" style="font-size:' + z.toFixed(1) + 'px' + (at ? ';text-anchor:' + at : '') + '">' + t + '</text>'; }
+  function put(x, y, t, c, z, at) { if (c === 'eq-nm') t = String(t).replace(/x/g, '<tspan class="eq-xx eq-xc">x</tspan>'); return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + c + '" style="font-size:' + z.toFixed(1) + 'px' + (at ? ';text-anchor:' + at : '') + '">' + t + '</text>'; }
   function bar(r, u, y, full) { // full = ชื่อเต็มของฝั่งนี้ ใช้เขียนต่อท้ายเมื่อแท่งสั้นจนเขียนข้างในไม่พอ
     var x = X0, s = '', up = y === TOP, ty = up ? 20 : y + H + 25, by = up ? y - 5 : y + H + 5, k = up ? 5 : -5, R = X0 + WID, out = {}, busy = [], dim;
     function line(a, w) { s += '<path class="eq-br" d="M' + (a + 1).toFixed(1) + ' ' + (by + k) + 'V' + by + 'H' + (a + w - 1).toFixed(1) + 'V' + (by + k) + '"/>'; }
@@ -173,7 +173,7 @@
   }
   function drag(app, R) {
     var q = R.q, toy = q.pic !== 'bar', v = document.getElementById(toy ? 'eqt' : 'eqs'), mv = null;
-    function show(mode, i) { if (!toy) { paint(q, look(q, mode, i)); mv = SHOW; return; } var c = window.EqToys.scene(q, q.pic, { mode: mode, i: i }); v.innerHTML = c.html; mv = c.mv; }
+    function show(mode, i) { if (!toy) { paint(q, look(q, mode, i)); mv = SHOW; return; } var c = window.EqToys.scene(q, q.pic, { mode: mode, i: i }); window.EqToys.fill(v, c.html); mv = c.mv; }
     window.EqToys.pull(app, { svg: v, pic: toy, eq: toy ? window.EqToys.size(q).eq : 0,
       can: function (i) { return !R.lock && !q.pend && !!q.ops[i]; }, dir: function () { return q.right ? -1 : 1; },
       text: function (i, over) { var o = q.ops[i]; return (over ? INV[o.k] : o.k) + ' ' + o.n; },
@@ -217,7 +217,7 @@
       return v === q.x && run(q.ops, q.x) === q.c ? '' : 'ย้ายข้างแล้วไม่ได้ x ' + q.key;
     },
     ask: function (q, R) { return q.pend && !R.lock ? '<b>' + q.c + ' ' + q.pend.k + ' ' + q.pend.n + '</b> ได้เท่าไร' : q.tale ? '<span class="eq-tale">' + q.tale.ask + '</span>' : '<span class="eq-q">หาค่า x จาก ' + line(q, q.first.ops, q.first.c) + '</span>'; },
-    tell: function (q) { return q.tale && !q.pend ? [q.ops.length < q.first.ops.length ? q.tale.next : q.tale.ask] : q.tale ? [moved(q), q.c + ' ' + q.pend.k + ' ' + q.pend.n + ' ได้เท่าไร'] : [q.pend ? q.c + ' ' + q.pend.k + ' ' + q.pend.n + ' ได้เท่าไร' : side(q, voice(q.ops), String(q.c), ' เท่ากับ ') + ' ลากตัวเลขข้ามเครื่องหมายเท่ากับ']; },
+    tell: function (q, R) { return q.tale && !q.pend ? [q.ops.length < q.first.ops.length ? q.tale.next : q.tale.ask].concat(R.S.i ? [] : 'ลากตัวเลขข้ามเครื่องหมายเท่ากับ') : q.tale ? [moved(q), q.c + ' ' + q.pend.k + ' ' + q.pend.n + ' ได้เท่าไร'] : [q.pend ? q.c + ' ' + q.pend.k + ' ' + q.pend.n + ' ได้เท่าไร' : side(q, voice(q.ops), String(q.c), ' เท่ากับ ') + ' ลากตัวเลขข้ามเครื่องหมายเท่ากับ']; },
     view: function (q, R) {
       var calcing = q.pend && !R.lock, toy = q.pic !== 'bar', tile = q.pend || R.lock ? null : function (i, m) { return '<button type="button" class="eq-m" data-ra="m' + i + '" aria-label="ย้าย ' + q.ops[i].k + ' ' + q.ops[i].n + '">' + m + '</button>'; };
       var a = '<span class="eq-t eq-s">' + html(q.ops, tile) + '</span>', b = '<span class="eq-t eq-s"><span>' + q.c + '</span>' + (calcing ? '<span class="eq-in' + (q.pend.k === '−' || q.pend.k === '÷' ? ' eq-mi' : '') + '">' + q.pend.k + ' ' + q.pend.n + '</span>' : R.lock ? '' : '<span class="eq-slot" data-t="วางตรงนี้">วางตรงนี้</span>') + '</span>';
@@ -225,7 +225,7 @@
       var bar = '<div class="eq-bar' + (R.lock ? ' eq-win' : '') + '">' + side(q, a, b, '<b class="eq-e">=</b>') + '</div>';
       return toy ? bar + toys(q, R) + ans.replace('rg-ans', 'rg-ans eq-row') : bar + '<div class="rg-two' + (more ? '' : ' eq-one') + '">' + bars() + (calcing ? more : more && '<div class="eq-r">' + more + '</div>') + '</div>';
     },
-    tip: function (q) { return q.pend ? '' : q.pic !== 'bar' && q.ops.length < 2 ? 'จับ ' + last(q.ops).k + ' ' + last(q.ops).n + ' หรือจับในภาพ แล้วลากข้าม = ไปอีกฝั่ง' : q.ops.length > 1 ? 'ลากตัวเลขข้าม = ทีละตัว ตัวที่อยู่ไกล x ย้ายก่อน' : 'จับตัวเลขที่อยู่กับ x แล้วลากข้าม = ไปอีกฝั่ง'; },
+    tip: function (q) { return q.pend ? '' : q.pic !== 'bar' && q.ops.length < 2 ? 'จับ ' + last(q.ops).k + ' ' + last(q.ops).n + ' หรือจับในภาพ แล้วลากข้าม = ไปอีกฝั่ง' : q.ops.length > 1 ? low(last(q.ops)) ? 'ลากข้าม = ทีละตัว ย้ายบวกลบก่อน แล้วค่อยย้ายคูณหาร' : 'ลากตัวเลขข้าม = ทีละตัว ตัวที่อยู่ไกล x ย้ายก่อน' : 'จับตัวเลขที่อยู่กับ x แล้วลากข้าม = ไปอีกฝั่ง'; },
     btn: function (q, R) { return q.pend && !R.lock ? 'ตรวจคำตอบ' : ''; },
     bind: function (app, R) {
       var ok = R.q.pend && !R.lock && R.q.pic !== 'bar' && app.querySelector('[data-rg="ok"],[data-el="ok"]'); if (ok) ok.scrollIntoView({ block: 'nearest' }); // จอเตี้ย: ให้เห็นปุ่มตรวจคำตอบเสมอ
@@ -247,7 +247,7 @@
       q.was = q.ops.length ? null : { k: p.k, n: p.n, c: q.c }; q.c = v; q.pend = null;
       if (q.ops.length) return R.step('ถูกต้อง ' + t + ' = ' + v + (open ? ' วงเล็บเปิดออกแล้ว' : ''));
       q.log.push(line(q, [], v));
-      R.right('x = ' + v + ' ลองแทนดู ' + text(q.first.ops).replace(/^(\d+)x/, '$1 × x').replace(/^(\d+)\(/, '$1 × (').replace('x', v) + ' = ' + q.first.c + ' ถูกต้อง');
+      R.right('x = ' + v + ' ลองใส่ ' + v + ' แทน x จะได้ ' + text(q.first.ops).replace(/^(\d+)x/, '$1 × x').replace(/^(\d+)\(/, '$1 × (').replace('x', v) + ' = ' + q.first.c + ' ถูกต้อง');
     }
   });
   window.Games.equation.tools = { text: text, html: html, build: build, FROM: FROM };

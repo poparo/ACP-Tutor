@@ -26,7 +26,7 @@
           P('M' + (x + a + 9) + ' ' + (y - 12) + 'q-26 -26 -26 -4q7 8 26 4q26 -26 26 -4q-7 8 -26 4', '#FFD25A', 'stroke="#E3A92A" stroke-width="2"') + C(c, y + h / 2 + 4, r, '#fff') + exx(c, y + h / 2 + 4 + r * .42, f1(r * 1.6));
       },
       who: function () { return R(-23, -17, 46, 38, '#1F64AD', 9) + R(-23, -21, 46, 37, '#4FA9EE', 9) + R(-17, -15, 34, 25, '#DDF0FF', 6); },
-      tray: ['#DDF0FF', '#2F86DB'], plain: true // ไม่มีหน้าคนหรือรังบนกลุ่ม
+      tray: ['#DDF0FF', '#2F86DB'], each: 'ถาดละ', plain: true // ไม่มีหน้าคนหรือรังบนกลุ่ม
     },
     chick: {
       defs: grad('eq-chick', ['#FFF0A0', '#FFD23B', '#F2B01E'], true) + grad('eq-house', ['#F28B6B', '#D85F43']),
@@ -38,7 +38,7 @@
         return s + P('M' + (m - d) + ' ' + (y + h + 4) + 'v-' + d + 'a' + d + ' ' + d + ' 0 0 1 ' + 2 * d + ' 0v' + d + 'z', '#4A221A') + exx(m, y + h - 3, f1(d * 1.4), true) + C(m, y - 15, 7, '#FFE9A8');
       },
       who: function () { return P('M-23 -4h46l-6 22h-34z', '#C98644', 'stroke="#8A531F" stroke-width="2"') + R(-26, -10, 52, 9, '#E0A560', 4); },
-      tray: ['#FFF1DA', '#C07E36']
+      tray: ['#FFF1DA', '#C07E36'], each: 'รังละ'
     },
     candy: {
       defs: grad('eq-candy', ['#FFB3CF', '#FF5C93', '#D9306C'], true) + grad('eq-hat', ['#4A4290', '#2A2458']),
@@ -53,7 +53,7 @@
         var hair = ['#5B3A21', '#2B2B3A', '#A4552A', '#3D2C52', '#7A4A1E'][i % 5], girl = i % 2;
         return (girl ? C(-19, 2, 7, hair) + C(19, 2, 7, hair) : '') + C(0, 0, 20, '#FFD9B8', 'stroke="#D9A577" stroke-width="1.5"') + P('M-20 -3a20 20 0 0 1 40 0q-' + (girl ? '12 -9 -20 -9t-20 9' : '8 -11 -22 -9t-18 9') + 'z', hair) + C(-7, 2, 2.6, '#33261A') + C(7, 2, 2.6, '#33261A') + P('M-6 9q6 6 12 0', '', 'stroke="#B4452F" stroke-width="2.4" stroke-linecap="round"') + C(-12, 7, 3, '#FF9E8A', 'opacity=".7"') + C(12, 7, 3, '#FF9E8A', 'opacity=".7"');
       },
-      tray: ['#E4F7F7', '#2F9C9C']
+      tray: ['#E4F7F7', '#2F9C9C'], each: 'คนละ'
     }
   };
   function defs(st) { return '<defs>' + KIT[st].defs + '<g id="eq-thing">' + KIT[st].thing + '</g></defs>'; }
@@ -65,6 +65,10 @@
   function wrap(l, cls, g) {
     var rows = {}; g = g == null ? 25 : g; l.forEach(function (p) { (rows[p[1]] = rows[p[1]] || []).push(p[0]); });
     return Object.keys(rows).map(function (y) { var a = Math.min.apply(0, rows[y]), b = Math.max.apply(0, rows[y]); var h = Object.keys(rows).length > 1 ? 26 : 29; return R(a - g, y - h + 1, b - a + 2 * g, 2 * h, 'none', 14, 'class="' + cls + '"'); }).join('');
+  }
+  function round1(l) { // กรอบเดียวรอบ x ทั้งก้อน แม้มีหลายแถว
+    var a = l.map(function (p) { return p[0]; }), b = l.map(function (p) { return p[1]; }), x = Math.min.apply(0, a) - 25, y = Math.min.apply(0, b) - 26;
+    return R(x, y, Math.max.apply(0, a) + 25 - x, Math.max.apply(0, b) + 27 - y, 'none', 14, 'class="eqt-x1"');
   }
   function tray(st, x, y, w, h) { return R(x, y, w, h, KIT[st].tray[0], 14, 'stroke="' + KIT[st].tray[1] + '" stroke-width="3"'); }
   function mid(l) { var a = l.map(function (p) { return p[0]; }); return (Math.min.apply(0, a) + Math.max.apply(0, a)) / 2; }
@@ -80,7 +84,8 @@
     g.sign = T(w / 2, top + rows * S / 2 + 17, '=', 'eqt-e');
     return g;
   }
-  function svg(id, g, body, name) { return '<svg id="' + id + '" class="eqt" viewBox="0 0 ' + g.w + ' ' + g.h + '" role="img" aria-label="' + name + '">' + body + '</svg>'; }
+  function svg(id, g, body, name) { return '<svg id="' + id + '" class="eqt" viewBox="0 0 ' + g.w + ' ' + g.h + '" role="img" aria-label="' + name + '"><g class="eqt-bd">' + body + '</g></svg>'; }
+  function fill(v, body) { v.querySelector('.eqt-bd').innerHTML = body; } // วาดใหม่ระหว่างลาก
 
   /* ---------- โจทย์หนึ่งข้อ ---------- */
   function per(c, cols, max) { // แบ่งแล้วกลุ่มละ c ชิ้น วางแถวละกี่ชิ้น: เต็มแถวพอดีก่อน
@@ -97,24 +102,24 @@
     q.geo = geo(cols, rows, many ? 66 : 54, 58);
     return q.geo;
   }
-  function plates(st, g, right, n, c, o) { // c ชิ้นต่อกลุ่ม n กลุ่ม o: { from ตำแหน่งเดิมของทุกชิ้น, hide จำนวนกลุ่มแรกที่ไม่ต้องขยับ, bare ไม่มีกล่อง, face }
-    var x0 = right ? g.R0 : g.L1 - g.W, w = g.W / n, k = per(c, Math.floor((g.cols - .4) / n), g.rows), r = Math.ceil(c / k), bw = Math.min(w - 8, Math.max(k * S + 6, 62)), s = '', pos = [], i, j, m, y, cx;
+  function plates(st, g, right, n, c, o) { // c ชิ้นต่อกลุ่ม n กลุ่ม o: { from ตำแหน่งเดิมของทุกชิ้น, hide จำนวนกลุ่มแรกที่ไม่ต้องขยับ, bare ไม่มีกล่อง, dim กลุ่มอื่นจางลง = ดูกลุ่มเดียว }
+    var x0 = right ? g.R0 : g.L1 - g.W, w = g.W / n, k = per(c, Math.floor((g.cols - .4) / n), g.rows), r = Math.ceil(c / k), bw = Math.min(w - 8, Math.max(k * S + 6, 62)), s = '', pos = [], i, j, m, y, cx, out = [], late = o.from ? n * c * (o.gap || 90) + 500 : 0;
     for (i = 0; i < n; i++) {
-      m = x0 + w * (i + .5); y = g.top + (g.rows - r) * S / 2; pos.push([]);
+      m = x0 + w * (i + .5); y = g.top + (g.rows - r) * S / 2; pos.push([]); s = '';
       if (!o.bare) s += tray(st, m - bw / 2, y - 2, bw, r * S + 4);
       if (!o.bare && !KIT[st].plain) s += who(st, i, m, y - 26);
       for (j = 0; j < c; j++) { cx = m - Math.min(k, c - Math.floor(j / k) * k) * S / 2 + j % k * S + S / 2; pos[i].push([cx, y + Math.floor(j / k) * S + S / 2]); }
+      out.push(s);
     }
-    pos.forEach(function (l, a) { l.forEach(function (p, b) {
+    return pos.map(function (l, a) { s = out[a]; l.forEach(function (p, b) {
       var t = b * n + a, f = o.from && o.from[t]; // แจกทีละชิ้น วนไปทีละคน
       s += thing(p, f ? 'eqt-deal' : o.pop && a ? 'eqt-pop' : '', f ? '--dx:' + f1(f[0] - p[0]) + 'px;--dy:' + f1(f[1] - p[1]) + 'px;animation-delay:' + t * (o.gap || 90) + 'ms' : o.pop && a ? 'animation-delay:' + (a * 160 + b * 40) + 'ms' : '');
-    }); });
-    return s;
+    }); return o.dim && a ? '<g class="eqt-dim' + (late ? ' eqt-late' : '') + '"' + (late ? ' style="animation-delay:' + late + 'ms"' : '') + '>' + s + '</g>' : s; }).join('');
   }
   function group(st, k, n, gx, y, over) { // ของที่ลากได้ gx = ขอบซ้าย → { html, w, cx, cy }
-    var c = Math.min(n, 5), r = Math.ceil(n / 5), w = c * S + 8, h = r * S + 8, s = '', i, low = k === '+' || k === '−', solid = k === '+' ? !over : k === '−' ? over : true, sign = over ? { '+': '−', '−': '+', '×': '÷', '÷': '×' }[k] : k;
-    s += R(gx - 16, y - 24, w + 32, h + 84, '#fff', 10, 'opacity="0"'); // พื้นที่แตะใหญ่กว่ากล่องที่เห็น
-    if (low) s += solid ? tray(st, gx, y, w, h) : R(gx, y, w, h, 'none', 14, 'class="eqt-gone"');
+    var c = Math.min(n, 5), r = Math.ceil(n / 5), w = c * S + 8, h = r * S + 8, s = '', i, low = k === '+' || k === '−', tp = n < 3 ? 40 : 16, solid = k === '+' ? !over : k === '−' ? over : true, sign = over ? { '+': '−', '−': '+', '×': '÷', '÷': '×' }[k] : k;
+    s += R(gx - tp, y - 24, w + 2 * tp, h + 84, '#fff', 10, 'opacity="0"'); // พื้นที่แตะใหญ่กว่ากล่องที่เห็น
+    if (low) s += solid ? tray(st, gx, y, w, h) : R(gx, y, w, h, 'none', 14, 'class="' + (over ? 'eqt-held' : 'eqt-gone') + '"');
     for (i = 0; i < n; i++) { var p = [gx + 4 + i % 5 * S + S / 2, y + 4 + Math.floor(i / 5) * S + S / 2]; s += low ? thing(p, solid ? '' : 'eqt-ghost') : who(st, i, p[0], p[1]); }
     s += T(gx + w / 2, y + h + 42, sign + ' ' + n, over ? (sign === '−' || sign === '÷' ? 'eqt-m' : 'eqt-p') : 'eqt-n');
     return { html: s, w: w, h: h, cx: gx + w / 2, cy: y + h / 2 };
@@ -126,7 +131,7 @@
     s += g.sign;
     // ---- ฝั่ง x ----
     var parts = [], gw = 0, low = o && (o.k === '+' || o.k === '−'), bw = 4 * S - 10, keep = q.was || q.pend, base = ops.length ? null : q.first.ops[0];
-    if (v.done) { var l = g.cell(aR, q.x, q.x); s += wrap(l, 'eqt-x1') + l.map(function (a) { return thing(a); }).join('') + T(mid(l), g.bot + 42, '<tspan class="eqt-xx">x</tspan> = ' + q.x, 'eqt-n'); }
+    if (v.done) { var l = g.cell(aR, q.x, q.x); s += round1(l) + l.map(function (a) { return thing(a); }).join('') + T(mid(l), g.bot + 42, '<tspan class="eqt-xx">x</tspan> = ' + q.x, 'eqt-n'); }
     else {
       if (two) bw = 2 * S - 8;
       var nb = m ? m.n : 1, cw = m && !two ? g.W / nb : bw + (nb > 1 ? 10 : 0), aw, x0; if (m && !two) bw = Math.min(4 * S - 10, cw - 14);
@@ -135,8 +140,8 @@
       if (two && q.first.ops[1]) gw = Math.min(q.first.ops[1].n, 5) * S + 8;
       aw = nb * cw + (gw ? 8 + gw : 0); x0 = aR ? g.R0 : g.L1 - aw;
       var wx = m ? x0 + m.n * cw / 2 : 0;
-      if (m && act === m && !two) { nb = 1; bw = 4 * S - 10; x0 = aR ? g.R0 : g.L1 - bw; cw = bw; }
-      if (!m && !low && !o) { cw = bw; if (base.k === '×' && !two) x0 = aR ? g.R0 : g.L1 - bw; }
+      if (m && act === m && !two) { nb = 1; x0 = aR ? g.R0 : g.L1 - bw; cw = bw; } // กล่องที่เหลือใหญ่เท่าเดิม
+      if (!m && !low && !o) { cw = bw; if (base.k === '×' && !two) { cw = bw = Math.min(4 * S - 10, g.W / base.n - 14); x0 = aR ? g.R0 : g.L1 - bw; } }
       if (two && !low && (m ? act === m : !o)) { nb = 1; x0 = aR ? g.R0 : g.L1 - bw; cw = bw; } // เหลือกล่องเดียว ชิด =
       for (var i = 0; i < nb; i++) { s += KIT[st].box(x0 + i * cw + (cw - bw) / 2, y, bw, bh); if (m && !two && act !== m) parts.push([x0 + (i + .5) * cw, y - 38]); }
       if (o && low) { // กลุ่มที่บวกหรือลบอยู่
@@ -155,7 +160,7 @@
     var bR = !aR, tot = p && p.k === '+' ? c + p.n : act && act.k === '−' ? c + act.n : o && o.k === '−' ? c + o.n : c, cells = g.cell(bR, tot, tot), first, tx = (bR ? g.R0 : g.L1 - g.W) + g.W / 2, ty = g.top + g.rows * S / 2, b = '';
     function tag(l, t, cls) { var up = l[0][1] < g.bot - S && l[l.length - 1][1] < g.bot - S && g.rows > 1; return T(mid(l), up ? l[0][1] - 40 : l[l.length - 1][1] + 72, t, cls); }
     var div = act && act.k === '÷' || o && o.k === '÷', unit = p && p.k === '÷' ? c / p.n : c;
-    if (p && p.k === '÷') b = plates(st, g, bR, p.n, unit, { from: v.anim ? cells : null }) + T(tx, g.bot + 42, '÷ ' + p.n, 'eqt-m');
+    if (p && p.k === '÷') b = plates(st, g, bR, p.n, unit, { from: v.anim ? cells : null, dim: true }) + T(tx, g.bot + 42, '÷ ' + p.n, 'eqt-m');
     else if (p && p.k === '×') b = plates(st, g, bR, p.n, c, { pop: v.anim }) + T(tx, g.bot + 42, '× ' + p.n, 'eqt-p');
     else if (div) { b = plates(st, g, bR, o.n, c, { bare: true }); b = b.replace(/^/, ''); }
     else {
@@ -173,7 +178,7 @@
     if (div && !p) b = (function () { // ก่อนย้าย ÷ n: ฝั่งนี้คือส่วนแบ่งของกลุ่มแรก วางตรงที่จะอยู่หลังย้าย
       var x0 = bR ? g.R0 : g.L1 - g.W, w = g.W / o.n, k = per(c, Math.floor((g.cols - .4) / o.n), g.rows), r = Math.ceil(c / k), s = '', j;
       for (j = 0; j < c; j++) s += thing([x0 + w / 2 - Math.min(k, c - Math.floor(j / k) * k) * S / 2 + j % k * S + S / 2, g.top + (g.rows - r) * S / 2 + Math.floor(j / k) * S + S / 2]);
-      return s;
+      return s + (mode ? '' : T(x0 + w / 2, g.bot + 42, KIT[st].each + ' ' + c, 'eqt-n eqt-sm'));
     })();
     s += b;
     if (mv) s += '<g id="eqmv" class="eqt-mv">' + mv.html + '</g>';
@@ -192,7 +197,7 @@
     function begin(v, i, el, tile) {
       if (st || v.button || !o.can(i)) return; v.preventDefault();
       var t = bar.querySelector('.eq-m[data-ra="m' + i + '"]'), b = bar.getBoundingClientRect(), r;
-      st = { id: v.pointerId, i: i, el: el, tile: t, pic: !tile, sx: v.clientX, sy: v.clientY, over: false, go: false, d: o.dir(i) };
+      st = { id: v.pointerId, up: tile && v.pointerType === 'touch' ? 52 : 0, i: i, el: el, tile: t, pic: !tile, sx: v.clientX, sy: v.clientY, over: false, go: false, d: o.dir(i) };
       if (tile) {
         st.g = document.createElement('span'); st.g.className = 'eq-m eq-fly'; st.g.textContent = o.text(i, false); st.g.setAttribute('aria-hidden', 'true'); bar.appendChild(st.g); r = t.getBoundingClientRect();
         st.g.style.left = v.clientX - b.left - st.g.offsetWidth / 2 + 'px'; st.g.style.top = r.top - b.top + (r.height - st.g.offsetHeight) / 2 - 6 + 'px';
@@ -208,9 +213,9 @@
       if (Math.abs(dx) + Math.abs(dy) > 6) st.go = true;
       if (st.pic) { m = o.svg.getScreenCTM(); e = o.eq * m.a + m.e; } else { m = mark.getBoundingClientRect(); e = m.left + m.width / 2; }
       over = st.d < 0 ? v.clientX < e - 4 : v.clientX > e + 4;
-      if (st.g) st.g.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (st.g) st.g.style.transform = 'translate(' + dx + 'px,' + (dy - st.up) + 'px)';
       if (over !== st.over) {
-        st.over = over; bar.classList.toggle('eq-over', over); if (st.g) { st.g.textContent = o.text(st.i, over); st.g.classList.toggle('eq-new', over); }
+        st.over = over; bar.classList.toggle('eq-over', over); bar.classList.toggle('eq-cutt', over && /[−÷]/.test(o.text(st.i, true))); if (st.g) { st.g.textContent = o.text(st.i, over); st.g.classList.toggle('eq-new', over); }
         if (slot) slot.textContent = over ? o.text(st.i, true) : slot.getAttribute('data-t'); o.turn(st.i, over);
       }
       mv = o.mv(); el = document.getElementById('eqmv'); if (!mv || !el) return;
@@ -222,17 +227,22 @@
       if (!st || v.pointerId !== st.id) return;
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', off); document.removeEventListener('pointercancel', off);
       var s = st, ok = s.over && v.type === 'pointerup'; st = null; if (s.g) s.g.remove(); if (s.tile) s.tile.classList.remove('eq-off');
-      bar.classList.remove('eq-drag', 'eq-over'); document.body.classList.remove('eq-hold'); if (slot) slot.textContent = slot.getAttribute('data-t');
+      bar.classList.remove('eq-drag', 'eq-over', 'eq-cutt'); document.body.classList.remove('eq-hold'); if (slot) slot.textContent = slot.getAttribute('data-t');
       if (ok) return o.drop(s.i);
       o.back(s.i); if (!s.go && s.pic && o.tap) o.tap(s.i);
     }
     bar.querySelectorAll('.eq-m').forEach(function (e) { e.addEventListener('pointerdown', function (v) { begin(v, Number(e.getAttribute('data-ra').slice(1)), e, true); }); });
     if (o.svg && o.pic !== false) {
-      o.svg.addEventListener('pointerdown', function (v) { var g = v.target.closest && v.target.closest('[data-i]'); if (g) begin(v, Number(g.getAttribute('data-i')), o.svg, false); });
-      o.svg.addEventListener('touchstart', function (v) { if (v.target.closest && v.target.closest('[data-i]') && v.cancelable) v.preventDefault(); }, { passive: false }); // จับของ = ไม่เลื่อนหน้าจอ
+      // แผ่นใสรับนิ้วทับบนของที่ลากได้ ไม่ถูกวาดใหม่ระหว่างลาก: ถ้าชิ้นที่นิ้วแตะหายไปจากหน้า จอสัมผัสจะยกเลิกการลากทันที
+      o.svg.querySelectorAll('[data-i]').forEach(function (e) {
+        var b = e.getBBox(), r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), k; for (k in { x: 1, y: 1, width: 1, height: 1 }) r.setAttribute(k, b[k]);
+        r.setAttribute('class', 'eqt-hit'); r.setAttribute('data-i', e.getAttribute('data-i')); o.svg.appendChild(r);
+      });
+      o.svg.addEventListener('pointerdown', function (v) { var g = v.target.closest && v.target.closest('.eqt-hit'); if (g) begin(v, Number(g.getAttribute('data-i')), o.svg, false); });
+      o.svg.addEventListener('touchstart', function (v) { if ((st || v.target.closest && v.target.closest('.eqt-hit')) && v.cancelable) v.preventDefault(); }, { passive: false }); // จับของ = ไม่เลื่อนหน้าจอ
       o.svg.addEventListener('touchmove', function (v) { if (st && v.cancelable) v.preventDefault(); }, { passive: false });
     }
   }
 
-  window.EqToys = { S: S, KIT: KIT, geo: geo, size: size, svg: svg, defs: defs, thing: thing, wrap: wrap, tray: tray, who: who, slash: slash, group: group, plates: plates, scene: scene, whole: whole, pull: pull, T: T, R: R, mid: mid };
+  window.EqToys = { S: S, KIT: KIT, geo: geo, size: size, svg: svg, fill: fill, defs: defs, thing: thing, wrap: wrap, tray: tray, who: who, slash: slash, group: group, plates: plates, scene: scene, whole: whole, pull: pull, T: T, R: R, mid: mid };
 })();

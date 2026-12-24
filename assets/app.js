@@ -201,14 +201,27 @@
   function pmode() { return true; }
   function ic() { return ''; }
   // หน้าทำข้อสอบ/เนื้อหา/เกมคิดเลข ใช้ style.css
-  function render(html) {
+  function render(html, keep) {
     clearTimeout(loadT);
     app.classList.remove('u'); document.body.classList.add('deep');
     app.innerHTML = html;
-    window.scrollTo(0, 0);
+    if (!keep) window.scrollTo(0, 0);
     fitBooks();
     var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
-    if (first && matchMedia('(min-width:1600px)').matches) first.focus();
+    if (first && matchMedia('(min-width:1600px)').matches) first.focus({ preventScroll: !!keep });
+  }
+  // เกมแบบเดิมวาดทั้งหน้าใหม่ทุกครั้งที่กด: ระหว่างเล่น (.ar-side = โจทย์กับแป้นตอบ) แป้นต้องอยู่ที่เดิมบนจอ เปลี่ยนหน้า (เมนู เล่น ผลรอบ) ค่อยขึ้นบนสุด
+  function renderGame(html) {
+    function at(s) { var e = app.querySelector(s); return e && e.getBoundingClientRect(); }
+    var y = window.pageYOffset, side = at('.ar-side'), pad = at('.ar-side .keypad'), next = at('[data-next]'), head = document.getElementById('top');
+    var bar = Math.max(0, head ? head.getBoundingClientRect().bottom : 0) + 8, keep = side && html.indexOf('class="ar-side"') >= 0;
+    render(html, keep);
+    if (!keep) return;
+    var side2 = at('.ar-side'), pad2 = pad && at('.ar-side .keypad');
+    if (side.top > window.innerHeight - 40 || side.bottom < bar) window.scrollTo(0, y); // กำลังดูภาพโจทย์อยู่ ช่องตอบอยู่นอกจอ
+    else window.scrollBy(0, pad2 ? pad2.top - pad.top : side2.top - side.top);
+    var d = at('.ar-side').top - bar; if (d < 0 && side.top >= bar) window.scrollBy(0, d); // คำใบ้ดันโจทย์ขึ้นไปใต้เมนู
+    d = !next && at('[data-next]'); if (d && d.bottom + 12 > window.innerHeight) window.scrollBy(0, d.bottom + 12 - window.innerHeight); // จบข้อแล้วเห็นปุ่ม "ข้อถัดไป"
   }
   // หน้าแบบใหม่ ใช้ ui.css keep = วาดหน้าเดิมซ้ำ ไม่เลื่อนกลับขึ้นบน
   function page(html, keep) {
@@ -1922,7 +1935,7 @@
     delete BSET[id];
     if (gm.ui) { setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name }]); return gameCfg(id, function (c) { var e = gameEnv(id); e.cfg = c; gm(app, e); }); }
     setCrumbs([{ label: 'เกม', href: '#/games' }, { label: info.name + (info.en ? ' ' + info.en : '') }]);
-    return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { render(gameBar(id) + html); } }); });
+    return gameCfg(id, function (c) { gm(app, { esc: esc, speak: speak, cfg: c, render: function (html) { renderGame(gameBar(id) + html); } }); });
   }
 
   /* ---------- ข้อมูลของฉัน ---------- */

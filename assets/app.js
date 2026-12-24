@@ -206,12 +206,38 @@
   function render(html, keep) {
     clearTimeout(loadT);
     app.classList.remove('u'); document.body.classList.add('deep');
+    document.body.classList.toggle('playing', html.indexOf('class="ar-side"') >= 0);
     app.innerHTML = html;
+    fitGame();
     if (!keep) window.scrollTo(0, 0);
     fitBooks();
     var first = app.querySelector('[data-autofocus]') || app.querySelector('.tile,.btn,.choice');
     if (first && matchMedia('(min-width:1600px)').matches) first.focus({ preventScroll: !!keep });
   }
+  // มือถือ: ระหว่างเล่นเกมแบบเดิม ย่อภาพโจทย์จนโจทย์ ภาพ และแป้นตอบอยู่ในจอเดียว (คู่กับ body.playing ใน style.css) ย่อได้ถึงขนาดที่ยังอ่านออก
+  var COMPACT = matchMedia('(max-width:699px),(max-height:500px)');
+  function fitGame() {
+    if (!document.body.classList.contains('playing')) return;
+    var root = document.documentElement, H = window.innerHeight, play = app.querySelector('.ar-play'), pics = [].slice.call(app.querySelectorAll('.sg-scene svg')).filter(function (v) { return !v.closest('button'); }), i;
+    function over() { return root.scrollHeight - H; }
+    function wide() { var l = app.querySelector('.ld-layout'), w = l.querySelector('.ld-wrap'); return l.scrollWidth > l.clientWidth + 1 || w && w.getBoundingClientRect().right > l.getBoundingClientRect().right + 1; }
+    play.style.removeProperty('--fs'); play.style.minHeight = ''; pics.forEach(function (v) { v.style.maxHeight = ''; });
+    if (!COMPACT.matches) return;
+    play.style.minHeight = Math.floor(H - (play.getBoundingClientRect().top + window.pageYOffset) - 6) + 'px'; // แป้นตอบชิดล่างจอ อยู่ที่เดิมทุกขั้น
+    if (app.querySelector('.ld-grid')) {
+      play.classList.toggle('tb-low', !!app.querySelector('.ar-scratch,.hs-grid')); // ตารางเตี้ย (คูณ หารสั้น) วางสูตรคูณไว้ข้างล่าง 3 คอลัมน์ หารยาวตารางสูงวางไว้ข้างๆ
+      for (var t = 0; t < 2; t++) { // รอบสอง: ตารางสูตรคูณสูงเกิน ย่อตัวหนังสือในตาราง
+        play.classList.toggle('tb-tight', !!t);
+        for (i = 34; i >= (t ? 16 : 20); i--) { play.style.setProperty('--fs', i + 'px'); if (over() <= 0 && !wide()) return; }
+      }
+    }
+    for (i = 0; i < 8 && pics.length && over() > 0; i++) {
+      var hs = pics.map(function (v) { return v.getBoundingClientRect().height; }), sum = Math.max.apply(null, hs), k = Math.max(.5, 1 - over() / sum);
+      pics.forEach(function (v, j) { v.style.maxHeight = Math.max(Math.min(hs[j], pics.length < 2 ? 72 : v.hasAttribute('data-zoom') ? 78 : 64), Math.floor(hs[j] * k)) + 'px'; });
+    }
+  }
+  window.addEventListener('resize', fitGame);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitGame);
   // เกมแบบเดิมวาดทั้งหน้าใหม่ทุกครั้งที่กด: ระหว่างเล่น (.ar-side = โจทย์กับแป้นตอบ) แป้นต้องอยู่ที่เดิมบนจอ เปลี่ยนหน้า (เมนู เล่น ผลรอบ) ค่อยขึ้นบนสุด
   function renderGame(html) {
     function at(s) { var e = app.querySelector(s); return e && e.getBoundingClientRect(); }
@@ -229,7 +255,7 @@
   function page(html, keep) {
     clearTimeout(loadT);
     var x = app.querySelector('.u-rail'), left = x ? x.scrollLeft : 0;
-    app.classList.add('u'); document.body.classList.remove('deep');
+    app.classList.add('u'); document.body.classList.remove('deep', 'playing');
     app.innerHTML = html;
     if (!keep) window.scrollTo(0, 0);
     var r = app.querySelector('.u-rail'), on = r && r.querySelector('[aria-current]');
@@ -1970,7 +1996,7 @@
   }
   function gameBar(id) {
     var others = gamesList().filter(function (g) { return g.href !== '#/game/' + id; });
-    return '<div class="gamebar"><a class="btn alt gb-back" href="#/games">↩ กลับหน้าเกม</a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
+    return '<div class="gamebar"><a class="btn alt gb-back" href="#/games" aria-label="กลับหน้าเกม">↩ <span>กลับหน้าเกม</span></a>' + (others.length ? '<details class="gb-more"><summary>เกมอื่นๆ</summary><div class="chips">' +
       others.map(function (g) { return '<a class="chip" href="' + esc(g.href) + '">' + esc(g.name) + '</a>'; }).join('') + '</div></details>' : '') + '</div>';
   }
   // เกมที่ตั้งค่าใน data/games/<id>.json โหลดก่อนเริ่ม (ตามชั้นของเด็ก) เกมที่ไม่มีไฟล์เริ่มได้เลย

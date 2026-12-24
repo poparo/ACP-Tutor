@@ -32,7 +32,7 @@
       if (d < 0) { var u = R.up[kind] = R.up[kind] || { n: 0, max: 0 }; u.n++; u.max = Math.max(u.max, -d); } else if (d > 0) { var w = R.down[kind] = R.down[kind] || { n: 0, max: 0 }; w.n++; w.max = Math.max(w.max, d); }
       var pr = $('.ld-prompt,.u-sa,.wg-ask,.wg-word,#mBox')[0], pv = pr ? Math.round(pr.getBoundingClientRect().top - hb) : null; // โจทย์อยู่ใต้แถบหัวไหม (ติดลบ = ถูกบัง)
       if (pv != null && (pv < 0 || pv > sz[1] - hb - 40)) { R.hid = (R.hid || 0) + 1; R.hidMax = Math.min(R.hidMax || 0, pv); }
-      R.log.push(kind + ' "' + nm + '" y ' + y0 + '->' + y1 + ' h ' + h0 + '->' + h1 + ' btn@' + t0 + ' q@' + pv);
+      R.log.push(kind + ' "' + nm + '" y ' + y0 + '->' + y1 + ' h ' + h0 + '->' + h1 + ' btn@' + t0 + ' pad ' + (pd2 ? Math.round(pt) + '->' + Math.round(pd2.getBoundingClientRect().top) + (pd.className === 'ar-side' ? ' side' : '') : '-') + ' side@' + (W.document.querySelector('.ar-side') ? Math.round(W.document.querySelector('.ar-side').getBoundingClientRect().top) : '') + ' hd' + Math.round(hb) + ' q@' + pv);
     }
     async function begin() { // เข้าหน้าเล่นจากเมนู
       var b;
@@ -68,7 +68,7 @@
   function s(o) { return Object.keys(o).map(function (k) { return k + ' ' + o[k].n + 'x max ' + o[k].max; }).join(', ') || '-'; }
   function show() {
     document.getElementById('st').textContent = left ? 'left ' + left : 'DONE'; 
-    document.getElementById('out').textContent = navigator.userAgent.slice(-60) + ' ' + sz.join('x') + '\n' + todo.filter(function (i) { return res[i]; }).map(function (i) { var r = res[i]; return (i + '         ').slice(0, 9) + 'ans ' + r.ans + ' next ' + r.next + ' | TOTOP ' + r.top + ' | up: ' + s(r.up) + ' | down: ' + s(r.down) + ' | qhid ' + (r.hid || 0) + ' ' + (r.hidMax || 0) + ' | pad ' + (r.pad ? r.pad.n + 'x ' + r.pad.max : '-') + ' | nexthid ' + (r.nhid || 0) + ' | ' + r.start + ' max ' + r.max + (r.err.length ? ' ERR ' + r.err.slice(0, 2).join(' / ') : '') + (verb ? '\n   ' + r.log.join('\n   ') : ''); }).join('\n');
+    document.getElementById('out').textContent = navigator.userAgent.slice(-60) + ' ' + sz.join('x') + '\n' + todo.filter(function (i) { return res[i]; }).map(function (i) { var r = res[i]; return (i + '         ').slice(0, 9) + 'ans ' + r.ans + ' next ' + r.next + ' | TOTOP ' + r.top + ' | up: ' + s(r.up) + ' | down: ' + s(r.down) + ' | qhid ' + (r.hid || 0) + ' ' + (r.hidMax || 0) + ' | pad ' + (r.pad ? r.pad.n + 'x ' + r.pad.max : '-') + ' | nexthid ' + (r.nhid || 0) + ' | ' + r.start + ' max ' + r.max + (r.err.length ? ' ERR ' + r.err.slice(0, 2).join(' / ') : '') + (verb ? '\n   ' + (verb === '2' ? r.log.filter(function (x) { var m = / pad (-?\d+)->(-?\d+)/.exec(x); return m && Math.abs(m[1] - m[2]) > 2; }) : r.log).join('\n   ') : ''); }).join('\n');
   }
   var l = todo.slice(); function w() { if (l.length) return run(l.shift()).then(w); }
   for (var i = 0; i < par; i++) w();

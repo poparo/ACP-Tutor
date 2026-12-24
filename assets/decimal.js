@@ -65,23 +65,26 @@
     var v = q.ans[0], l = q.p === 1 ? [[Math.floor(v / 10), 'ซม.'], [v % 10, 'มม.']] : [[Math.floor(v / p10(q.p)), 'เมตร'], [Math.floor(v / p10(q.p - 2)) % 100, 'ซม.'], [q.p > 2 ? v % 10 : 0, 'มม.']];
     return txt(q.ans) + unit(q) + ' = ' + l.filter(function (x) { return x[0]; }).map(function (x) { return x.join(' '); }).join(' ');
   }
-  function strip(from, p, y, rule, whole) { // แถบสีเหลือง 10 ช่อง ขอบบนอยู่ที่ y ขีดห้อยลงจากขอบ · rule = ไม้บรรทัด · whole = แถบที่เห็นทั้งเมตร
+  function strip(from, p, y, rule, whole, fan) { // แถบสีเหลือง 10 ช่อง ขอบบนอยู่ที่ y ขีดห้อยลงจากขอบ · rule = ไม้บรรทัด · whole = แถบที่เห็นทั้งเมตร · fan = เงาแว่นขยาย อยู่ใต้ตัวเลข
     var zig = 'l-4 7l4 7l-4 7l4 7l-4 7l4 7l-4 7l4 7', zag = zig.replace(/l(-?)4 7/g, function (m, a) { return 'l' + (a ? '' : '-') + '4 -7'; }), s, i, x, k;
     // ขอบหยัก = ยังมีต่อ ขอบตรง = ปลายที่เลข 0 ตลับเมตรมีขอเหล็กที่ปลาย
-    s = '<path d="M' + (from ? 4 : rule ? 6 : 20) + ' ' + y + 'H356' + zig + 'H' + (from ? '4' + zag : rule ? 6 : 20) + 'Z" class="de-body"/>' + (from || rule ? '' : '<path d="M13 ' + (y - 3) + 'h7v' + (BODY + 6) + 'h-7z" class="de-hook"/>');
+    s = '<path d="M' + (from ? -5 : rule ? 2 : 20) + ' ' + y + 'H365' + zig + 'H' + (from ? '-5' + zag : rule ? 2 : 20) + 'Z" class="de-body"/>' + (from || rule ? '' : '<path d="M13 ' + (y - 3) + 'h7v' + (BODY + 6) + 'h-7z" class="de-hook"/>') + (fan || '');
     function label(at, v, pl) { var w = trim([v, pl]); return '<text x="' + at + '" y="' + (y + 50) + '" text-anchor="middle" class="de-n' + (w[1] || rule ? '' : ' de-m') + (whole ? ' de-sm' : '') + '">' + txt(w) + (whole && v ? ' ม.' : '') + '</text>'; }
     for (i = 0; i <= 10; i++) {
       x = 20 + i * 32; k = trim([from * 10 + i, p])[1];
-      s += '<path d="M' + x + ' ' + y + 'v' + CUT[k] + '" class="de-cm de-t' + k + '"/>' + (whole && i % 10 ? '<text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" class="de-n de-xs">' + i * 10 + '</text>' : '');
+      s += '<path d="M' + x + ' ' + y + 'v' + CUT[k] + '" class="de-cm de-t' + k + (rule ? '' : ' de-red') + '"/>' + (whole && i % 10 ? '<text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" class="de-n de-xs">' + i * 10 + '</text>' : '');
     }
     return s + label(20, from, p - 1) + label(340, from + 1, p - 1) + (whole ? '' : '<text x="180" y="' + (y + 48) + '" text-anchor="middle" class="de-n de-u">' + (rule ? 'เซนติเมตร (ซม.)' : 'เมตร') + '</text>');
   }
   function tape(q) { // แถบบนสุดกับแว่นขยายทุกชั้น ชั้นสุดท้ายเป็นชั้นที่ลาก
-    var s = q.p === 1 ? strip(q.from, 1, 78, true) : strip(Math.floor(q.from / p10(q.p - 1)), 1, 8, false, true), i, y, f, x, last;
-    for (i = 1; i < q.p; i++) { // ช่องที่ f ของแถบที่ i ขยายเป็นแว่นถัดไป
-      y = i * GAP; f = Math.floor(q.from / p10(q.p - 1 - i)); x = 20 + f % 10 * 32; last = i === q.p - 1;
-      s += '<path d="M' + x + ' ' + (y - GAP + 31) + 'H' + (x + 32) + 'L350 ' + y + 'H10Z" class="de-fan"/><rect x="' + x + '" y="' + (y - GAP + 3) + '" width="32" height="28" rx="5" class="de-lens"/>' +
-        '<rect x="0" y="' + y + '" width="360" height="' + (last ? PULL : GAP - 8) + '" rx="12" class="de-pan de-glass"/>' + strip(f, i + 1, y + (last ? 78 : 8));
+    if (q.p === 1) return strip(q.from, 1, 78, true);
+    var s = '', i, y, x, last, fan;
+    function cell(i) { return Math.floor(q.from / p10(q.p - 1 - i)); } // แถบที่ i เริ่มที่ช่องนี้ แล้วแถบถัดไปขยายช่อง cell(i + 1)
+    for (i = 0; i < q.p; i++) {
+      y = i * GAP; last = i === q.p - 1; x = last ? 0 : 20 + cell(i + 1) % 10 * 32;
+      fan = last ? '' : '<path d="M' + x + ' ' + (y + 31) + 'H' + (x + 32) + 'L358 ' + (y + GAP) + 'H2Z" class="de-fan"/>';
+      s += (i ? '<rect x="-8" y="' + y + '" width="376" height="' + (last ? PULL : GAP - 8) + '" rx="12" class="de-pan de-glass"/>' : '') + strip(cell(i), i + 1, y + (last ? 78 : 8), false, !i, fan) +
+        (last ? '' : '<rect x="' + x + '" y="' + (y + 3) + '" width="32" height="28" rx="5" class="de-lens"/>');
     }
     return s;
   }
@@ -93,7 +96,7 @@
       s += '<path d="M' + x + ' ' + (y + 48) + 'H' + (x + 32) + 'L358 ' + (y + ZOOM + 1) + 'H2Z" class="de-fan"/><rect x="2" y="' + (y + ZOOM) + '" width="356" height="' + ((i === q.p - 1 ? LAST : ZOOM) - 1) + '" rx="8" class="de-pan"/>' +
         axis(Math.floor(f / 10), i, y + 48, y + 20) + '<path d="M' + x + ' ' + (y + 48) + 'h32" class="de-seg"/>';
     }
-    return '<svg class="mg de-line' + (q.p > 1 ? ' de-l' + q.p : '') + '" id="deline" viewBox="0 0 360 ' + h + '" tabindex="0" role="slider" aria-label="ลูกศรบน' + (real(q) ? NAMES[q.p] : 'เส้นจำนวน') + '" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + q.at + '" aria-valuetext="ช่องที่ ' + q.at + '" data-ra="line">' + s +
+    return '<svg class="mg de-line' + (q.p > 1 ? ' de-l' + q.p : '') + '" id="deline" viewBox="' + (real(q) ? '-10 0 380 ' : '0 0 360 ') + (h + (real(q) && q.p > 1 ? 2 : 0)) + '" tabindex="0" role="slider" aria-label="ลูกศรบน' + (real(q) ? NAMES[q.p] : 'เส้นจำนวน') + '" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + q.at + '" aria-valuetext="ช่องที่ ' + q.at + '" data-ra="line">' + s +
       '<g transform="translate(0 ' + lineTop(q) + ')">' + (real(q) ? '' : axis(q.from, q.p, 78, 119)) +
       '<g id="dehand" class="de-hand' + (R.lock ? ' de-ok' : '') + '" transform="translate(' + (20 + q.at * 32) + ' 0)"><path d="M0 74L-17 44V12a6 6 0 0 1 6-6H11a6 6 0 0 1 6 6V44Z"/><path d="M-6 20V36M0 20V36M6 20V36" class="de-grip"/></g></g></svg>';
   }

@@ -148,7 +148,7 @@
       var p, v, a, b, i, k;
       if (q.kind === 'line') {
         if (q.at === q.k) return R.right('ถูกต้อง ' + (real(q) ? parts(q) : 'ตรงนี้คือ ' + txt(q.ans)));
-        if (real(q)) return R.wrong(R.tries ? parts(q) + ' นับจาก ' + name(q.from, q.p - 1) + ' ไปทางขวา ' + q.k + ' ช่อง' : (q.p > 1 ? 'ในแว่นขยาย' : 'ไม้บรรทัด') + 'ช่องละ ' + ['1 มม. คือ 0.1 ซม.', '1 ซม. คือ 0.01 เมตร', '1 มม. คือ 0.001 เมตร'][q.p - 1] + ' เริ่มนับจาก ' + name(q.from, q.p - 1));
+        if (real(q)) return R.wrong(R.tries ? parts(q) + ' นับจาก\u00a0' + name(q.from, q.p - 1) + ' ไปทางขวา\u00a0' + q.k + '\u00a0ช่อง' : (q.p > 1 ? 'ในแว่นขยาย' : 'ไม้บรรทัด') + 'ช่องละ ' + ['1 มม. คือ 0.1 ซม.', '1 ซม. คือ 0.01 เมตร', '1 มม. คือ 0.001 เมตร'][q.p - 1] + ' เริ่มนับจาก\u00a0' + name(q.from, q.p - 1));
         return R.wrong(R.tries ? 'นับจาก ' + name(q.from, q.p - 1) + ' ไปทางขวา ' + q.k + ' ช่อง' : (q.p > 1 ? 'เส้นล่างสุด' : 'เส้นนี้') + 'แบ่ง 10 ช่อง ช่องละ ' + txt([1, q.p]) + ' เริ่มนับจาก ' + name(q.from, q.p - 1));
       }
       if (q.kind === 'order') {

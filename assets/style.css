@@ -663,7 +663,10 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .stopsay{right:8px;bottom:5px;min-height:36px;padding:2px 14px;font-size:14px} /* อยู่แถวเดียวกับช่องอ่านให้ฟัง ไม่บังแป้นตอบ */
  .playing .actions{margin:.3rem 0;gap:.4rem}
  .playing .score{padding:.5rem}
- .playing .score .num{font-size:1.5rem}
+ .playing .ar-side .score .num{font-size:1.6rem !important}
+ .playing .ar-side .score div{font-size:.95rem}
+ .playing .wg-eq{padding:.6rem;gap:.15rem;font-size:1.05rem}
+ .playing .wg-eq b{font-size:1.6rem}
  .playing .sg-fs{margin:.2rem 0}
  .playing .sg-f{min-height:44px;padding:0 .7rem;font-size:1.05rem}
  .playing .sg-f b{font-size:1.35rem}
@@ -699,6 +702,20 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .playing .rl-zoom svg{border-width:3px;border-radius:12px;box-sizing:border-box}
 }
 @media (max-width:699px) and (max-height:640px),(max-height:500px){.playing .sg-modes{display:none}} /* จอเตี้ย: เปลี่ยนแบบได้จากหน้าเลือกด่าน */
+@media (max-width:699px) and (max-height:620px){
+ .playing .gb-back{min-height:40px}
+ .playing .ar-top .qhead h1{font-size:1.1rem}
+ .playing .lvls3 .lvl{min-height:30px}
+ .playing .ar-play{gap:.25rem}
+ .playing .speak{min-height:32px}
+ .playing .ar-side .ld-hint,.playing .ar-side .ar-good{font-size:.85rem;padding:.2rem .5rem;line-height:1.3}
+ .playing .ar-side .ld-prompt{font-size:1rem;line-height:1.3}
+ .playing .ar-side .key{min-height:44px}
+ .playing .sg-f{min-height:40px}
+}
+@media (max-width:699px) and (max-height:580px){
+ .playing .rl-zoom span{display:none}
+}
 @media (min-width:500px) and (max-height:500px){
  .playing .ar-play,.playing .ar-play.sg-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
 }

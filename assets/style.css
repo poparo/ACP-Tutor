@@ -635,7 +635,94 @@ details.more>summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10p
  .sg-wide .sg-svg{max-height:46vh}
  .sg-wide .ar-side .keypad{grid-template-columns:repeat(6,1fr);max-width:none}
 }
-@media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}.sg-wide .ar-side .keypad{grid-template-columns:repeat(4,1fr)}}
+/* มือถือ ระหว่างเล่น: ซ่อนหัวเว็บ รวมหัวเกมเป็นแถวเดียว แป้นตอบ 2 แถวอยู่ล่างสุดของจอ ภาพย่อด้วย fitGame() ใน app.js */
+@media (max-width:699px),(max-height:500px){
+ .playing .u-top,.playing .crumbs,.playing .foot,.playing .gb-more,.playing .gb-back span{display:none}
+ body.playing{min-height:0}
+ .playing main{box-sizing:border-box;flex:none;padding:6px .6rem;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:auto;gap:.3rem .6rem;align-content:start;line-height:1.4}
+ .playing main>*{grid-column:1/-1;margin:0}
+ .playing main>.gamebar{grid-column:1}
+ .playing .gb-back{min-height:44px;min-width:48px;justify-content:center;padding:0;font-size:1.3rem}
+ .playing .ar-top{display:contents}
+ .playing .ar-top .qhead{grid-column:2;gap:0 .7rem}
+ .playing .ar-top .qhead h1{font-size:1.25rem;line-height:1.25}
+ .playing .ar-top .qhead span{font-size:.9rem}
+ .playing .ar-top .lvls3{grid-column:1/-1;flex-wrap:nowrap;gap:.35rem}
+ .playing .lvls3 .lvl{flex:1 1 0;min-height:34px;padding:.1rem .3rem;font-size:14px;white-space:nowrap}
+ .playing .ar-play,.playing .ar-play.sg-wide{display:flex;flex-direction:column;gap:.4rem;align-items:stretch}
+ .playing .ar-side{margin-top:auto}
+ .playing .ar-side .ld-prompt,.playing main>.ld-prompt{font-size:1.05rem;margin:0 0 .25rem}
+ .playing .speak{min-height:36px;padding:.1rem .5rem}
+ .playing .ar-side .ld-hint,.playing .ar-side .ar-good{font-size:.92rem;padding:.3rem .6rem;margin:0 0 .25rem}
+ .playing .ar-side .keypad{grid-template-columns:repeat(6,1fr);gap:.35rem;margin:.25rem 0;max-width:none}
+ .playing .ar-side .keypad.single{grid-template-columns:repeat(5,1fr)}
+ .playing .ar-side .key{min-height:48px;padding:0;font-size:1.35rem}
+ .playing .ar-side .key.k0{grid-column:auto}
+ .playing .ar-side .key.green{font-size:1rem}
+ .playing .ar-auto{font-size:.85rem;min-height:38px;margin:0;align-items:center}
+ .playing .stopsay{right:8px;bottom:5px;min-height:36px;padding:2px 14px;font-size:14px} /* อยู่แถวเดียวกับช่องอ่านให้ฟัง ไม่บังแป้นตอบ */
+ .playing .actions{margin:.3rem 0;gap:.4rem}
+ .playing .score{padding:.5rem}
+ .playing .ar-side .score .num{font-size:1.6rem !important}
+ .playing .ar-side .score div{font-size:.95rem}
+ .playing .wg-eq{padding:.6rem;gap:.15rem;font-size:1.05rem}
+ .playing .wg-eq b{font-size:1.6rem}
+ .playing .sg-fs{margin:.2rem 0}
+ .playing .sg-f{min-height:44px;padding:0 .7rem;font-size:1.05rem}
+ .playing .sg-f b{font-size:1.35rem}
+ .playing .sg-ch{gap:.35rem;margin:.2rem 0}
+ .playing .sg-ch .btn{min-height:46px;padding:.3rem .9rem;font-size:1.05rem}
+ .playing .ld-layout{flex-wrap:nowrap;gap:.5rem}
+ .playing .ld-wrap{padding:.3rem .5rem}
+ .playing .ld-grid{font-size:var(--fs,2rem)}
+ .playing .ld-name{font-size:11px}
+ .playing .ld-table{padding:.35rem .5rem;font-size:.85rem;min-width:0}
+ .playing .ld-table ol,.playing .ar-scratch ol{columns:1;font-size:.85rem;margin:.15rem 0 0;line-height:1.2}
+ .playing .ld-table li{padding:.05rem .2rem;white-space:nowrap}
+ .playing .ld-table .btn{min-height:36px;padding:.1rem .5rem;font-size:.85rem}
+ .playing .tb-tight .ld-table ol{font-size:12px;line-height:1.05}
+ .playing .tb-tight .ld-table .btn{min-height:32px;font-size:12px}
+ .playing .tb-low .ld-layout{flex-wrap:wrap}
+ .playing .tb-low .ar-scratch{flex:1 1 0}
+ .playing .tb-low .ld-table:not(.ar-scratch){flex:1 0 100%;box-sizing:border-box;display:flex;align-items:center;gap:.5rem}
+ .playing .tb-low .ld-table:not(.ar-scratch)>:first-child{flex:0 1 5.2rem;line-height:1.2;padding-inline:.3rem}
+ .playing .tb-low .ld-table:not(.ar-scratch) ol{flex:1;margin:0;columns:3;column-gap:.2rem}
+ .playing .tb-low .ld-table>.btn:only-child{flex:1}
+ .playing .pk-l{margin:.2rem .2rem 0;font-size:.85rem}
+ .playing .pk-m{height:24px;margin:.1rem 0 0}
+ .playing .pk-t{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:.3rem;margin:.35rem 0 0}
+ .playing .pk-i{padding:.2rem 0;border-radius:12px;line-height:1.2;min-width:0}
+ .playing .pk-i span{font-size:1.6rem}
+ .playing .pk-i small{font-size:11px;white-space:nowrap}
+ .playing .pk-i b{font-size:.95rem}
+ .playing .rl-nudge{margin:.3rem 0 0;font-size:.85rem}
+ .playing .rl-nudge .btn{min-height:44px;padding:.1rem .8rem}
+ .playing .rl-zoom{margin:.25rem auto 0;line-height:1.2}
+ .playing .rl-zoom span{font-size:.8rem}
+ .playing .rl-zoom svg{border-width:3px;border-radius:12px;box-sizing:border-box}
+}
+@media (max-width:699px) and (max-height:640px),(max-height:500px){.playing .sg-modes{display:none}} /* จอเตี้ย: เปลี่ยนแบบได้จากหน้าเลือกด่าน */
+@media (max-width:699px) and (max-height:620px),(max-height:500px){
+ .playing .gb-back{min-height:40px}
+ .playing .ar-top .qhead h1{font-size:1.1rem}
+ .playing .lvls3 .lvl{min-height:30px}
+ .playing .ar-play{gap:.25rem}
+ .playing .speak{min-height:32px}
+ .playing .ar-side .ld-hint,.playing .ar-side .ar-good{font-size:.85rem;padding:.2rem .5rem;line-height:1.3}
+ .playing .ar-side .ld-prompt{font-size:1rem;line-height:1.3}
+ .playing .ar-side .key{min-height:44px}
+ .playing .sg-f{min-height:40px}
+}
+@media (max-width:699px) and (max-height:580px){
+ .playing .rl-zoom span{display:none}
+}
+@media (min-width:500px) and (max-height:500px){
+ .playing .ar-play,.playing .ar-play.sg-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);align-items:start}
+ .playing main{grid-template-columns:auto minmax(0,1fr) minmax(0,330px)}
+ .playing .ar-top .lvls3{grid-column:3;align-self:center}
+ .playing .ar-side{margin-top:0;align-self:end}
+}
+@media (max-width:480px){.hg-row{grid-template-columns:minmax(0,1fr) 120px;gap:.5rem}}
 :root[data-theme=dark] .hs-top{border-bottom-color:#C9CCD8}
 :root[data-theme=dark] .sg-f.on{background:#4A3E12;color:#FFE08A}
 

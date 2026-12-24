@@ -30,7 +30,7 @@
   function tale(q, R) {
     var st = (R.cfg.story || {})[q.pic], k = q.first.ops.map(function (o) { return o.k; }).join(''), l = st && st[k]; if (!l || !l.length) return null;
     var t = Rnd.of(l), a = q.first.ops, v = { c: q.first.c, n: last(a).n, m: a[0].n, x: q.x }, o = { unit: st.unit };
-    Object.keys(t).forEach(function (f) { o[f] = t[f].replace(/\{(\w)\}/g, function (s, c) { return v[c]; }).replace(/(\d) (?=[ก-๙])/g, '$1\u00a0'); }); return o; // เลขกับหน่วยไม่แยกบรรทัด
+    Object.keys(t).forEach(function (f) { o[f] = t[f].replace(/\{(\w)\}/g, function (s, c) { return v[c]; }).replace(/(\d) (?=[ก-๙])/g, '$1\u00a0').replace(/เท่ากัน/g, 'เท่า\u2060กัน'); }); return o; // เท่ากัน ไม่ตัดกลางคำ · เลขกับหน่วยไม่แยกบรรทัด
   }
   function build(R, ops, x, pic, right) {
     var v = run(ops, x), q = { key: text(ops) + '=' + v, ops: ops, x: x, c: v, first: { ops: ops, c: v }, right: right, pend: null, log: [], bad: null, pic: pic };
@@ -102,7 +102,7 @@
   function sum(r) { return r.l.reduce(function (a, p) { return a + p.v; }, 0); }
   function put(x, y, t, c, z, at) { if (c === 'eq-nm') t = String(t).replace(/x/g, '<tspan class="eq-xx eq-xc">x</tspan>'); return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" class="' + c + '" style="font-size:' + z.toFixed(1) + 'px' + (at ? ';text-anchor:' + at : '') + '">' + t + '</text>'; }
   function bar(r, u, y, full) { // full = ชื่อเต็มของฝั่งนี้ ใช้เขียนต่อท้ายเมื่อแท่งสั้นจนเขียนข้างในไม่พอ
-    var x = X0, s = '', up = y === TOP, ty = up ? 20 : y + H + 25, by = up ? y - 5 : y + H + 5, k = up ? 5 : -5, R = X0 + WID, out = {}, busy = [], dim;
+    var x = X0, s = '', up = y !== LOW, ty = up ? y - 12 : y + H + 25, by = up ? y - 5 : y + H + 5, k = up ? 5 : -5, R = X0 + WID, out = {}, busy = [], dim;
     function line(a, w) { s += '<path class="eq-br" d="M' + (a + 1).toFixed(1) + ' ' + (by + k) + 'V' + by + 'H' + (a + w - 1).toFixed(1) + 'V' + (by + k) + '"/>'; }
     function name(a, w, t, move) { // ชื่อนอกแท่ง มีเส้นบอกช่วง move = เลื่อนไปทางขวาได้ถ้าชนชื่ออื่น
       var z = 19, h = wide(t) * z / 2, m = Math.min(R - h, Math.max(X0 + h, a + w / 2)), hit = busy.filter(function (b) { return Math.abs(b[0] - m) < b[1] + h + 6; })[0];

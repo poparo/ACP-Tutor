@@ -323,7 +323,7 @@
     return String(text == null ? '' : text).replace(/_{2,}|…{2,}|\.{4,}/g, th ? ' เว้นว่าง ' : ' blank ').replace(/_/g, ' ');
   }
   function sayFix(text, lang) {
-    text = blankFix(text, lang);
+    text = blankFix(text, lang).replace(/\u2060/g, '');
     if (lang && lang.indexOf('th') !== 0) return text;
     TH_ABBR.forEach(function (r) { text = text.replace(r[0], r[1]); });
     return text;

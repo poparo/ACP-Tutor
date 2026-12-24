@@ -72,7 +72,7 @@
     for (i = 0; i <= 10; i++) {
       x = 20 + i * 32; v = from * 10 + i; t = trim([v, p]); k = t[1];
       s += '<path d="M' + x + ' ' + y + 'v' + (k > 1 && t[0] % 10 === 5 ? HALF : CUT)[k] * z + '" class="de-cm de-t' + k + ' de-red"/>';
-      if (!k) { c = v / p10(p); s += '<text x="' + (c ? x : 31) + '" y="' + (y + 50 * z) + '" text-anchor="middle" class="de-n de-m' + (big ? ' de-lg' : ' de-sm') + '">' + (c ? c + ' ม.' : 0) + '</text>'; }
+      if (!k) { c = v / p10(p); s += '<text x="' + (!c ? 31 : i ? x + 15 : x) + '" y="' + (y + 50 * z) + '" text-anchor="' + (c && i ? 'end' : 'middle') + '" class="de-n de-m' + (big ? ' de-lg' : ' de-sm') + '">' + (c ? c + ' ม.' : 0) + '</text>'; }
       else if (k === 1 || p === 3 && k === 2 || p === 2 && fine) s += '<text x="' + x + '" y="' + (y + ((k > 1 ? HALF : CUT)[k] + 13) * z) + '" text-anchor="middle" class="de-n' + (big && k === 1 || p === 3 ? '' : ' de-xs') + '">' + v * p10(2) / p10(p) % 100 + '</text>';
     }
     return s;

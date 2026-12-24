@@ -1691,7 +1691,7 @@
         page('<div class="u-pg"><div class="u-hd"><h1>Score Board เกม' + esc(gm.name) + ' <span>' + esc(ctx.g.name) + ' ปีการศึกษา ' + ctx.y + '</span></h1><small>' + bd.note + '</small></div>' +
           '<div class="u-split"><nav class="u-rail u-card" aria-label="เลือกเกม">' + cs.map(function (x) {
             return '<p class="u-rg">' + esc(x.c.name) + '</p>' + x.games.map(function (g) { return railBtn('#/games/board/' + g.id, g === gm, UI.sty(x.c.color), UI.icon(g.icon), g.name); }).join('');
-          }).join('') + '</nav><div>' + boardSets(gm, r[0], ctx.g.id) + bd.sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, m, r[0], ctx.g.id, r[1]); }).join('') + '</div></div></div></div>', keep);
+          }).join('') + '</nav><div>' + boardSets(gm, r[0], ctx.g.id) + bd.sizes.filter(function (m) { return !m[3] || m[3] === BSET[gm.id]; }).map(function (m) { return gameCard(gm.id, bdSize(gm.id, m, ctx.g.id), r[0], ctx.g.id, r[1]); }).join('') + '</div></div></div></div>', keep);
         wireOpen(function () { draw(true); });
         var bs = app.querySelector('[data-bset]'); if (bs) bs.onchange = function () { BSET[gm.id] = bs.value; draw(true); var n = app.querySelector('[data-bset]'); if (n) n.focus({ preventScroll: true }); };
       }
@@ -1750,6 +1750,9 @@
   function gameCard(game, m, rows, gid, N) {
     return boardCard(game + m[0], '<h2>' + esc(m[1]) + '</h2><small class="u-nw">' + esc(m[2]) + '</small>', gameList(rows, game, m[0], gid), N, null, function (ks) { return bdOf(game).cell(ks[0]); }, UI.PRI);
   }
+  // "boards" ใน catalog.json: ชั้นที่โจทย์เป็นคนละชุดกับชั้นอื่น เก็บสถิติแยกขนาด (ขนาดเดิม + เลขนี้) ไม่ปนกับสถิติเก่าของชุดเดิม
+  function bdOff(id, gid) { var g = (CAT.games || []).filter(function (x) { return x.id === id; })[0]; return (g && g.boards && g.boards[gid]) || 0; }
+  function bdSize(id, m, gid) { return [m[0] + bdOff(id, gid)].concat(m.slice(1)); }
   function gameGrade() { return me.grade && !isAdmin() ? Promise.resolve(me.grade) : examsFile().then(function (ex) { return level(ex).g; }); }
   function gameEnv(id) {
     var hash = '#/game/' + id;
@@ -1758,7 +1761,7 @@
       alive: function () { return location.hash === hash; },
       sync: gameRows,
       mine: function (size) { // สถิติของฉัน (ในเครื่อง หรือจากชีตที่โหลดแล้ว อันที่ดีกว่า) ยังไม่เคยเล่น = null
-        if (!me || isAdmin()) return null;
+        if (!me || isAdmin()) return null; size += bdOff(id, me.grade);
         var x = [].concat((lsGet(gmKey(), {})[id] || {})[size] || []), a = x[0] > 0 ? { v: x[0], t: x[1] || 0 } : null, low = me.nick.toLowerCase(),
           n = ((GR && GR.rows) || []).filter(function (r) { return Number(r.size) === size && r.game === id && String(r.kid).toLowerCase() === low; })[0];
         n = n && { v: Number(n.v), t: Number(n.t) || 0 };
@@ -1767,18 +1770,18 @@
       board: function (size, el) {
         Promise.all([gameRows(), getNames(), gameGrade()]).then(function (r) {
           var m = bdOf(id).sizes.filter(function (x) { return x[0] === size; })[0];
-          (function draw() { if (!document.contains(el)) return; el.innerHTML = gameCard(id, m, r[0], r[2], r[1]); wireOpen(draw, el); })();
+          (function draw() { if (!document.contains(el)) return; el.innerHTML = gameCard(id, bdSize(id, m, r[2]), r[0], r[2], r[1]); wireOpen(draw, el); })();
         });
       },
       top: function (size) { // อันดับของชั้นเรียนนี้ ให้เกมที่วาดกระดานเอง
         return Promise.all([gameRows(), gameGrade()]).then(function (r) {
           var low = me.nick.toLowerCase();
-          return { name: gradeOf(r[1]).name, rows: gameList(r[0], id, size, r[1]).map(function (x) { return { rank: x.rank, nick: x.kid, v: x.v, t: x.t, me: x.kid.toLowerCase() === low }; }) };
+          return { name: gradeOf(r[1]).name, rows: gameList(r[0], id, size + bdOff(id, r[1]), r[1]).map(function (x) { return { rank: x.rank, nick: x.kid, v: x.v, t: x.t, me: x.kid.toLowerCase() === low }; }) };
         });
       },
       best: function (size, v, t) {
         if (isAdmin()) return Promise.resolve('Admin ไม่บันทึกคะแนน');
-        var now = { v: v, t: t || 0 }, say = bdOf(id).say;
+        var now = { v: v, t: t || 0 }, say = bdOf(id).say; size += bdOff(id, me.grade);
         return gameRows().then(function (rows) {
           var h = mineIn(rows, id, size), old = h && { v: h.v, t: h.t }, win = !old || cmpG(now, old) < 0;
           if (win) {

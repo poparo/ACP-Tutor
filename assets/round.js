@@ -7,7 +7,8 @@
            make(R) → โจทย์ q (ต้องมี key กันโจทย์ซ้ำในรอบเดียวกัน), bad(q, R) → ข้อความเมื่อโจทย์ผิด (check-site.js ใช้),
            ask(q, R) → ข้อความหัวข้อและเสียงอ่าน, tell(q, R) → รายการเสียงอ่านตอนเริ่มข้อ (ไม่ใส่ = ask), more(q, R) → เสียงอ่านเพิ่มเมื่อกดปุ่มลำโพง,
            view(q, R) → html, tip(q, R) → ข้อความใต้ภาพเมื่อยังไม่ตอบ, btn(q, R) → ชื่อปุ่มตรวจ ('' = ไม่มีปุ่ม), check(q, R),
-           act(ชื่อ, R, ปุ่ม) เมื่อกดของที่มี data-ra, bind(app, R) หลังวาดทุกครั้ง }
+           act(ชื่อ, R, ปุ่ม) เมื่อกดของที่มี data-ra, bind(app, R) หลังวาดทุกครั้ง,
+           intro บทสอนก่อนเลือกระดับ (ไม่ใส่ก็ได้) { label ชื่อปุ่ม, first(env) → true = เปิดเองครั้งแรก, open(env, R, cfg) วาดหน้าเอง ปุ่มที่มี data-rg="set" = ไปหน้าเลือกระดับ } }
    R = { q, L ค่าของระดับ, cfg ค่าของแบบ, mode, lock, tries (ผิดกี่ครั้งในขั้นนี้), num (เลขจากแป้น), pad() → html แป้นตัวเลข,
          f ค่าในช่องตอบหลายช่อง, at ช่องที่กำลังพิมพ์, box(ช่อง, ชื่อช่อง) → html ช่องตอบที่แตะเลือกได้, clear() ล้างทุกช่อง
          (ใช้คู่กับ def.fields(q, R) → รายชื่อช่องของขั้นนี้ และ def.opt = ช่องที่เว้นว่างได้), pad({ dot: true }) = แป้นที่มีจุดทศนิยม
@@ -66,10 +67,11 @@
         (modes.length > 1 ? '<div class="u-fld">' + (def.label || 'เล่นแบบ') + '<div class="u-pick ' + (modes.length === 3 ? 'u-three' : 'u-p2') + '">' + modes.map(function (m, i) { return '<button type="button" data-rg="m' + i + '" aria-pressed="' + (i === S.m) + '"><b>' + (m.icon ? m.icon + ' ' : '') + m.name + '</b></button>'; }).join('') + '</div></div>' : '') +
         '<div class="u-fld">ระดับ<div class="u-pick u-three">' + LV.map(function (l, i) { return '<button type="button" data-rg="l' + i + '" aria-pressed="' + (i === S.lv) + '"><b>' + l[1] + '</b><small>' + env.esc(R.cfg.levels[l[0]].desc) + '</small></button>'; }).join('') + '</div></div>' +
         '<p class="u-mut" style="font-size:.9em">' + def.how + ' รอบละ ' + N + ' ข้อ เวลานับขึ้นไปเรื่อย ๆ ไม่มีหมดเวลา</p>' +
-        '<button type="button" class="u-btn u-p u-wide" data-rg="go">เริ่มเล่น</button></div></section>' +
+        '<button type="button" class="u-btn u-p u-wide" data-rg="go">เริ่มเล่น</button>' + (def.intro ? '<button type="button" class="u-btn u-wide" data-rg="intro">' + def.intro.label + '</button>' : '') + '</div></section>' +
         '<h2>Score Board <small>' + META.note + '</small></h2><div id="rgboard"></div></div>', true);
       env.board(size(), document.getElementById('rgboard'));
     }
+    function intro() { stop(); R.q = null; set(); def.intro.open(env, R, CFG); }
     function start() {
       stop(); set(); S.i = 0; S.miss = 0; S.seen = []; R.q = null; next();
       S.iv = setInterval(function () { var t = document.getElementById('rgt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
@@ -133,6 +135,7 @@
       if (a === 'ok') return ok();
       if (a === 'next') return go();
       if (a === 'say') return R.say(tell().concat(def.more ? def.more(R.q, R) : []));
+      if (a === 'intro') return intro();
       if (a.charAt(0) === 'm') { S.m = Number(a.charAt(1)); setup(); }
       else if (a.charAt(0) === 'l') { S.lv = Number(a.charAt(1)); setup(); }
       else { UI.close(); return a === 'go' ? start() : setup(); }
@@ -147,7 +150,7 @@
     var META = { note: 'ใครผิดน้อยกว่าอยู่อันดับสูงกว่า ถ้าเท่ากันดูเวลา',
       sizes: modes.reduce(function (o, m, j) { return o.concat(LV.map(function (l, i) { return [j * 3 + i + 1, m.name, l[1]]; })); }, []),
       cell: function (r) { return '<td class="u-r"><b>' + miss(r.v) + '</b></td><td class="u-r">' + window.UI.clock(r.t) + '</td>'; }, say: function (r) { return miss(r.v) + ' ใช้เวลา ' + window.UI.dur(r.t); } };
-    var game = function (el, e) { env = e; UI = window.UI; CFG = e.cfg; setup(); };
+    var game = function (el, e) { env = e; UI = window.UI; CFG = e.cfg; if (def.intro && def.intro.first(e)) intro(); else setup(); };
     game.ui = true; game.board = META; game.test = R; game.def = def;
     game.kinds = modes.map(function (m) { return m.id; });
     game.sample = function (c, k, lv) { CFG = c; S.m = game.kinds.indexOf(k); S.lv = lv; set(); var q = def.make(R), b = def.bad && def.bad(q, R); if (b) throw new Error(b); return q; }; // check-site.js ลองสุ่มโจทย์

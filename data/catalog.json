@@ -244,8 +244,9 @@
    "icon": "x=",
    "pic": "assets/games/equation.svg",
    "href": "#/game/equation",
-   "benefit": "หาค่า x เป็น รู้ว่าทำไมย้ายข้างแล้วเครื่องหมายกลับ",
-   "grade": "p4",
+   "benefit": "หาค่า x เป็น เห็นภาพว่าย้ายข้างแล้วเครื่องหมายกลับ",
+   "grade": "p1",
+   "boards": { "p1": 3, "p2": 3, "p3": 3 },
    "cat": "calc"
   },
   {

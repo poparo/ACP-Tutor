@@ -635,7 +635,7 @@ body[data-v=lift],body[data-v=sniper]{overflow:hidden;overscroll-behavior:none}
 .sv-again{width:100%;border:1px solid var(--line);border-radius:calc(.8*var(--u));padding:calc(.6*var(--u));display:grid;gap:calc(.15*var(--u));font-variant-numeric:tabular-nums}.sv-two .u-btn{justify-content:center;height:calc(2.9*var(--u))}
 @media (max-width:699px){.sv-play{min-height:calc(100vh - 10*var(--u));min-height:calc(100dvh - 10*var(--u))}body[data-v=solve] main.u{padding:calc(.6*var(--u)) var(--u) calc(.8*var(--u))}body[data-v=solve] #crumbs{margin-top:.3rem}}
 @media (min-width:700px){
-.sv-play{grid-template-columns:minmax(0,1fr) calc(17*var(--u));grid-template-rows:auto auto minmax(0,calc(24*var(--u))) 0 auto;gap:calc(.6*var(--u)) calc(.9*var(--u))}
+.sv-play{grid-template-columns:minmax(0,1fr) calc(17*var(--u));grid-template-rows:auto auto clamp(calc(14*var(--u)),calc(100vh - 22.5*var(--u)),calc(24*var(--u))) 0 auto;gap:calc(.6*var(--u)) calc(.9*var(--u))}
 .sv-hud,.sv-rule{grid-column:1/-1}.sv-stage{grid-row:3/5}.sv-say{grid-row:5;grid-column:1}.sv-pad{grid-row:3/5;grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sv-pad button{height:auto;min-height:calc(3*var(--u))}.sv-pad .sv-x{order:1}.sv-play>.sv-go{grid-row:5;grid-column:2;height:calc(3.6*var(--u));align-self:center}
 .sv-ln{font-size:calc(3.2*var(--u))}.sv-fin .sv-stage{grid-column:1/-1}}

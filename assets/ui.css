@@ -234,6 +234,8 @@ body[data-ng] .ar-auto{justify-self:center}
 .u-sw span{flex:1}
 .u-sw small{display:block}
 .u-prev{border:1px dashed var(--line);border-radius:calc(.6*var(--u));padding:calc(.5*var(--u)) calc(.8*var(--u));display:flex;gap:calc(.8*var(--u));align-items:center}
+.u-af{display:grid;grid-template-columns:repeat(2,calc(8*var(--u))) calc(13*var(--u));gap:calc(.5*var(--u))}
+.u-af .u-in{height:calc(2.3*var(--u));padding:0 calc(.6*var(--u))}
 .u-adm td{padding-block:calc(.2*var(--u));position:relative}
 .u-adm .u-k small{display:inline;margin-left:calc(.5*var(--u));font-size:calc(.88*var(--u))}.u-adm .u-k b{display:inline}
 .u-adm td:nth-child(1){width:auto}
@@ -289,7 +291,7 @@ body[data-free] .wg-best,body[data-free] .wg-stars{display:none} /* เล่น
 .u-fw .u-menu{right:calc(-.2*var(--u))}
 .u-rb{gap:calc(.4*var(--u))}.u-rb .u-btn{padding:0 calc(.6*var(--u));font-size:calc(.86*var(--u))}.u-rb .u-btn svg{display:none}.u-cp{min-width:calc(4.8*var(--u))}
 }
-@media (max-width:640px){.u-g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.u-af{grid-template-columns:1fr 1fr 1.4fr}.u .u-adm :is(th,td){padding-inline:calc(.3*var(--u))}.u .u-adm :is(th,td):not(:first-child){width:1%}.u .u-adm :is(th,td):first-child{padding-left:calc(.8*var(--u));width:100%}.u-adm .u-k{overflow-wrap:anywhere}.u-g3{grid-template-columns:minmax(0,1fr)}}
 /* ชนะกฎเดิมใน style.css ที่จับ input/select/button แบบกว้าง ๆ */
 :root[data-theme=dark] .u .u-in{background:var(--card);color:var(--ink)}
 :root[data-theme=dark] .u-lv select{background:var(--sel);color:var(--ink)}

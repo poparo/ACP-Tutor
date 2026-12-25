@@ -2124,7 +2124,9 @@
     }).catch(failed);
   }
 
-  /* ---------- Admin (Pyte) ---------- */
+  /* ---------- Admin ----------
+     ตั้ง admin คนอื่นต้องใช้ Apps Script รุ่น 9 (adminList ส่ง v มาด้วย) รุ่นเก่ากว่า: ซ่อนช่อง Admin และบอกไว้ ส่วนอื่นใช้ได้ปกติ */
+  var AF = { st: 'all', g: '', r: '', q: '' }; // ตัวกรอง จำไว้ระหว่างที่หน้าวาดใหม่หลังแก้ข้อมูล
   function adminPage(msg) {
     setCrumbs([]);
     loading();
@@ -2132,43 +2134,58 @@
     api('adminList', auth()).then(function (r) {
       if (location.hash !== hash) return;
       if (r.r !== 'ok') return failed(new Error(tl('อ่านรายชื่อไม่ได้')));
-      var list = r.list.slice().sort(function (a, b) { return a.grade !== b.grade ? (a.grade < b.grade ? -1 : 1) : a.room - b.room || (a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1); }), F = 'all', menu = -1;
-      page('<div class="u-pg"><div class="u-hd"><h1>Admin <span>' + tl('{0} คน', list.length) + '</span></h1><div class="u-bs"><div class="u-chips">' + [['all', tl('ทั้งหมด')], ['vip', 'VIP'], ['nopin', tl('ไม่มีรหัส')]].map(function (x) { return '<button type="button" class="u-chip" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
-        '</div><input class="u-in" data-q style="width:calc(11*var(--u));height:calc(2.2*var(--u))" placeholder="' + tl('ค้นหาชื่อ') + '" aria-label="' + tl('ค้นหาชื่อ') + '"></div></div>' + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
-        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr><th>' + tl('ชื่อ') + '</th><th>' + tl('ห้อง') + '</th><th>VIP</th><th></th></tr></thead><tbody></tbody></table></section></div>');
-      var tb = app.querySelector('tbody'), q = app.querySelector('[data-q]');
+      var list = r.list.slice().sort(function (a, b) { return a.grade !== b.grade ? (a.grade < b.grade ? -1 : 1) : a.room - b.room || (a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1); }), v9 = r.v >= 9, menu = -1;
+      if (!v9 && AF.st === 'adm') AF.st = 'all';
+      page('<div class="u-pg"><div class="u-hd"><h1>Admin <span data-n></span></h1><div class="u-chips">' + [['all', tl('ทั้งหมด')], ['vip', 'VIP']].concat(v9 ? [['adm', 'Admin']] : [], [['nopin', tl('ไม่มีรหัส')], ['nocls', tl('ยังไม่ยืนยันชั้น')]]).map(function (x) { return '<button type="button" class="u-chip" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+        '</div></div><div class="u-af"><select class="u-in" data-g aria-label="' + tl('ชั้น') + '"><option value="">' + tl('ทุกชั้น') + '</option>' + (CAT.grades || []).map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(nm(g)) + '</option>'; }).join('') + '</select>' +
+        '<select class="u-in" data-r aria-label="' + tl('ห้อง') + '"><option value="">' + tl('ทุกห้อง') + '</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '">' + tl('ห้อง {0}', n) + '</option>'; }).join('') + '</select>' +
+        '<input class="u-in" data-q placeholder="' + tl('ค้นหาชื่อ') + '" aria-label="' + tl('ค้นหาชื่อ') + '"></div>' + (v9 ? '' : '<p class="u-note">' + tl('ตั้ง Admin คนอื่นได้หลังวาง Apps Script รุ่น 9') + '</p>') + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
+        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr><th>' + tl('ชื่อ') + '</th><th>' + tl('ห้อง') + '</th><th>VIP</th>' + (v9 ? '<th>Admin</th>' : '') + '<th></th></tr></thead><tbody></tbody></table></section></div>');
+      var tb = app.querySelector('tbody'), q = app.querySelector('[data-q]'), sg = app.querySelector('[data-g]'), sr = app.querySelector('[data-r]');
+      q.value = AF.q; sg.value = AF.g; sr.value = AF.r;
       function draw() {
-        var v = q.value.trim().toLowerCase();
+        var v = AF.q.trim().toLowerCase(), F = AF.st, n = 0;
         app.querySelectorAll('[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === F); });
         tb.innerHTML = list.map(function (k, i) {
-          var adm = k.nick.toLowerCase() === 'pyte';
-          if (F === 'vip' && !k.vip || F === 'nopin' && k.hasPin || v && (k.nick + ' ' + k.real).toLowerCase().indexOf(v) < 0) return '';
+          var main = v9 ? k.main : k.nick.toLowerCase() === 'pyte', lock = main || k.admin && !r.main; // admin คนอื่นล้างรหัสหรือลบ admin ด้วยกันไม่ได้
+          if (F === 'vip' && !k.vip || F === 'adm' && !k.admin || F === 'nopin' && k.hasPin || F === 'nocls' && (k.grade || main) || AF.g && k.grade !== AF.g || AF.r && Number(k.room) !== Number(AF.r) || v && (k.nick + ' ' + k.real).toLowerCase().indexOf(v) < 0) return '';
+          n++;
           return '<tr><td><span class="u-k"><b>' + esc(k.nick) + '</b><small>' + esc(k.real) + (k.rb ? ' @' + esc(k.rb) : '') + '</small></span>' + (k.hasPin ? '' : '<span class="u-st">' + tl('ไม่มีรหัส') + '</span>') + '</td><td class="u-nw">' + (k.grade ? esc(classText(k.grade, k.room)) : '<small>' + tl('ยังไม่ยืนยัน') + '</small>') + '</td>' +
-            '<td>' + (adm ? '' : '<input type="checkbox" data-vip="' + i + '"' + (k.vip ? ' checked' : '') + ' aria-label="VIP ' + esc(k.nick) + '">') + '</td><td class="u-r">' +
-            (adm ? '' : '<button type="button" class="u-dots" data-menu="' + i + '" aria-label="' + tl('จัดการ {0}', esc(k.nick)) + '" aria-expanded="' + (menu === i) + '">' + UI.svg('dots') + '</button>' +
-              (menu === i ? '<div class="u-menu"><button type="button" data-act="cls">' + tl('แก้ชั้น/ห้อง') + '</button>' + (k.hasPin ? '<button type="button" data-act="pin">' + tl('ล้างรหัส') + '</button>' : '') + '<button type="button" data-act="del" style="color:var(--bad)">' + tl('ลบ') + '</button></div>' : '')) + '</td></tr>';
-        }).join('') || '<tr><td colspan="4">' + tl('ไม่พบชื่อนี้') + '</td></tr>';
+            '<td>' + (main ? '' : '<input type="checkbox" data-vip="' + i + '"' + (k.vip ? ' checked' : '') + ' aria-label="VIP ' + esc(k.nick) + '">') + '</td>' +
+            (v9 ? '<td><input type="checkbox" data-adm="' + i + '"' + (k.admin ? ' checked' : '') + (main || !r.main || !k.hasPin && !k.admin ? ' disabled' : '') + ' aria-label="Admin ' + esc(k.nick) + '"></td>' : '') + '<td class="u-r">' +
+            (main ? '' : '<button type="button" class="u-dots" data-menu="' + i + '" aria-label="' + tl('จัดการ {0}', esc(k.nick)) + '" aria-expanded="' + (menu === i) + '">' + UI.svg('dots') + '</button>' +
+              (menu === i ? '<div class="u-menu"><button type="button" data-act="cls">' + tl('แก้ชั้น/ห้อง') + '</button>' + (k.hasPin && !lock ? '<button type="button" data-act="pin">' + tl('ล้างรหัส') + '</button>' : '') + (lock ? '' : '<button type="button" data-act="del" style="color:var(--bad)">' + tl('ลบ') + '</button>') + '</div>' : '')) + '</td></tr>';
+        }).join('') || '<tr><td colspan="5">' + tl('ไม่พบคนที่ตรงกับตัวกรอง') + ' <button type="button" class="u-btn" data-clr>' + tl('ล้างตัวกรอง') + '</button></td></tr>';
+        app.querySelector('[data-n]').textContent = n === list.length ? tl('{0} คน', n) : tl('{0} จาก {1} คน', n, list.length);
       }
       function act(a, k, extra, ok) {
         var p = withAuth({ who: k.nick }); for (var x in extra) p[x] = extra[x];
-        return api(a, p).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); }).catch(function (e) { alert(tl('ไม่สำเร็จ:') + ' ' + e.message); adminPage(); });
+        return api(a, p).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); return true; }).catch(function (e) { alert(tl('ไม่สำเร็จ:') + ' ' + e.message); adminPage(); });
       }
       draw();
-      q.oninput = function () { menu = -1; draw(); };
+      q.oninput = sg.onchange = sr.onchange = function () { AF.q = q.value; AF.g = sg.value; AF.r = sr.value; menu = -1; draw(); };
       app.firstElementChild.addEventListener('click', function (e) {
         var b = e.target.closest('button'), k;
         if (!b || !b.closest('.u-pg')) { if (menu >= 0 && !e.target.closest('input')) { menu = -1; draw(); } return; }
-        if (b.hasAttribute('data-f')) { F = b.getAttribute('data-f'); menu = -1; return draw(); }
+        if (b.hasAttribute('data-f')) { AF.st = b.getAttribute('data-f'); menu = -1; return draw(); }
+        if (b.hasAttribute('data-clr')) { AF = { st: 'all', g: '', r: '', q: '' }; q.value = sg.value = sr.value = ''; menu = -1; return draw(); }
         if (b.hasAttribute('data-menu')) { var i = +b.getAttribute('data-menu'); menu = menu === i ? -1 : i; draw(); var n = app.querySelector('[data-menu="' + i + '"]'); if (n) n.focus({ preventScroll: true }); return; }
         var a = b.getAttribute('data-act'); if (!a || menu < 0) return;
         k = list[menu]; menu = -1; draw();
-        if (a === 'pin' && confirm(tl('ล้างรหัสของ {0}? เข้าครั้งถัดไปจะตั้งรหัสใหม่', k.nick))) act('adminResetPin', k, {}, tl('ล้างรหัสของ {0} แล้ว', k.nick));
+        if (a === 'pin' && confirm(tl('ล้างรหัสของ {0}? เข้าครั้งถัดไปจะตั้งรหัสใหม่', k.nick) + (k.admin ? '\n' + tl('สิทธิ์ Admin จะถูกถอดด้วย ติ๊กใหม่ได้หลังตั้งรหัสแล้ว') : ''))) act('adminResetPin', k, {}, tl('ล้างรหัสของ {0} แล้ว', k.nick));
         if (a === 'del' && confirm(tl('ลบชื่อ {0}? คะแนนยังอยู่ในชีต แต่ชื่อจะหายจาก Score Board', k.nick))) act('adminDelete', k, {}, tl('ลบ {0} แล้ว', k.nick));
         if (a === 'cls') classDlg(k);
       });
       tb.addEventListener('change', function (e) {
-        var b = e.target; if (!b.hasAttribute('data-vip')) return;
-        var k = list[+b.getAttribute('data-vip')]; b.disabled = true; k.vip = b.checked;
+        var b = e.target, k;
+        if (b.hasAttribute('data-adm')) {
+          k = list[+b.getAttribute('data-adm')]; var on = b.checked;
+          if (!confirm(on ? tl('ตั้ง {0} เป็น Admin? จะจัดการรายชื่อเด็กและเห็นเฉลยได้ และเว็บจะไม่บันทึกคะแนนของชื่อนี้', k.nick) : tl('ถอด {0} จาก Admin?', k.nick))) { b.checked = !on; return; }
+          b.disabled = true;
+          return act('adminSet', k, { on: on ? '1' : '0' }).then(function (ok) { if (!ok) return; k.admin = on; draw(); UI.toast(on ? tl('ตั้ง {0} เป็น Admin แล้ว', k.nick) : tl('ถอด {0} จาก Admin แล้ว', k.nick)); });
+        }
+        if (!b.hasAttribute('data-vip')) return;
+        k = list[+b.getAttribute('data-vip')]; b.disabled = true; k.vip = b.checked;
         act('adminVip', k, { vip: b.checked ? '1' : '0' }).then(function () { b.disabled = false; });
       });
       function classDlg(k) {

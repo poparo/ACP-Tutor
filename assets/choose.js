@@ -175,7 +175,7 @@
   }
   function start() {
     var on = picks(C, S.signs);
-    return '<div class="u-pg u-narrow sv sv-start"><header><img src="assets/games/choose.svg" alt="" width="320" height="200"><div><h1>เลือกประโยคสัญลักษณ์</h1><p class="u-mut">อ่านเรื่อง แล้วเลือกอันที่ตรงกับเรื่องให้ครบ รอบละ ' + C.round + ' ข้อ ไม่จับเวลา</p></div></header>' +
+    return '<div class="u-pg u-narrow sv sv-start"><header><img src="assets/games/choose.svg" alt="" width="320" height="200"><div><h1>เลือกประโยคสัญลักษณ์</h1><p class="u-mut">อ่านเรื่อง แล้วเลือกอันที่ตรงให้ครบ รอบละ ' + C.round + ' ข้อ ไม่จับเวลา</p></div></header>' +
       '<div class="sv-fld" role="group" aria-label="เลือกเครื่องหมาย"><span>เลือกเครื่องหมาย <small>แตะได้หลายอัน</small></span><div class="cs-four">' + ALL.map(function (s) {
         var no = C.ops.indexOf(s) < 0;
         return '<button type="button" class="sv-sg sv-k' + P(s) + '" data-cs="g' + s + '" aria-pressed="' + (on.indexOf(s) >= 0) + '" aria-label="' + NAME[s] + '"' + (no ? ' disabled' : '') + '>' + s + '<small>' + (no ? 'เริ่ม ป.2' : NAME[s]) + '</small></button>';
@@ -194,9 +194,9 @@
     });
     var why = done && q.c.map(function (c, i) { return c.ok ? '' : '<button type="button" data-cs="w' + i + '" aria-pressed="' + (S.look === i) + '">' + c.t + '</button>'; }).join('');
     return '<div class="sv cs-play"><div class="sv-hud"><span class="u-pl">ข้อ <b>' + (S.i + 1) + '/' + C.round + '</b></span><span class="u-pl"><i>★</i> <b>' + S.stars.filter(Boolean).length + '</b></span>' + sw('u-btn sv-aid', 'ผู้ช่วย') + '<button type="button" class="u-btn" data-cs="set" aria-label="เลือก Level">Level</button></div>' +
-      '<div class="cs-tale"><p>' + q.s.replace(/\d+/g, '<b>$&</b>') + ' <span class="cs-ask">' + q.k + '</span></p>' + (S.help || done ? picture(q) : '') + '</div>' +
+      '<div class="cs-tale"><p>' + q.s.replace(/(\d+) /g, '<b>$1</b>\u00a0').replace('เท่าๆ กัน', 'เท่าๆ\u00a0กัน') + ' <span class="cs-ask">' + q.k + '</span></p>' + (S.help || done ? picture(q) : '') + '</div>' +
       '<div class="cs-ops' + (S.lv === 2 || done ? '' : ' cs-two') + (S.lv ? '' : ' cs-uno') + '">' + list.join('') + '</div>' + (done ? '<div class="cs-why"><span>อันที่ไม่ใช่ แตะดูเหตุผล</span>' + why + '</div>' : '') +
-      '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg + '</p><button type="button" class="u-hb" data-cs="say" aria-label="อ่านให้ฟัง">' + window.UI.svg('sound') + '</button></div>' +
+      '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg.replace(/(\d+) อัน/g, '$1\u00a0อัน') + '</p><button type="button" class="u-hb" data-cs="say" aria-label="อ่านให้ฟัง">' + window.UI.svg('sound') + '</button></div>' +
       '<button type="button" class="u-btn u-p sv-go" data-cs="ok"' + (done || q.c.some(function (c) { return c.on; }) ? '' : ' disabled') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ') + '</button></div>';
   }
   function end() {

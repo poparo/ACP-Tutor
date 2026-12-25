@@ -1,0 +1,13 @@
+{
+ "schema": 2,
+ "game": "problem",
+ "from": "choose",
+ "round": 5,
+ "tries": 3,
+ "answers": 2,
+ "levels": {
+  "easy": { "desc": "1 เครื่องหมาย" },
+  "mid": { "desc": "2 เครื่องหมาย มีวงเล็บ" },
+  "hard": { "desc": "2 เครื่องหมายขึ้นไป มีวงเล็บ" }
+ }
+}

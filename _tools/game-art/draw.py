@@ -4,8 +4,8 @@
 ฟอนต์ใช้แปลงตัวเลขและตัวอักษรเป็นเส้นวาดเท่านั้น (Fredoka = เลข/อังกฤษ, Mali = ไทย, สัญญาอนุญาต OFL ทั้งคู่) ไฟล์ svg ที่ได้ไม่ต้องโหลดฟอนต์
 ขนาดภาพ 320x200 ต้องดูรู้เรื่องที่ 170px บนมือถือ
 
-เพิ่มเกมใหม่: เขียนฟังก์ชันชื่อ <id> ที่คืนเฉพาะ "ตัวของ" ไม่ต้องวาดพื้นหลัง ขอบขาว หรือเงา แล้วใส่ชื่อใน ART
-sticker() เติมพื้นเหลืองลายจุด ขอบขาวรอบรูป และเงาให้เอง  ของที่เป็นสีขาวให้ใช้ PALE เพราะขาวจะกลืนกับขอบ
+เพิ่มเกมใหม่: เขียนฟังก์ชันชื่อ <id> ที่คืนเฉพาะ "ตัวของ" ไม่ต้องวาดพื้นหลัง ขอบขาว หรือเงา แล้วใส่ชื่อใน ART และสีพื้นใน COVER (แต่ละเกมคนละสี)
+sticker() เติมพื้นสีลายจุด ขอบขาวรอบรูป และเงาให้เอง  ของที่เป็นสีขาวให้ใช้ PALE เพราะขาวจะกลืนกับขอบ
 ของที่อยู่ข้างในตัวของแล้ว (หน้า ตัวหนังสือ แสงเงา) ห่อด้วย inner() จะได้ไม่คิดขอบซ้ำ ไฟล์เล็กลง
 ธีมเดิม (เส้นขอบหนา พื้นหลังคนละสี) อยู่ใน git ก่อน v2.27.0: git show b852807:_tools/game-art/draw.py
 """
@@ -77,8 +77,28 @@ def face(x, y, s=1, mood='smile', look=0):
     return inner(e)
 
 
-def sticker(body, x=22.5, y=14, k=.86):
-    """พื้นเหลืองลายจุด + เงา + ขอบขาวรอบรูป + ตัวของ (ย่อเป็น k วางที่ x, y)"""
+# สีพื้นการ์ดของแต่ละเกม: (พื้น, จุด, เงา) ห้ามซ้ำกัน  เกมที่ยังไม่ใส่สีได้ NEW
+NEW = ('#ffe27a', '#ffd24d', '#5b3a00')
+COVER = {
+    'add': ('#ffcded', '#f7bde2', '#522044'), 'sub': ('#088963', '#017a58', '#02402c'),
+    'mul': ('#ff9450', '#f68436', '#572500'), 'hansan': ('#748feb', '#6580e3', '#243163'),
+    'hanyao': ('#aef0c4', '#9ae5b4', '#024122'), 'shop': ('#ffcc33', '#f3bf02', '#433302'),
+    'pack': ('#29d7da', '#0fcacd', '#003e3f'), 'equation': ('#2d78bd', '#096ab5', '#033761'),
+    'fraction': ('#49cffc', '#10c3f4', '#013c4d'), 'fracadd': ('#a37fde', '#976fd5', '#3d285c'),
+    'decimal': ('#e3d6fe', '#d7c7f7', '#3d285c'), 'percent': ('#f7ab5d', '#ee9c42', '#4f2c00'),
+    'weigh': ('#b6b4fe', '#a9a6f7', '#322c61'), 'detect': ('#4fb865', '#35ad53', '#064118'),
+    'chef': ('#94f2eb', '#79e7e0', '#023e3b'), 'sort': ('#f59cd8', '#ec8ccd', '#522044'),
+    'ruler': ('#ff7d85', '#f66b76', '#5b1d23'), 'clock': ('#0da1de', '#0392cb', '#003a54'),
+    'solid': ('#ffd3ad', '#f7c498', '#502b02'), 'area': ('#ff9cb3', '#f78ba5', '#591d2f'),
+    'plot': ('#86d489', '#73c977', '#0e4114'), 'matra': ('#daa5fa', '#cf96f2', '#452556'),
+    'words': ('#54d8b1', '#2bcda3', '#024030'), 'match': ('#fea387', '#f69374', '#5a210e'),
+    'pattern': ('#01ac9f', '#019c91', '#003f39'), 'hunt': ('#ffe27a', '#ffd24d', '#403402'),
+    'lift': ('#6e67bd', '#6158b5', '#322c61'), 'sniper': ('#91c1ff', '#7fb4f9', '#0f3562'),
+}
+
+
+def sticker(body, x=22.5, y=14, k=.86, cover=NEW):
+    """พื้นสีลายจุด + เงา + ขอบขาวรอบรูป + ตัวของ (ย่อเป็น k วางที่ x, y)"""
     root = ET.fromstring(f'<g>{body}</g>')
 
     def edge(el, z):
@@ -93,11 +113,12 @@ def sticker(body, x=22.5, y=14, k=.86):
         w = (float(el.get('stroke-width', 0)) if line else 0) + 19 / z
         return f'<{el.tag}{geo}{" fill=" + chr(34) + "none" + chr(34) if line else ""} stroke-width="{n(w)}"/>'
 
+    bg, dot, shade = cover
     at = f'translate({x} {y}) scale({k})'
     dots = ''.join(f'<circle cx="{18+i*36+j%2*18}" cy="{16+j*34}" r="5"/>' for i in range(9) for j in range(6))
     for a, b in TONE.items(): body = body.replace(a, b)
-    return (f'<rect width="320" height="200" fill="#ffe27a"/><g fill="#ffd24d">{dots}</g>'
-            f'<g transform="translate(4 6)" fill="#5b3a00" stroke="#5b3a00" opacity=".18"><use href="#e"/></g>'
+    return (f'<rect width="320" height="200" fill="{bg}"/><g fill="{dot}">{dots}</g>'
+            f'<g transform="translate(4 6)" fill="{shade}" stroke="{shade}" opacity=".22"><use href="#e"/></g>'
             f'<g fill="#fff" stroke="#fff"><g id="e" transform="{at}">{"".join(edge(c, k) for c in root)}</g></g>'
             f'<g transform="{at}">{body.replace(chr(60) + "g class=" + chr(34) + "in" + chr(34) + ">", "<g>")}</g>')
 
@@ -436,7 +457,7 @@ def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'games')
     os.makedirs(out, exist_ok=True)
     for k in sys.argv[3:] or ART:
-        s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><g stroke-linecap="round" stroke-linejoin="round">{sticker(ART[k](), *FIT.get(k, ()))}</g></svg>\n'
+        s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><g stroke-linecap="round" stroke-linejoin="round">{sticker(ART[k](), *FIT.get(k, ()), cover=COVER.get(k, NEW))}</g></svg>\n'
         with open(os.path.join(out, k + '.svg'), 'w') as f: f.write(s)
         print(k, len(s))
 

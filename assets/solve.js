@@ -251,6 +251,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (e.alive()) fit(document); });
   };
   G.ui = true;
+  G.face = face; // น้องเท่ากับ ใช้ใน choose.js ด้วย
   // check-site.js: ลองสุ่มทุกระดับกับเครื่องหมายทุกแบบ ทั้งมีและไม่มีวงเล็บ
   G.check = function (c) {
     var bad = [], ops = String(c.ops || '').split('');

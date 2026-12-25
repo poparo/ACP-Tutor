@@ -238,6 +238,43 @@
    "cat": "calc"
   },
   {
+   "id": "solve",
+   "name": "หาคำตอบจากสมการ",
+   "en": "Solve Step by Step",
+   "icon": "=?",
+   "pic": "assets/games/solve.svg",
+   "href": "#/game/solve",
+   "benefit": "รู้ว่าต้องคิดเครื่องหมายไหนก่อน",
+   "benefitEn": "Know which sign to work out first",
+   "grade": "p1",
+   "cat": "calc",
+   "rec": true
+  },
+  {
+   "id": "choose",
+   "name": "เลือกประโยคสัญลักษณ์",
+   "en": "Match the Story",
+   "icon": "+?",
+   "pic": "assets/games/choose.svg",
+   "href": "#/game/choose",
+   "benefit": "อ่านเรื่องแล้วรู้ว่าต้องเขียนเป็นเลขอย่างไร",
+   "benefitEn": "Turn a story into a number sentence",
+   "grade": "p1",
+   "cat": "calc"
+  },
+  {
+   "id": "problem",
+   "name": "โจทย์ปัญหา",
+   "en": "Story Problems",
+   "icon": "3+5",
+   "pic": "assets/games/problem.svg",
+   "href": "#/game/problem",
+   "benefit": "อ่านเรื่องแล้วคิดเป็นเลขเองได้ เรียงประโยคหรือหาคำตอบ",
+   "benefitEn": "Turn a short story into your own number sentence or answer",
+   "grade": "p1",
+   "cat": "calc"
+  },
+  {
    "id": "equation",
    "name": "ย้ายข้างสมการ",
    "en": "Equation Balance",
@@ -247,6 +284,18 @@
    "benefit": "หาค่า x เป็น เห็นภาพว่าย้ายข้างแล้วเครื่องหมายกลับ", "benefitEn": "Find x and see why the sign flips when a number moves across",
    "grade": "p1",
    "boards": { "p1": 3, "p2": 3, "p3": 3 },
+   "cat": "calc"
+  },
+  {
+   "id": "findx",
+   "name": "หาค่า x",
+   "en": "Find x",
+   "icon": "x?",
+   "pic": "assets/games/findx.svg",
+   "href": "#/game/findx",
+   "benefit": "ย้ายข้างสมการเป็น จนเหลือ x ตัวเดียว",
+   "benefitEn": "Move numbers across the equals sign until x stands alone",
+   "grade": "p1",
    "cat": "calc"
   },
   {

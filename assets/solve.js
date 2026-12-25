@@ -97,7 +97,7 @@
     S.full = !S.help && !S.aid && S.e.o.length > 1; // ปิดผู้ช่วย: พิมพ์คำตอบสุดท้าย
     if (S.full) { S.ph = 'type'; S.msg = 'คิดในใจ แล้วพิมพ์คำตอบได้เลย'; }
     else if (S.e.o.length > 1) { S.ph = 'pick'; S.msg = good + 'แตะเครื่องหมายที่ต้องทำก่อน'; }
-    else { S.ph = 'type'; S.at = 0; S.msg = good + txt(S.e) + ' ได้เท่าไร'; }
+    else { S.ph = 'type'; S.at = 0; S.msg = (good ? good + 'ทีนี้ ' : '') + txt(S.e) + ' ได้เท่าไร'; }
   }
   function part() { return [S.e.n[S.at], S.e.o[S.at], S.e.n[S.at + 1]]; }
   function tap(i) {

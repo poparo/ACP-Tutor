@@ -386,7 +386,6 @@ LANG.add('en', {
   'รายการ': 'List',
   'หมวดเกม': 'Game types',
   '{0} ขึ้นไป': '{0} and up',
-  'เกมแนะนำ': 'Recommended',
   '{0} <span>ขึ้นไป</span>': '{0} <span>and up</span>',
   'กลับหน้าเกม': 'Back to games',
   'เกมอื่นๆ': 'More games',

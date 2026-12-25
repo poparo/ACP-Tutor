@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8">
+<title>โจทย์ปัญหา</title>
+<meta name="claude:search" content="Clickable sample of a Thai kids' maths word-problem game. A child reads a short story, then either builds the number sentence from number, sign and bracket tiles, or types the answer. White and blue screens with a small equals-sign character. Also known as story sums.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#1c2430;--muted:#5b6775;--line:#d9dee5;--soft:#f3f5f8;--sel:#eaf1fb;--pri:#1d5bbf;--on:#fff;--ok:#1e7b45;--okbg:#e6f4ec;--bad:#b83227;--k3:#7a3fb0;--k2:#b4500b;--k1:#1d5bbf;--star:#f0a500;--limb:#3b2320}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121417;--card:#1a1d21;--ink:#e6e8eb;--muted:#a3acb7;--line:#30353c;--soft:#22262b;--sel:#1d2a3d;--pri:#7dabf5;--on:#0d1622;--ok:#6fcf9a;--okbg:#173326;--bad:#f28b7f;--k3:#c79bf0;--k2:#ffb27a;--k1:#7dabf5;--star:#ffc94d;--limb:#d3a88f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121417;--card:#1a1d21;--ink:#e6e8eb;--muted:#a3acb7;--line:#30353c;--soft:#22262b;--sel:#1d2a3d;--pri:#7dabf5;--on:#0d1622;--ok:#6fcf9a;--okbg:#173326;--bad:#f28b7f;--k3:#c79bf0;--k2:#ffb27a;--k1:#7dabf5;--star:#ffc94d;--limb:#d3a88f}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16px}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:Anuphan,'Noto Sans Thai',Sarabun,Thonburi,Tahoma,sans-serif;line-height:1.4;overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+svg{display:block}
+.lm{stroke:var(--limb)}.gcard .lm,.start header .lm{stroke:#3b2320}
+.smp{flex:none;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.25rem .8rem;border-bottom:2px dashed var(--line);background:var(--soft);font-size:.85rem;color:var(--muted)}
+.smp select{height:2.5rem;border:1px solid var(--line);border-radius:.5rem;background:var(--card);color:var(--ink);padding:0 .4rem;font-size:16px}
+main{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:62rem;margin:0 auto;padding:.6rem 1rem .8rem;display:grid}
+.btn{min-height:2.9rem;padding:0 1rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);font-weight:600;font-size:1.05rem}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.btn:disabled{opacity:.4;cursor:default}
+.k1{--k:var(--k1)}.k2{--k:var(--k2)}.k3{--k:var(--k3)}
+/* start */
+.start{align-self:center;justify-self:center;width:100%;max-width:34rem;display:grid;gap:.9rem}
+.start header{display:grid;grid-template-columns:8.5rem 1fr;gap:.9rem;align-items:center}
+.start header svg,.gcard svg{width:100%;height:auto}
+.start header svg{border-radius:.8rem}
+h1{font-size:1.4rem;line-height:1.25}
+.mut,small{color:var(--muted);font-size:.92rem;font-weight:400}
+.fld{display:grid;gap:.35rem;font-weight:600}
+.row4,.row3{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.row3{grid-template-columns:repeat(3,1fr)}
+.five{grid-template-columns:repeat(5,1fr)}
+.sg{height:4rem;border:2px solid var(--line);border-radius:.8rem;background:var(--card);font-size:2.1rem;font-weight:700;line-height:1;color:var(--k);display:grid;place-items:center;align-content:center;gap:.1rem}
+.sg small{font-size:.8rem}.sg span{font-size:1.6rem;line-height:2.1rem}
+.sg[aria-pressed=true]{background:var(--k);border-color:var(--k);color:var(--on)}.sg[aria-pressed=true] small{color:inherit}
+.sg:disabled{opacity:.45;cursor:default}
+.lv{border:2px solid var(--line);border-radius:.8rem;background:var(--card);padding:.5rem .2rem;display:grid;gap:.1rem;justify-items:center;align-content:start;font-weight:700}
+.lv span{font-size:.98rem;font-weight:600;white-space:nowrap;color:var(--pri)}
+.lv[aria-pressed=true]{background:var(--sel);border-color:var(--pri)}
+.sw{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.7rem;width:100%;padding:.4rem .8rem;border:2px solid var(--line);border-radius:.8rem;background:var(--card);text-align:left;font-weight:700;line-height:1.3}
+.sw small{display:block}.sw[aria-checked=true]{background:var(--sel);border-color:var(--pri)}
+.sw i,.aid i{flex:none;width:2.1rem;height:1.25rem;border-radius:99px;background:var(--muted);padding:.15rem;display:block}
+.sw i{width:2.9rem;height:1.7rem}
+.sw i::after,.aid i::after{content:"";display:block;height:100%;aspect-ratio:1;border-radius:50%;background:var(--card);transition:margin .15s}
+[aria-checked=true]>i{background:var(--pri)}[aria-checked=true]>i::after{margin-left:auto}
+/* play */
+.play{display:grid;grid-template-rows:auto auto auto auto 1fr auto;gap:.5rem;width:100%;max-width:58rem;margin:0 auto}
+.hud{display:flex;align-items:center;gap:.4rem}
+.pl{background:var(--soft);border-radius:99px;padding:.15rem .7rem;font-size:.92rem;white-space:nowrap}
+.pl i{color:var(--star);font-style:normal}
+.hud .btn{min-height:2.75rem;font-size:.9rem;padding:0 .7rem}
+.hud .aid{margin-left:auto;display:flex;align-items:center;gap:.4rem}
+.tale{border:1px solid var(--line);border-radius:1rem;background:var(--card);overflow:hidden}
+.tale p{font-size:1.12rem;line-height:1.5;padding:.55rem .9rem;font-weight:500}
+.tale p b{color:var(--pri);font-size:1.12em}
+.tale .ask{display:block;font-weight:700}
+.pic{--z:16px;font-size:var(--z);display:flex;align-items:flex-end;justify-content:center;gap:.9em;padding:.6rem .5rem .5rem;background:var(--soft);border-top:1px solid var(--line);min-height:5.4rem}
+.pc{flex:none;display:grid;justify-items:center;gap:.3em}
+.pc>div{display:flex;gap:.3em;align-items:flex-end}
+.pc small{font-size:max(13px,.8em);font-weight:600;white-space:nowrap;line-height:1.2}
+.it{display:grid;grid-template-columns:repeat(var(--n),auto);gap:.1em;justify-content:center;align-items:center}
+.it svg{width:1.15em;height:1.15em}
+.it.one svg{width:1.9em;height:1.9em}
+.it b{font-size:1.25em;line-height:1.1;padding-right:.1em}
+.bx{border:2px solid var(--k3);border-radius:.35em;background:var(--card);padding:.3em;min-width:2em;min-height:2em;display:grid;place-items:center}
+.bx.bag{border-radius:.2em .2em .8em .8em}
+.bx .it svg{width:.85em;height:.85em}.bx .it.one svg{width:1.2em;height:1.2em}
+.bx b{color:var(--k3);line-height:1}
+.out{border:2px dashed var(--bad);border-radius:.5em;padding:.25em .35em}.out .it{opacity:.55}
+.pc.o small{color:var(--bad)}
+@keyframes shake{25%,75%{transform:translateX(-.2rem)}50%{transform:translateX(.2rem)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}70%{transform:scale(1.18)}}
+.say{display:grid;grid-template-columns:3.6rem 1fr 2.75rem;gap:.5rem;align-items:center;min-height:3.7rem;align-self:start}
+.say p{font-size:1.02rem;font-weight:500;line-height:1.35}
+.say.hint p{color:var(--bad)}.say.yes p{color:var(--ok)}
+.say button{height:2.75rem;border:1px solid var(--line);border-radius:.55rem;background:var(--card);display:grid;place-items:center}
+.play>.p{width:100%}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
+.pad button{height:3rem;border:1px solid var(--line);border-radius:.6rem;background:var(--card);font-size:1.45rem;font-weight:700;padding:0}
+.pad button:active{background:var(--sel)}.pad button:disabled{opacity:.35;cursor:default}
+.pad .x{color:var(--bad)}
+.end{align-self:center;justify-self:center;width:100%;max-width:30rem;display:grid;gap:.8rem;justify-items:center;text-align:center}
+.end h1{font-size:1.7rem}
+.stars{display:grid;grid-template-columns:repeat(5,2.4rem);gap:.2rem .4rem;font-size:2.3rem;line-height:1.1;color:var(--star)}
+.stars i{font-style:normal;animation:pop .35s backwards;animation-delay:calc(var(--i)*70ms)}.stars .o{color:var(--line)}
+.again{width:100%;border:1px solid var(--line);border-radius:.8rem;padding:.6rem;display:grid;gap:.15rem;font-variant-numeric:tabular-nums}
+.end .row3{grid-template-columns:1fr 1fr;width:100%}
+.gcard{align-self:center;justify-self:center;width:min(100%,19rem);border:2px solid var(--line);border-radius:1.1rem;overflow:hidden;background:var(--card);box-shadow:0 6px 18px -8px #10182833}
+.gcard div{padding:.7rem .9rem .9rem;display:grid;gap:.2rem;justify-items:start}
+.gcard em{font-style:normal;font-size:.8rem;font-weight:600;background:var(--sel);color:var(--pri);border-radius:99px;padding:.05rem .6rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.start{gap:.75rem}.start header{grid-template-columns:7.4rem 1fr}.start .lv{padding:.45rem .2rem;line-height:1.3}.start .lv small{font-size:.86rem}.sg{height:3.6rem}
+.start>.btn{position:sticky;bottom:0;box-shadow:0 0 0 .5rem var(--bg)}
+.play{grid-template-rows:auto;align-content:start}.play>.p{height:2.95rem}
+.ln{display:flex;align-items:center;justify-content:center;gap:.16em;font-size:1.9rem;font-weight:700;line-height:1.1;padding:.5rem .2rem;border-radius:1rem;background:var(--soft);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;min-height:4.2rem}
+.ln>*{flex:none}.ln u,.sum u,.or u{text-decoration:none;color:var(--k3)}.ln u{font-size:1.25em;line-height:.9}
+.nb{min-width:1.75em;height:1.6em;padding:0 .28em;border:2px solid var(--pri);border-radius:.35em;background:var(--card);color:var(--ink);font:inherit;line-height:1}
+.s{width:1.4em;height:1.4em;padding:0;border:2px solid var(--k);border-radius:50%;background:var(--card);color:var(--k);font:inherit;line-height:1;display:grid;place-items:center}
+.ln .nb:disabled,.ln .s:disabled{cursor:default}
+.mt{border:2px dashed var(--muted)!important;background:none!important}
+.ln.no{animation:shake .35s;background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.wrap .s{background:var(--k);color:var(--on);animation:hop 1.4s ease-in-out infinite}.wrap .nb{opacity:.6}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-.12em)}}
+.box{gap:.5em}.ans{min-width:3em;text-align:center;border:3px dashed var(--pri);border-radius:.35em;background:var(--card);color:var(--pri);padding:.12em .3em}.ans.no{border-color:var(--bad);color:var(--bad);animation:shake .35s}
+.tray{display:grid;gap:.45rem}.tray>div{display:flex;gap:.45rem;justify-content:center;font-size:1.45rem;font-weight:700}
+.tray button{flex:1;max-width:5.5rem;height:3rem;width:auto;border-radius:.7rem;box-shadow:0 .14rem 0 var(--line)}
+.tray .nb{background:var(--sel)}.tray .s{background:var(--k);color:var(--on);border-color:var(--k)}.tray .k3{white-space:nowrap}
+.tray button:active{transform:translateY(.1rem)}.tray button:disabled{opacity:.3;cursor:default;box-shadow:none}
+.tray .k3[aria-pressed=true]{background:var(--card);color:var(--k)}
+.wipe{border:1px solid var(--line);background:var(--card);font-size:1rem;font-weight:600;color:var(--muted)}
+.pad .two{grid-column:span 2}
+.told{border:2px solid var(--ok);border-radius:1rem;background:var(--okbg);padding:.6rem .8rem;display:grid;gap:.4rem;justify-items:center;text-align:center;font-variant-numeric:tabular-nums}
+.told p{max-width:100%}.sum{font-size:1.8rem;font-weight:700;line-height:1.25;white-space:nowrap}.sum em{font-style:normal;color:var(--ok)}
+.told ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;counter-reset:n}
+.told li{counter-increment:n;background:var(--card);border-radius:.5rem;padding:.2rem .6rem;font-size:1.02rem}.told li::before{content:counter(n) ". ";color:var(--muted)}
+.or small{color:var(--ink)}
+@media(min-width:700px){
+ .play{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.8rem 1rem;align-content:center}
+ .hud{grid-column:1/-1}.tale{grid-column:1;grid-row:2/6;display:grid;grid-template-rows:auto 1fr}.tale p{font-size:1.25rem;padding:.8rem 1.1rem}.pic{min-height:9rem;align-items:center}
+ .play>:not(.hud):not(.tale){grid-column:2}
+}
+@media(min-width:700px) and (min-height:640px){html{font-size:18px}}
+@media(max-width:699px) and (max-height:680px){.pic{min-height:4rem;padding:.35rem .5rem}.tale p{font-size:1.05rem;line-height:1.4;padding:.4rem .8rem}.ln{min-height:3.6rem;padding:.3rem .2rem}.tray button,.pad button{height:2.75rem}.play{gap:.4rem}.start{gap:.55rem}.sg{height:3.2rem;font-size:1.7rem}.start header{grid-template-columns:6rem 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="smp"><span>ตัวอย่าง</span><select id="grade" aria-label="เปลี่ยนชั้น เฉพาะตัวอย่าง"></select><select id="jump" aria-label="ไปดูหน้าอื่น เฉพาะตัวอย่าง"></select></div>
+<main id="app"></main>
+<script>
+{
+// ---------- numbers by grade, same limits as หาคำตอบจากสมการ ----------
+const GR = {
+  1: { ops: '+-', sum: 20, leaf: 10 },
+  2: { ops: '+-*/', sum: 50, leaf: 30, big: 9, small: 9, q: 9 },
+  3: { ops: '+-*/', sum: 100, leaf: 60, big: 9, small: 9, q: 9 },
+  4: { ops: '+-*/', sum: 500, leaf: 99, big: 50, small: 9, q: 50 },
+  5: { ops: '+-*/', sum: 999, leaf: 99, big: 99, small: 12, q: 99 },
+  6: { ops: '+-*/', sum: 999, leaf: 99, big: 99, small: 12, q: 99 }
+};
+const N = 5, TRY = 3, LV = ['ง่าย', 'กลาง', 'ยาก'], SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' }, NAME = { '+': 'บวก', '-': 'ลบ', '*': 'คูณ', '/': 'หาร' };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), any = a => a[rnd(0, a.length - 1)];
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i);[a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ---------- number sentences: written with letters, brackets always in full ----------
+function tree(s) {
+  let i = 0;
+  const atom = () => { if (s[i] !== '(') return s[i++]; i++; const t = line(); i++; return t; };
+  const line = () => { let l = atom(); while (i < s.length && s[i] !== ')') { const o = s[i++]; l = { o, l, r: atom() }; } return l; };
+  return line();
+}
+const val = (t, v) => { if (!t.o) return v[t]; const a = val(t.l, v), b = val(t.r, v); return t.o === '+' ? a + b : t.o === '-' ? a - b : t.o === '*' ? a * b : a / b; };
+const steps = (t, v, f) => !t.o || steps(t.l, v, f) && steps(t.r, v, f) && f(val(t.l, v), t.o, val(t.r, v));
+const whole = (t, v) => steps(t, v, (a, o, b) => { const r = o === '-' ? a - b : o === '/' ? a / b : 1; return r > 0 && Number.isInteger(r); });
+const ops = s => [...new Set(s.replace(/[^-+*/]/g, ''))];
+const show = (s, v) => s.replace(/[a-d]/g, k => v[k]).replace(/[-+*/]/g, o => ` ${SIGN[o]} `);
+function fits(a, o, b, g) {
+  if (o === '+') return a + b <= g.sum;
+  if (o === '-') return a > b;
+  if (o === '*') return Math.min(a, b) > 1 && Math.min(a, b) <= g.small && Math.max(a, b) <= g.big;
+  return b > 1 && b <= g.small && a % b === 0 && a / b > 1 && a / b <= g.q;
+}
+// ---------- things and people in the stories ----------
+const ITEM = [
+  { w: 'ลูกอม', c: 'เม็ด', b: 'ถุง', i: 'candy', food: 1 }, { w: 'คุกกี้', c: 'ชิ้น', b: 'กล่อง', i: 'cookie', food: 1 }, { w: 'ส้ม', c: 'ผล', b: 'ตะกร้า', i: 'orange', food: 1 },
+  { w: 'สติกเกอร์', c: 'ดวง', b: 'แผ่น', i: 'star' }, { w: 'ดินสอ', c: 'แท่ง', b: 'กล่อง', i: 'pencil' }, { w: 'ลูกแก้ว', c: 'ลูก', b: 'ถุง', i: 'marble' }
+];
+const KID = ['นิด', 'ก้อง', 'ฟ้า', 'ปาล์ม', 'มะลิ', 'ต้น'], SHOP = ['ร้านป้าแก้ว', 'ร้านลุงชัย', 'ร้านน้าหวาน'];
+function world(max, shop, it) { // big numbers belong to a shop, small ones to a child
+  shop = shop === 0 ? false : shop || max > 60;
+  const x = { ...(it || any(ITEM)), shop }; x.h = x.food ? 'จาน' : x.b === 'ถุง' ? 'กล่อง' : 'ถุง'; const [p, q] = mix(shop ? SHOP : KID);
+  const get = shop ? ['รับมาเพิ่มอีก', 'วันต่อมารับมาอีก'] : [any(['แม่ให้อีก', 'ซื้อเพิ่มอีก']), 'เพื่อนให้อีก'];
+  const lose = shop ? ['ขายไป', 'วันต่อมาขายไปอีก'] : null;
+  return Object.assign(x, { p, q,
+    get: (n, k = 0) => `${get[k]} ${n} ${x.c}`,
+    lose: (n, k = 0) => `${lose ? lose[k] : k ? 'ให้น้องไปอีก' : x.food && n < 7 ? 'กินไป' : 'แจกเพื่อนไป'} ${n} ${x.c}`,
+    have: n => `${p}มี${x.w} ${n} ${x.c}`, boxes: (k, n) => `${p}มี${x.w} ${k} ${x.b} ${x.b}ละ ${n} ${x.c}` });
+}
+// ---------- stories ----------
+// [level(s), number sentence, story(a, b, c, d, x), rule for the numbers, world: 1 = shop, 0 = child, item]
+// story returns s: words, k: question, p: picture parts, y: sentences that fit, n: mistakes; each with its reason
+const PILE = (n, t) => ['pile', n, t], OUT = (n, t) => ['out', n, t], BOX = (k, n, t) => ['box', k, n, t], SHARE = (k, t) => ['share', k, t];
+const T = [
+  // easy: one sign
+  [0, 'a+b', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)}`, k: `ตอนนี้มีทั้งหมดกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม')],
+    y: [['a+b', 'มีอยู่แล้วได้เพิ่ม จึงบวกกัน']], n: [['a-b', 'ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม'], ['b-a', 'ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม'], ['a*b', `ไม่ได้มี ${a} กลุ่ม กลุ่มละ ${b} แค่ได้เพิ่มครั้งเดียว`], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง']] })],
+  [0, 'a+b', (a, b, c, d, x) => ({ s: `${x.have(a)} ส่วน${x.q}มี ${b} ${x.c}`, k: `รวมกันมีกี่${x.c}`, p: [PILE(a, x.p), PILE(b, x.q)],
+    y: [['a+b', 'รวมกัน จึงบวก']], n: [['a-b', 'ลบใช้หาว่าต่างกันเท่าไร แต่เรื่องนี้ถามว่ารวมกัน'], ['b-a', 'ลบใช้หาว่าต่างกันเท่าไร แต่เรื่องนี้ถามว่ารวมกัน'], ['a*b', `ไม่ได้มี ${a} กลุ่ม กลุ่มละ ${b}`], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องเอามารวมกัน']] })],
+  [0, 'a+b', (a, b, c, d, x) => ({ s: `${x.have(a)} ส่วน${x.q}มีมากกว่า${x.p}อยู่ ${b} ${x.c}`, k: `${x.q}มีกี่${x.c}`, p: [PILE(a, x.p), PILE(b, `${x.q}มีมากกว่าอยู่`)],
+    y: [['a+b', `${x.q}มีเท่า${x.p} แล้วเพิ่มอีก ${b}`]], n: [['a-b', `ถ้าลบ ${x.q}จะมีน้อยกว่า${x.p}`], ['b-a', `${b} คือส่วนที่มากกว่า ไม่ใช่ทั้งหมดของ${x.q}`], ['a*b', `มากกว่าอยู่ ${b} ไม่ใช่ ${b} เท่า`], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง']] })],
+  [0, 'a-b', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.lose(b)}`, k: `เหลือกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'เอาออกไป')],
+    y: [['a-b', 'เอาออกไป จึงลบ']], n: [['a+b', 'บวกแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง'], ['b-a', `มี ${b} จะเอาออก ${a} ไม่ได้ ต้องเริ่มจากที่มีอยู่`], ['a*b', 'คูณแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง'], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องเอาออกไป']] })],
+  [0, 'a-b', (a, b, c, d, x) => ({ s: `${x.have(a)} ส่วน${x.q}มี ${b} ${x.c}`, k: `${x.p}มีมากกว่า${x.q}กี่${x.c}`, p: [PILE(a, x.p), PILE(b, x.q)],
+    y: [['a-b', 'หาว่าต่างกันเท่าไร จึงลบ']], n: [['a+b', 'บวกคือเอามารวมกัน แต่เรื่องนี้ถามว่าต่างกันเท่าไร'], ['b-a', `${a} มากกว่า ${b} ต้องเอา ${a} ตั้ง`], ['a*b', 'ไม่ได้มีหลายกลุ่มที่เท่ากัน จึงไม่คูณ'], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง']] })],
+  [0, 'a-b', (a, b, c, d, x) => ({ s: `${x.p}อยากได้${x.w} ${a} ${x.c} ตอนนี้มีแล้ว ${b} ${x.c}`, k: `ต้องหาเพิ่มอีกกี่${x.c}`, p: [PILE(a, 'อยากได้'), PILE(b, 'มีแล้ว')],
+    y: [['a-b', 'หาส่วนที่ยังขาด จึงลบ']], n: [['a+b', `${a} คือจำนวนที่อยากได้ทั้งหมดแล้ว ไม่ต้องบวกอีก`], ['b-a', `${a} มากกว่า ${b} ต้องเอา ${a} ตั้ง`], ['a*b', 'ไม่ได้มีหลายกลุ่มที่เท่ากัน จึงไม่คูณ'], ['a/b', 'หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง']] })],
+  [0, 'a*b', (a, b, c, d, x) => ({ s: x.boxes(a, b), k: `มีทั้งหมดกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`)],
+    y: [['a*b', `มี ${a} ${x.b} ${x.b}ละ ${b} เท่ากัน จึงคูณ`]], n: [['a+b', `${a} คือจำนวน${x.b} เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['b-a', 'ไม่มีอะไรถูกเอาออก จึงไม่ลบ'], ['a-b', 'ไม่มีอะไรถูกเอาออก จึงไม่ลบ'], ['a/b', 'หารแปลว่าแบ่ง แต่เรื่องนี้ถามว่ามีทั้งหมด'], ['b/a', 'หารแปลว่าแบ่ง แต่เรื่องนี้ถามว่ามีทั้งหมด']] })],
+  [0, 'a*b', (a, b, c, d, x) => ({ s: `${x.p}แจก${x.w}ให้เพื่อน ${a} คน คนละ ${b} ${x.c}`, k: `ต้องใช้${x.w}กี่${x.c}`, p: [BOX(a, b, `${a} คน คนละ ${b}`)],
+    y: [['a*b', `มี ${a} คน คนละ ${b} เท่ากัน จึงคูณ`]], n: [['a+b', `${a} คือจำนวนคน เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['b-a', 'เรื่องนี้ถามว่าต้องใช้ทั้งหมด ไม่ใช่เหลือเท่าไร'], ['a-b', 'เรื่องนี้ถามว่าต้องใช้ทั้งหมด ไม่ใช่เหลือเท่าไร'], ['b/a', `ทุกคนได้ ${b} อยู่แล้ว ไม่ต้องแบ่งอีก`], ['a/b', `ทุกคนได้ ${b} อยู่แล้ว ไม่ต้องแบ่งอีก`]] }), 0, 0],
+  [0, 'a/b', (a, b, c, d, x) => ({ s: `${x.have(a)} แบ่งให้เพื่อน ${b} คน คนละเท่าๆ กัน`, k: `ได้คนละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), SHARE(b, `แบ่ง ${b} คน`)],
+    y: [['a/b', 'แบ่งเท่าๆ กัน จึงหาร']], n: [['a*b', 'คูณแล้วจะมากขึ้น แต่แบ่งแล้วแต่ละคนได้น้อยลง'], ['a-b', `${b} คือจำนวนคน ไม่ใช่จำนวนที่เอาออก`], ['b/a', `ของที่แบ่งคือ ${a} ต้องเอา ${a} ตั้ง`], ['a+b', `${b} คือจำนวนคน เอามาบวกกับจำนวน${x.w}ไม่ได้`]] }), 0, 0],
+  [0, 'a/b', (a, b, c, d, x) => ({ s: `${x.have(a)} จัดใส่${x.h} ${x.h}ละ ${b} ${x.c}`, k: `ต้องใช้${x.h}กี่ใบ`, u: 'ใบ', p: [PILE(a, 'มีอยู่'), BOX(1, b, `${x.h}ละ ${b}`)],
+    y: [['a/b', `ดูว่ามี ${b} อยู่กี่ชุดใน ${a} จึงหาร`]], n: [['a*b', `${a} คือทั้งหมดแล้ว ไม่ต้องคูณอีก`], ['a-b', `ลบคือจัดไปแค่${x.h}เดียว`], ['b/a', `ของที่จัดคือ ${a} ต้องเอา ${a} ตั้ง`], ['a+b', `${a} คือทั้งหมดแล้ว ไม่ต้องบวกอีก`]] })],
+  // middle: two signs
+  [1, '(a+b)+c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} ${x.get(c, 1)}`, k: `ตอนนี้มีทั้งหมดกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), PILE(c, 'ได้เพิ่มอีก')],
+    y: [['(a+b)+c', 'บวกตามลำดับในเรื่อง'], ['a+(b+c)', 'รวมของที่ได้เพิ่มทั้งสองครั้งก่อน แล้วบวกกับที่มีอยู่'], ['(a+c)+b', 'บวกครั้งหลังก่อนก็ได้ รวมแล้วเท่ากัน']],
+    n: [['(a+b)-c', 'ครั้งที่สองก็ได้เพิ่ม ไม่ได้เอาออก'], ['(a-b)+c', 'ครั้งแรกก็ได้เพิ่ม ไม่ได้เอาออก'], ['a-(b+c)', 'ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่มทั้งสองครั้ง'], ['(a*b)+c', `ได้เพิ่ม ${b} ครั้งเดียว ไม่ใช่ ${b} เท่า`], ['a+(b*c)', 'ได้เพิ่มสองครั้ง ต้องบวกกัน ไม่ใช่คูณกัน']] })],
+  [1, '(a-b)-c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.lose(b)} แล้ว${x.lose(c, 1)}`, k: `เหลือกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'เอาออก'), OUT(c, 'เอาออกอีก')],
+    y: [['(a-b)-c', 'เอาออกทีละครั้ง ตามลำดับในเรื่อง'], ['a-(b+c)', 'รวมของที่เอาออกทั้งสองครั้งก่อน แล้วลบทีเดียว'], ['(a-c)-b', 'ลบครั้งหลังก่อนก็ได้ เหลือเท่ากัน']],
+    n: [['(a-b)+c', 'ครั้งที่สองก็เอาออก ไม่ใช่ได้เพิ่ม'], ['a-(b-c)', 'ในวงเล็บต้องรวมของที่เอาออก ไม่ใช่ลบกัน'], ['(a+b)-c', 'ครั้งแรกก็เอาออก ไม่ใช่ได้เพิ่ม'], ['(a+b)+c', 'บวกแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง'], ['a-(b*c)', 'เอาออกสองครั้ง ต้องรวมกัน ไม่ใช่คูณกัน']] })],
+  [1, '(a+b)-c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} แล้ว${x.lose(c)}`, k: `เหลือกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), OUT(c, 'เอาออก')],
+    y: [['(a+b)-c', 'รวมที่ได้เพิ่มก่อน แล้วเอาออก'], ['(a-c)+b', 'เอาออกจากของเดิมก่อน แล้วรวมที่ได้เพิ่ม'], ['a+(b-c)', 'เอาออกจากของที่ได้เพิ่มก่อน แล้วรวมกับของเดิม']],
+    n: [['(a+b)+c', 'ตอนท้ายเอาออก ต้องลบ'], ['(a-b)+c', 'สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก'], ['a-(b+c)', `${b} คือของที่ได้เพิ่ม ไม่ใช่ของที่เอาออก`], ['(a-b)-c', `${b} คือของที่ได้เพิ่ม ต้องบวก`], ['(a*b)-c', `ได้เพิ่ม ${b} ครั้งเดียว ไม่ใช่ ${b} เท่า`]] })],
+  [1, '(a-b)+c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.lose(b)} แล้ว${x.get(c)}`, k: `ตอนนี้มีกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'เอาออก'), PILE(c, 'ได้เพิ่ม')],
+    y: [['(a-b)+c', 'เอาออกก่อน แล้วรวมที่ได้เพิ่ม'], ['(a+c)-b', 'รวมที่ได้เพิ่มก่อน แล้วค่อยเอาออก ก็เท่ากัน']],
+    n: [['a-(b+c)', `แบบนี้เอา ${c} ออกไปด้วย แต่ ${c} คือของที่ได้เพิ่ม`], ['(a-b)-c', 'ตอนท้ายได้เพิ่ม ต้องบวก'], ['(a+b)-c', 'สลับกัน เอาออกก่อน แล้วค่อยได้เพิ่ม'], ['(a+b)+c', `${b} คือของที่เอาออก ต้องลบ`], ['(a-b)*c', `ได้เพิ่ม ${c} ครั้งเดียว ไม่ใช่ ${c} เท่า`]] })],
+  [1, '(a*b)+c', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} ${x.get(c)}`, k: `ตอนนี้มีทั้งหมดกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), PILE(c, 'ได้เพิ่ม')],
+    y: [['(a*b)+c', `นับใน${x.b}ทั้งหมดก่อน แล้วรวมที่ได้เพิ่ม`], ['c+(a*b)', `เริ่มจากที่ได้เพิ่ม แล้วรวมทั้ง ${a} ${x.b}`], ['(b+b)+c', `2 ${x.b}คือ ${b} กับ ${b} แล้วรวมที่ได้เพิ่ม`, a === 2]],
+    n: [['a*(b+c)', `แบบนี้ทุก${x.b}ได้เพิ่ม ${c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว`], ['(a+b)+c', `${a} คือจำนวน${x.b} เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['(a*b)-c', 'ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม'], ['(a*c)+b', `แต่ละ${x.b}มี ${b} ไม่ใช่ ${c}`]] })],
+  [1, '(a*b)-c', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} ${x.lose(c)}`, k: `เหลือกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), OUT(c, 'เอาออก')],
+    y: [['(a*b)-c', `นับใน${x.b}ทั้งหมดก่อน แล้วเอาออก`], ['(b+b)-c', `2 ${x.b}คือ ${b} กับ ${b} แล้วเอาออก`, a === 2]],
+    n: [['a*(b-c)', `แบบนี้เอาออก${x.b}ละ ${c} แต่ในเรื่องเอาออกแค่ครั้งเดียว`], ['(a+b)-c', `${a} คือจำนวน${x.b} เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['(a*b)+c', 'บวกแปลว่าได้เพิ่ม แต่ในเรื่องเอาออก'], ['(a*c)-b', `แต่ละ${x.b}มี ${b} ส่วน ${c} คือที่เอาออก`]] })],
+  [[1, 2], 'a*(b+c)', (a, b, c, d, x, lv) => ({ s: `${x.p}จัดถุงของขวัญ ${a} ถุง ทุกถุงใส่ดินสอแดง ${b} แท่ง และดินสอฟ้า ${c} แท่ง`, k: 'ใช้ดินสอทั้งหมดกี่แท่ง', p: [['duo', a, b, c, `${a} ถุง ถุงละ แดง ${b} ฟ้า ${c}`]],
+    y: [['a*(b+c)', `รวมดินสอใน 1 ถุงก่อน แล้วคูณ ${a} ถุง`], ['(a*b)+(a*c)', 'นับดินสอแดงทุกถุง แล้วรวมดินสอฟ้าทุกถุง', lv === 2], ['a*(c+b)', `ในถุงนับดินสอฟ้าก่อนก็ได้ แล้วคูณ ${a} ถุง`]],
+    n: [['(a*b)+c', `แบบนี้ดินสอฟ้ามีแค่ถุงเดียว`], ['a+(b+c)', `${a} คือจำนวนถุง เอามาบวกกับจำนวนดินสอไม่ได้`], ['(a+b)*c', `ต้องรวมแดงกับฟ้าในถุง ไม่ใช่รวมกับจำนวนถุง`], ['(a*b)*c', 'แดงกับฟ้าอยู่ด้วยกัน ต้องบวก ไม่ใช่คูณ'], ['a+(b*c)', 'แดงกับฟ้าอยู่ด้วยกัน ต้องบวก ไม่ใช่คูณ']] }), 0, null, 4],
+  [[1, 2], 'a*(b-c)', (a, b, c, d, x, lv) => ({ s: `${x.boxes(a, b)} หยิบออกจากทุก${x.b} ${x.b}ละ ${c} ${x.c}`, k: `เหลือใน${x.b}รวมกันกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), OUT(c, `หยิบออก${x.b}ละ ${c}`)],
+    y: [['a*(b-c)', `หาว่า 1 ${x.b}เหลือเท่าไรก่อน แล้วคูณ ${a} ${x.b}`], ['(a*b)-(a*c)', `นับทั้งหมด แล้วลบที่หยิบออกจากทุก${x.b}`, lv === 2]],
+    n: [['(a*b)-c', `แบบนี้หยิบออกแค่${x.b}เดียว`], ['a*(b+c)', 'หยิบออกต้องลบ ไม่ใช่บวก'], ['(a+b)-c', `${a} คือจำนวน${x.b} เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['(a*b)+c', 'หยิบออกต้องลบ ไม่ใช่บวก'], ['(a*b)-(b*c)', `มี ${a} ${x.b} จึงหยิบออก ${a} ครั้ง ไม่ใช่ ${b} ครั้ง`, lv === 2]] })],
+  [1, '(a+b)/c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} แล้วแบ่งใส่${x.h} ${c} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), SHARE(c, `แบ่ง ${c} ${x.h}`)],
+    y: [['(a+b)/c', 'รวมทั้งหมดก่อน แล้วแบ่ง'], ['(b+a)/c', 'รวมสลับกันก็ได้ แล้วแบ่ง']],
+    n: [['a+(b/c)', `แบบนี้แบ่งแค่ ${b} ที่ได้เพิ่ม แต่ในเรื่องแบ่งทั้งหมด`], ['(a/c)+b', `แบบนี้แบ่งแค่ ${a} ที่มีอยู่ แต่ในเรื่องแบ่งทั้งหมด`], ['(a+b)*c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['(a+b)-c', `${c} คือจำนวน${x.h} ไม่ใช่จำนวนที่เอาออก`], ['(a-b)/c', `${b} คือของที่ได้เพิ่ม ต้องบวก`]] })],
+  [1, '(a-b)/c', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.lose(b)} ที่เหลือแบ่งใส่${x.h} ${c} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'เอาออก'), SHARE(c, `แบ่ง ${c} ${x.h}`)],
+    y: [['(a-b)/c', 'หาที่เหลือก่อน แล้วแบ่ง']],
+    n: [['a-(b/c)', `แบบนี้แบ่งแค่ ${b} แต่ในเรื่องแบ่งที่เหลือ`], ['(a+b)/c', `${b} คือของที่เอาออก ต้องลบ`], ['(a-b)*c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['(a-b)-c', `${c} คือจำนวน${x.h} ไม่ใช่จำนวนที่เอาออก`], ['(a/c)-b', 'เอาออกก่อน แล้วค่อยแบ่ง']] })],
+  [1, '(a/b)+c', (a, b, c, d, x) => ({ s: `${x.p}แบ่ง${x.w} ${a} ${x.c} ให้เพื่อน ${b} คน เท่าๆ กัน ${x.q}ได้ส่วนของตัวเอง แล้วแม่ให้อีก ${c} ${x.c}`, k: `ตอนนี้${x.q}มีกี่${x.c}`, p: [PILE(a, 'เอามาแบ่ง'), SHARE(b, `แบ่ง ${b} คน`), PILE(c, `แม่ให้${x.q}`)],
+    y: [['(a/b)+c', 'หาส่วนที่แบ่งได้ก่อน แล้วบวกที่แม่ให้'], ['c+(a/b)', 'เริ่มจากที่แม่ให้ แล้วรวมส่วนที่แบ่งได้']],
+    n: [['a/(b+c)', `${c} คือ${x.w}ที่แม่ให้ ไม่ใช่จำนวนคน`], ['(a+c)/b', `${c} แม่ให้${x.q}คนเดียว ไม่ได้เอามาแบ่ง`], ['(a/b)-c', 'แม่ให้เพิ่ม ต้องบวก'], ['(a-b)+c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ'], ['(a*b)+c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ']] }), 0, 0],
+  [1, '(a/b)-c', (a, b, c, d, x) => ({ s: `${x.p}แบ่ง${x.w} ${a} ${x.c} ให้เพื่อน ${b} คน เท่าๆ กัน ${x.q}ได้ส่วนของตัวเอง แล้วให้น้องไป ${c} ${x.c}`, k: `${x.q}เหลือกี่${x.c}`, p: [PILE(a, 'เอามาแบ่ง'), SHARE(b, `แบ่ง ${b} คน`), OUT(c, `${x.q}ให้น้อง`)],
+    y: [['(a/b)-c', 'หาส่วนที่แบ่งได้ก่อน แล้วลบที่ให้น้อง']],
+    n: [['(a-c)/b', `${x.q}ให้น้องคนเดียว หลังแบ่งแล้ว`], ['(a/b)+c', 'ให้น้องไป ต้องลบ'], ['a/(b-c)', `${c} คือ${x.w}ที่ให้น้อง ไม่ใช่จำนวนคน`], ['(a-b)-c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ'], ['(a*b)-c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ']] }), 0, 0],
+  [[1, 2], '(a*b)*c', (a, b, c, d, x) => ({ s: `${x.p}มีชั้นวาง${x.w} ${a} ชั้น ชั้นละ ${b} ${x.b} ${x.b}ละ ${c} ${x.c}`, k: `มี${x.w}ทั้งหมดกี่${x.c}`, p: [['rack', a, b, c, `${a} ชั้น ชั้นละ ${b} ${x.b} ${x.b}ละ ${c}`]],
+    y: [['(a*b)*c', `หาว่ามีกี่${x.b}ก่อน แล้วคูณ${x.b}ละ ${c}`], ['a*(b*c)', `หาว่า 1 ชั้นมีกี่${x.c}ก่อน แล้วคูณ ${a} ชั้น`]],
+    n: [['(a*b)+c', `ทุก${x.b}มี ${c} ไม่ใช่มีแค่${x.b}เดียว`], ['a*(b+c)', `${b} คือจำนวน${x.b} เอามาบวกกับจำนวน${x.w}ไม่ได้`], ['(a+b)*c', `มี ${a} ชั้น ชั้นละ ${b} ต้องคูณกัน`], ['(a+b)+c', 'ทุกชั้นมีเท่ากัน ต้องคูณ ไม่ใช่บวก']] }), 0, 1],
+  [[1, 2], '(a/b)/c', (a, b, c, d, x) => ({ s: `ครูมี${x.w} ${a} ${x.c} แบ่งให้ ${b} ห้อง เท่าๆ กัน แต่ละห้องแบ่งต่อให้เด็ก ${c} กลุ่ม เท่าๆ กัน`, k: `ได้กลุ่มละกี่${x.c}`, p: [PILE(a, 'ครูมี'), SHARE(b, `แบ่ง ${b} ห้อง`), SHARE(c, `ห้องละ ${c} กลุ่ม`)],
+    y: [['(a/b)/c', 'แบ่งให้ห้องก่อน แล้วแบ่งให้กลุ่ม'], ['a/(b*c)', `หาว่ามีทั้งหมดกี่กลุ่มก่อน แล้วแบ่งทีเดียว`]],
+    n: [['(a/b)*c', 'แบ่งต่ออีกครั้ง ต้องหาร ไม่ใช่คูณ'], ['a/(b+c)', `ทุกห้องมี ${c} กลุ่ม ต้องคูณ ไม่ใช่บวก`], ['(a/b)-c', `${c} คือจำนวนกลุ่ม ไม่ใช่จำนวนที่เอาออก`], ['(a-b)-c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ'], ['(a-b)/c', `${b} คือจำนวนห้อง ไม่ใช่จำนวนที่เอาออก`]] })],
+  [1, '(a*b)/c', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} เอามารวมกัน แล้วแบ่งใส่${x.h} ${c} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), SHARE(c, `แบ่ง ${c} ${x.h}`)],
+    y: [['(a*b)/c', 'หาทั้งหมดก่อน แล้วแบ่ง'], ['a*(b/c)', `แบ่งทีละ${x.b} แล้วรวมทั้ง ${a} ${x.b}`]],
+    n: [['(a+b)/c', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['(a*b)*c', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['(a*b)-c', `${c} คือจำนวน${x.h} ไม่ใช่จำนวนที่เอาออก`], ['a+(b/c)', `มี ${a} ${x.b} ต้องคูณ ไม่ใช่บวก`]] })],
+  [1, '(a/b)*c', (a, b, c, d, x) => ({ s: `${x.p}จัด${x.w} ${a} ${x.c} ใส่ถุง ${b} ใบ เท่าๆ กัน แล้ว${x.shop ? 'ขาย' : 'ให้เพื่อน'}ไป ${c} ถุง`, k: `${x.shop ? 'ขาย' : 'ให้'}ไปกี่${x.c}`, p: [PILE(a, 'ทั้งหมด'), SHARE(b, `ใส่ ${b} ถุง`), ['hand', c, `${x.shop ? 'ขาย' : 'ให้'}ไป ${c} ถุง`]],
+    y: [['(a/b)*c', `หาว่า 1 ถุงมีเท่าไรก่อน แล้วคูณ ${c} ถุง`]],
+    n: [['a/(b*c)', `${c} ถุงคือถุงที่${x.shop ? 'ขาย' : 'ให้'}ไป ไม่ได้แบ่งเพิ่ม`], ['(a/b)+c', `${c} คือจำนวนถุง ไม่ใช่จำนวน${x.w}`], ['(a/b)-c', `${c} คือจำนวนถุง ไม่ใช่จำนวน${x.w}`], ['a-(b*c)', 'ต้องหาก่อนว่า 1 ถุงมีเท่าไร'], ['(a-b)*c', 'แบ่งใส่ถุงเท่าๆ กันต้องหาร ไม่ใช่ลบ']] }), (a, b, c) => c < b],
+  // hard: three signs
+  [2, '((a+b)+c)+d', (a, b, c, d, x) => ({ s: `${x.p}${x.shop ? 'รับ' : 'เก็บ'}ส้ม วันจันทร์ได้ ${a} ผล วันอังคาร ${b} ผล วันพุธ ${c} ผล และวันพฤหัส ${d} ผล`, k: 'รวมทั้งหมดกี่ผล', p: [PILE(a, 'จันทร์'), PILE(b, 'อังคาร'), PILE(c, 'พุธ'), PILE(d, 'พฤหัส')],
+    y: [['((a+b)+c)+d', 'บวกทีละวัน ตามลำดับในเรื่อง'], ['(a+b)+(c+d)', 'จับคู่ทีละ 2 วัน แล้วรวมกัน'], ['a+((b+c)+d)', 'รวมสามวันหลังก่อน แล้วบวกวันจันทร์']],
+    n: [['((a+b)+c)-d', 'วันพฤหัสก็ได้เพิ่ม ต้องบวก'], ['((a+b)-c)+d', 'วันพุธก็ได้เพิ่ม ต้องบวก'], ['(a+b)-(c+d)', 'สองวันหลังก็ได้เพิ่ม ต้องบวก'], ['((a-b)+c)+d', 'วันอังคารก็ได้เพิ่ม ต้องบวก']] }), 0, null, 2],
+  [2, '((a-b)-c)-d', (a, b, c, d, x) => ({ s: `${x.have(a)} วันจันทร์${x.shop ? 'ขาย' : 'แจก'}ไป ${b} ${x.c} วันอังคาร ${c} ${x.c} และวันพุธ ${d} ${x.c}`, k: `เหลือกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'จันทร์'), OUT(c, 'อังคาร'), OUT(d, 'พุธ')],
+    y: [['((a-b)-c)-d', 'ลบทีละวัน ตามลำดับในเรื่อง'], ['a-((b+c)+d)', 'รวมสามวันก่อน แล้วลบทีเดียว'], ['(a-b)-(c+d)', 'ลบวันจันทร์ แล้วลบสองวันหลังรวมกัน']],
+    n: [['((a-b)-c)+d', 'วันพุธก็เอาออก ต้องลบ'], ['((a-b)+c)-d', 'วันอังคารก็เอาออก ต้องลบ'], ['(a-b)+(c+d)', 'สองวันหลังก็เอาออก ต้องลบ'], ['((a+b)-c)-d', 'วันจันทร์ก็เอาออก ต้องลบ']] })],
+  [2, '((a+b)-c)+d', (a, b, c, d) => ({ s: `บนรถเมล์มีคน ${a} คน ป้ายแรกขึ้นมา ${b} คน ลงไป ${c} คน ป้ายที่สองขึ้นมาอีก ${d} คน`, k: 'ตอนนี้บนรถมีกี่คน', u: 'คน', i: 'man', p: [PILE(a, 'บนรถ'), PILE(b, 'ขึ้น'), OUT(c, 'ลง'), PILE(d, 'ขึ้นอีก')],
+    y: [['((a+b)-c)+d', 'คิดตามลำดับในเรื่อง'], ['((a+b)+d)-c', 'รวมคนที่ขึ้นทั้งหมดก่อน แล้วลบคนที่ลง'], ['((a-c)+b)+d', 'ลบคนที่ลงก่อน แล้วรวมคนที่ขึ้น']],
+    n: [['((a+b)+c)+d', 'คนที่ลงจากรถต้องลบ'], ['(a+b)-(c+d)', `แบบนี้ ${d} คนหลังลงจากรถ แต่ในเรื่องขึ้นมา`], ['((a-b)+c)+d', 'สลับกัน คนที่ขึ้นต้องบวก คนที่ลงต้องลบ'], ['((a+b)-c)-d', 'ป้ายที่สองมีคนขึ้น ต้องบวก']] }), (a, b, c, d) => a + b <= 50 && a + b - c + d <= 50],
+  [2, '((a+b)-c)-d', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} แล้ว${x.lose(c)} ${x.lose(d, 1)}`, k: `เหลือกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), OUT(c, 'เอาออก'), OUT(d, 'เอาออกอีก')],
+    y: [['((a+b)-c)-d', 'คิดตามลำดับในเรื่อง'], ['(a+b)-(c+d)', 'รวมของที่มี แล้วลบของที่เอาออกรวมกัน'], ['((a-c)+b)-d', 'เอาออกครั้งแรกก่อน แล้วรวมที่ได้เพิ่ม แล้วเอาออกอีก']],
+    n: [['((a+b)-c)+d', 'ตอนท้ายก็เอาออก ต้องลบ'], ['(a+b)-(c-d)', 'ในวงเล็บหลังต้องรวมของที่เอาออก ไม่ใช่ลบกัน'], ['((a-b)-c)-d', `${b} คือของที่ได้เพิ่ม ต้องบวก`], ['((a+b)+c)-d', `${c} คือของที่เอาออก ต้องลบ`]] })],
+  [2, '(a*b)+(c*d)', (a, b, c, d, x) => ({ s: `${x.p}มี${x.w}${x.b}เล็ก ${a} ${x.b} ${x.b}ละ ${b} ${x.c} และ${x.b}ใหญ่ ${c} ${x.b} ${x.b}ละ ${d} ${x.c}`, k: `มีทั้งหมดกี่${x.c}`, p: [BOX(a, b, `เล็ก ${a} ${x.b} ${x.b}ละ ${b}`), BOX(c, d, `ใหญ่ ${c} ${x.b} ${x.b}ละ ${d}`)],
+    y: [['(a*b)+(c*d)', `นับ${x.b}เล็กกับ${x.b}ใหญ่แยกกัน แล้วรวม`], ['(c*d)+(a*b)', `นับ${x.b}ใหญ่ก่อนก็ได้ แล้วรวม`], ['(b+b)+(c*d)', `${x.b}เล็ก 2 ${x.b}คือ ${b} กับ ${b} แล้วรวม${x.b}ใหญ่`, a === 2]],
+    n: [['(a*b)+(c+d)', `${x.b}ใหญ่มี ${c} ${x.b} ${x.b}ละ ${d} ต้องคูณกัน`], ['(a+b)+(c*d)', `${x.b}เล็กมี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['(a+c)*(b+d)', `${x.b}เล็กกับ${x.b}ใหญ่มีไม่เท่ากัน ต้องแยกคิด`], ['(a*d)+(c*b)', `สลับกัน ${x.b}เล็กมี${x.b}ละ ${b}`]] }), (a, b, c, d) => d > b],
+  [2, '(a*b)-(c*d)', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} แจกเพื่อน ${c} คน คนละ ${d} ${x.c}`, k: `เหลือกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), ['give', c, d, `แจก ${c} คน คนละ ${d}`]],
+    y: [['(a*b)-(c*d)', 'หาทั้งหมด แล้วลบที่แจกไปทั้งหมด'], ['((a*b)-d)-d', `แจก 2 คน ก็ลบ ${d} สองครั้ง`, c === 2], ['(b+b)-(c*d)', `2 ${x.b}คือ ${b} กับ ${b} แล้วลบที่แจกไป`, a === 2]],
+    n: [['((a*b)-c)*d', `${c} คือจำนวนคน ต้องหาว่าแจกไปเท่าไรก่อน`], ['(a*b)-(c+d)', `แจก ${c} คน คนละ ${d} ต้องคูณกัน`], ['(a*b)+(c*d)', 'แจกไปต้องลบ ไม่ใช่บวก'], ['(a+b)-(c*d)', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['((a*b)-c)-d', `${c} คือจำนวนคน เอามาลบไม่ได้`]] }), 0, 0],
+  [2, '((a+b)+c)/d', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} ${x.get(c, 1)} แล้วแบ่งใส่${x.h} ${d} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), PILE(c, 'ได้อีก'), SHARE(d, `แบ่ง ${d} ${x.h}`)],
+    y: [['((a+b)+c)/d', 'รวมทั้งหมดก่อน แล้วแบ่ง'], ['(a+(b+c))/d', 'รวมที่ได้เพิ่มก่อน บวกของเดิม แล้วแบ่ง']],
+    n: [['(a+b)+(c/d)', `แบบนี้แบ่งแค่ ${c} แต่ในเรื่องแบ่งทั้งหมด`], ['((a+b)+c)*d', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['((a+b)-c)/d', `${c} คือของที่ได้เพิ่ม ต้องบวก`], ['a+((b+c)/d)', 'แบบนี้ของเดิมไม่ได้เอามาแบ่ง'], ['((a+b)+c)-d', `${d} คือจำนวน${x.h} ไม่ใช่จำนวนที่เอาออก`]] })],
+  [2, '((a-b)-c)/d', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.lose(b)} ${x.lose(c, 1)} ที่เหลือแบ่งใส่${x.h} ${d} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), OUT(b, 'เอาออก'), OUT(c, 'ออกอีก'), SHARE(d, `แบ่ง ${d} ${x.h}`)],
+    y: [['((a-b)-c)/d', 'หาที่เหลือก่อน แล้วแบ่ง'], ['(a-(b+c))/d', 'รวมที่เอาออกแล้วลบทีเดียว จากนั้นแบ่ง']],
+    n: [['(a-b)-(c/d)', `แบบนี้แบ่งแค่ ${c} แต่ในเรื่องแบ่งที่เหลือ`], ['((a-b)+c)/d', `${c} คือของที่เอาออก ต้องลบ`], ['((a-b)-c)*d', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['(a-(b-c))/d', 'ในวงเล็บต้องรวมของที่เอาออก ไม่ใช่ลบกัน']] })],
+  [2, '((a*b)/c)*d', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} เอามาจัดใหม่ใส่ถุง ${c} ใบ เท่าๆ กัน แล้ว${x.shop ? 'ขาย' : 'ให้เพื่อน'}ไป ${d} ถุง`, k: `${x.shop ? 'ขาย' : 'ให้'}ไปกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), SHARE(c, `ใส่ ${c} ถุง`), ['hand', d, `${x.shop ? 'ขาย' : 'ให้'}ไป ${d} ถุง`]],
+    y: [['((a*b)/c)*d', `หาว่าถุงใหม่ 1 ใบมีเท่าไรก่อน แล้วคูณ ${d} ถุง`]],
+    n: [['(a*b)/(c*d)', `${d} คือถุงที่${x.shop ? 'ขาย' : 'ให้'}ไป ไม่ได้แบ่งเพิ่ม`], ['((a*b)/c)+d', `${d} คือจำนวนถุง ไม่ใช่จำนวน${x.w}`], ['((a+b)/c)*d', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['((a*b)/c)-d', `${d} คือจำนวนถุง ไม่ใช่จำนวน${x.w}`], ['((a*b)-c)*d', 'จัดใส่ถุงเท่าๆ กันต้องหาร ไม่ใช่ลบ']] }), (a, b, c, d) => d < c],
+  [2, '((a*b)+c)-d', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} ${x.get(c)} แล้ว${x.lose(d)}`, k: `เหลือกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), PILE(c, 'ได้เพิ่ม'), OUT(d, 'เอาออก')],
+    y: [['((a*b)+c)-d', 'คิดตามลำดับในเรื่อง'], ['((a*b)-d)+c', 'เอาออกก่อน แล้วรวมที่ได้เพิ่ม ก็เท่ากัน'], ['(a*b)+(c-d)', 'เอาออกจากของที่ได้เพิ่ม แล้วรวมกับของเดิม']],
+    n: [['(a*(b+c))-d', `แบบนี้ทุก${x.b}ได้เพิ่ม ${c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว`], ['(a*b)-(c+d)', `${c} คือของที่ได้เพิ่ม ต้องบวก`], ['((a+b)+c)-d', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['((a*b)+c)+d', 'ตอนท้ายเอาออก ต้องลบ'], ['((a*b)-c)+d', 'สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก']] })],
+  [2, '((a+b)-c)/d', (a, b, c, d, x) => ({ s: `${x.have(a)} ${x.get(b)} แล้ว${x.lose(c)} ที่เหลือแบ่งใส่${x.h} ${d} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [PILE(a, 'มีอยู่'), PILE(b, 'ได้เพิ่ม'), OUT(c, 'เอาออก'), SHARE(d, `แบ่ง ${d} ${x.h}`)],
+    y: [['((a+b)-c)/d', 'หาที่เหลือก่อน แล้วแบ่ง'], ['((a-c)+b)/d', 'เอาออกก่อน แล้วรวมที่ได้เพิ่ม จากนั้นแบ่ง']],
+    n: [['(a+b)-(c/d)', `แบบนี้แบ่งแค่ ${c} แต่ในเรื่องแบ่งที่เหลือ`], ['((a+b)+c)/d', `${c} คือของที่เอาออก ต้องลบ`], ['((a+b)-c)*d', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ'], ['((a-b)+c)/d', 'สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก'], ['((a+b)/d)-c', 'เอาออกก่อน แล้วค่อยแบ่ง']] })],
+  [2, '((a*b)-c)/d', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} ${x.lose(c)} ที่เหลือแบ่งใส่${x.h} ${d} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), OUT(c, 'เอาออก'), SHARE(d, `แบ่ง ${d} ${x.h}`)],
+    y: [['((a*b)-c)/d', 'หาที่เหลือก่อน แล้วแบ่ง'], ['((b+b)-c)/d', `2 ${x.b}คือ ${b} กับ ${b} เอาออก แล้วแบ่ง`, a === 2]],
+    n: [['(a*b)-(c/d)', `แบบนี้แบ่งแค่ ${c} แต่ในเรื่องแบ่งที่เหลือ`], ['((a*b)+c)/d', `${c} คือของที่เอาออก ต้องลบ`], ['(a*(b-c))/d', `แบบนี้เอาออก${x.b}ละ ${c} แต่ในเรื่องเอาออกแค่ครั้งเดียว`], ['((a+b)-c)/d', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['((a*b)-c)*d', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ']] })],
+  [2, '((a*b)+c)/d', (a, b, c, d, x) => ({ s: `${x.boxes(a, b)} ${x.get(c)} แล้วแบ่งทั้งหมดใส่${x.h} ${d} ใบ เท่าๆ กัน`, k: `ได้${x.h}ละกี่${x.c}`, p: [BOX(a, b, `${a} ${x.b} ${x.b}ละ ${b}`), PILE(c, 'ได้เพิ่ม'), SHARE(d, `แบ่ง ${d} ${x.h}`)],
+    y: [['((a*b)+c)/d', 'รวมทั้งหมดก่อน แล้วแบ่ง'], ['(c+(a*b))/d', 'เริ่มจากที่ได้เพิ่มก็ได้ แล้วแบ่ง']],
+    n: [['(a*b)+(c/d)', `แบบนี้แบ่งแค่ ${c} แต่ในเรื่องแบ่งทั้งหมด`], ['(a*(b+c))/d', `แบบนี้ทุก${x.b}ได้เพิ่ม ${c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว`], ['((a+b)+c)/d', `มี ${a} ${x.b} ${x.b}ละ ${b} ต้องคูณกัน`], ['((a*b)-c)/d', `${c} คือของที่ได้เพิ่ม ต้องบวก`], ['((a*b)+c)*d', 'แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ']] })]
+].map(([lv, f, make, rule, shop, item]) => ({ lv: [].concat(lv), f, tr: tree(f), make, rule, shop, item }));
+// ---------- a question ----------
+const pool = (g, lv, signs) => T.filter(t => t.lv.includes(lv) && ops(t.f).every(o => signs.includes(o) && GR[g].ops.includes(o)));
+const size = (g, lv, signs) => Math.max(...pool(g, lv, signs).map(t => t.f.replace(/[^-+*/]/g, '').length)); // signs in a sentence
+function numbers(t, g) {
+  for (let k = 0; k < 60000; k++) {
+    const v = {}; for (const c of new Set(t.f.replace(/[^a-d]/g, ''))) v[c] = Math.random() < .55 ? rnd(2, 9) : rnd(2, g.leaf);
+    const n = Object.values(v);
+    if (new Set(n).size === n.length && steps(t.tr, v, (a, o, b) => fits(a, o, b, g)) && (!t.rule || t.rule(v.a, v.b, v.c, v.d))) return v;
+  }
+}
+function question(gr, lv, signs, past = []) {
+  const g = GR[gr], seen = past.map(q => q.id), had = past.flatMap(q => ops(q.f));
+  const rank = t => -9 * seen.filter(i => i === T.indexOf(t)).length + 2 * ops(t.f).filter(o => !had.includes(o)).length + ops(t.f).length + Math.random() * 3;
+  for (const t of pool(gr, lv, signs).map(t => [rank(t), t]).sort((a, b) => b[0] - a[0]).map(r => r[1])) {
+    const v = numbers(t, g); if (!v) continue;
+    let max = 0; steps(t.tr, v, (a, o, b) => (max = Math.max(max, a, b, o === '+' ? a + b : o === '*' ? a * b : 0), true));
+    const x = world(max, t.shop, t.item == null ? null : ITEM[t.item]), q = t.make(v.a, v.b, v.c, v.d, x, lv);
+    const ready = l => l.filter(e => e[2] !== false).map(([f, why]) => ({ f, t: show(f, v), why, n: tree(f) }));
+    return { id: T.indexOf(t), f: t.f, tr: t.tr, v, s: q.s, k: q.k, p: q.p, i: q.i || x.i, bag: x.b, u: q.u || x.c, ans: val(t.tr, v), t: show(t.f, v),
+      y: ready(q.y).filter(e => whole(e.n, v)), n: ready(q.n), tiles: mix(Object.keys(v).filter(k => v[k] !== undefined)) };
+  }
+}
+// ---------- pictures ----------
+function pal(m) { // the equals-sign character
+  const eye = m === 'yes' ? '<path d="M32 38q5-8 10 0M58 38q5-8 10 0" fill="none" stroke="#3b2320" stroke-width="4"/>'
+    : `<circle cx="37" cy="36" r="7" fill="#fff"/><circle cx="63" cy="36" r="7" fill="#fff"/><circle cx="${m === 'hint' ? 39 : 37}" cy="${m === 'hint' ? 33 : 37}" r="3.6" fill="#3b2320"/><circle cx="${m === 'hint' ? 65 : 63}" cy="${m === 'hint' ? 33 : 37}" r="3.6" fill="#3b2320"/>`;
+  const lip = m === 'yes' ? '<path d="M42 43q8 11 16 0z" fill="#7a1f1f"/>' : m === 'hint' ? '<circle cx="50" cy="46" r="3" fill="#7a1f1f"/>' : '<path d="M44 44q6 5 12 0" fill="none" stroke="#3b2320" stroke-width="3"/>';
+  const arm = m === 'yes' ? 'M14 70L4 54M86 70L96 54' : 'M14 70L5 80M86 70' + (m === 'hint' ? 'L95 52' : 'L95 80');
+  return `<g stroke-linecap="round" stroke-linejoin="round"><path class="lm" d="${arm}M36 82v10h-6M64 82v10h6" fill="none" stroke="#3b2320" stroke-width="5"/><path d="M38 54v8M62 54v8" fill="none" stroke="#7b5cfa" stroke-width="6"/><rect x="10" y="20" width="80" height="35" rx="17.500" fill="#ffb03a"/><rect x="10" y="61" width="80" height="22" rx="11" fill="#ff8a4c"/><path d="M22 28q4-3 10-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>${eye}<circle cx="25" cy="45" r="4" fill="#ff7b7b"/><circle cx="75" cy="45" r="4" fill="#ff7b7b"/>${lip}</g>`;
+}
+const face = (m, w) => `<svg viewBox="0 10 100 86" width="${w}" aria-hidden="true">${pal(m)}</svg>`;
+const ICON = {
+  candy: '<path d="M7 12L2 7v10zM17 12l5-5v10z" fill="#ff9ab5"/><circle cx="12" cy="12" r="6.500" fill="#f2456b"/><path d="M9 9q3-2.500 5 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>',
+  cookie: '<circle cx="12" cy="12" r="9.500" fill="#d9964a"/><g fill="#6b3b17"><circle cx="8.500" cy="9" r="1.700"/><circle cx="14.500" cy="8" r="1.500"/><circle cx="15.500" cy="14" r="1.700"/><circle cx="9.500" cy="15.500" r="1.600"/></g>',
+  orange: '<circle cx="12" cy="13.500" r="8.500" fill="#ff8a1f"/><path d="M12 6q1-5 7-4-1 5-7 4z" fill="#3fa34d"/><path d="M7.500 11q1.500-3 4-3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.600" stroke-linecap="round"/>',
+  star: '<path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="#ffc22e" stroke="#e08a00" stroke-width="1.200" stroke-linejoin="round"/>',
+  pencil: '<path d="M8 8h8v14H8z" fill="#ffb03a"/><path d="M8 8l4-7 4 7z" fill="#f6d9b0"/><path d="M10.700 3.300L12 1l1.300 2.300z" fill="#3b2320"/><path d="M8 19h8v3H8z" fill="#f2456b"/>',
+  red: '<path d="M8 8h8v14H8z" fill="#ec4b3f"/><path d="M8 8l4-7 4 7z" fill="#f6d9b0"/><path d="M10.700 3.300L12 1l1.300 2.300z" fill="#ec4b3f"/>',
+  blue: '<path d="M8 8h8v14H8z" fill="#3b9cf6"/><path d="M8 8l4-7 4 7z" fill="#f6d9b0"/><path d="M10.700 3.300L12 1l1.300 2.300z" fill="#3b9cf6"/>',
+  marble: '<circle cx="12" cy="12" r="9.500" fill="#4cc9a7"/><path d="M4 15q6-10 16-6-3 9-12 9z" fill="#1c8f78"/><circle cx="8.500" cy="8" r="2" fill="#fff" fill-opacity=".85"/>',
+  man: '<circle cx="12" cy="7.500" r="5" fill="#ffb98a"/><path d="M3 22q0-9 9-9t9 9z" fill="#3b82f6"/>'
+};
+const ico = i => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg>`;
+const heap = (n, i, top = 10) => n <= top ? `<div class="it" style="--n:${n < 4 ? n : Math.ceil(n / 2) > 4 ? 5 : Math.ceil(n / 2)}">${ico(i).repeat(n)}</div>` : `<div class="it one" style="--n:2">${ico(i)}<b>${n}</b></div>`;
+function picture(q) {
+  const rep = (k, html, top = 5) => k <= top ? html.repeat(k) : html.repeat(2) + '<b>…</b>';
+  const pack = html => `<div class="bx${q.bag === 'กล่อง' || q.bag === 'แผ่น' ? '' : ' bag'}">${html}</div>`;
+  return `<div class="pic" role="img" aria-label="ภาพจากเรื่อง">${q.p.map(p => {
+    const [kind, n] = p, cap = p[p.length - 1], wrap = (html, c = '') => `<div class="pc ${c}"><div>${html}</div><small>${cap}</small></div>`;
+    if (kind === 'pile') return wrap(heap(n, q.i));
+    if (kind === 'out') return wrap(`<div class="out">${heap(n, q.i)}</div>`, 'o');
+    if (kind === 'box') return wrap(rep(n, pack(heap(p[2], q.i, 9))));
+    if (kind === 'give') return wrap(rep(n, `<div class="out">${heap(p[2], q.i, 6)}</div>`, 3), 'o');
+    if (kind === 'duo') return wrap(rep(n, `<div class="bx bag"><div>${heap(p[2], 'red', 5)}${heap(p[3], 'blue', 5)}</div></div>`));
+    if (kind === 'rack') return wrap(`<div class="bx">${rep(Math.min(n, 3), `<div style="display:flex;gap:.2em;margin:.12em 0">${rep(p[2], `<b style="font-size:.8em;border:1.500px solid;border-radius:.3em;padding:.15em .3em">${p[3]}</b>`)}</div>`)}${n > 3 ? '<b>…</b>' : ''}</div>`);
+    if (kind === 'hand') return wrap(rep(n, '<div class="bx bag out"><b>?</b></div>', 3), 'o');
+    return wrap(rep(n, '<div class="bx bag"><b>?</b></div>', 4));
+  }).join('')}</div>`;
+}
+function card() { // game picture, same sticker family as the other equation games
+  const dots = Array.from({ length: 54 }, (_, i) => `<circle cx="${18 + Math.floor(i / 6) * 36 + i % 2 * 18}" cy="${16 + i % 6 * 34}" r="5"/>`).join('');
+  const tile = (x, c, t) => `<rect x="${x}" y="138" width="42" height="44" rx="11" fill="${c}"/><text x="${x + 21}" y="171">${t}</text>`, sign = (x, c, t) => `<circle cx="${x}" cy="160" r="16" fill="${c}"/><text x="${x}" y="170" style="font-size:28px">${t}</text>`;
+  const put = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})">${ICON[i]}</g>`;
+  const art = `<g transform="translate(22 12) scale(1.120)">${pal('yes')}</g><path d="M146 34q34-14 68 4 34-18 68-4v78q-34-14-68 4-34-18-68-4z" fill="#fffdf6" stroke="#7b5cfa" stroke-width="6"/><path d="M214 38v76" fill="none" stroke="#7b5cfa" stroke-width="4"/><path d="M228 54q20-9 40-3M228 72q20-9 40-3M228 90q12-6 24-4" fill="none" stroke="#b9b3cf" stroke-width="5"/>${put(156, 42, 1.15, 'orange')}${put(182, 48, 1.15, 'orange')}${put(168, 74, 1.25, 'orange')}${tile(84, '#4cc9a7', 5)}${sign(147, '#3b82f6', '+')}${tile(168, '#4cc9a7', 3)}${sign(231, '#7b5cfa', '=')}${tile(252, '#f2453d', 8)}`;
+  return `<svg viewBox="0 0 320 200" role="img" aria-label="รูปเกมโจทย์ปัญหา"><style>.st text{font:700 33px Anuphan,sans-serif;text-anchor:middle;fill:#fff}.so *{fill:#fff;stroke:#fff!important;stroke-width:14px!important;stroke-opacity:1!important}.so svg *,.so g g *{stroke-width:9px!important}.sh{opacity:.18}.sh *{fill:#5b1f3a!important;stroke:#5b1f3a!important}</style><rect width="320" height="200" fill="#ffc4d6"/><g fill="#ffb3ca">${dots}</g><g class="st" stroke-linecap="round" stroke-linejoin="round"><g class="so sh" transform="translate(4 6)">${art}</g><g class="so">${art}</g>${art}</g></svg>`;
+}
+// ---------- the child's own line: number slots, sign slots, brackets as [first, last] number inside ----------
+const same = (a, b) => [1, 2, 3].every(() => { const v = {}; for (const k of 'abcd') v[k] = 1 + Math.random() * 9; const x = val(a, v), y = val(b, v); return Math.abs(x - y) < 1e-7 * (1 + Math.abs(x)); }); // equal for any numbers, so 2 × 4 is as good as 4 × 2
+const wide = i => [Math.min(i, ...S.b.filter(b => b[1] === i).map(b => b[0])), Math.max(i + 1, ...S.b.filter(b => b[0] === i + 1).map(b => b[1]))]; // what sign i works on
+function mine(l = 0, r = S.n.length - 1) {
+  if (l === r) return S.n[l];
+  let i = l; while (S.b.some(([a, b]) => a <= i && i < b && !(a === l && b === r) && a >= l && b <= r)) i++;
+  return { o: S.o[i], l: mine(l, i), r: mine(i + 1, r) };
+}
+const full = () => S.n.every(Boolean) && S.o.every(Boolean), lack = () => S.o.length - 1 - S.b.length;
+// ---------- game ----------
+let S = { help: true, scr: 'start', g: 2, signs: ['+', '*'], lv: 1, mode: 0 };
+const $ = s => document.querySelector(s), MODE = ['เรียงประโยคสัญลักษณ์', 'หาคำตอบ'];
+function begin() { Object.assign(S, { scr: 'play', i: 0, stars: [], past: [], miss: [] }); next(); }
+function next() {
+  S.q = question(S.g, S.lv, S.signs, S.past); S.past.push({ id: S.q.id, f: S.q.f }); const k = S.q.tiles.length;
+  Object.assign(S, { ph: 'go', bad: 0, mood: 'idle', num: '', old: false, no: false, n: Array(k).fill(null), o: Array(k - 1).fill(null), b: [], br: false,
+    msg: S.mode ? 'อ่านเรื่อง แล้วกดตัวเลขตอบ' : 'แตะตัวเลขกับเครื่องหมาย เรียงให้ตรงกับเรื่อง' });
+}
+function told(t, mood = 'idle') { S.msg = t; S.mood = mood; }
+function put(k) { // a tile goes to the first empty slot of its kind
+  if (S.ph !== 'go') return; S.no = S.br = false;
+  if (k === '()') {
+    if (!S.o.every(Boolean)) return told('วางตัวเลขกับเครื่องหมายให้ครบก่อน แล้วค่อยใส่วงเล็บ');
+    S.br = true; return told('แตะเครื่องหมายที่ต้องทำก่อน แล้ววงเล็บจะครอบให้');
+  }
+  const row = /[a-d]/.test(k) ? S.n : S.o, i = row.indexOf(null);
+  if (i < 0) return told('ช่องเต็มแล้ว แตะตัวที่อยากเปลี่ยนเพื่อเอาออก');
+  row[i] = k; told(!full() ? S.msg : lack() ? 'ครบทุกช่องแล้ว ใส่วงเล็บด้วยนะ กด ( )' : 'ครบแล้ว กดตรวจคำตอบได้เลย');
+}
+function slot(kind, i) {
+  if (S.ph !== 'go') return; S.no = false;
+  if (kind === 'o' && S.br) {
+    const [l, r] = wide(i), at = S.b.findIndex(b => b[0] === l && b[1] === r);
+    if (at >= 0) S.b.splice(at, 1); else if (l === 0 && r === S.n.length - 1) return told('อันนี้ทำเป็นขั้นสุดท้าย ไม่ต้องใส่วงเล็บ แตะอันที่ทำก่อน', 'hint'); else S.b.push([l, r]);
+    S.br = lack() > 0; return told(S.br ? 'แตะเครื่องหมายที่ทำเป็นขั้นต่อไป' : 'ใส่วงเล็บครบแล้ว กดตรวจคำตอบได้เลย');
+  }
+  S[kind][i] = null; S.br = false; told('เอาออกแล้ว แตะตัวใหม่ใส่ช่องนี้ได้');
+}
+function type(d) { if (S.ph !== 'go') return; if (S.old) { S.num = ''; S.old = false; } S.no = false; S.num = d === 'x' ? S.num.slice(0, -1) : ((S.num === '0' ? '' : S.num) + d).slice(0, 4); }
+function check() {
+  if (S.ph === 'done') { S.i++; return S.i === N ? void (S.scr = 'end') : next(); }
+  const q = S.q;
+  if (S.mode) {
+    if (!S.num) return; if (+S.num === q.ans) return finish();
+    S.bad++; S.no = S.old = true; if (S.bad > 1) return finish(true);
+    const m = q.n.find(e => val(e.n, q.v) === +S.num);
+    return told(m ? `${m.t} ได้ ${S.num} ยังไม่ใช่นะ ${m.why}` : `ยังไม่ใช่ ลองคิดแบบนี้ ${q.t}`, 'hint');
+  }
+  if (!full()) return;
+  if (lack() > 0) { S.br = true; return told('อย่าลืมวงเล็บ แตะเครื่องหมายที่ต้องทำก่อน', 'hint'); } // a reminder, not a wrong answer
+  const t = mine(); if (same(t, q.tr)) return finish();
+  S.bad++; S.no = true; if (S.bad >= TRY) return finish(true);
+  const m = q.n.find(e => same(e.n, t));
+  told(`ยังไม่ตรงกับเรื่อง ${m ? m.why : q.y[0].why} ลองได้อีก ${TRY - S.bad} ครั้ง`, 'hint');
+}
+function finish(shown) {
+  const star = !S.bad; S.stars.push(star); if (!star) S.miss.push(`${S.q.t} = ${S.q.ans}`);
+  Object.assign(S, { ph: 'done', br: false, no: false, shown: !!shown });
+  told(shown ? 'มาดูเฉลยทีละขั้นด้วยกันนะ' : star ? 'เก่งมาก ถูกตั้งแต่ครั้งแรก ได้ 1 ดาว' : 'ถูกแล้ว ข้อหน้าลองให้ถูกตั้งแต่ครั้งแรกนะ', shown ? 'idle' : 'yes');
+}
+// ---------- screens ----------
+const SPEAK = '<svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9q2.500 3 0 6M18 6.500q5 5.500 0 11"/></svg>';
+const paint = t => t.replace(/[()]/g, b => `<u>${b}</u>`), P = o => o === '*' || o === '/' ? 2 : 1;
+const work = (t, v, out = []) => { if (t.o) { work(t.l, v, out); work(t.r, v, out); out.push(`${val(t.l, v)} ${SIGN[t.o]} ${val(t.r, v)} = <b>${val(t, v)}</b>`); } return out; };
+function line() {
+  const br = i => ['('.repeat(S.b.filter(b => b[0] === i).length), ')'.repeat(S.b.filter(b => b[1] === i).length)].map(s => s ? `<u>${s}</u>` : '');
+  return `<div class="ln${S.no ? ' no' : ''}${S.br ? ' wrap' : ''}">${S.n.map((k, i) => { const [l, r] = br(i), o = S.o[i];
+    return `${l}<button type="button" class="nb${k ? '' : ' mt'}" id="n${i}" data-a="n" data-v="${i}"${k && !S.br ? '' : ' disabled'} aria-label="${k ? `${S.q.v[k]} แตะเพื่อเอาออก` : 'ช่องตัวเลข'}">${k ? S.q.v[k] : ''}</button>${r}${i < S.o.length ? `<button type="button" class="s ${o ? `k${P(o)}` : 'mt'}" id="s${i}" data-a="o" data-v="${i}"${o ? '' : ' disabled'} aria-label="${o ? NAME[o] : 'ช่องเครื่องหมาย'}">${o ? SIGN[o] : ''}</button>` : ''}`; }).join('')}</div>`;
+}
+const VIEW = {
+  start() {
+    const g = GR[S.g];
+    return `<div class="start"><header>${card()}<div><h1>โจทย์ปัญหา</h1><p class="mut">อ่านเรื่อง แล้วคิดเป็นเลขเอง รอบละ ${N} ข้อ ไม่จับเวลา</p></div></header>
+<div class="fld" role="group" aria-label="เลือกแบบเล่น"><span>เลือกแบบเล่น</span><div class="row2">${MODE.map((m, i) => `<button type="button" class="lv" id="m${i}" data-a="mode" data-v="${i}" aria-pressed="${S.mode === i}">${m}<small>${i ? 'กดตัวเลขตอบ' : 'แตะเรียงเลขกับเครื่องหมาย'}</small></button>`).join('')}</div></div>
+<div class="fld" role="group" aria-label="เลือกเครื่องหมาย"><span>เลือกเครื่องหมาย <small>แตะได้หลายอัน</small></span><div class="row4">${Object.keys(SIGN).map((s, i) => { const no = !g.ops.includes(s); return `<button type="button" class="sg k${P(s)}" id="g${i}" data-a="sign" data-v="${s}" aria-pressed="${!no && S.signs.includes(s)}" aria-label="${NAME[s]}"${no ? ' disabled' : ''}>${SIGN[s]}<small>${no ? 'เริ่ม ป.2' : NAME[s]}</small></button>`; }).join('')}</div></div>
+<div class="fld" role="group" aria-label="เลือกระดับ"><span>เลือก Level</span><div class="row3">${LV.map((l, i) => `<button type="button" class="lv" id="lv${i}" data-a="lv" data-v="${i}" aria-pressed="${S.lv === i}">${l}<small>${size(S.g, i, S.signs)} เครื่องหมาย</small></button>`).join('')}</div></div>
+<button type="button" class="sw" role="switch" id="aid" data-a="aid" aria-checked="${S.help}">${face(S.help ? 'yes' : 'idle', '2.8rem')}<span>ผู้ช่วย<small>วาดภาพจากเรื่องให้ดู</small></span><i></i></button>
+<button type="button" class="btn p" id="go" data-a="go">เริ่มเล่น</button></div>`;
+  },
+  play() {
+    const q = S.q, done = S.ph === 'done', bold = t => t.replace(/\d+/g, '<b>$&</b>'), signs = [...GR[S.g].ops];
+    const own = !S.mode && !S.shown && done ? show2(mine(), true) : q.t, more = q.y.filter(e => e.t !== own && !ops(e.f).some(o => !GR[S.g].ops.includes(o))).slice(0, 1);
+    const pad = S.mode ? `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button type="button" id="k${d}" data-a="key" data-v="${d}">${d}</button>`).join('')}<button type="button" class="x two" id="kx" data-a="key" data-v="x" aria-label="ลบตัวสุดท้าย"${S.num ? '' : ' disabled'}>⌫</button></div>`
+      : `<div class="tray"><div>${q.tiles.map(k => `<button type="button" class="nb" id="t${k}" data-a="put" data-v="${k}"${S.n.includes(k) ? ' disabled' : ''}>${q.v[k]}</button>`).join('')}<button type="button" class="wipe" id="wipe" data-a="wipe"${S.n.some(Boolean) || S.o.some(Boolean) ? '' : ' disabled'}>ล้าง</button></div>
+<div>${signs.map((s, i) => `<button type="button" class="s k${P(s)}" id="p${i}" data-a="put" data-v="${s}" aria-label="${NAME[s]}">${SIGN[s]}</button>`).join('')}${S.o.length > 1 ? `<button type="button" class="s k3" id="pb" data-a="put" data-v="()" aria-pressed="${S.br}" aria-label="วงเล็บ">( )</button>` : ''}</div></div>`;
+    const tellAll = `<div class="told"><p class="sum">${paint(own)} <em>= ${q.ans} ${q.u}</em></p>${S.o.length > 1 || S.shown || S.mode ? `<p><span>${q.y[0].why}</span></p>` : ''}${S.o.length > 1 ? `<ol>${work(q.tr, q.v).map(l => `<li>${l}</li>`).join('')}</ol>` : ''}${more.length ? `<p class="or"><small>คิดแบบนี้ก็ได้</small> <b>${paint(more[0].t)}</b></p>` : ''}</div>`;
+    return `<div class="play${done ? ' fin' : ''}"><div class="hud"><span class="pl">ข้อ <b>${S.i + 1}/${N}</b></span><span class="pl"><i>★</i> <b>${S.stars.filter(Boolean).length}</b></span><button type="button" class="btn aid" role="switch" id="aid" data-a="aid" aria-checked="${S.help}">ผู้ช่วย<i></i></button><button type="button" class="btn" id="set" data-a="set">Level</button></div>
+<div class="tale"><p>${bold(q.s)} <span class="ask">${q.k}</span></p>${S.help || done ? picture(q) : ''}</div>
+${done ? tellAll : S.mode ? `<div class="ln box"><span class="ans${S.no ? ' no' : ''}">${S.num || '?'}</span><span>${q.u}</span></div>` : line()}
+<div class="say ${S.mood}" role="status">${face(S.mood, '3.6rem')}<p>${S.msg}</p><button type="button" id="read" data-a="read" aria-label="อ่านให้ฟัง">${SPEAK}</button></div>
+${done ? '' : pad}<button type="button" class="btn p" id="ok" data-a="ok"${done || (S.mode ? S.num && !S.old : full() && !S.no) ? '' : ' disabled'}>${done ? S.i + 1 < N ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ'}</button></div>`;
+  },
+  end() {
+    const n = S.stars.filter(Boolean).length;
+    return `<div class="end">${face('yes', '8rem')}<h1>${n === N ? 'เก่งมาก ถูกหมดทุกข้อ' : `ครบ ${N} ข้อแล้ว`}</h1><div class="stars" role="img" aria-label="ได้ ${n} ดาว จาก ${N}">${S.stars.map((_, i) => `<i style="--i:${i}" class="${i < n ? '' : 'o'}">★</i>`).join('')}</div><p>ได้ <b>${n}</b> ดาว จาก ${N} ข้อ</p>
+${S.miss.length ? `<div class="again"><b>ข้อที่น่าลองอีกครั้ง</b>${S.miss.slice(0, 3).map(m => `<span>${m}</span>`).join('')}</div>` : ''}<div class="row3"><button type="button" class="btn" id="set" data-a="set">เลือก Level</button><button type="button" class="btn p" id="go" data-a="go">เล่นอีกครั้ง</button></div></div>`;
+  },
+  card() { return `<div class="gcard">${card()}<div><em>คิดเลข</em><b style="font-size:1.2rem">โจทย์ปัญหา</b><span class="mut">อ่านเรื่อง แล้วเขียนเป็นเลขหรือหาคำตอบเอง</span></div></div>`; }
+};
+const show2 = (t, top) => !t.o ? S.q.v[t] : `${top ? '' : '('}${show2(t.l)} ${SIGN[t.o]} ${show2(t.r)}${top ? '' : ')'}`;
+function draw() {
+  const f = document.activeElement && document.activeElement.id;
+  $('#app').innerHTML = VIEW[S.scr]();
+  const p = $('.pic'); if (p) { let z = 20; const w = () => [...p.children].reduce((w, c) => w + c.offsetWidth + z * .9, 0) > p.clientWidth - 8; do p.style.setProperty('--z', --z + 'px'); while (z > 8 && w()); if (w()) p.style.flexWrap = 'wrap'; }
+  const l = $('.ln'); if (l) { let z = parseFloat(getComputedStyle(l).fontSize); while (z > 15 && l.scrollWidth > l.clientWidth) l.style.fontSize = --z + 'px'; }
+  const s = $('.sum'); if (s) { let z = parseFloat(getComputedStyle(s).fontSize); while (z > 15 && s.scrollWidth > s.clientWidth) s.style.fontSize = --z + 'px'; }
+  const b = f && document.getElementById(f); if (b && !b.disabled) b.focus({ preventScroll: true });
+}
+const plain = t => t.replace(/[()]/g, ' ').replace(/−/g, ' ลบ ').replace(/\+/g, ' บวก ').replace(/×/g, ' คูณ ').replace(/÷/g, ' หาร ');
+const DO = {
+  sign(v) { const a = S.signs.filter(s => GR[S.g].ops.includes(s)), has = a.includes(v); if (has && a.length === 1) return; S.signs = has ? S.signs.filter(s => s !== v) : [...S.signs, v]; },
+  lv(v) { S.lv = +v; }, mode(v) { S.mode = +v; }, aid() { S.help = !S.help; }, go: begin, set() { S.scr = 'start'; }, ok: check,
+  put, n(v) { slot('n', +v); }, o(v) { slot('o', +v); }, key: type,
+  wipe() { S.n.fill(null); S.o.fill(null); Object.assign(S, { b: [], br: false, no: false }); told('เริ่มเรียงใหม่ได้เลย'); },
+  read() { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(plain((S.ph === 'done' ? '' : `${S.q.s} ${S.q.k} . `) + S.msg)); u.lang = 'th-TH'; speechSynthesis.speak(u); } catch (e) { /* no voice here */ } return 1; }
+};
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-a]'); if (b && !b.disabled && !DO[b.dataset.a](b.dataset.v)) { const was = S.scr + S.i + S.ph; draw(); if (was !== S.scr + S.i + S.ph) $('#app').scrollTop = 0; } });
+// ---------- sample-only controls ----------
+const JUMP = [['', 'ไปดูหน้า…'], ['start', 'หน้าเริ่ม'], ['build', 'เรียงเลข'], ['half', 'เรียงไปครึ่งทาง'], ['forget', 'ลืมวงเล็บ'], ['wrong', 'เรียงผิด'], ['right', 'เรียงถูก'], ['type', 'หาคำตอบ'], ['slip', 'ตอบผิด'], ['shown', 'เฉลย'], ['end', 'จบรอบ'], ['card', 'รูปเกมบนเว็บ']];
+function lay(t) { // put a sentence in the line; returns the numbers it covers
+  const at = S.n.indexOf(null); if (!t.o) { S.n[at] = t; return [at, at]; }
+  const [l, m] = lay(t.l); S.o[m] = t.o; const [, r] = lay(t.r); if (r - l < S.n.length - 1) S.b.push([l, r]); return [l, r];
+}
+function go(v) {
+  if (v === 'start' || v === 'card') { S.scr = v; return; }
+  S.help = true; S.mode = +['type', 'slip', 'shown'].includes(v); if (v === 'forget' && !S.lv) S.lv = 1; begin(); const q = S.q;
+  if (v === 'half') { put(q.f.match(/[a-d]/)[0]); put(ops(q.f)[0]); }
+  if (v === 'forget') { lay(q.tr); S.b = []; check(); }
+  if (v === 'wrong') { lay((q.n.find(e => new Set(e.f.match(/[a-d]/g)).size === q.tiles.length && e.f.match(/[a-d]/g).length === q.tiles.length) || q.n[0]).n); check(); }
+  if (v === 'right') { lay(q.tr); check(); }
+  if (v === 'slip' || v === 'shown') { const m = q.n.find(e => { const x = val(e.n, q.v); return x > 0 && x < 9999 && x !== q.ans && Number.isInteger(x); }); S.num = String(m ? val(m.n, q.v) : q.ans + 1); check(); if (v === 'shown') check(); }
+  if (v === 'end') while (S.scr === 'play') { if (S.i === 2) S.bad = 1; lay(S.q.tr); check(); check(); }
+}
+$('#grade').innerHTML = Object.keys(GR).map(g => `<option value="${g}">ชั้น ป.${g}</option>`).join('');
+$('#jump').innerHTML = JUMP.map(j => `<option value="${j[0]}">${j[1]}</option>`).join('');
+$('#grade').onchange = ev => { S.g = +ev.target.value; if (!S.signs.some(s => GR[S.g].ops.includes(s))) S.signs = ['+']; S.scr = 'start'; draw(); };
+$('#jump').onchange = ev => { if (ev.target.value) go(ev.target.value); ev.target.value = ''; draw(); };
+addEventListener('resize', draw);
+document.fonts?.ready.then(() => { if (S.scr === 'play') draw(); });
+const hot = window.claude?.hot, boot = d => { if (d && d.scr) S = d; $('#grade').value = S.g; draw(); };
+hot?.snapshot?.(() => S);
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
+</script></body></html>

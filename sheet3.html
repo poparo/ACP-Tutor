@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:4px;background:#888;display:flex;flex-wrap:wrap;gap:6px;font:12px sans-serif}iframe{border:0;display:block;background:#fff}</style><script>
+// ?s=360x640:g:lv:signs:jump,...
+const L=new URLSearchParams(location.search).get('s').split(',');const out=[];
+L.forEach((x,i)=>{const [z,g,lv,sg,j,dk]=x.split(':'),[w,h]=z.split('x');const d=document.createElement('div'),f=document.createElement('iframe'),p=document.createElement('span');f.width=w;f.height=h;f.src='sample3.html';d.append(f,p);document.body.append(d);
+f.onload=()=>{setTimeout(()=>{const D=f.contentDocument,W=f.contentWindow;if(dk)D.documentElement.dataset.theme='dark';const G=D.querySelector('#grade');G.value=g;G.dispatchEvent(new Event('change'));const hit=s=>{const e=D.querySelector(s);e&&!e.disabled&&e.click()};
+const M={p:'g0',m:'g1',x:'g2',d:'g3'};for(const k of sg)if(D.getElementById(M[k]).getAttribute('aria-pressed')!=='true')hit('#'+M[k]);for(const k in M)if(!sg.includes(k)&&D.getElementById(M[k]).getAttribute('aria-pressed')==='true')hit('#'+M[k]);hit('#lv'+lv);
+if(j.startsWith('start')){if(j==='start1')hit('#m1')}else{const J=D.querySelector('#jump');J.value=j;J.dispatchEvent(new Event('change'))}
+setTimeout(()=>{const m=D.querySelector('main'),l=D.querySelector('.ln'),b=[...D.querySelectorAll('main button')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);out[i]=x+' over '+(m.scrollHeight-m.clientHeight)+' x '+(D.documentElement.scrollWidth-w)+' ln '+(l?l.scrollWidth-l.clientWidth:'-')+' minbtn '+Math.min(...b.map(r=>Math.round(Math.min(r.width,r.height))));p.textContent=out[i]},700)},900)}});
+</script>

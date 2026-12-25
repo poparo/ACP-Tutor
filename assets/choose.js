@@ -130,13 +130,15 @@
   }
 
   /* ---------- ภาพ ---------- */
-  function pen(body, tip, more) { return '<path d="M8 8h8v14H8z" fill="' + body + '"/><path d="M8 8l4-7 4 7z" fill="#f6d9b0"/><path d="M10.7 3.3L12 1l1.3 2.3z" fill="' + tip + '"/>' + (more || ''); }
+  function pen(c, tip) { // ดินสอเอียง มีไส้แหลมกับยางลบ จะได้ไม่เหมือนเทียน
+    return '<g transform="rotate(40 12 12)"><path d="M9 1.5h6V5H9z" fill="#f58aa8"/><path d="M9 4h6v2H9z" fill="#9aa7b8"/><path d="M9 6h6v11H9z" fill="' + c + '"/><path d="M11 6h2v11h-2z" fill="#fff" opacity=".35"/><path d="M9 17h6l-3 6.5z" fill="#f3d3a6"/><path d="M10.8 20.9h2.4L12 23.5z" fill="' + tip + '"/></g>';
+  }
   var ICON = {
     candy: '<path d="M7 12L2 7v10zM17 12l5-5v10z" fill="#ff9ab5"/><circle cx="12" cy="12" r="6.5" fill="#f2456b"/><path d="M9 9q3-2.5 5 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
     cookie: '<circle cx="12" cy="12" r="9.5" fill="#d9964a"/><g fill="#6b3b17"><circle cx="8.5" cy="9" r="1.7"/><circle cx="14.5" cy="8" r="1.5"/><circle cx="15.5" cy="14" r="1.7"/><circle cx="9.5" cy="15.5" r="1.6"/></g>',
     orange: '<circle cx="12" cy="13.5" r="8.5" fill="#ff8a1f"/><path d="M12 6q1-5 7-4-1 5-7 4z" fill="#3fa34d"/><path d="M7.5 11q1.5-3 4-3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>',
     star: '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffc22e" stroke="#e08a00" stroke-width="1.2" stroke-linejoin="round"/>',
-    pencil: pen('#ffb03a', '#3b2320', '<path d="M8 19h8v3H8z" fill="#f2456b"/>'), red: pen('#ec4b3f', '#ec4b3f'), blue: pen('#3b9cf6', '#3b9cf6'),
+    pencil: pen('#ffb03a', '#3b2320'), red: pen('#ec4b3f', '#ec4b3f'), blue: pen('#3b9cf6', '#3b9cf6'),
     marble: '<circle cx="12" cy="12" r="9.5" fill="#4cc9a7"/><path d="M4 15q6-10 16-6-3 9-12 9z" fill="#1c8f78"/><circle cx="8.5" cy="8" r="2" fill="#fff" fill-opacity=".85"/>',
     man: '<circle cx="12" cy="7.5" r="5" fill="#ffb98a"/><path d="M3 22q0-9 9-9t9 9z" fill="#3b82f6"/>'
   };

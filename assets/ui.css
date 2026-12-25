@@ -678,3 +678,6 @@ body[data-v=choose]:has(.cs-play) :is(.u-top,.crumbs,.foot){display:none}}
 .sv .cs-op{min-height:calc(3.2*var(--u));font-size:calc(1.4*var(--u))}.cs-tale p{font-size:calc(1.25*var(--u));padding:calc(.8*var(--u)) calc(1.1*var(--u))}.cs-pic{min-height:calc(9*var(--u));align-items:center}}
 @media (max-width:699px) and (max-height:680px){.cs-pic{min-height:calc(4.4*var(--u));padding:calc(.35*var(--u)) calc(.5*var(--u))}.cs-tale p{font-size:calc(1.05*var(--u));line-height:1.4;padding:calc(.4*var(--u)) calc(.8*var(--u))}.sv .cs-op{min-height:calc(2.75*var(--u))}.cs-ops{gap:calc(.35*var(--u))}.cs-play{gap:calc(.4*var(--u))}}
 @media (max-width:420px){body[data-v=choose] .sv-start header{grid-template-columns:calc(6.5*var(--u)) 1fr;gap:calc(.7*var(--u))}}
+@media (max-width:340px){.cs-two{grid-template-columns:1fr}}
+@media (max-width:699px){.cs-play>.sv-go{position:sticky;bottom:calc(.4*var(--u));z-index:1}} /* โจทย์ยาวเกินจอ ปุ่มยังเห็นเสมอ */
+.cs-play .sv-say .u-hb{width:calc(2.75*var(--u));height:calc(2.75*var(--u));min-height:0;flex:none}

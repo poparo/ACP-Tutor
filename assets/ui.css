@@ -236,6 +236,12 @@ body[data-ng] .ar-auto{justify-self:center}
 .u-prev{border:1px dashed var(--line);border-radius:calc(.6*var(--u));padding:calc(.5*var(--u)) calc(.8*var(--u));display:flex;gap:calc(.8*var(--u));align-items:center}
 .u-af{display:grid;grid-template-columns:repeat(2,calc(8*var(--u))) calc(13*var(--u));gap:calc(.5*var(--u))}
 .u-af .u-in{height:calc(2.3*var(--u));padding:0 calc(.6*var(--u))}
+.u .u-so{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:calc(.25*var(--u));min-height:calc(2.2*var(--u));white-space:nowrap}.u .u-adm th{padding-block:0}
+.u .u-so:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:4px}
+[aria-sort=ascending] .u-so,[aria-sort=descending] .u-so{color:var(--ink);font-weight:600}
+.u-so::after{content:"";width:0;height:0;border:calc(.26*var(--u)) solid transparent;visibility:hidden}
+[aria-sort=ascending] .u-so::after{visibility:visible;border-top-width:0;border-bottom-color:currentColor}
+[aria-sort=descending] .u-so::after{visibility:visible;border-bottom-width:0;border-top-color:currentColor}
 .u-adm td{padding-block:calc(.2*var(--u));position:relative}
 .u-adm .u-k small{display:inline;margin-left:calc(.5*var(--u));font-size:calc(.88*var(--u))}.u-adm .u-k b{display:inline}
 .u-adm td:nth-child(1){width:auto}

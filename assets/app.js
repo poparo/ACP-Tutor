@@ -2126,7 +2126,7 @@
 
   /* ---------- Admin ----------
      ตั้ง admin คนอื่นต้องใช้ Apps Script รุ่น 9 (adminList ส่ง v มาด้วย) รุ่นเก่ากว่า: ซ่อนช่อง Admin และบอกไว้ ส่วนอื่นใช้ได้ปกติ */
-  var AF = { st: 'all', g: '', r: '', q: '' }; // ตัวกรอง จำไว้ระหว่างที่หน้าวาดใหม่หลังแก้ข้อมูล
+  var AF = { st: 'all', g: '', r: '', q: '', s: 'room', d: 1 }; // ตัวกรองและการเรียง (s = หัวช่อง, d = 1 น้อยไปมาก / -1 มากไปน้อย) จำไว้ระหว่างที่หน้าวาดใหม่หลังแก้ข้อมูล
   function adminPage(msg) {
     setCrumbs([]);
     loading();
@@ -2134,20 +2134,29 @@
     api('adminList', auth()).then(function (r) {
       if (location.hash !== hash) return;
       if (r.r !== 'ok') return failed(new Error(tl('อ่านรายชื่อไม่ได้')));
-      var list = r.list.slice().sort(function (a, b) { return a.grade !== b.grade ? (a.grade < b.grade ? -1 : 1) : a.room - b.room || (a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1); }), v9 = r.v >= 9, menu = -1;
+      var list = r.list.slice().sort(function (a, b) { return a.grade !== b.grade ? (a.grade < b.grade ? -1 : 1) : a.room - b.room || (a.nick.toLowerCase() < b.nick.toLowerCase() ? -1 : 1); }), v9 = r.v >= 9, menu = -1, ord;
       if (!v9 && AF.st === 'adm') AF.st = 'all';
+      if (!v9 && AF.s === 'adm') { AF.s = 'room'; AF.d = 1; }
+      function isMain(k) { return v9 ? k.main : k.nick.toLowerCase() === 'pyte'; }
+      // ord = ลำดับที่แสดง เก็บเป็นเลขแถวของ list (list ไม่ขยับ ปุ่มในแถวจึงชี้คนเดิมเสมอ) · ติ๊ก VIP/Admin แล้วแถวไม่กระโดด จนกว่าจะกดหัวช่องหรือตัวกรอง
+      function sort() {
+        var key = { nick: function (k) { return k.nick.toLowerCase(); }, room: function (k) { return k.grade ? k.grade + '/' + (100 + Number(k.room)) : ''; }, vip: function (k) { return k.vip && !isMain(k) ? 1 : 0; }, adm: function (k) { return k.admin ? 1 : 0; } }[AF.s];
+        ord = list.map(function (k, i) { return i; }).sort(function (a, b) { var x = key(list[a]), y = key(list[b]); return x === y ? a - b : (x < y ? -1 : 1) * AF.d; });
+      }
+      function th(id, text) { return '<th data-th="' + id + '"><button type="button" class="u-so" data-s="' + id + '">' + text + '</button></th>'; }
       page('<div class="u-pg"><div class="u-hd"><h1>Admin <span data-n></span></h1><div class="u-chips">' + [['all', tl('ทั้งหมด')], ['vip', 'VIP']].concat(v9 ? [['adm', 'Admin']] : [], [['nopin', tl('ไม่มีรหัส')], ['nocls', tl('ยังไม่ยืนยันชั้น')]]).map(function (x) { return '<button type="button" class="u-chip" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
         '</div></div><div class="u-af"><select class="u-in" data-g aria-label="' + tl('ชั้น') + '"><option value="">' + tl('ทุกชั้น') + '</option>' + (CAT.grades || []).map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(nm(g)) + '</option>'; }).join('') + '</select>' +
         '<select class="u-in" data-r aria-label="' + tl('ห้อง') + '"><option value="">' + tl('ทุกห้อง') + '</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '">' + tl('ห้อง {0}', n) + '</option>'; }).join('') + '</select>' +
         '<input class="u-in" data-q placeholder="' + tl('ค้นหาชื่อ') + '" aria-label="' + tl('ค้นหาชื่อ') + '"></div>' + (v9 ? '' : '<p class="u-note">' + tl('ตั้ง Admin คนอื่นได้หลังวาง Apps Script รุ่น 9') + '</p>') + (msg ? '<p class="u-note" role="status">' + esc(msg) + '</p>' : '') +
-        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr><th>' + tl('ชื่อ') + '</th><th>' + tl('ห้อง') + '</th><th>VIP</th>' + (v9 ? '<th>Admin</th>' : '') + '<th></th></tr></thead><tbody></tbody></table></section></div>');
+        '<section class="u-card" style="overflow:visible"><table class="u-adm"><thead><tr>' + th('nick', tl('ชื่อ')) + th('room', tl('ห้อง')) + th('vip', 'VIP') + (v9 ? th('adm', 'Admin') : '') + '<th></th></tr></thead><tbody></tbody></table></section></div>');
       var tb = app.querySelector('tbody'), q = app.querySelector('[data-q]'), sg = app.querySelector('[data-g]'), sr = app.querySelector('[data-r]');
       q.value = AF.q; sg.value = AF.g; sr.value = AF.r;
       function draw() {
         var v = AF.q.trim().toLowerCase(), F = AF.st, n = 0;
         app.querySelectorAll('[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === F); });
-        tb.innerHTML = list.map(function (k, i) {
-          var main = v9 ? k.main : k.nick.toLowerCase() === 'pyte', lock = main || k.admin && !r.main; // admin คนอื่นล้างรหัสหรือลบ admin ด้วยกันไม่ได้
+        app.querySelectorAll('[data-th]').forEach(function (h) { h.setAttribute('aria-sort', h.getAttribute('data-th') !== AF.s ? 'none' : AF.d > 0 ? 'ascending' : 'descending'); });
+        tb.innerHTML = ord.map(function (i) {
+          var k = list[i], main = isMain(k), lock = main || k.admin && !r.main; // admin คนอื่นล้างรหัสหรือลบ admin ด้วยกันไม่ได้
           if (F === 'vip' && !k.vip || F === 'adm' && !k.admin || F === 'nopin' && k.hasPin || F === 'nocls' && (k.grade || main) || AF.g && k.grade !== AF.g || AF.r && Number(k.room) !== Number(AF.r) || v && (k.nick + ' ' + k.real).toLowerCase().indexOf(v) < 0) return '';
           n++;
           return '<tr><td><span class="u-k"><b>' + esc(k.nick) + '</b><small>' + esc(k.real) + (k.rb ? ' @' + esc(k.rb) : '') + '</small></span>' + (k.hasPin ? '' : '<span class="u-st">' + tl('ไม่มีรหัส') + '</span>') + '</td><td class="u-nw">' + (k.grade ? esc(classText(k.grade, k.room)) : '<small>' + tl('ยังไม่ยืนยัน') + '</small>') + '</td>' +
@@ -2162,13 +2171,14 @@
         var p = withAuth({ who: k.nick }); for (var x in extra) p[x] = extra[x];
         return api(a, p).then(function (res) { if (res.r !== 'ok') throw new Error(res.r); if (ok) adminPage(ok); return true; }).catch(function (e) { alert(tl('ไม่สำเร็จ:') + ' ' + e.message); adminPage(); });
       }
-      draw();
-      q.oninput = sg.onchange = sr.onchange = function () { AF.q = q.value; AF.g = sg.value; AF.r = sr.value; menu = -1; draw(); };
+      sort(); draw();
+      q.oninput = sg.onchange = sr.onchange = function () { AF.q = q.value; AF.g = sg.value; AF.r = sr.value; menu = -1; sort(); draw(); };
       app.firstElementChild.addEventListener('click', function (e) {
         var b = e.target.closest('button'), k;
         if (!b || !b.closest('.u-pg')) { if (menu >= 0 && !e.target.closest('input')) { menu = -1; draw(); } return; }
-        if (b.hasAttribute('data-f')) { AF.st = b.getAttribute('data-f'); menu = -1; return draw(); }
-        if (b.hasAttribute('data-clr')) { AF = { st: 'all', g: '', r: '', q: '' }; q.value = sg.value = sr.value = ''; menu = -1; return draw(); }
+        if (b.hasAttribute('data-f')) { AF.st = b.getAttribute('data-f'); menu = -1; sort(); return draw(); }
+        if (b.hasAttribute('data-s')) { var s = b.getAttribute('data-s'); AF.d = AF.s === s ? -AF.d : s === 'vip' || s === 'adm' ? -1 : 1; AF.s = s; menu = -1; sort(); return draw(); } // VIP/Admin กดครั้งแรก = คนที่ติ๊กไว้ขึ้นก่อน
+        if (b.hasAttribute('data-clr')) { AF.st = 'all'; AF.g = AF.r = AF.q = ''; q.value = sg.value = sr.value = ''; menu = -1; sort(); return draw(); }
         if (b.hasAttribute('data-menu')) { var i = +b.getAttribute('data-menu'); menu = menu === i ? -1 : i; draw(); var n = app.querySelector('[data-menu="' + i + '"]'); if (n) n.focus({ preventScroll: true }); return; }
         var a = b.getAttribute('data-act'); if (!a || menu < 0) return;
         k = list[menu]; menu = -1; draw();

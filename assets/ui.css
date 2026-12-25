@@ -668,7 +668,9 @@ body[data-v=lift],body[data-v=sniper]{overflow:hidden;overscroll-behavior:none}
 .sv .cs-op.cs-no{border-color:var(--bad);color:var(--muted);animation:sv-shake .35s}.cs-op.cs-no>i{border-color:var(--bad);background:var(--bad);color:var(--on)}
 .cs-why{display:flex;flex-wrap:wrap;gap:calc(.4*var(--u));align-items:center;font-size:calc(.92*var(--u));color:var(--muted)}
 .sv .cs-why button{min-height:calc(2.75*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);padding:0 calc(.6*var(--u));font-size:inherit;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}.sv .cs-why button[aria-pressed=true]{border-color:var(--bad);color:var(--bad)}
-@media (max-width:699px){.cs-play{min-height:calc(100vh - 10*var(--u));min-height:calc(100dvh - 10*var(--u))}body[data-v=choose] main.u{padding:calc(.6*var(--u)) var(--u) calc(.8*var(--u))}body[data-v=choose] #crumbs{margin-top:.3rem}}
+@media (max-width:699px){/* จอมือถือ: ระหว่างเล่นซ่อนหัวเว็บเหมือนเกมอื่น ให้เรื่อง ภาพ และปุ่มอยู่ในจอเดียว */
+.cs-play{min-height:calc(100vh - 1.4*var(--u));min-height:calc(100dvh - 1.4*var(--u))}body[data-v=choose] main.u{padding:calc(.6*var(--u)) var(--u) calc(.8*var(--u))}body[data-v=choose] #crumbs{margin-top:.3rem}
+body[data-v=choose]:has(.cs-play) :is(.u-top,.crumbs,.foot){display:none}}
 @media (min-width:700px){
 .cs-play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:calc(.7*var(--u)) var(--u);align-content:start}
 .cs-play .sv-hud{grid-column:1/-1}.cs-tale{grid-column:1;grid-row:2/4;display:grid;grid-template-rows:auto 1fr}.cs-play .cs-ops{grid-column:2;grid-row:2;grid-template-columns:1fr;align-content:start}.cs-why{grid-column:2;grid-row:3;align-self:start}

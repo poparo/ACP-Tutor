@@ -238,6 +238,19 @@
    "cat": "calc"
   },
   {
+   "id": "solve",
+   "name": "หาคำตอบจากสมการ",
+   "en": "Solve Step by Step",
+   "icon": "=?",
+   "pic": "assets/games/solve.svg",
+   "href": "#/game/solve",
+   "benefit": "รู้ว่าต้องคิดเครื่องหมายไหนก่อน",
+   "benefitEn": "Know which sign to work out first",
+   "grade": "p1",
+   "cat": "calc",
+   "rec": true
+  },
+  {
    "id": "equation",
    "name": "ย้ายข้างสมการ",
    "en": "Equation Balance",

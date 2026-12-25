@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-24T16:21:16Z",
- "catalog": "f2b5706",
+ "generated": "2026-12-25T05:30:25Z",
+ "catalog": "68de6d5",
  "games": {
   "area": "d1e0d8f",
   "chef": "26af5e1",
@@ -16,6 +16,7 @@
   "shop": "2a1d197",
   "sniper": "2b4d0a3",
   "solid": "292b105",
+  "solve": "53df5b6",
   "sort": "027bf84",
   "words": "fb397f7"
  },

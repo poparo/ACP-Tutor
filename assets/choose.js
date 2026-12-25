@@ -73,15 +73,15 @@
     } };
   }
   function when(x, v, lv) { return !x || (x === 'hard' ? lv === 2 : v[x.charAt(0)] === Number(x.slice(2))); } // เงื่อนไขของตัวเลือก: 'hard' หรือ 'a=2'
-  function make(c, lv, signs, past) {
+  function make(c, lv, signs, past, only) { // only = เอาเรื่องกับแบบถูกผิดทั้งหมด ไม่จัดตัวเลือก (problem.js)
     var L = c.levels[LV[lv][0]], used = (past || []).map(function (q) { return q.t; }), had = used.map(function (t) { return t.f; }).join('');
     var row = pool(c, lv, signs).map(function (t) { // เรื่องที่ยังไม่ออก และเครื่องหมายที่ยังไม่ได้ใช้ มาก่อน
       var o = ops(t.f); return [t, 3 * Math.random() + o.length + 2 * o.filter(function (x) { return had.indexOf(x) < 0; }).length - 9 * used.filter(function (x) { return x === t; }).length];
     }).sort(function (a, b) { return b[1] - a[1]; });
-    for (var i = 0; i < row.length; i++) { var q = ask(c, lv, L, row[i][0]); if (q) return q; }
-    throw new Error('data/games/choose.json: สุ่มโจทย์ไม่ได้ ' + LV[lv][0] + ' ' + picks(c, signs).join(''));
+    for (var i = 0; i < row.length; i++) { var q = only ? facts(c, lv, row[i][0]) : ask(c, lv, L, row[i][0]); if (q) return q; }
+    throw new Error('data/games/' + c.game + '.json: สุ่มโจทย์ไม่ได้ ' + LV[lv][0] + ' ' + picks(c, signs).join(''));
   }
-  function ask(c, lv, L, t) {
+  function facts(c, lv, t) { // เรื่องหนึ่งข้อพร้อมตัวเลข ภาพ แบบที่ถูกและแบบที่มักเข้าใจผิดทั้งหมด
     var v = numbers(t, c); if (!v) return null;
     var w = world(c, t, v), ans = val(tree(t.f), v);
     function ready(l) {
@@ -91,11 +91,16 @@
     function whole(e) { return neat(tree(e.f), v); }
     var yes = ready(t.yes).filter(function (e) { return whole(e) && val(tree(e.f), v) === ans; });
     var no = mix(ready(t.no).filter(function (e) { return val(tree(e.f), v) !== ans; })); // บางเลขทำให้แบบผิดได้คำตอบเท่ากัน ตัดทิ้ง
+    return { t: t, v: v, ans: ans, s: w.say(t.story), k: w.say(t.ask), box: w.box, icon: w.icon, pic: t.pic.map(function (p) { return p.map(function (x, i) { return !i ? x : i === p.length - 1 ? w.say(x) : x in v ? v[x] : Number(x); }); }), yes: yes, no: no.filter(whole).concat(no.filter(function (e) { return !whole(e); })) };
+  }
+  function ask(c, lv, L, t) {
+    var q = facts(c, lv, t), yes, no; if (!q) return null;
+    yes = q.yes; no = q.no;
     yes = [yes[0]].concat(mix(yes.slice(1))).slice(0, Math.random() < .5 ? L.right[1] : rnd(L.right[0], L.right[1]));
-    no = no.filter(whole).concat(no.filter(function (e) { return !whole(e); })).slice(0, L.choices - yes.length);
+    no = no.slice(0, L.choices - yes.length);
     if (no.length < 2) return null;
     yes.forEach(function (e) { e.ok = true; });
-    return { t: t, v: v, ans: ans, s: w.say(t.story), k: w.say(t.ask), box: w.box, icon: w.icon, pic: t.pic.map(function (p) { return p.map(function (x, i) { return !i ? x : i === p.length - 1 ? w.say(x) : x in v ? v[x] : Number(x); }); }), c: mix(yes.concat(no)) };
+    q.c = mix(yes.concat(no)); return q;
   }
 
   /* ---------- เล่น ---------- */
@@ -211,10 +216,13 @@
     var app = document.getElementById('app'), b = k && app.querySelector('[data-cs="' + k + '"]');
     fit(app); if (b && !b.disabled) b.focus({ preventScroll: true });
   }
-  function fit(app) { // ภาพต้องอยู่แถวเดียว ย่อจนพอดีกรอบ และประโยคสัญลักษณ์ต้องอยู่บรรทัดเดียว
+  function fitPic(app) { // ภาพต้องอยู่แถวเดียว ย่อจนพอดีกรอบ
     var p = app.querySelector('.cs-pic'), z = 20;
     function wide() { return [].reduce.call(p.children, function (w, c) { return w + c.offsetWidth + z * .9; }, 0) > p.clientWidth - 8; }
     if (p) { p.style.flexWrap = ''; do p.style.setProperty('--z', --z + 'px'); while (z > 8 && wide()); if (wide()) p.style.flexWrap = 'wrap'; }
+  }
+  function fit(app) { // ภาพพอดีกรอบ และประโยคสัญลักษณ์ต้องอยู่บรรทัดเดียว
+    fitPic(app);
     [].forEach.call(app.querySelectorAll('.cs-op>span'), function (o) {
       o.style.fontSize = ''; var s = parseFloat(getComputedStyle(o).fontSize);
       while (s > 14 && o.scrollWidth > o.clientWidth + 1) o.style.fontSize = --s + 'px';
@@ -252,6 +260,7 @@
   };
   G.ui = true;
   G.make = make;
+  G.kit = { make: function (c, lv, signs, past) { return make(c, lv, signs, past, true); }, tree: tree, val: val, ops: ops, size: size, picks: picks, mix: mix, P: P, picture: picture, fitPic: fitPic, LV: LV, NAME: NAME, ALL: ALL }; // ใช้ใน problem.js ด้วย
   // check-site.js: ลองสุ่มทุกระดับกับเครื่องหมายทุกแบบ และดูว่าทุกตัวเลือกกับทุกคำในเรื่องครบ
   G.check = function (c) {
     var bad = [], list = String(c.ops || '').split('');

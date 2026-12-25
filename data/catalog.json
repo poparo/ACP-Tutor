@@ -263,6 +263,18 @@
    "cat": "calc"
   },
   {
+   "id": "problem",
+   "name": "โจทย์ปัญหา",
+   "en": "Story Problems",
+   "icon": "3+5",
+   "pic": "assets/games/problem.svg",
+   "href": "#/game/problem",
+   "benefit": "อ่านเรื่องแล้วคิดเป็นเลขเองได้ เรียงประโยคหรือหาคำตอบ",
+   "benefitEn": "Turn a short story into your own number sentence or answer",
+   "grade": "p1",
+   "cat": "calc"
+  },
+  {
    "id": "equation",
    "name": "ย้ายข้างสมการ",
    "en": "Equation Balance",

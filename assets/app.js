@@ -2020,7 +2020,10 @@
     loading();
     return cfgOf(id).then(function (c) { if (location.hash === hash) { clearTimeout(loadT); go(c); } });
   }
-  function cfgOf(id) { return Promise.all([load('data/games/' + id + '.json', IDX.games[id]), gameGrade()]).then(function (r) { return window.GameCfg(r[0], r[1]); }); }
+  function cfgOf(id) {
+    function get(x) { return load('data/games/' + x + '.json', IDX.games[x]); } // from = ใช้เรื่องและช่วงเลขของอีกเกม
+    return Promise.all([get(id).then(function (d) { return d.from ? get(d.from).then(function (b) { return Object.assign({}, b, d); }) : d; }), gameGrade()]).then(function (r) { return window.GameCfg(r[0], r[1]); });
+  }
   function gameCrumbs(info, ui) { setCrumbs([{ label: tl('เกม'), href: '#/games' }, { label: nm(info) + (!ui && info.en && LANG.get() !== 'en' ? ' ' + info.en : '') }]); }
   function gamePage(id) {
     var gm = window.Games && window.Games[id], info = gamesList().filter(function (g) { return g.href === '#/game/' + id; })[0];

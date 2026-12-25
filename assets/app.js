@@ -1993,7 +1993,7 @@
     page('<div class="u-pg"><div class="u-hd u-gh"><h1 class="u-ih">' + UI.svg('pad') + tl('เกม') + '</h1><div class="u-bs"><span class="u-vw" role="group" aria-label="' + tl('แบบที่แสดงเกม') + '">' + vw('card', tl('รูปใหญ่'), 'grid') + vw('list', tl('รายการ'), 'list') + '</span>' +
       (me ? '<a class="u-btn" href="#/games/board">' + UI.svg('star') + tl('Score Board เกม') + '</a>' : '<a class="u-btn" href="#/login">' + tl('หน้าเข้าสู่ระบบ') + '</a>') + '</div></div>' +
       '<div class="u-chips u-gc" role="group" aria-label="' + tl('หมวดเกม') + '">' + chip('', tl('ทั้งหมด'), 'pad', UI.PRI) + cs.map(function (x) { return chip(x.c.id, nm(x.c), x.c.icon, UI.sty(x.c.color)); }).join('') + '</div>' +
-      (GCAT ? '' : recGames(cs, list)) + cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
+      cs.filter(function (x) { return !GCAT || x.c.id === GCAT; }).map(function (x) {
         return (GCAT ? '' : '<h2>' + esc(nm(x.c)) + '</h2>') + '<div class="' + (list ? 'u-g3' : 'u-gv') + '">' + leadFirst(byGrade(x.games, gid), x.c.lead).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join('') + '</div>';
       }).join('') + '</div>', keep);
     app.querySelectorAll('.u-gp img').forEach(function (i) { i.onerror = function () { i.remove(); }; });
@@ -2003,10 +2003,6 @@
     app.querySelectorAll('[data-gv]').forEach(function (b) {
       b.onclick = function () { var v = b.getAttribute('data-gv'); lsSet(GVIEW, v); drawGames(gid, true); app.querySelector('[data-gv="' + v + '"]').focus({ preventScroll: true }); };
     });
-  }
-  function recGames(cs, list) { // เกมแนะนำ ("rec": true ใน catalog.json) อยู่บนสุดของหน้าเกม และยังอยู่ในหมวดของตัวเองด้วย
-    var h = cs.map(function (x) { return x.games.filter(function (g) { return g.rec; }).map(function (g) { return (list ? gameRow : gameCardBig)(g, x.c); }).join(''); }).join('');
-    return h && '<h2 class="u-rec">' + UI.svg('star') + tl('เกมแนะนำ') + '</h2><div class="' + (list ? 'u-g3' : 'u-gv') + '">' + h + '</div>';
   }
   function gameBar(id) {
     var others = gamesList().filter(function (g) { return g.href !== '#/game/' + id; });

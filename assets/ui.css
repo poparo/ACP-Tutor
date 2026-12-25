@@ -507,7 +507,6 @@ body[data-v=lift],body[data-v=sniper]{overflow:hidden;overscroll-behavior:none}
 .u-snip{background:#17306e}.u-snip .u-lifth{position:absolute;inset:0;width:100%;border:0;visibility:hidden}.u-snip.u-on .u-lifth{visibility:visible}
 .u-liftm .u-btn{color:var(--ink)}.u-liftm .u-btn.u-p{color:var(--on)}
 /* หาคำตอบจากสมการ (solve.js) */
-.u-rec{display:flex;align-items:center;gap:calc(.4*var(--u))}.u .u-rec svg{fill:#f0a500;stroke:#f0a500}
 .sv{--k1:#1d5bbf;--k2:#b4500b;--k3:#7a3fb0;--star:#f0a500;--limb:#3b2320}
 :root[data-theme=dark] .sv{--k1:#7dabf5;--k2:#ffb27a;--k3:#c79bf0;--star:#ffc94d;--limb:#d3a88f}
 .sv button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}.sv button:disabled{cursor:default}

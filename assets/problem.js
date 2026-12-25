@@ -33,6 +33,7 @@
     return { l: mine(l, i), o: S.o[i], r: mine(i + 1, r) };
   }
   function text(t, v, top) { return t.o ? (top ? '' : '(') + text(t.l, v) + ' ' + t.o + ' ' + text(t.r, v) + (top ? '' : ')') : String(v[t]); }
+  function one(t) { return t.replace(/ /g, '\u00a0'); } // ประโยคในข้อความต้องไม่ขาดกลางบรรทัด
   function full() { return S.n.every(Boolean) && S.o.every(Boolean); }
   function lack() { return S.o.length - 1 - S.b.length; } // ยังขาดวงเล็บกี่คู่
 
@@ -78,7 +79,7 @@
       if (Number(S.num) === q.ans) return finish();
       S.bad++; S.no = S.old = true; if (S.bad >= C.answers) return finish(true);
       m = q.no.filter(function (e) { return kit().val(kit().tree(e.f), q.v) === Number(S.num); })[0]; // เลขนี้มาจากวิธีที่มักเข้าใจผิดไหม
-      return tell(m ? m.t + ' ได้ ' + S.num + ' ยังไม่ใช่นะ ' + m.why : 'ยังไม่ใช่ ลองคิดแบบนี้ ' + q.yes[0].t, 'hint');
+      return tell(m ? one(m.t) + ' ได้ ' + S.num + ' ยังไม่ใช่นะ ' + m.why : 'ยังไม่ใช่ ลองคิดแบบนี้ ' + one(q.yes[0].t), 'hint');
     }
     if (!full() || S.no) return;
     if (lack() > 0) { S.br = true; return tell('อย่าลืมวงเล็บ แตะเครื่องหมายที่ต้องทำก่อน'); } // เตือน ไม่นับว่าผิด

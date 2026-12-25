@@ -165,10 +165,10 @@
 
   /* ---------- หน้าจอ ---------- */
   function sw(cls, body) { return '<button type="button" class="' + cls + '" role="switch" data-cs="aid" aria-checked="' + S.help + '">' + body + '<i></i></button>'; }
-  function samples() { // ตัวอย่างใต้ชื่อระดับ เลือกอันสั้นให้พอดีปุ่ม
+  function samples() { // ตัวอย่างใต้ชื่อระดับ จำนวนเครื่องหมายตรงกับที่เขียนบนปุ่ม และเลือกอันสั้นให้พอดีปุ่ม
     S.ex = LV.map(function (_, i) {
-      var l = [], q; while (l.length < 8) { q = make(C, i, S.signs); l.push(show(q.t.f, q.v)); }
-      return l.map(function (t) { return i > 1 ? t.replace(/ /g, '') : t; }).sort(function (a, b) { return a.length - b.length; })[0];
+      var l = [], n = size(C, i, S.signs), k, q; for (k = 0; k < 80 && l.length < 8; k++) { q = make(C, i, S.signs); if (many(q.t.f) === n) l.push(show(q.t.f, q.v)); }
+      return (l.length ? l : [show(q.t.f, q.v)]).map(function (t) { return i > 1 ? t.replace(/ /g, '') : t; }).sort(function (a, b) { return a.length - b.length; })[0];
     });
   }
   function start() {

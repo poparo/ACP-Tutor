@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-25T06:10:04Z",
- "catalog": "041a2b6",
+ "generated": "2026-12-25T06:44:22Z",
+ "catalog": "83f9a99",
  "games": {
   "area": "d1e0d8f",
   "chef": "26af5e1",
@@ -8,6 +8,7 @@
   "decimal": "16f15ae",
   "detect": "175f2ab",
   "equation": "e059898",
+  "findx": "c261e30",
   "fracadd": "562aac6",
   "lift": "6e660d6",
   "matra": "320a19b",

@@ -275,6 +275,18 @@
    "cat": "calc"
   },
   {
+   "id": "findx",
+   "name": "หาค่า x",
+   "en": "Find x",
+   "icon": "x?",
+   "pic": "assets/games/findx.svg",
+   "href": "#/game/findx",
+   "benefit": "ย้ายข้างสมการเป็น จนเหลือ x ตัวเดียว",
+   "benefitEn": "Move numbers across the equals sign until x stands alone",
+   "grade": "p1",
+   "cat": "calc"
+  },
+  {
    "id": "ruler",
    "name": "ไม้บรรทัด",
    "en": "Measuring",

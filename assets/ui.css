@@ -681,3 +681,33 @@ body[data-v=choose]:has(.cs-play) :is(.u-top,.crumbs,.foot){display:none}}
 @media (max-width:340px){.cs-two{grid-template-columns:1fr}}
 @media (max-width:699px){.cs-play>.sv-go{position:sticky;bottom:calc(.4*var(--u));z-index:1}} /* โจทย์ยาวเกินจอ ปุ่มยังเห็นเสมอ */
 .cs-play .sv-say .u-hb{width:calc(2.75*var(--u));height:calc(2.75*var(--u));min-height:0;flex:none}
+/* หาค่า x (findx.js) ใช้ .sv- ข้างบนร่วมกัน */
+.fx{--xc:#0b7a75}:root[data-theme=dark] .fx{--xc:#5fd0c8}
+.sv .fx-x{font-style:italic;font-family:Georgia,'Times New Roman',serif;font-weight:700;color:var(--xc);font-size:1.12em;line-height:.8}
+.fx-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(.5*var(--u))}
+.fx-lvs{display:grid;grid-template-columns:1fr 1fr;gap:calc(.5*var(--u))}.fx-lvs .sv-lv{padding:calc(.35*var(--u)) calc(.2*var(--u)) calc(.45*var(--u));gap:calc(.15*var(--u));align-content:center;font-weight:400}
+.fx-lvs b{font-size:var(--u);display:flex;align-items:baseline;gap:calc(.4*var(--u))}
+.fx .sv-lv .fx-fra,.sv-again .fx-fra{font-size:.82em}.fx .sv-lv .fx-fra span{font-size:1em;color:inherit}
+.sv .fx-s3{grid-template-columns:none;justify-items:center;align-content:start;gap:calc(.2*var(--u));padding:calc(.45*var(--u)) calc(.2*var(--u));text-align:center}
+.fx-s3 small,.fx-s3 em{height:calc(2.5*var(--u));display:flex;align-items:center;justify-content:center;gap:.1em;line-height:1.25}.fx-s3 em{white-space:pre;font-style:normal;font-size:calc(1.1*var(--u))}.fx-one{white-space:nowrap}
+.fx-fra{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.1;white-space:pre}.fx-fra>span{display:flex;align-items:center;justify-content:center;gap:.12em;padding:.06em .18em}.fx-fra .fx-d{border-top:.09em solid var(--ink);align-self:stretch}
+.fx-play .sv-hud .u-btn{white-space:nowrap}.fx-play .sv-hud .fx-tg{justify-content:center;font-weight:700;padding:0 calc(.6*var(--u));gap:calc(.25*var(--u))}.fx-tg b{font-size:calc(1.3*var(--u));line-height:1}
+.sv .fx-tg:not([aria-checked=true]){color:var(--muted)}.sv .fx-tg[aria-checked=true]{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.fx-nw{display:none}.fx-tg .fx-fra{font-size:calc(.5*var(--u));line-height:1.3}.fx-tg .fx-fra .fx-d{border-top:2px solid currentColor;padding-top:.3em}
+.fx-eq{font-size:calc(2.2*var(--u));font-weight:700;line-height:1.2;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:.16em .22em;white-space:nowrap;width:max-content;flex:none}
+.fx-eq>div{display:flex;align-items:center;justify-content:center;gap:.16em}.fx-eq>div:nth-child(3n+1){justify-content:flex-end}.fx-eq>div:nth-child(3n){justify-content:flex-start}
+.fx-eq .fx-old{font-size:.5em;font-weight:500;color:var(--muted);line-height:1.15;white-space:pre}.fx-old .fx-fra .fx-d{border-color:var(--muted)}.fx-tm{color:var(--k2);font-weight:700}
+.sv .fx-ch{position:relative;display:inline-block;border:0;border-radius:.3em;padding:.12em 0;background:none;color:var(--k);font-size:inherit;font-weight:inherit;line-height:1.1}.fx-ch.fx-fr{margin-right:-.12em}
+.sv button.fx-ch{padding:.12em .24em;min-width:1.15em;background:var(--k);color:var(--on);box-shadow:0 .1em 0 #0003;animation:sv-hop 1.6s ease-in-out infinite}.sv button.fx-ch::before{content:"";position:absolute;inset:-.35em -.05em}
+.sv button.fx-ch.sv-no{background:var(--bad);animation:sv-shake .35s}
+.sv .fx-mv{display:inline-flex;gap:.16em;padding:.12em .24em;background:var(--k);color:var(--on);z-index:1}.fx-mv.fx-open{flex-direction:row-reverse}.fx-mv b{display:inline-block}
+.sv .fx-fra .fx-mv{display:inline-block;white-space:normal}.fx-fra .fx-mv:not(.fx-fly) b{display:none}
+.fx-n .fx-ch{margin-bottom:.12em}.fx-d .fx-ch{margin-top:.12em}.sv .fx-n button.fx-ch::before{inset:-.45em -.05em -.1em}.sv .fx-n button.fx-fr::before{left:-.45em}.sv .fx-d button.fx-ch::before{inset:-.1em -.3em -.5em}
+.sv-fin .fx-eq .fx-old{font-size:.58em;color:var(--ink)}.sv-fin .fx-old .fx-fra .fx-d{border-color:var(--ink)}.fx-eq .fx-big{font-size:1.25em;color:var(--ok);animation:sv-pop .4s backwards}.sv .fx-big .fx-x{color:var(--ok)}
+@media (max-width:699px){/* จอมือถือ: ระหว่างเล่นซ่อนหัวเว็บเหมือนเกมอื่น ให้สมการและแป้นเลขอยู่ในจอเดียว */
+.fx-play{min-height:calc(100vh - 1.4*var(--u));min-height:calc(100dvh - 1.4*var(--u))}body[data-v=findx] main.u{padding:calc(.6*var(--u)) var(--u) calc(.8*var(--u))}body[data-v=findx] #crumbs{margin-top:.3rem}
+body[data-v=findx]:has(.fx-play) :is(.u-top,.crumbs,.foot){display:none}}
+@media (max-width:480px){.fx-w{display:none}.fx-nw{display:block}.fx-play .sv-hud{gap:calc(.3*var(--u))}.fx-play .u-pl{padding-inline:calc(.45*var(--u))}.fx-play .sv-hud .u-btn{padding:0 calc(.5*var(--u));min-width:calc(2.75*var(--u));justify-content:center}.fx-play .sv-aid>i{width:calc(1.8*var(--u));height:calc(1.1*var(--u))}
+.fx-start header{grid-template-columns:calc(6.5*var(--u)) 1fr;gap:calc(.7*var(--u))}}
+@media (min-width:700px){.fx-eq{font-size:calc(2.9*var(--u))}.fx-lvs{grid-template-columns:repeat(4,minmax(0,1fr))}.fx-lvs b{display:grid;justify-items:center;gap:0}}
+@media (max-width:699px) and (max-height:600px){.sv.fx-start{gap:calc(.45*var(--u))}.fx .sv-sg{height:calc(3.4*var(--u))}.fx-s3 small,.fx-s3 em{height:calc(2.1*var(--u))}.fx-lvs{gap:calc(.35*var(--u))}.fx-lvs .sv-lv{padding:calc(.2*var(--u)) calc(.2*var(--u)) calc(.3*var(--u));gap:0}}

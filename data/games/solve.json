@@ -1,0 +1,24 @@
+{
+ "schema": 2,
+ "game": "solve",
+ "round": 10,
+ "tries": 5,
+ "levels": {
+  "easy": { "desc": "1 เครื่องหมาย", "signs": 1 },
+  "mid": { "desc": "2 เครื่องหมาย", "signs": 2 },
+  "hard": { "desc": "3 เครื่องหมาย", "signs": 3 }
+ },
+ "ops": "+−×÷",
+ "sum": 100,
+ "leaf": 60,
+ "big": 9,
+ "small": 9,
+ "quot": 9,
+ "grades": {
+  "p1": { "ops": "+−", "sum": 20, "leaf": 10 },
+  "p2": { "sum": 50, "leaf": 30 },
+  "p4": { "sum": 500, "leaf": 99, "big": 50, "quot": 50 },
+  "p5": { "sum": 999, "leaf": 99, "big": 99, "small": 12, "quot": 99 },
+  "p6": { "sum": 999, "leaf": 99, "big": 99, "small": 12, "quot": 99 }
+ }
+}

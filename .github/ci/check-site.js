@@ -164,7 +164,8 @@ gw.window = gw; gw.document = { addEventListener() {} }; gw.location = { hash: '
 vm.createContext(gw);
 const games = Object.entries(fromJson).filter(([f]) => /^data\/games\//.test(f));
 if (games.length) for (const f of new Set(['stepgame', 'round', ...games.map(([f]) => path.basename(f, '.json'))])) vm.runInContext(fs.readFileSync(path.join(root, 'assets', f + '.js'), 'utf8'), gw);
-for (const [file, d] of games) {
+for (const [file, own] of games) {
+  const d = own.from ? { ...(fromJson[`data/games/${own.from}.json`] || {}), ...own } : own; // from = ใช้เรื่องและช่วงเลขของอีกเกม
   const id = file.match(/([^/]+)\.json$/)[1], G = gw.Games[id];
   if (d.schema !== 2 || d.game !== id) { fail(`${file}: schema ต้องเป็น 2 และ game ต้องตรงกับชื่อไฟล์`); continue; }
   if (!(cat.games || []).some((g) => g.id === id) || !G || !(G.sample || G.check)) { fail(`${file}: ไม่มีเกมนี้`); continue; }

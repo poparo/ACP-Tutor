@@ -1,0 +1,25 @@
+{
+ "schema": 2,
+ "game": "findx",
+ "round": 10,
+ "tries": 5,
+ "levels": {
+  "easy": { "desc": "ย้าย 1 ครั้ง" },
+  "mid": { "desc": "มีวงเล็บ" },
+  "hard": { "desc": "ย้าย 3 ครั้ง" },
+  "max": { "desc": "2 วงเล็บ" }
+ },
+ "ops": "+−×÷",
+ "sum": 100,
+ "leaf": 60,
+ "big": 9,
+ "small": 9,
+ "quot": 9,
+ "grades": {
+  "p1": { "ops": "+−", "sum": 20, "leaf": 19, "levels": { "easy": { "sum": 10, "leaf": 9 } } },
+  "p2": { "sum": 50, "leaf": 30 },
+  "p4": { "sum": 500, "leaf": 99, "big": 50, "quot": 50 },
+  "p5": { "sum": 999, "leaf": 99, "big": 100, "small": 12, "quot": 100 },
+  "p6": { "sum": 999, "leaf": 99, "big": 100, "small": 12, "quot": 100 }
+ }
+}

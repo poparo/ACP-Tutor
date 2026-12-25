@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="th" class="pm"><head><meta charset="UTF-8">
+<title>ลองเล่น เลือกประโยคสัญลักษณ์</title>
+<meta name="claude:search" content="Playable try-out of a Thai kids' maths game for grades 1 to 6. A child reads a short story, sees it drawn as a picture, and picks every number sentence that fits it, with brackets shown. A grade picker sits under the start screen. White and blue screens with a small equals-sign character. Also known as matching word problems to expressions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme:dark)');function f(){if(!r.getAttribute('data-theme'))r.setAttribute('data-theme',q.matches?'dark':'light')}f()})();</script>
+<style>
+:root{--bg:#FFF8EC; --card:#fff; --ink:#2B2D42; --muted:#6B6F80; --line:#EFE6D6;
+  --pri:#4C6EF5; --ok:#2F9E44; --okbg:#E6F7EA; --bad:#E03131; --badbg:#FDECEC;
+  --warn:#F08C00; --warnbg:#FFF4E0; --radius:22px;
+  --shadow:0 6px 18px rgba(60,40,10,.08);
+  font-size:18px;}
+@media (min-width:900px){
+:root{font-size:20px}
+}
+@media (min-width:1600px){
+:root{font-size:26px}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'IBM Plex Sans Thai Looped','Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+button{font:inherit;color:inherit}
+main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:1rem 1rem 3rem;outline:none}
+h1{font-size:1.7rem;margin:.6rem 0 .2rem}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#16181F; --card:#22252F; --ink:#E9EAF0; --muted:#A3A8BA; --line:#363A48;
+  --pri:#7C93FF; --ok:#5BD07A; --okbg:#1E3A27; --bad:#FF7A7A; --badbg:#432326;
+  --warn:#FFB54D; --warnbg:#3D2F17;
+  --shadow:0 6px 18px rgba(0,0,0,.45);
+  --soft:#2B2F3C; --soft2:#2A3045;}
+:root.pm{--bg:#FFFFFF; --card:#FFFFFF; --ink:#1F2933; --muted:#5F6B7A; --line:#DCE1E7;
+  --pri:#1D5BBF; --ok:#1E7B45; --okbg:#E9F5EE; --bad:#C0392B; --badbg:#FCEDEB;
+  --warn:#8A6100; --warnbg:#F4F6F9; --radius:10px; --shadow:none; --soft:#F4F6F9; --soft2:#EAF1FB;}
+:root.pm[data-theme=dark]{--bg:#121417; --card:#1A1D21; --ink:#E6E8EB; --muted:#9AA3AE; --line:#30353C;
+  --pri:#6EA0F0; --ok:#5CC48A; --okbg:#173326; --bad:#F07B6E; --badbg:#3A1F1C;
+  --warn:#E0B65C; --warnbg:#1F2328; --soft:#22262B; --soft2:#1D2A3D; --shadow:none;}
+.pm body{font-family:'IBM Plex Sans Thai Looped','Noto Sans Thai','Sarabun','Leelawadee UI','Thonburi',Tahoma,system-ui,sans-serif;line-height:1.55}
+.pm main{max-width:1000px}
+.pm h1{font-size:1.45rem;margin:.6rem 0 .2rem}
+:root.pm{--pmsh:0 1px 2px rgba(16,24,40,.05),0 6px 18px -6px rgba(16,24,40,.14)}
+:root.pm[data-theme=dark]{--pmsh:0 1px 2px rgba(0,0,0,.45),0 10px 24px -10px rgba(0,0,0,.7)}
+.pm button{font-family:inherit}
+.pm *{--sc2:var(--soft2)}
+@supports (color:color-mix(in srgb,red 50%,blue)){
+.pm *{--sc2:color-mix(in srgb,var(--sc,#4C6EF5) 14%,var(--card))}
+}
+:root{--u:16px;--f:Anuphan}
+@media (min-width:1600px){
+:root{--u:22px}
+}
+:root.pm{--muted:#5b6775;--sel:#eaf1fb;--pri:#1d5bbf;--on:#fff;--ok:#1e7b45;--okbg:#e6f4ec;--bad:#b83227;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 18px -8px rgba(16,24,40,.16)}
+:root.pm[data-theme=dark]{color-scheme:dark;--bg:#121417;--card:#1a1d21;--ink:#e6e8eb;--muted:#a3acb7;--line:#30353c;--soft:#22262b;--sel:#1d2a3d;--pri:#7dabf5;--on:#0d1622;--ok:#6fcf9a;--okbg:#173326;--bad:#f28b7f;--sh:0 1px 2px rgba(0,0,0,.4)}
+.pm body{font-family:var(--f),Anuphan,'Noto Sans Thai',Sarabun,Thonburi,Tahoma,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.pm .u{font-size:var(--u);line-height:1.45}
+.pm main.u{max-width:calc(68*var(--u));padding:var(--u) var(--u) calc(3*var(--u))}
+.u *{min-width:0}
+.u h1,.u p{margin:0}
+.u h1{font-size:calc(1.4*var(--u));line-height:1.3;font-weight:700}
+.u h1 span{font-size:var(--u);font-weight:500;color:var(--muted);display:inline-block}
+.u small{font-size:calc(.82*var(--u));font-weight:400;color:var(--muted)}
+.u-mut{color:var(--muted)}
+.u a{color:inherit;text-decoration:none}
+.u .u-mut a,.u small a{text-decoration:underline}
+.u-btn,.u-hb{font-family:inherit;color:inherit;cursor:pointer;text-align:inherit}
+.u svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:calc(1.25*var(--u));height:calc(1.25*var(--u));flex:none}
+.u :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.u-hb{flex:none;height:calc(2.5*var(--u));min-width:calc(2.5*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:calc(.4*var(--u));font-size:calc(.92*var(--u));font-weight:500;white-space:nowrap}
+.u-hb:hover{background:var(--soft)}
+.u-pg{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(.8*var(--u))}
+.u-btn{flex:none;height:calc(2.4*var(--u));padding:0 calc(.9*var(--u));border-radius:calc(.55*var(--u));border:1px solid var(--line);background:var(--card);font-weight:600;font-size:calc(.92*var(--u));display:inline-flex;align-items:center;gap:calc(.4*var(--u));white-space:nowrap}
+.u-btn:hover{border-color:var(--pri)}
+.u-btn.u-p{background:var(--pri);border-color:var(--pri);color:var(--on)}
+:root{--hd:calc(15*var(--u));--back:#1d5bbf;--p1:#1d5bbf;--p2:#b83227;--p3:#1e7b45;--p4:#7a3fb0}
+:root[data-theme=dark]{--back:#35537f;--p1:#7dabf5;--p2:#f28b7f;--p3:#6fcf9a;--p4:#c79bf0}
+.u-pl{border:2px solid transparent;background:var(--soft);border-radius:99px;padding:calc(.15*var(--u)) calc(.7*var(--u));font-size:calc(.9*var(--u));white-space:nowrap;color:var(--c)}
+.u-wide{justify-content:center;width:100%}
+.u-narrow{max-width:calc(34*var(--u));margin:auto}
+:root{--eqx:#a4460b;--eqm:#1d5bbf;--eqn:#1e7b45}
+:root[data-theme=dark]{--eqx:#ffb27a;--eqm:#2f69c8;--eqn:#23804b}
+.sv{--k1:#1d5bbf;--k2:#b4500b;--k3:#7a3fb0;--star:#f0a500;--limb:#3b2320}
+:root[data-theme=dark] .sv{--k1:#7dabf5;--k2:#ffb27a;--k3:#c79bf0;--star:#ffc94d;--limb:#d3a88f}
+.sv button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.sv button:disabled{cursor:default}
+.sv i{font-style:normal}
+.sv-k1{--k:var(--k1)}
+.sv-k2{--k:var(--k2)}
+.sv-k3{--k:var(--k3)}
+.u .sv-f{width:100%;height:auto;stroke:none}
+.sv-lm{stroke:var(--limb)}
+.sv-start header{display:grid;grid-template-columns:calc(8.5*var(--u)) 1fr;gap:calc(.9*var(--u));align-items:center}
+.sv-start header img{display:block;width:100%;height:auto;border-radius:calc(.8*var(--u))}
+.sv-fld{display:grid;gap:calc(.35*var(--u));font-weight:600}
+.sv-five,.sv-three,.sv-two{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(.5*var(--u))}
+.sv-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sv-two{grid-template-columns:1fr 1fr;width:100%}
+.sv .sv-sg{height:calc(4*var(--u));padding:0;border:2px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);font-size:calc(2.1*var(--u));font-weight:700;line-height:1;color:var(--k);display:grid;place-items:center;align-content:center;gap:calc(.1*var(--u))}
+.sv-sg span{font-size:calc(1.6*var(--u));line-height:calc(2.1*var(--u))}
+.sv .sv-sg[aria-pressed=true]{background:var(--k);border-color:var(--k);color:var(--on)}
+.sv .sv-sg[aria-pressed=true] small{color:inherit}
+.sv-sg:disabled{opacity:.45}
+.sv-lv{border:2px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);padding:calc(.5*var(--u)) calc(.2*var(--u));display:grid;gap:calc(.1*var(--u));justify-items:center;align-content:start;font-size:inherit;font-weight:700}
+.sv-lv span{font-size:calc(.98*var(--u));font-weight:600;white-space:nowrap;color:var(--pri)}
+.sv-lv .sv-long{font-size:calc(.82*var(--u));line-height:calc(1.4*var(--u))}
+.sv-lv[aria-pressed=true]{background:var(--sel);border-color:var(--pri)}
+.sv-sw{display:grid;grid-template-columns:calc(2.8*var(--u)) 1fr auto;align-items:center;gap:calc(.7*var(--u));width:100%;padding:calc(.4*var(--u)) calc(.8*var(--u));border:2px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);text-align:left;font-size:inherit;font-weight:700;line-height:1.3}
+.sv-sw small{display:block}
+.sv-sw[aria-checked=true]{background:var(--sel);border-color:var(--pri)}
+.sv-sw>i,.sv-aid>i{flex:none;width:calc(2.9*var(--u));height:calc(1.7*var(--u));border-radius:99px;background:var(--muted);padding:calc(.15*var(--u));display:block}
+.sv-aid>i{width:calc(2.1*var(--u));height:calc(1.25*var(--u))}
+.sv-sw>i::after,.sv-aid>i::after{content:"";display:block;height:100%;aspect-ratio:1;border-radius:50%;background:var(--card)}
+.sv [aria-checked=true]>i{background:var(--pri)}
+.sv [aria-checked=true]>i::after{margin-left:auto}
+.sv .sv-go{height:calc(2.9*var(--u));justify-content:center;font-size:calc(1.05*var(--u))}
+.sv .u-btn:disabled{opacity:.4}
+.sv-play{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(calc(8.5*var(--u)),1fr) auto auto auto;gap:calc(.5*var(--u));width:100%;max-width:calc(54*var(--u));margin:0 auto}
+.sv-hud{display:flex;align-items:center;gap:calc(.4*var(--u))}
+.sv-hud .u-pl{color:var(--ink)}
+.sv-hud .u-pl i{color:var(--star)}
+.sv-hud .u-btn{height:calc(2.75*var(--u));font-size:calc(.9*var(--u));padding:0 calc(.7*var(--u))}
+.sv-hud .sv-aid{margin-left:auto}
+.sv-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:calc(.3*var(--u)) calc(.8*var(--u));padding:calc(.45*var(--u)) calc(.6*var(--u));border-radius:calc(.8*var(--u));background:var(--soft);line-height:1.25}
+.sv-rule div{display:flex;align-items:center;gap:calc(.3*var(--u));color:var(--muted);font-weight:700}
+.sv-rule span{background:var(--k);color:var(--on);border-radius:calc(.45*var(--u));padding:calc(.12*var(--u)) calc(.5*var(--u));font-size:calc(1.05*var(--u));white-space:nowrap}
+.sv-rule small{display:block}
+.sv-stage{border:1px solid var(--line);border-radius:var(--u);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.25*var(--u));padding:calc(.5*var(--u)) calc(.4*var(--u));overflow:hidden;font-variant-numeric:tabular-nums}
+.sv-fin .sv-stage{background:var(--okbg);border-color:var(--ok)}
+.sv-log{color:var(--muted);font-size:calc(1.15*var(--u));font-weight:500;line-height:1.35;text-align:center}
+.sv-log u{text-decoration:none;color:var(--k3);font-weight:700}
+.sv-fin .sv-log{color:var(--ink);font-size:calc(1.5*var(--u))}
+.sv-big{font-size:calc(3*var(--u));font-weight:700;color:var(--ok);line-height:1.15}
+.sv-ln{font-size:calc(2.5*var(--u));font-weight:700;line-height:1.2;display:flex;align-items:center;justify-content:center;gap:.18em;white-space:nowrap;max-width:100%}
+.sv-ln>*{flex:none}
+.sv-ln.sv-drop{padding-bottom:1.75em}
+.sv .sv-s{flex:none;position:relative;display:grid;place-items:center;width:1.25em;height:1.25em;padding:0;border:0;border-radius:50%;background:none;color:var(--k);font-size:1em;font-weight:inherit;line-height:1}
+.sv button.sv-s{background:var(--k);color:var(--on);font-size:.9em;box-shadow:0 .12em 0 #0003;animation:sv-hop 1.6s ease-in-out infinite}
+.sv button.sv-s::before{content:"";position:absolute;inset:-.45em -.2em}
+.sv button.sv-s.sv-no{background:var(--bad);animation:sv-shake .35s}
+@keyframes sv-shake{25%,75%{transform:translateX(-.12em)}50%{transform:translateX(.12em)}}
+@keyframes sv-hop{0%,60%,100%{transform:none}30%{transform:translateY(-.1em)}}
+@keyframes sv-pop{from{transform:scale(.2);opacity:0}70%{transform:scale(1.18)}}
+.sv-br{color:var(--k3);font-size:1.2em;line-height:.9}
+.sv-grp{position:relative;display:flex;align-items:center;gap:.18em}
+.sv-grp .sv-br{animation:sv-pop .35s backwards}
+.sv-grp::after{content:"";position:absolute;left:12%;right:12%;top:calc(100% + .08em);height:.22em;border:3px solid var(--k3);border-top:0;border-radius:0 0 .3em .3em}
+.sv-box{display:grid;place-items:center;min-width:2.3em;height:1.3em;padding:0 .3em;border:3px dashed var(--pri);border-radius:.3em;background:var(--sel);color:var(--pri);line-height:1}
+.sv-grp .sv-box{position:absolute;left:50%;top:calc(100% + .42em);transform:translateX(-50%);font-size:.95em}
+.sv-box.sv-no{border-color:var(--bad);color:var(--bad)}
+.sv-box.sv-ok{border:3px solid var(--ok);color:var(--ok);background:var(--okbg)}
+.sv-new{color:var(--ok);animation:sv-pop .4s backwards}
+.sv-say{display:grid;grid-template-columns:calc(3.6*var(--u)) 1fr auto;gap:calc(.5*var(--u));align-items:center;min-height:calc(3.7*var(--u))}
+.sv-say p{font-size:calc(1.02*var(--u));font-weight:500;line-height:1.35}
+.sv-hint p{color:var(--bad)}
+.sv-yes p{color:var(--ok)}
+.sv-pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:calc(.4*var(--u))}
+.sv-pad button{height:calc(3*var(--u));border:1px solid var(--line);border-radius:calc(.6*var(--u));background:var(--card);font-size:calc(1.45*var(--u));font-weight:700;padding:0}
+.sv-pad button:active{background:var(--sel)}
+.sv-pad button:disabled{opacity:.35}
+.sv .sv-pad .sv-x{color:var(--bad)}
+.sv-end{justify-items:center;text-align:center}
+.u .sv-end .sv-f{width:calc(8*var(--u))}
+.u .sv-end h1{font-size:calc(1.7*var(--u))}
+.sv-stars{display:grid;grid-template-columns:repeat(5,calc(2.4*var(--u)));gap:calc(.2*var(--u)) calc(.4*var(--u));font-size:calc(2.3*var(--u));line-height:1.1;color:var(--star)}
+.sv-stars i{animation:sv-pop .35s backwards;animation-delay:calc(var(--i)*70ms)}
+.sv-stars .sv-o{color:var(--line)}
+.sv-again{width:100%;border:1px solid var(--line);border-radius:calc(.8*var(--u));padding:calc(.6*var(--u));display:grid;gap:calc(.15*var(--u));font-variant-numeric:tabular-nums}
+.sv-two .u-btn{justify-content:center;height:calc(2.9*var(--u))}
+@media (max-width:699px){
+.sv-play{min-height:calc(100vh - 10*var(--u));min-height:calc(100dvh - 10*var(--u))}
+}
+@media (min-width:700px){
+.sv-play{grid-template-columns:minmax(0,1fr) calc(17*var(--u));grid-template-rows:auto auto clamp(calc(14*var(--u)),calc(100vh - 22.5*var(--u)),calc(24*var(--u))) 0 auto;gap:calc(.6*var(--u)) calc(.9*var(--u))}
+.sv-hud,.sv-rule{grid-column:1/-1}
+.sv-stage{grid-row:3/5}
+.sv-say{grid-row:5;grid-column:1}
+.sv-pad{grid-row:3/5;grid-column:2;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sv-pad button{height:auto;min-height:calc(3*var(--u))}
+.sv-pad .sv-x{order:1}
+.sv-play>.sv-go{grid-row:5;grid-column:2;height:calc(3.6*var(--u));align-self:center}
+.sv-ln{font-size:calc(3.2*var(--u))}
+.sv-fin .sv-stage{grid-column:1/-1}
+}
+@media (min-width:700px) and (max-width:1599px) and (min-height:640px){
+.sv{--u:18px}
+}
+@media (min-width:700px) and (max-height:640px){
+.sv-play{grid-template-rows:auto auto minmax(calc(8.5*var(--u)),1fr) 0 auto}
+.sv-rule small{display:none}
+.sv-pad button{min-height:calc(2.4*var(--u))}
+}
+@media (max-width:699px) and (max-height:640px){
+.sv-rule small{display:none}
+.sv-pad button{height:calc(2.7*var(--u))}
+.sv-play:not(.sv-fin) .sv-log div:not(:last-child){display:none}
+.sv-say{min-height:calc(3.2*var(--u))}
+.sv-play{gap:calc(.35*var(--u))}
+}
+@media (prefers-reduced-motion:reduce){
+.sv *{animation:none!important}
+}
+.cs-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(.5*var(--u))}
+.cs-play{display:flex;flex-direction:column;gap:calc(.5*var(--u));width:100%;max-width:calc(58*var(--u));margin:0 auto}
+.cs-play>.sv-go{margin-top:auto}
+.cs-tale{border:1px solid var(--line);border-radius:var(--u);background:var(--card);overflow:hidden}
+.cs-tale p{font-size:calc(1.12*var(--u));line-height:1.5;padding:calc(.55*var(--u)) calc(.9*var(--u));font-weight:500}
+.cs-tale p b{color:var(--pri);font-size:1.12em}
+.cs-ask{display:block;font-weight:700}
+.cs-pic{--z:16px;font-size:var(--z);display:flex;align-items:flex-end;justify-content:center;gap:.9em;padding:calc(.6*var(--u)) calc(.5*var(--u)) calc(.5*var(--u));background:var(--soft);border-top:1px solid var(--line);min-height:calc(5.4*var(--u))}
+.u .cs-pic svg{width:1.15em;height:1.15em;stroke:none;display:block}
+.cs-pc{flex:none;display:grid;justify-items:center;gap:.3em}
+.cs-pc>div{display:flex;gap:.3em;align-items:flex-end}
+.cs-pc small{font-size:max(13px,.8em);font-weight:600;white-space:nowrap;line-height:1.2;color:var(--ink)}
+.cs-o small{color:var(--bad)}
+.cs-it{display:grid;grid-template-columns:repeat(var(--n),auto);gap:.1em;justify-content:center;align-items:center}
+.cs-it b{font-size:1.25em;line-height:1.1;padding-right:.1em}
+.u .cs-one svg{width:1.9em;height:1.9em}
+.cs-bx{border:2px solid var(--k3);border-radius:.35em;background:var(--card);padding:.3em;min-width:2em;min-height:2em;display:grid;place-items:center}
+.cs-bag{border-radius:.2em .2em .8em .8em}
+.u .cs-bx .cs-it svg{width:.85em;height:.85em}
+.u .cs-bx .cs-one svg{width:1.2em;height:1.2em}
+.cs-bx b{color:var(--k3);line-height:1}
+.cs-sh{display:flex;gap:.2em;margin:.12em 0;align-items:center}
+.cs-sh b{font-size:.8em;border:1.5px solid;border-radius:.3em;padding:.15em .3em}
+.cs-sh b:last-child:nth-child(3){border:0}
+.cs-out{border:2px dashed var(--bad);border-radius:.5em;padding:.25em .35em}
+.cs-out .cs-it{opacity:.55}
+.cs-ops{display:grid;gap:calc(.45*var(--u))}
+.cs-two{grid-template-columns:1fr 1fr}
+.sv .cs-op{min-height:calc(2.85*var(--u));padding:calc(.2*var(--u)) calc(.7*var(--u));border:2px solid var(--line);border-radius:calc(.8*var(--u));background:var(--card);display:grid;grid-template-columns:calc(1.5*var(--u)) minmax(0,1fr);gap:calc(.55*var(--u));align-items:center;text-align:left;font-size:calc(1.25*var(--u));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-op>i{width:calc(1.5*var(--u));height:calc(1.5*var(--u));border:2px solid var(--muted);border-radius:calc(.4*var(--u));display:grid;place-items:center;font-size:var(--u);line-height:1;color:transparent}
+.cs-uno .cs-op>i{border-radius:50%}
+.cs-op u{text-decoration:none;color:var(--k3)}
+.cs-op em{font-style:normal;color:var(--ok)}
+.cs-op small{display:block;font-size:calc(.95*var(--u));font-weight:500;color:var(--ink);line-height:1.3;white-space:normal}
+.sv .cs-op[aria-pressed=true]{background:var(--sel);border-color:var(--pri)}
+.cs-op[aria-pressed=true]>i{background:var(--pri);border-color:var(--pri);color:var(--on)}
+.sv .cs-op.cs-ok{background:var(--okbg);border-color:var(--ok)}
+.cs-op.cs-ok>i{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.sv div.cs-op{padding-block:calc(.4*var(--u))}
+.sv .cs-op.cs-no{border-color:var(--bad);color:var(--muted);animation:sv-shake .35s}
+.cs-op.cs-no>i{border-color:var(--bad);background:var(--bad);color:var(--on)}
+.cs-why{display:flex;flex-wrap:wrap;gap:calc(.4*var(--u));align-items:center;font-size:calc(.92*var(--u));color:var(--muted)}
+.sv .cs-why button{min-height:calc(2.75*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);padding:0 calc(.6*var(--u));font-size:inherit;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.sv .cs-why button[aria-pressed=true]{border-color:var(--bad);color:var(--bad)}
+@media (max-width:699px){
+.cs-play{min-height:calc(100vh - 1.4*var(--u));min-height:calc(100dvh - 1.4*var(--u))}
+body[data-v=choose] main.u{padding:calc(.6*var(--u)) var(--u) calc(.8*var(--u))}
+}
+@media (min-width:700px){
+.cs-play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:calc(.7*var(--u)) var(--u);align-content:start}
+.cs-play .sv-hud{grid-column:1/-1}
+.cs-tale{grid-column:1;grid-row:2/4;display:grid;grid-template-rows:auto 1fr}
+.cs-play .cs-ops{grid-column:2;grid-row:2;grid-template-columns:1fr;align-content:start}
+.cs-why{grid-column:2;grid-row:3;align-self:start}
+.cs-play .sv-say{grid-column:1;grid-row:4}
+.cs-play>.sv-go{grid-column:2;grid-row:4;height:calc(3.4*var(--u));align-self:center;margin:0}
+.sv .cs-op{min-height:calc(3.2*var(--u));font-size:calc(1.4*var(--u))}
+.cs-tale p{font-size:calc(1.25*var(--u));padding:calc(.8*var(--u)) calc(1.1*var(--u))}
+.cs-pic{min-height:calc(9*var(--u));align-items:center}
+}
+@media (max-width:699px) and (max-height:680px){
+.cs-pic{min-height:calc(4.4*var(--u));padding:calc(.35*var(--u)) calc(.5*var(--u))}
+.cs-tale p{font-size:calc(1.05*var(--u));line-height:1.4;padding:calc(.4*var(--u)) calc(.8*var(--u))}
+.sv .cs-op{min-height:calc(2.75*var(--u))}
+.cs-ops{gap:calc(.35*var(--u))}
+.cs-play{gap:calc(.4*var(--u))}
+}
+@media (max-width:420px){
+body[data-v=choose] .sv-start header{grid-template-columns:calc(6.5*var(--u)) 1fr;gap:calc(.7*var(--u))}
+}
+@media (max-width:340px){
+.cs-two{grid-template-columns:1fr}
+}
+@media (max-width:699px){
+.cs-play>.sv-go{position:sticky;bottom:calc(.4*var(--u));z-index:1}
+}
+.cs-play .sv-say .u-hb{width:calc(2.75*var(--u));height:calc(2.75*var(--u));min-height:0;flex:none}
+
+#grade{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 16px 20px;font-weight:600}
+#grade select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;height:44px;padding:0 10px}
+body:has(.cs-play) #grade{display:none}
+</style></head><body data-v="choose">
+<main id="app" class="u" tabindex="-1"></main>
+<label id="grade">ลองเป็นชั้น <select id="g"><option value="p1">ป.1</option><option value="p2" selected>ป.2</option><option value="p3">ป.3</option><option value="p4">ป.4</option><option value="p5">ป.5</option><option value="p6">ป.6</option></select></label>
+<script>
+/* ส่วนที่ยืมจากเว็บ: รวมค่าของชั้น เสียงอ่าน น้องเท่ากับ */
+(function(){
+  window.GameCfg = function (d, grade) {
+    function obj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+    function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = obj(o[k]) && obj(b[k]) ? merge(o[k], b[k]) : b[k]; return o; }
+    return merge(d, (d.grades || {})[grade] || {});
+  };
+  var UNITS = [[/ตร\./g, 'ตาราง'], [/π/g, 'พาย'], [/%/g, ' เปอร์เซ็นต์ '], [/กก\./g, 'กิโลกรัม'], [/ซม\./g, 'เซนติเมตร'], [/มม\./g, 'มิลลิเมตร'], [/มล\./g, 'มิลลิลิตร'], [/กม\./g, 'กิโลเมตร'], [/ม\.(?![ก-ฮ])/g, 'เมตร'], [/\s*=\s*\?/g, ' ได้เท่าไร'],
+    [/\+/g, ' บวก '], [/−/g, ' ลบ '], [/×/g, ' คูณ '], [/÷/g, ' หาร '], [/=/g, ' เท่ากับ ']];
+  var Say = window.GameSay = {
+    text: function (t) {
+      t = String(t).replace(/<span class="frac[^>]*><span class="fn">([^<]*)<\/span><span class="fd">([^<]*)<\/span><\/span>/g, ' เศษ $1 ส่วน $2 ').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+      UNITS.forEach(function (u) { t = t.replace(u[0], u[1]); });
+      return t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/[?()•]/g, ' ').replace(/\s+/g, ' ').trim();
+    },
+    list: function (l) { return l.filter(Boolean).map(Say.text).filter(Boolean); }
+  };
+  function face(m) { // น้องเท่ากับ: idle ปกติ yes ดีใจ hint กำลังคิด
+    var h = m === 'hint', y = m === 'yes', ink = '#3b2320';
+    function eye(x) { return y ? '<path d="M' + (x - 5) + ' 38q5-8 10 0" fill="none" stroke="' + ink + '" stroke-width="4"/>' : '<circle cx="' + x + '" cy="36" r="7" fill="#fff"/><circle cx="' + (x + (h ? 2 : 0)) + '" cy="' + (h ? 33 : 37) + '" r="3.6" fill="' + ink + '"/>'; }
+    return '<svg class="sv-f" viewBox="0 10 100 86" aria-hidden="true"><path class="sv-lm" d="' + (y ? 'M14 70L4 54M86 70L96 54' : 'M14 70L5 80M86 70' + (h ? 'L95 52' : 'L95 80')) + 'M36 82v10h-6M64 82v10h6" fill="none" stroke-width="5"/><path d="M38 54v8M62 54v8" fill="none" stroke="#7b5cfa" stroke-width="6"/>' +
+      '<rect x="10" y="20" width="80" height="35" rx="17.5" fill="#ffb03a"/><rect x="10" y="61" width="80" height="22" rx="11" fill="#ff8a4c"/><path d="M22 28q4-3 10-3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>' + eye(37) + eye(63) +
+      '<circle cx="25" cy="45" r="4" fill="#ff7b7b"/><circle cx="75" cy="45" r="4" fill="#ff7b7b"/>' + (y ? '<path d="M42 43q8 11 16 0z" fill="#7a1f1f"/>' : h ? '<circle cx="50" cy="46" r="3" fill="#7a1f1f"/>' : '<path d="M44 44q6 5 12 0" fill="none" stroke="' + ink + '" stroke-width="3"/>') + '</svg>';
+  }
+  window.Games = { solve: { face: face } };
+  window.UI = { svg: function () { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>'; } };
+})();
+</script>
+<script>
+/* เกมเลือกประโยคสัญลักษณ์: อ่านเรื่อง แล้วเลือกประโยคสัญลักษณ์ที่ตรงกับเรื่องให้ครบทุกอัน (ไม่มี x ไม่ต้องคิดคำตอบ)
+   2 เครื่องหมายขึ้นไปใส่วงเล็บทุกครั้ง · ไม่จับเวลา ไม่มี Score Board · ดาว = ถูกครบตั้งแต่ครั้งแรก
+   ผู้ช่วย = วาดภาพจากเรื่องให้ดู ปิดได้ · ค่าและเรื่องทั้งหมดมาจาก data/games/choose.json ดู docs/content-spec.md หัวข้อ 3.1
+   ใช้ตัวการ์ตูนน้องเท่ากับจาก assets/solve.js และ style .sv- ชุดเดียวกัน */
+(function () {
+  'use strict';
+  var LV = [['easy', 'ง่าย'], ['mid', 'กลาง'], ['hard', 'ยาก']], NAME = { '+': 'บวก', '−': 'ลบ', '×': 'คูณ', '÷': 'หาร' }, ALL = ['+', '−', '×', '÷'];
+  var env = null, C = null, S = null, KEEP = { help: true, lv: 1, signs: ['+', '×'] }; // KEEP = ที่เลือกไว้ล่าสุด
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function any(a) { return a[rnd(0, a.length - 1)]; }
+  function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function P(o) { return o === '×' || o === '÷' ? 2 : 1; }
+  function rep(t, n) { return new Array(n + 1).join(t); }
+
+  /* ---------- ประโยคสัญลักษณ์: '(a×b)+c' → ต้นไม้ { l, o, r } ---------- */
+  var TREES = {};
+  function tree(s) {
+    if (TREES[s]) return TREES[s];
+    var i = 0;
+    function atom() { if (s.charAt(i) !== '(') return s.charAt(i++); i++; var t = line(); i++; return t; }
+    function line() { var l = atom(); while (i < s.length && s.charAt(i) !== ')') { var o = s.charAt(i++); l = { l: l, o: o, r: atom() }; } return l; }
+    return (TREES[s] = line());
+  }
+  function calc(a, o, b) { return o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : a / b; }
+  function val(t, v) { return t.o ? calc(val(t.l, v), t.o, val(t.r, v)) : v[t]; }
+  function steps(t, v, f) { return !t.o || steps(t.l, v, f) && steps(t.r, v, f) && f(val(t.l, v), t.o, val(t.r, v)); } // ทุกขั้นต้องผ่าน f
+  function neat(t, v) { return steps(t, v, function (a, o, b) { var r = calc(a, o, b); return r > 0 && r % 1 === 0; }); } // ทุกขั้นเป็นจำนวนนับ
+  function ops(s) { return ALL.filter(function (o) { return s.indexOf(o) >= 0; }); }
+  function many(s) { return s.replace(/[^+−×÷]/g, '').length; }
+  function show(s, v) { return s.replace(/[a-d]/g, function (k) { return v[k]; }).replace(/[+−×÷]/g, ' $& '); }
+  function fits(a, o, b, c) { // ผลของขั้นนี้อยู่ในช่วงของชั้น หารลงตัว ไม่ติดลบ
+    if (o === '+') return a + b <= c.sum;
+    if (o === '−') return a > b;
+    if (o === '×') return Math.min(a, b) > 1 && Math.min(a, b) <= c.small && Math.max(a, b) <= c.big;
+    return b > 1 && b <= c.small && a % b === 0 && a / b > 1 && a / b <= c.quot;
+  }
+
+  /* ---------- โจทย์ ---------- */
+  function picks(c, signs) { return signs.filter(function (s) { return c.ops.indexOf(s) >= 0; }); }
+  function pool(c, lv, signs) { // เรื่องที่ใช้แต่เครื่องหมายที่เลือก
+    var ok = picks(c, signs);
+    return c.stories.filter(function (t) { return t.lv.indexOf(LV[lv][0]) >= 0 && ops(t.f).every(function (o) { return ok.indexOf(o) >= 0; }); });
+  }
+  function size(c, lv, signs) { return Math.max.apply(null, pool(c, lv, signs).map(function (t) { return many(t.f); })); }
+  function numbers(t, c) { // สุ่มเลขให้ทุกขั้นอยู่ในช่วงของชั้น เลขในเรื่องไม่ซ้ำกัน
+    var f = tree(t.f), ks = 'abcd'.slice(0, many(t.f) + 1).split(''), max = t.max || Infinity, k, v, n;
+    function ok(a, o, b) { return fits(a, o, b, c) && calc(a, o, b) <= max; }
+    for (k = 0; k < 60000; k++) {
+      v = {}; n = ks.map(function (x) { return (v[x] = Math.random() < .55 ? rnd(2, 9) : rnd(2, c.leaf)); });
+      if (n.some(function (x, i) { return n.indexOf(x) !== i; }) || t.less && !(v[t.less[0]] < v[t.less[1]])) continue;
+      if (steps(f, v, ok)) return v;
+    }
+    return null;
+  }
+  function world(c, t, v) { // ใครมีอะไร: เลขใหญ่เป็นร้าน เลขเล็กเป็นเด็ก → ฟังก์ชันที่เติมคำในเรื่อง
+    var top = 0;
+    steps(tree(t.f), v, function (a, o, b) { top = Math.max(top, a, b, o === '+' || o === '×' ? calc(a, o, b) : 0); return true; });
+    var shop = t.by ? t.by === 'shop' : top > c.bulk, w = shop ? c.shop : c.kid, who = mix(w.names), get = any(w.get);
+    var it = t.item ? c.items.filter(function (x) { return x.id === t.item; })[0] : any(c.items);
+    function n(k) { return v[k] + ' ' + it.unit; }
+    var WORD = { 'คน1': who[0], 'คน2': who[1], 'ของ': it.name, 'หน่วย': it.unit, 'กล่อง': it.box, 'ใบ': it.into };
+    var SAY = {
+      'มี': function (a) { return who[0] + 'มี' + it.name + ' ' + n(a); },
+      'กอง': function (a, b) { return who[0] + 'มี' + it.name + ' ' + v[a] + ' ' + it.box + ' ' + it.box + 'ละ ' + n(b); },
+      'ได้': function (a) { return get + ' ' + n(a); }, 'ได้อีก': function (a) { return w.get2 + ' ' + n(a); },
+      'ออก': function (a) { return (w.eat && it.food && v[a] < 7 ? w.eat : w.out) + ' ' + n(a); }, 'ออกอีก': function (a) { return w.out2 + ' ' + n(a); }
+    };
+    return { box: it.box, icon: t.icon || it.id, say: function (s) {
+      return s.replace(/\{([^}]+)\}/g, function (all, k) {
+        var p = k.split(' '), two = k.split('|');
+        return two[1] ? two[shop ? 0 : 1] : SAY[p[0]] ? SAY[p[0]](p[1], p[2]) : k in v ? v[k] : k in WORD ? WORD[k] : all;
+      });
+    } };
+  }
+  function when(x, v, lv) { return !x || (x === 'hard' ? lv === 2 : v[x.charAt(0)] === Number(x.slice(2))); } // เงื่อนไขของตัวเลือก: 'hard' หรือ 'a=2'
+  function make(c, lv, signs, past) {
+    var L = c.levels[LV[lv][0]], used = (past || []).map(function (q) { return q.t; }), had = used.map(function (t) { return t.f; }).join('');
+    var row = pool(c, lv, signs).map(function (t) { // เรื่องที่ยังไม่ออก และเครื่องหมายที่ยังไม่ได้ใช้ มาก่อน
+      var o = ops(t.f); return [t, 3 * Math.random() + o.length + 2 * o.filter(function (x) { return had.indexOf(x) < 0; }).length - 9 * used.filter(function (x) { return x === t; }).length];
+    }).sort(function (a, b) { return b[1] - a[1]; });
+    for (var i = 0; i < row.length; i++) { var q = ask(c, lv, L, row[i][0]); if (q) return q; }
+    throw new Error('data/games/choose.json: สุ่มโจทย์ไม่ได้ ' + LV[lv][0] + ' ' + picks(c, signs).join(''));
+  }
+  function ask(c, lv, L, t) {
+    var v = numbers(t, c); if (!v) return null;
+    var w = world(c, t, v), ans = val(tree(t.f), v);
+    function ready(l) {
+      return l.filter(function (e) { return when(e[2], v, lv) && ops(e[0]).every(function (o) { return c.ops.indexOf(o) >= 0; }); })
+        .map(function (e) { return { f: e[0], t: show(e[0], v), why: w.say(e[1]) }; });
+    }
+    function whole(e) { return neat(tree(e.f), v); }
+    var yes = ready(t.yes).filter(function (e) { return whole(e) && val(tree(e.f), v) === ans; });
+    var no = mix(ready(t.no).filter(function (e) { return val(tree(e.f), v) !== ans; })); // บางเลขทำให้แบบผิดได้คำตอบเท่ากัน ตัดทิ้ง
+    yes = [yes[0]].concat(mix(yes.slice(1))).slice(0, Math.random() < .5 ? L.right[1] : rnd(L.right[0], L.right[1]));
+    no = no.filter(whole).concat(no.filter(function (e) { return !whole(e); })).slice(0, L.choices - yes.length);
+    if (no.length < 2) return null;
+    yes.forEach(function (e) { e.ok = true; });
+    return { t: t, v: v, ans: ans, s: w.say(t.story), k: w.say(t.ask), box: w.box, icon: w.icon, pic: t.pic.map(function (p) { return p.map(function (x, i) { return !i ? x : i === p.length - 1 ? w.say(x) : x in v ? v[x] : Number(x); }); }), c: mix(yes.concat(no)) };
+  }
+
+  /* ---------- เล่น ---------- */
+  function rights() { return S.q.c.filter(function (c) { return c.ok; }); }
+  function left() { return rights().filter(function (c) { return c.st !== 'ok'; }).length; }
+  function begin() { S.scr = 'play'; S.i = 0; S.stars = []; S.past = []; S.miss = []; next(); }
+  function next() {
+    S.q = make(C, S.lv, S.signs, S.past); S.past.push(S.q); S.ph = 'pick'; S.bad = 0; S.look = -1; S.mood = 'idle';
+    S.msg = S.lv ? 'อาจถูกมากกว่า 1 อัน เลือกให้ครบทุกอัน' : 'เลือกอันที่ตรงกับเรื่อง 1 อัน';
+  }
+  function pick(i) {
+    var c = S.q.c[i]; if (S.ph !== 'pick' || !c || c.st) return;
+    if (!S.lv) S.q.c.forEach(function (o) { if (o !== c) o.on = false; }); // ง่าย: เลือกได้อันเดียว
+    c.on = !c.on;
+  }
+  function check() {
+    if (S.ph === 'done') { if (++S.i === C.round) S.scr = 'end'; else next(); return; }
+    var on = S.q.c.filter(function (c) { return c.on && !c.st; }), bad, n, again; if (!on.length) return;
+    on.forEach(function (c) { c.st = c.ok ? 'ok' : 'no'; c.on = false; });
+    bad = on.filter(function (c) { return !c.ok; })[0]; n = left();
+    if (!bad && !n) return finish();
+    S.bad++; S.mood = bad ? 'hint' : 'idle';
+    if (S.bad >= C.tries || !n || !S.q.c.some(function (c) { return !c.ok && !c.st; })) return finish(n > 0); // เลือกผิดครบ หรือเหลือแต่อันที่ถูก
+    again = !S.lv ? 'ลองเลือกใหม่' : n < rights().length ? 'ยังเหลืออันที่ถูกอีก ' + n + ' อัน' : 'มีอันที่ถูก ' + n + ' อัน';
+    S.msg = bad ? bad.t + ' ยังไม่ใช่ ' + bad.why + ' ' + again : 'ถูกแล้ว แต่' + again;
+  }
+  function finish(told) {
+    var n = rights().length, star = !S.bad;
+    S.ph = 'done'; S.mood = told ? 'idle' : 'yes'; S.stars.push(star);
+    if (!star) S.miss.push(show(S.q.t.f, S.q.v) + ' = ' + S.q.ans);
+    S.msg = told ? 'มาดูเฉลยด้วยกัน อ่านเหตุผลใต้แต่ละอันนะ' : star ? 'เก่งมาก ' + (n > 1 ? 'เจอครบ ' + n + ' อัน' : 'ถูก') + 'ตั้งแต่ครั้งแรก ได้ 1 ดาว' : 'เจอครบแล้ว ข้อหน้าลองให้ถูกตั้งแต่ครั้งแรกนะ';
+  }
+
+  /* ---------- ภาพ ---------- */
+  function pen(c, tip) { // ดินสอเอียง มีไส้แหลมกับยางลบ จะได้ไม่เหมือนเทียน
+    return '<g transform="rotate(40 12 12)"><path d="M9 1.5h6V5H9z" fill="#f58aa8"/><path d="M9 4h6v2H9z" fill="#9aa7b8"/><path d="M9 6h6v11H9z" fill="' + c + '"/><path d="M11 6h2v11h-2z" fill="#fff" opacity=".35"/><path d="M9 17h6l-3 6.5z" fill="#f3d3a6"/><path d="M10.8 20.9h2.4L12 23.5z" fill="' + tip + '"/></g>';
+  }
+  var ICON = {
+    candy: '<path d="M7 12L2 7v10zM17 12l5-5v10z" fill="#ff9ab5"/><circle cx="12" cy="12" r="6.5" fill="#f2456b"/><path d="M9 9q3-2.5 5 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    cookie: '<circle cx="12" cy="12" r="9.5" fill="#d9964a"/><g fill="#6b3b17"><circle cx="8.5" cy="9" r="1.7"/><circle cx="14.5" cy="8" r="1.5"/><circle cx="15.5" cy="14" r="1.7"/><circle cx="9.5" cy="15.5" r="1.6"/></g>',
+    orange: '<circle cx="12" cy="13.5" r="8.5" fill="#ff8a1f"/><path d="M12 6q1-5 7-4-1 5-7 4z" fill="#3fa34d"/><path d="M7.5 11q1.5-3 4-3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>',
+    star: '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="#ffc22e" stroke="#e08a00" stroke-width="1.2" stroke-linejoin="round"/>',
+    pencil: pen('#ffb03a', '#3b2320'), red: pen('#ec4b3f', '#ec4b3f'), blue: pen('#3b9cf6', '#3b9cf6'),
+    marble: '<circle cx="12" cy="12" r="9.5" fill="#4cc9a7"/><path d="M4 15q6-10 16-6-3 9-12 9z" fill="#1c8f78"/><circle cx="8.5" cy="8" r="2" fill="#fff" fill-opacity=".85"/>',
+    man: '<circle cx="12" cy="7.5" r="5" fill="#ffb98a"/><path d="M3 22q0-9 9-9t9 9z" fill="#3b82f6"/>'
+  };
+  function face(m) { return window.Games.solve.face(m); }
+  function ico(i) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[i] + '</svg>'; }
+  function heap(n, i, top) { // ไม่เกิน top ชิ้น วาดครบ มากกว่านั้นวาดชิ้นเดียวกับตัวเลข
+    return n <= (top || 10) ? '<div class="cs-it" style="--n:' + (n < 4 ? n : Math.min(5, Math.ceil(n / 2))) + '">' + rep(ico(i), n) + '</div>' : '<div class="cs-it cs-one" style="--n:2">' + ico(i) + '<b>' + n + '</b></div>';
+  }
+  function picture(q) {
+    var bag = '<div class="cs-bx cs-bag">', flat = q.box === 'กล่อง' || q.box === 'แผ่น';
+    function row(n, html, top) { return n <= (top || 5) ? rep(html, n) : rep(html, 2) + '<b>…</b>'; }
+    var DRAW = {
+      pile: function (p) { return heap(p[1], q.icon); },
+      out: function (p) { return '<div class="cs-out">' + heap(p[1], q.icon) + '</div>'; },
+      box: function (p) { return row(p[1], (flat ? '<div class="cs-bx">' : bag) + heap(p[2], q.icon, 9) + '</div>'); },
+      give: function (p) { return row(p[1], '<div class="cs-out">' + heap(p[2], q.icon, 6) + '</div>', 3); },
+      duo: function (p) { return row(p[1], bag + '<div>' + heap(p[2], 'red', 5) + heap(p[3], 'blue', 5) + '</div></div>'); },
+      rack: function (p) { return '<div class="cs-bx">' + rep('<div class="cs-sh">' + row(p[2], '<b>' + p[3] + '</b>') + '</div>', Math.min(p[1], 3)) + (p[1] > 3 ? '<b>…</b>' : '') + '</div>'; },
+      hand: function (p) { return row(p[1], '<div class="cs-bx cs-bag cs-out"><b>?</b></div>', 3); },
+      share: function (p) { return row(p[1], bag + '<b>?</b></div>', 4); }
+    };
+    return '<div class="cs-pic" role="img" aria-label="ภาพจากเรื่อง">' + q.pic.map(function (p) {
+      return '<div class="cs-pc' + (/^(out|give|hand)$/.test(p[0]) ? ' cs-o' : '') + '"><div>' + DRAW[p[0]](p) + '</div><small>' + p[p.length - 1] + '</small></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- หน้าจอ ---------- */
+  function sw(cls, body) { return '<button type="button" class="' + cls + '" role="switch" data-cs="aid" aria-checked="' + S.help + '">' + body + '<i></i></button>'; }
+  function samples() { // ตัวอย่างใต้ชื่อระดับ จำนวนเครื่องหมายตรงกับที่เขียนบนปุ่ม และเลือกอันสั้นให้พอดีปุ่ม
+    S.ex = LV.map(function (_, i) {
+      var l = [], n = size(C, i, S.signs), k, q; for (k = 0; k < 80 && l.length < 8; k++) { q = make(C, i, S.signs); if (many(q.t.f) === n) l.push(show(q.t.f, q.v)); }
+      return (l.length ? l : [show(q.t.f, q.v)]).map(function (t) { return i > 1 ? t.replace(/ /g, '') : t; }).sort(function (a, b) { return a.length - b.length; })[0];
+    });
+  }
+  function start() {
+    var on = picks(C, S.signs);
+    return '<div class="u-pg u-narrow sv sv-start"><header><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjAwIj48IS0tIOC4p+C4suC4lOC4lOC5ieC4p+C4ouC4oeC4t+C4rSDguYTguKHguYjguYTguJTguYnguKHguLLguIjguLLguIEgX3Rvb2xzL2dhbWUtYXJ0L2RyYXcucHkgLS0+PHN0eWxlPi5vICp7ZmlsbDojZmZmO3N0cm9rZTojZmZmO3N0cm9rZS13aWR0aDoxNXB4O3N0cm9rZS1vcGFjaXR5OjF9Lmh7b3BhY2l0eTouMTh9LmggKntmaWxsOiMxMjNhNWI7c3Ryb2tlOiMxMjNhNWJ9PC9zdHlsZT48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2E5ZGVmYSIvPjxnIGZpbGw9IiM5NWQzZjQiPjxjaXJjbGUgY3g9IjE4IiBjeT0iMTYiIHI9IjUiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjUwIiByPSI1Ii8+PGNpcmNsZSBjeD0iMTgiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMTE4IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxNTIiIHI9IjUiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iMTYiIHI9IjUiLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjUwIiByPSI1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMTE4IiByPSI1Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSIxNTIiIHI9IjUiLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iMTYiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMDgiIGN5PSI1MCIgcj0iNSIvPjxjaXJjbGUgY3g9IjkwIiBjeT0iODQiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMDgiIGN5PSIxMTgiIHI9IjUiLz48Y2lyY2xlIGN4PSI5MCIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjEwOCIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjEyNiIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTQ0IiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIxMjYiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE0NCIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjEyNiIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE0NCIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE2MiIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIxNjIiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE2MiIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjE5OCIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMjE2IiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIxOTgiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjIxNiIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjE5OCIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjIxNiIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMjUyIiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIyMzQiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjI1MiIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjIzNCIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjI1MiIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjI3MCIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMjg4IiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIyNzAiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjI4OCIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjI3MCIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjI4OCIgY3k9IjE4NiIgcj0iNSIvPjxjaXJjbGUgY3g9IjMwNiIgY3k9IjE2IiByPSI1Ii8+PGNpcmNsZSBjeD0iMzI0IiBjeT0iNTAiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMDYiIGN5PSI4NCIgcj0iNSIvPjxjaXJjbGUgY3g9IjMyNCIgY3k9IjExOCIgcj0iNSIvPjxjaXJjbGUgY3g9IjMwNiIgY3k9IjE1MiIgcj0iNSIvPjxjaXJjbGUgY3g9IjMyNCIgY3k9IjE4NiIgcj0iNSIvPjwvZz48ZyBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGNsYXNzPSJvIGgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQgNikiPjxnPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0IDM4KSBzY2FsZSgxLjIyKSI+PHBhdGggZD0iTTE0IDcwTDQgNTRNODYgNzBMOTYgNTRNMzYgODJ2MTBoLTZNNjQgODJ2MTBoNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IyMzIwIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMzggNTR2OE02MiA1NHY4IiBmaWxsPSJub25lIiBzdHJva2U9IiM3YjVjZmEiIHN0cm9rZS13aWR0aD0iNiIvPjxyZWN0IHg9IjEwIiB5PSIyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjM1IiByeD0iMTcuNSIgZmlsbD0iI2ZmYjAzYSIvPjxyZWN0IHg9IjEwIiB5PSI2MSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjIyIiByeD0iMTEiIGZpbGw9IiNmZjhhNGMiLz48cGF0aCBkPSJNMjIgMjhxNC0zIDEwLTMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii42IiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMzIgMzhxNS04IDEwIDBNNTggMzhxNS04IDEwIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMjMyMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iMjUiIGN5PSI0NSIgcj0iNCIgZmlsbD0iI2ZmN2I3YiIvPjxjaXJjbGUgY3g9Ijc1IiBjeT0iNDUiIHI9IjQiIGZpbGw9IiNmZjdiN2IiLz48cGF0aCBkPSJNNDIgNDNxOCAxMSAxNiAweiIgZmlsbD0iIzdhMWYxZiIvPjwvZz48cmVjdCB4PSIxNDYiIHk9IjE2IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjUwIiByeD0iMTMiIGZpbGw9IiMyMmEwNmIiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIgNDIpIiBkPSJNLTgtOHExLTggOC04IDggMCA4IDggMCA0LTYgMTBsLTEwIDEwaDE3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwNSA0MSkiIGQ9Ik0tNy03bDE0IDE0TTctN2wtMTQgMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjM4IDQyKSIgZD0iTTUgMTN2LTI5bC0xNCAyMGgyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSI0MSIgcj0iMTQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjY1IDQxbDUgNiA5LTExIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmEwNmIiIHN0cm9rZS13aWR0aD0iNSIvPjxyZWN0IHg9IjE0NiIgeT0iNzUiIHdpZHRoPSIxNTAiIGhlaWdodD0iNTAiIHJ4PSIxMyIgZmlsbD0iIzIyYTA2YiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE3MiAxMDEpIiBkPSJNNSAxM3YtMjlsLTE0IDIwaDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwNSAxMDApIiBkPSJNLTggMGgxNk0wLTh2MTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjM4IDEwMSkiIGQ9Ik01IDEzdi0yOWwtMTQgMjBoMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iMTAwIiByPSIxNCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNjUgMTAwbDUgNiA5LTExIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmEwNmIiIHN0cm9rZS13aWR0aD0iNSIvPjxyZWN0IHg9IjE0NiIgeT0iMTM0IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjUwIiByeD0iMTMiIGZpbGw9IiNmMjQ1M2QiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIgMTYwKSIgZD0iTS04LThxMS04IDgtOCA4IDAgOCA4IDAgNC02IDEwbC0xMCAxMGgxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDUgMTU5KSIgZD0iTS04IDBoMTZNMC04djE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzOCAxNjApIiBkPSJNNSAxM3YtMjlsLTE0IDIwaDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjE1OSIgcj0iMTQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjY2IDE1M2wxMiAxMm0wLTEybC0xMiAxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI0NTNkIiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PC9nPjxnIGNsYXNzPSJvIj48Zz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNCAzOCkgc2NhbGUoMS4yMikiPjxwYXRoIGQ9Ik0xNCA3MEw0IDU0TTg2IDcwTDk2IDU0TTM2IDgydjEwaC02TTY0IDgydjEwaDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMjMyMCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZD0iTTM4IDU0djhNNjIgNTR2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2I1Y2ZhIiBzdHJva2Utd2lkdGg9IjYiLz48cmVjdCB4PSIxMCIgeT0iMjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSIzNSIgcng9IjE3LjUiIGZpbGw9IiNmZmIwM2EiLz48cmVjdCB4PSIxMCIgeT0iNjEiIHdpZHRoPSI4MCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjZmY4YTRjIi8+PHBhdGggZD0iTTIyIDI4cTQtMyAxMC0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMyIDM4cTUtOCAxMCAwTTU4IDM4cTUtOCAxMCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjIzMjAiIHN0cm9rZS13aWR0aD0iNCIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iNDUiIHI9IjQiIGZpbGw9IiNmZjdiN2IiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjQ1IiByPSI0IiBmaWxsPSIjZmY3YjdiIi8+PHBhdGggZD0iTTQyIDQzcTggMTEgMTYgMHoiIGZpbGw9IiM3YTFmMWYiLz48L2c+PHJlY3QgeD0iMTQ2IiB5PSIxNiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI1MCIgcng9IjEzIiBmaWxsPSIjMjJhMDZiIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTcyIDQyKSIgZD0iTS04LThxMS04IDgtOCA4IDAgOCA4IDAgNC02IDEwbC0xMCAxMGgxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDUgNDEpIiBkPSJNLTctN2wxNCAxNE03LTdsLTE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzOCA0MikiIGQ9Ik01IDEzdi0yOWwtMTQgMjBoMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iNDEiIHI9IjE0IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI2NSA0MWw1IDYgOS0xMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJhMDZiIiBzdHJva2Utd2lkdGg9IjUiLz48cmVjdCB4PSIxNDYiIHk9Ijc1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjUwIiByeD0iMTMiIGZpbGw9IiMyMmEwNmIiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIgMTAxKSIgZD0iTTUgMTN2LTI5bC0xNCAyMGgyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDUgMTAwKSIgZD0iTS04IDBoMTZNMC04djE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzOCAxMDEpIiBkPSJNNSAxM3YtMjlsLTE0IDIwaDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEwMCIgcj0iMTQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjY1IDEwMGw1IDYgOS0xMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJhMDZiIiBzdHJva2Utd2lkdGg9IjUiLz48cmVjdCB4PSIxNDYiIHk9IjEzNCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI1MCIgcng9IjEzIiBmaWxsPSIjZjI0NTNkIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTcyIDE2MCkiIGQ9Ik0tOC04cTEtOCA4LTggOCAwIDggOCAwIDQtNiAxMGwtMTAgMTBoMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjA1IDE1OSkiIGQ9Ik0tOCAwaDE2TTAtOHYxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzggMTYwKSIgZD0iTTUgMTN2LTI5bC0xNCAyMGgyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxNTkiIHI9IjE0IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI2NiAxNTNsMTIgMTJtMC0xMmwtMTIgMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyNDUzZCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PC9nPjwvZz48Zz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNCAzOCkgc2NhbGUoMS4yMikiPjxwYXRoIGQ9Ik0xNCA3MEw0IDU0TTg2IDcwTDk2IDU0TTM2IDgydjEwaC02TTY0IDgydjEwaDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMjMyMCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZD0iTTM4IDU0djhNNjIgNTR2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2I1Y2ZhIiBzdHJva2Utd2lkdGg9IjYiLz48cmVjdCB4PSIxMCIgeT0iMjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSIzNSIgcng9IjE3LjUiIGZpbGw9IiNmZmIwM2EiLz48cmVjdCB4PSIxMCIgeT0iNjEiIHdpZHRoPSI4MCIgaGVpZ2h0PSIyMiIgcng9IjExIiBmaWxsPSIjZmY4YTRjIi8+PHBhdGggZD0iTTIyIDI4cTQtMyAxMC0zIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTMyIDM4cTUtOCAxMCAwTTU4IDM4cTUtOCAxMCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzYjIzMjAiIHN0cm9rZS13aWR0aD0iNCIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iNDUiIHI9IjQiIGZpbGw9IiNmZjdiN2IiLz48Y2lyY2xlIGN4PSI3NSIgY3k9IjQ1IiByPSI0IiBmaWxsPSIjZmY3YjdiIi8+PHBhdGggZD0iTTQyIDQzcTggMTEgMTYgMHoiIGZpbGw9IiM3YTFmMWYiLz48L2c+PHJlY3QgeD0iMTQ2IiB5PSIxNiIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI1MCIgcng9IjEzIiBmaWxsPSIjMjJhMDZiIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTcyIDQyKSIgZD0iTS04LThxMS04IDgtOCA4IDAgOCA4IDAgNC02IDEwbC0xMCAxMGgxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDUgNDEpIiBkPSJNLTctN2wxNCAxNE03LTdsLTE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzOCA0MikiIGQ9Ik01IDEzdi0yOWwtMTQgMjBoMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PGNpcmNsZSBjeD0iMjcyIiBjeT0iNDEiIHI9IjE0IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI2NSA0MWw1IDYgOS0xMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJhMDZiIiBzdHJva2Utd2lkdGg9IjUiLz48cmVjdCB4PSIxNDYiIHk9Ijc1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjUwIiByeD0iMTMiIGZpbGw9IiMyMmEwNmIiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNzIgMTAxKSIgZD0iTTUgMTN2LTI5bC0xNCAyMGgyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDUgMTAwKSIgZD0iTS04IDBoMTZNMC04djE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzOCAxMDEpIiBkPSJNNSAxM3YtMjlsLTE0IDIwaDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIvPjxjaXJjbGUgY3g9IjI3MiIgY3k9IjEwMCIgcj0iMTQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjY1IDEwMGw1IDYgOS0xMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJhMDZiIiBzdHJva2Utd2lkdGg9IjUiLz48cmVjdCB4PSIxNDYiIHk9IjEzNCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI1MCIgcng9IjEzIiBmaWxsPSIjZjI0NTNkIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTcyIDE2MCkiIGQ9Ik0tOC04cTEtOCA4LTggOCAwIDggOCAwIDQtNiAxMGwtMTAgMTBoMTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjA1IDE1OSkiIGQ9Ik0tOCAwaDE2TTAtOHYxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzggMTYwKSIgZD0iTTUgMTN2LTI5bC0xNCAyMGgyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSIyNzIiIGN5PSIxNTkiIHI9IjE0IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI2NiAxNTNsMTIgMTJtMC0xMmwtMTIgMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyNDUzZCIgc3Ryb2tlLXdpZHRoPSI1Ii8+PC9nPjwvZz48L3N2Zz4=" alt="" width="320" height="200"><div><h1>เลือกประโยคสัญลักษณ์</h1><p class="u-mut">อ่านเรื่อง แล้วเลือกอันที่ตรงให้ครบ รอบละ ' + C.round + ' ข้อ ไม่จับเวลา</p></div></header>' +
+      '<div class="sv-fld" role="group" aria-label="เลือกเครื่องหมาย"><span>เลือกเครื่องหมาย <small>แตะได้หลายอัน</small></span><div class="cs-four">' + ALL.map(function (s) {
+        var no = C.ops.indexOf(s) < 0;
+        return '<button type="button" class="sv-sg sv-k' + P(s) + '" data-cs="g' + s + '" aria-pressed="' + (on.indexOf(s) >= 0) + '" aria-label="' + NAME[s] + '"' + (no ? ' disabled' : '') + '>' + s + '<small>' + (no ? 'เริ่ม ป.2' : NAME[s]) + '</small></button>';
+      }).join('') + '</div></div>' +
+      '<div class="sv-fld" role="group" aria-label="เลือกระดับ"><span>เลือก Level</span><div class="sv-three">' + LV.map(function (l, i) {
+        return '<button type="button" class="sv-lv" data-cs="l' + i + '" aria-pressed="' + (S.lv === i) + '">' + l[1] + '<small>' + size(C, i, S.signs) + ' เครื่องหมาย</small><small>' + (i ? 'ถูกได้หลายอัน' : 'ถูกอันเดียว') + '</small><span' + (S.ex[i].length > 11 ? ' class="sv-long"' : '') + '>' + S.ex[i] + '</span></button>';
+      }).join('') + '</div></div>' +
+      sw('sv-sw', face(S.help ? 'yes' : 'idle') + '<span>ผู้ช่วย<small>วาดภาพจากเรื่องให้ดู</small></span>') +
+      '<button type="button" class="u-btn u-p u-wide sv-go" data-cs="go">เริ่มเล่น</button></div>';
+  }
+  function play() {
+    var q = S.q, done = S.ph === 'done';
+    function paint(t) { return t.replace(/[()]/g, '<u>$&</u>'); }
+    var list = done ? rights().map(function (c) { return '<div class="cs-op cs-ok"><i>✓</i><span>' + paint(c.t) + ' <em>= ' + q.ans + '</em><small>' + c.why + '</small></span></div>'; }) : q.c.map(function (c, i) {
+      return '<button type="button" class="cs-op' + (c.st ? ' cs-' + c.st : '') + '" data-cs="p' + i + '" aria-pressed="' + !!c.on + '"' + (c.st ? ' disabled' : '') + '><i>' + (c.st === 'no' ? '✕' : '✓') + '</i><span>' + paint(c.t) + '</span></button>';
+    });
+    var why = done && q.c.map(function (c, i) { return c.ok ? '' : '<button type="button" data-cs="w' + i + '" aria-pressed="' + (S.look === i) + '">' + c.t + '</button>'; }).join('');
+    return '<div class="sv cs-play"><div class="sv-hud"><span class="u-pl">ข้อ <b>' + (S.i + 1) + '/' + C.round + '</b></span><span class="u-pl"><i>★</i> <b>' + S.stars.filter(Boolean).length + '</b></span>' + sw('u-btn sv-aid', 'ผู้ช่วย') + '<button type="button" class="u-btn" data-cs="set" aria-label="เลือก Level">Level</button></div>' +
+      '<div class="cs-tale"><p>' + q.s.replace(/(\d+) /g, '<b>$1</b>\u00a0').replace('เท่าๆ กัน', 'เท่าๆ\u00a0กัน') + ' <span class="cs-ask">' + q.k + '</span></p>' + (S.help || done ? picture(q) : '') + '</div>' +
+      '<div class="cs-ops' + (S.lv === 2 || done ? '' : ' cs-two') + (S.lv ? '' : ' cs-uno') + '">' + list.join('') + '</div>' + (done ? '<div class="cs-why"><span>อันที่ไม่ใช่ แตะดูเหตุผล</span>' + why + '</div>' : '') +
+      '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg.replace(/(\d+) อัน/g, '$1\u00a0อัน') + '</p><button type="button" class="u-hb" data-cs="say" aria-label="อ่านให้ฟัง">' + window.UI.svg('sound') + '</button></div>' +
+      '<button type="button" class="u-btn u-p sv-go" data-cs="ok"' + (done || q.c.some(function (c) { return c.on; }) ? '' : ' disabled') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ') + '</button></div>';
+  }
+  function end() {
+    var n = S.stars.filter(Boolean).length, N = C.round;
+    return '<div class="u-pg u-narrow sv sv-end">' + face('yes') + '<h1>' + (n === N ? 'เก่งมาก ถูกหมดทุกข้อ' : 'ครบ ' + N + ' ข้อแล้ว') + '</h1><div class="sv-stars" role="img" aria-label="ได้ ' + n + ' ดาว จาก ' + N + '">' + S.stars.map(function (_, i) { return '<i style="--i:' + i + '"' + (i < n ? '' : ' class="sv-o"') + '>★</i>'; }).join('') + '</div><p>ได้ <b>' + n + '</b> ดาว จาก ' + N + ' ข้อ</p>' +
+      (S.miss.length ? '<div class="sv-again"><b>ข้อที่น่าลองอีกครั้ง</b>' + S.miss.slice(0, 3).map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="sv-two"><button type="button" class="u-btn" data-cs="set">เลือก Level</button><button type="button" class="u-btn u-p" data-cs="go">เล่นอีกครั้ง</button></div></div>';
+  }
+  function draw() {
+    var f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-cs'), at = S.scr + (S.scr === 'play' ? S.i + S.ph : '');
+    env.render(S.scr === 'start' ? start() : S.scr === 'play' ? play() : end(), at === S.was); S.was = at;
+    var app = document.getElementById('app'), b = k && app.querySelector('[data-cs="' + k + '"]');
+    fit(app); if (b && !b.disabled) b.focus({ preventScroll: true });
+  }
+  function fit(app) { // ภาพต้องอยู่แถวเดียว ย่อจนพอดีกรอบ และประโยคสัญลักษณ์ต้องอยู่บรรทัดเดียว
+    var p = app.querySelector('.cs-pic'), z = 20;
+    function wide() { return [].reduce.call(p.children, function (w, c) { return w + c.offsetWidth + z * .9; }, 0) > p.clientWidth - 8; }
+    if (p) { p.style.flexWrap = ''; do p.style.setProperty('--z', --z + 'px'); while (z > 8 && wide()); if (wide()) p.style.flexWrap = 'wrap'; }
+    [].forEach.call(app.querySelectorAll('.cs-op>span'), function (o) {
+      o.style.fontSize = ''; var s = parseFloat(getComputedStyle(o).fontSize);
+      while (s > 14 && o.scrollWidth > o.clientWidth + 1) o.style.fontSize = --s + 'px';
+    });
+  }
+  function act(a) {
+    var v = a.slice(1), c;
+    if (a === 'go') begin();
+    else if (a === 'set') { S.scr = 'start'; samples(); }
+    else if (a === 'ok') check();
+    else if (a === 'say') return env.speak(window.GameSay.list([S.ph === 'done' ? '' : S.q.s + ' ' + S.q.k, S.msg]));
+    else if (a === 'aid') S.help = KEEP.help = !S.help;
+    else if (a.charAt(0) === 'l') S.lv = KEEP.lv = Number(v);
+    else if (a.charAt(0) === 'p') pick(Number(v));
+    else if (a.charAt(0) === 'w') { c = S.q.c[v]; S.look = Number(v); S.mood = 'hint'; S.msg = c.t + ' ไม่ใช่ เพราะ' + (/^\d/.test(c.why) ? ' ' : '') + c.why; }
+    else if (a.charAt(0) === 'g') { // ต้องเหลืออย่างน้อยหนึ่งเครื่องหมาย
+      var l = picks(C, S.signs), has = l.indexOf(v) >= 0;
+      if (has && l.length === 1) return;
+      S.signs = KEEP.signs = has ? S.signs.filter(function (s) { return s !== v; }) : S.signs.concat(v); samples();
+    }
+    draw();
+  }
+  document.addEventListener('click', function (ev) {
+    if (!env || !env.alive() || !ev.target.closest) return;
+    var b = ev.target.closest('[data-cs]'); if (b && !b.disabled) act(b.getAttribute('data-cs'));
+  });
+
+  var G = function (app, e) {
+    if (!env) window.addEventListener('resize', function () { if (env.alive()) fit(document); });
+    env = e; C = e.cfg;
+    S = { scr: 'start', help: KEEP.help, lv: KEEP.lv, signs: KEEP.signs.slice() };
+    if (!picks(C, S.signs).length) S.signs = [C.ops.charAt(0)];
+    samples(); draw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (e.alive()) fit(document); });
+  };
+  G.ui = true;
+  G.make = make;
+  // check-site.js: ลองสุ่มทุกระดับกับเครื่องหมายทุกแบบ และดูว่าทุกตัวเลือกกับทุกคำในเรื่องครบ
+  G.check = function (c) {
+    var bad = [], list = String(c.ops || '').split('');
+    if (!list.length || list.some(function (o) { return ALL.indexOf(o) < 0; })) return ['ops ต้องเป็น + − × ÷'];
+    if (!(c.round > 0) || !(c.tries > 0)) return ['round และ tries ต้องมากกว่า 0'];
+    (c.stories || []).forEach(function (t) {
+      t.yes.concat(t.no).forEach(function (e) { if (many(e[0]) > 1 && e[0].split('(').length !== many(e[0])) bad.push(t.f + ': ' + e[0] + ' วงเล็บไม่ครบ'); });
+      if (!t.yes[0] || t.yes[0][0] !== t.f || t.yes[0][2]) bad.push(t.f + ': yes ข้อแรกต้องเป็น f');
+      if (t.icon && !ICON[t.icon]) bad.push(t.f + ': ไม่มีรูป ' + t.icon);
+    });
+    c.items.forEach(function (x) { if (!ICON[x.id]) bad.push('items ไม่มีรูป ' + x.id); });
+    LV.forEach(function (l, lv) {
+      var L = (c.levels || {})[l[0]] || {};
+      if (!L.desc || !(L.choices > 2) || !L.right) { bad.push(l[0] + ': ต้องมี desc choices และ right'); return; }
+      for (var m = 1; m < 1 << list.length; m++) {
+        var signs = list.filter(function (_, i) { return m >> i & 1; }), seen = {}, past = [], n, q, ok;
+        try {
+          for (n = 0; n < 20; n++) {
+            q = make(c, lv, signs, past); past.push(q); seen[q.s] = 1;
+            ok = q.c.filter(function (x) { return x.ok; }).length;
+            if (!ok || q.c.length - ok < 2 || !lv && ok !== 1) throw new Error('ตัวเลือกไม่ครบ ' + q.s);
+            if (/[{}]|undefined|NaN/.test(q.s + q.k + JSON.stringify(q.pic) + JSON.stringify(q.c.map(function (x) { return x.why; })))) throw new Error('คำในเรื่องไม่ครบ ' + q.s);
+          }
+          if (Object.keys(seen).length < 5) throw new Error('สุ่มได้แค่ ' + Object.keys(seen).length + ' โจทย์');
+        } catch (x) { bad.push(l[0] + ' ' + signs.join('') + ': ' + x.message); }
+      }
+    });
+    return bad;
+  };
+  (window.Games = window.Games || {}).choose = G;
+})();
+
+</script>
+<script>
+(function () {
+  var DATA = {"schema":2,"game":"choose","round":5,"tries":3,"levels":{"easy":{"desc":"1 เครื่องหมาย ถูกอันเดียว","choices":4,"right":[1,1]},"mid":{"desc":"2 เครื่องหมาย ถูกได้หลายอัน","choices":4,"right":[1,2]},"hard":{"desc":"2 เครื่องหมายขึ้นไป ถูกได้หลายอัน","choices":5,"right":[2,3]}},"ops":"+−×÷","sum":100,"leaf":60,"big":9,"small":9,"quot":9,"bulk":60,"grades":{"p1":{"ops":"+−","sum":20,"leaf":10,"levels":{"easy":{"choices":3}}},"p2":{"sum":50,"leaf":30},"p4":{"sum":500,"leaf":99,"big":50,"quot":50},"p5":{"sum":999,"leaf":99,"big":99,"small":12,"quot":99},"p6":{"sum":999,"leaf":99,"big":99,"small":12,"quot":99}},"items":[{"id":"candy","name":"ลูกอม","unit":"เม็ด","box":"ถุง","into":"จาน","food":true},{"id":"cookie","name":"คุกกี้","unit":"ชิ้น","box":"กล่อง","into":"จาน","food":true},{"id":"orange","name":"ส้ม","unit":"ผล","box":"ตะกร้า","into":"จาน","food":true},{"id":"star","name":"สติกเกอร์","unit":"ดวง","box":"แผ่น","into":"ถุง"},{"id":"pencil","name":"ดินสอ","unit":"แท่ง","box":"กล่อง","into":"ถุง"},{"id":"marble","name":"ลูกแก้ว","unit":"ลูก","box":"ถุง","into":"กล่อง"}],"kid":{"names":["นิด","ก้อง","ฟ้า","ปาล์ม","มะลิ","ต้น"],"get":["แม่ให้อีก","ซื้อเพิ่มอีก"],"get2":"เพื่อนให้อีก","out":"แจกเพื่อนไป","eat":"กินไป","out2":"ให้น้องไปอีก"},"shop":{"names":["ร้านป้าแก้ว","ร้านลุงชัย","ร้านน้าหวาน"],"get":["รับมาเพิ่มอีก"],"get2":"วันต่อมารับมาอีก","out":"ขายไป","out2":"วันต่อมาขายไปอีก"},"stories":[{"lv":["easy"],"f":"a+b","story":"{มี a} {ได้ b}","ask":"ตอนนี้มีทั้งหมดกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"]],"yes":[["a+b","มีอยู่แล้วได้เพิ่ม จึงบวกกัน"]],"no":[["a−b","ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม"],["b−a","ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม"],["a×b","ไม่ได้มี {a} กลุ่ม กลุ่มละ {b} แค่ได้เพิ่มครั้งเดียว"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง"]]},{"lv":["easy"],"f":"a+b","story":"{มี a} ส่วน{คน2}มี {b} {หน่วย}","ask":"รวมกันมีกี่{หน่วย}","pic":[["pile","a","{คน1}"],["pile","b","{คน2}"]],"yes":[["a+b","รวมกัน จึงบวก"]],"no":[["a−b","ลบใช้หาว่าต่างกันเท่าไร แต่เรื่องนี้ถามว่ารวมกัน"],["b−a","ลบใช้หาว่าต่างกันเท่าไร แต่เรื่องนี้ถามว่ารวมกัน"],["a×b","ไม่ได้มี {a} กลุ่ม กลุ่มละ {b}"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องเอามารวมกัน"]]},{"lv":["easy"],"f":"a+b","story":"{มี a} ส่วน{คน2}มีมากกว่า{คน1}อยู่ {b} {หน่วย}","ask":"{คน2}มีกี่{หน่วย}","pic":[["pile","a","{คน1}"],["pile","b","{คน2}มีมากกว่าอยู่"]],"yes":[["a+b","{คน2}มีเท่า{คน1} แล้วเพิ่มอีก {b}"]],"no":[["a−b","ถ้าลบ {คน2}จะมีน้อยกว่า{คน1}"],["b−a","{b} คือส่วนที่มากกว่า ไม่ใช่ทั้งหมดของ{คน2}"],["a×b","มากกว่าอยู่ {b} ไม่ใช่ {b} เท่า"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง"]]},{"lv":["easy"],"f":"a−b","story":"{มี a} {ออก b}","ask":"เหลือกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","เอาออกไป"]],"yes":[["a−b","เอาออกไป จึงลบ"]],"no":[["a+b","บวกแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง"],["b−a","มี {b} จะเอาออก {a} ไม่ได้ ต้องเริ่มจากที่มีอยู่"],["a×b","คูณแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องเอาออกไป"]]},{"lv":["easy"],"f":"a−b","story":"{มี a} ส่วน{คน2}มี {b} {หน่วย}","ask":"{คน1}มีมากกว่า{คน2}กี่{หน่วย}","pic":[["pile","a","{คน1}"],["pile","b","{คน2}"]],"yes":[["a−b","หาว่าต่างกันเท่าไร จึงลบ"]],"no":[["a+b","บวกคือเอามารวมกัน แต่เรื่องนี้ถามว่าต่างกันเท่าไร"],["b−a","{a} มากกว่า {b} ต้องเอา {a} ตั้ง"],["a×b","ไม่ได้มีหลายกลุ่มที่เท่ากัน จึงไม่คูณ"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง"]]},{"lv":["easy"],"f":"a−b","story":"{คน1}อยากได้{ของ} {a} {หน่วย} ตอนนี้มีแล้ว {b} {หน่วย}","ask":"ต้องหาเพิ่มอีกกี่{หน่วย}","pic":[["pile","a","อยากได้"],["pile","b","มีแล้ว"]],"yes":[["a−b","หาส่วนที่ยังขาด จึงลบ"]],"no":[["a+b","{a} คือจำนวนที่อยากได้ทั้งหมดแล้ว ไม่ต้องบวกอีก"],["b−a","{a} มากกว่า {b} ต้องเอา {a} ตั้ง"],["a×b","ไม่ได้มีหลายกลุ่มที่เท่ากัน จึงไม่คูณ"],["a÷b","หารแปลว่าแบ่งเท่าๆ กัน แต่ในเรื่องไม่ได้แบ่ง"]]},{"lv":["easy"],"f":"a×b","story":"{กอง a b}","ask":"มีทั้งหมดกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"]],"yes":[["a×b","มี {a} {กล่อง} {กล่อง}ละ {b} เท่ากัน จึงคูณ"]],"no":[["a+b","{a} คือจำนวน{กล่อง} เอามาบวกกับจำนวน{ของ}ไม่ได้"],["b−a","ไม่มีอะไรถูกเอาออก จึงไม่ลบ"],["a−b","ไม่มีอะไรถูกเอาออก จึงไม่ลบ"],["a÷b","หารแปลว่าแบ่ง แต่เรื่องนี้ถามว่ามีทั้งหมด"],["b÷a","หารแปลว่าแบ่ง แต่เรื่องนี้ถามว่ามีทั้งหมด"]]},{"lv":["easy"],"f":"a×b","by":"kid","story":"{คน1}แจก{ของ}ให้เพื่อน {a} คน คนละ {b} {หน่วย}","ask":"ต้องใช้{ของ}กี่{หน่วย}","pic":[["box","a","b","{a} คน คนละ {b}"]],"yes":[["a×b","มี {a} คน คนละ {b} เท่ากัน จึงคูณ"]],"no":[["a+b","{a} คือจำนวนคน เอามาบวกกับจำนวน{ของ}ไม่ได้"],["b−a","เรื่องนี้ถามว่าต้องใช้ทั้งหมด ไม่ใช่เหลือเท่าไร"],["a−b","เรื่องนี้ถามว่าต้องใช้ทั้งหมด ไม่ใช่เหลือเท่าไร"],["b÷a","ทุกคนได้ {b} อยู่แล้ว ไม่ต้องแบ่งอีก"],["a÷b","ทุกคนได้ {b} อยู่แล้ว ไม่ต้องแบ่งอีก"]]},{"lv":["easy"],"f":"a÷b","by":"kid","story":"{มี a} แบ่งให้เพื่อน {b} คน คนละเท่าๆ กัน","ask":"ได้คนละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["share","b","แบ่ง {b} คน"]],"yes":[["a÷b","แบ่งเท่าๆ กัน จึงหาร"]],"no":[["a×b","คูณแล้วจะมากขึ้น แต่แบ่งแล้วแต่ละคนได้น้อยลง"],["a−b","{b} คือจำนวนคน ไม่ใช่จำนวนที่เอาออก"],["b÷a","ของที่แบ่งคือ {a} ต้องเอา {a} ตั้ง"],["a+b","{b} คือจำนวนคน เอามาบวกกับจำนวน{ของ}ไม่ได้"]]},{"lv":["easy"],"f":"a÷b","story":"{มี a} จัดใส่{ใบ} {ใบ}ละ {b} {หน่วย}","ask":"ต้องใช้{ใบ}กี่ใบ","pic":[["pile","a","มีอยู่"],["box","1","b","{ใบ}ละ {b}"]],"yes":[["a÷b","ดูว่ามี {b} อยู่กี่ชุดใน {a} จึงหาร"]],"no":[["a×b","{a} คือทั้งหมดแล้ว ไม่ต้องคูณอีก"],["a−b","ลบคือจัดไปแค่{ใบ}เดียว"],["b÷a","ของที่จัดคือ {a} ต้องเอา {a} ตั้ง"],["a+b","{a} คือทั้งหมดแล้ว ไม่ต้องบวกอีก"]]},{"lv":["mid"],"f":"(a+b)+c","story":"{มี a} {ได้ b} {ได้อีก c}","ask":"ตอนนี้มีทั้งหมดกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["pile","c","ได้เพิ่มอีก"]],"yes":[["(a+b)+c","บวกตามลำดับในเรื่อง"],["a+(b+c)","รวมของที่ได้เพิ่มทั้งสองครั้งก่อน แล้วบวกกับที่มีอยู่"],["(a+c)+b","บวกครั้งหลังก่อนก็ได้ รวมแล้วเท่ากัน"]],"no":[["(a+b)−c","ครั้งที่สองก็ได้เพิ่ม ไม่ได้เอาออก"],["(a−b)+c","ครั้งแรกก็ได้เพิ่ม ไม่ได้เอาออก"],["a−(b+c)","ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่มทั้งสองครั้ง"],["(a×b)+c","ได้เพิ่ม {b} ครั้งเดียว ไม่ใช่ {b} เท่า"],["a+(b×c)","ได้เพิ่มสองครั้ง ต้องบวกกัน ไม่ใช่คูณกัน"]]},{"lv":["mid"],"f":"(a−b)−c","story":"{มี a} {ออก b} แล้ว{ออกอีก c}","ask":"เหลือกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","เอาออก"],["out","c","เอาออกอีก"]],"yes":[["(a−b)−c","เอาออกทีละครั้ง ตามลำดับในเรื่อง"],["a−(b+c)","รวมของที่เอาออกทั้งสองครั้งก่อน แล้วลบทีเดียว"],["(a−c)−b","ลบครั้งหลังก่อนก็ได้ เหลือเท่ากัน"]],"no":[["(a−b)+c","ครั้งที่สองก็เอาออก ไม่ใช่ได้เพิ่ม"],["a−(b−c)","ในวงเล็บต้องรวมของที่เอาออก ไม่ใช่ลบกัน"],["(a+b)−c","ครั้งแรกก็เอาออก ไม่ใช่ได้เพิ่ม"],["(a+b)+c","บวกแล้วจะมากขึ้น แต่ในเรื่องเหลือน้อยลง"],["a−(b×c)","เอาออกสองครั้ง ต้องรวมกัน ไม่ใช่คูณกัน"]]},{"lv":["mid"],"f":"(a+b)−c","story":"{มี a} {ได้ b} แล้ว{ออก c}","ask":"เหลือกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["out","c","เอาออก"]],"yes":[["(a+b)−c","รวมที่ได้เพิ่มก่อน แล้วเอาออก"],["(a−c)+b","เอาออกจากของเดิมก่อน แล้วรวมที่ได้เพิ่ม"],["a+(b−c)","เอาออกจากของที่ได้เพิ่มก่อน แล้วรวมกับของเดิม"]],"no":[["(a+b)+c","ตอนท้ายเอาออก ต้องลบ"],["(a−b)+c","สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก"],["a−(b+c)","{b} คือของที่ได้เพิ่ม ไม่ใช่ของที่เอาออก"],["(a−b)−c","{b} คือของที่ได้เพิ่ม ต้องบวก"],["(a×b)−c","ได้เพิ่ม {b} ครั้งเดียว ไม่ใช่ {b} เท่า"]]},{"lv":["mid"],"f":"(a−b)+c","story":"{มี a} {ออก b} แล้ว{ได้ c}","ask":"ตอนนี้มีกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","เอาออก"],["pile","c","ได้เพิ่ม"]],"yes":[["(a−b)+c","เอาออกก่อน แล้วรวมที่ได้เพิ่ม"],["(a+c)−b","รวมที่ได้เพิ่มก่อน แล้วค่อยเอาออก ก็เท่ากัน"]],"no":[["a−(b+c)","แบบนี้เอา {c} ออกไปด้วย แต่ {c} คือของที่ได้เพิ่ม"],["(a−b)−c","ตอนท้ายได้เพิ่ม ต้องบวก"],["(a+b)−c","สลับกัน เอาออกก่อน แล้วค่อยได้เพิ่ม"],["(a+b)+c","{b} คือของที่เอาออก ต้องลบ"],["(a−b)×c","ได้เพิ่ม {c} ครั้งเดียว ไม่ใช่ {c} เท่า"]]},{"lv":["mid"],"f":"(a×b)+c","story":"{กอง a b} {ได้ c}","ask":"ตอนนี้มีทั้งหมดกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["pile","c","ได้เพิ่ม"]],"yes":[["(a×b)+c","นับใน{กล่อง}ทั้งหมดก่อน แล้วรวมที่ได้เพิ่ม"],["c+(a×b)","เริ่มจากที่ได้เพิ่ม แล้วรวมทั้ง {a} {กล่อง}"],["(b+b)+c","2 {กล่อง}คือ {b} กับ {b} แล้วรวมที่ได้เพิ่ม","a=2"]],"no":[["a×(b+c)","แบบนี้ทุก{กล่อง}ได้เพิ่ม {c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว"],["(a+b)+c","{a} คือจำนวน{กล่อง} เอามาบวกกับจำนวน{ของ}ไม่ได้"],["(a×b)−c","ลบแปลว่าเอาออก แต่ในเรื่องได้เพิ่ม"],["(a×c)+b","แต่ละ{กล่อง}มี {b} ไม่ใช่ {c}"]]},{"lv":["mid"],"f":"(a×b)−c","story":"{กอง a b} {ออก c}","ask":"เหลือกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["out","c","เอาออก"]],"yes":[["(a×b)−c","นับใน{กล่อง}ทั้งหมดก่อน แล้วเอาออก"],["(b+b)−c","2 {กล่อง}คือ {b} กับ {b} แล้วเอาออก","a=2"]],"no":[["a×(b−c)","แบบนี้เอาออก{กล่อง}ละ {c} แต่ในเรื่องเอาออกแค่ครั้งเดียว"],["(a+b)−c","{a} คือจำนวน{กล่อง} เอามาบวกกับจำนวน{ของ}ไม่ได้"],["(a×b)+c","บวกแปลว่าได้เพิ่ม แต่ในเรื่องเอาออก"],["(a×c)−b","แต่ละ{กล่อง}มี {b} ส่วน {c} คือที่เอาออก"]]},{"lv":["mid","hard"],"f":"a×(b+c)","item":"pencil","story":"{คน1}จัดถุงของขวัญ {a} ถุง ทุกถุงใส่ดินสอแดง {b} แท่ง และดินสอฟ้า {c} แท่ง","ask":"ใช้ดินสอทั้งหมดกี่แท่ง","pic":[["duo","a","b","c","{a} ถุง ถุงละ แดง {b} ฟ้า {c}"]],"yes":[["a×(b+c)","รวมดินสอใน 1 ถุงก่อน แล้วคูณ {a} ถุง"],["(a×b)+(a×c)","นับดินสอแดงทุกถุง แล้วรวมดินสอฟ้าทุกถุง","hard"],["a×(c+b)","ในถุงนับดินสอฟ้าก่อนก็ได้ แล้วคูณ {a} ถุง"]],"no":[["(a×b)+c","แบบนี้ดินสอฟ้ามีแค่ถุงเดียว"],["a+(b+c)","{a} คือจำนวนถุง เอามาบวกกับจำนวนดินสอไม่ได้"],["(a+b)×c","ต้องรวมแดงกับฟ้าในถุง ไม่ใช่รวมกับจำนวนถุง"],["(a×b)×c","แดงกับฟ้าอยู่ด้วยกัน ต้องบวก ไม่ใช่คูณ"],["a+(b×c)","แดงกับฟ้าอยู่ด้วยกัน ต้องบวก ไม่ใช่คูณ"]]},{"lv":["mid","hard"],"f":"a×(b−c)","story":"{กอง a b} หยิบออกจากทุก{กล่อง} {กล่อง}ละ {c} {หน่วย}","ask":"เหลือใน{กล่อง}รวมกันกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["out","c","หยิบออก{กล่อง}ละ {c}"]],"yes":[["a×(b−c)","หาว่า 1 {กล่อง}เหลือเท่าไรก่อน แล้วคูณ {a} {กล่อง}"],["(a×b)−(a×c)","นับทั้งหมด แล้วลบที่หยิบออกจากทุก{กล่อง}","hard"]],"no":[["(a×b)−c","แบบนี้หยิบออกแค่{กล่อง}เดียว"],["a×(b+c)","หยิบออกต้องลบ ไม่ใช่บวก"],["(a+b)−c","{a} คือจำนวน{กล่อง} เอามาบวกกับจำนวน{ของ}ไม่ได้"],["(a×b)+c","หยิบออกต้องลบ ไม่ใช่บวก"],["(a×b)−(b×c)","มี {a} {กล่อง} จึงหยิบออก {a} ครั้ง ไม่ใช่ {b} ครั้ง","hard"]]},{"lv":["mid"],"f":"(a+b)÷c","story":"{มี a} {ได้ b} แล้วแบ่งใส่{ใบ} {c} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["share","c","แบ่ง {c} {ใบ}"]],"yes":[["(a+b)÷c","รวมทั้งหมดก่อน แล้วแบ่ง"],["(b+a)÷c","รวมสลับกันก็ได้ แล้วแบ่ง"]],"no":[["a+(b÷c)","แบบนี้แบ่งแค่ {b} ที่ได้เพิ่ม แต่ในเรื่องแบ่งทั้งหมด"],["(a÷c)+b","แบบนี้แบ่งแค่ {a} ที่มีอยู่ แต่ในเรื่องแบ่งทั้งหมด"],["(a+b)×c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["(a+b)−c","{c} คือจำนวน{ใบ} ไม่ใช่จำนวนที่เอาออก"],["(a−b)÷c","{b} คือของที่ได้เพิ่ม ต้องบวก"]]},{"lv":["mid"],"f":"(a−b)÷c","story":"{มี a} {ออก b} ที่เหลือแบ่งใส่{ใบ} {c} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","เอาออก"],["share","c","แบ่ง {c} {ใบ}"]],"yes":[["(a−b)÷c","หาที่เหลือก่อน แล้วแบ่ง"]],"no":[["a−(b÷c)","แบบนี้แบ่งแค่ {b} แต่ในเรื่องแบ่งที่เหลือ"],["(a+b)÷c","{b} คือของที่เอาออก ต้องลบ"],["(a−b)×c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["(a−b)−c","{c} คือจำนวน{ใบ} ไม่ใช่จำนวนที่เอาออก"],["(a÷c)−b","เอาออกก่อน แล้วค่อยแบ่ง"]]},{"lv":["mid"],"f":"(a÷b)+c","by":"kid","story":"{คน1}แบ่ง{ของ} {a} {หน่วย} ให้เพื่อน {b} คน เท่าๆ กัน {คน2}ได้ส่วนของตัวเอง แล้วแม่ให้อีก {c} {หน่วย}","ask":"ตอนนี้{คน2}มีกี่{หน่วย}","pic":[["pile","a","เอามาแบ่ง"],["share","b","แบ่ง {b} คน"],["pile","c","แม่ให้{คน2}"]],"yes":[["(a÷b)+c","หาส่วนที่แบ่งได้ก่อน แล้วบวกที่แม่ให้"],["c+(a÷b)","เริ่มจากที่แม่ให้ แล้วรวมส่วนที่แบ่งได้"]],"no":[["a÷(b+c)","{c} คือ{ของ}ที่แม่ให้ ไม่ใช่จำนวนคน"],["(a+c)÷b","{c} แม่ให้{คน2}คนเดียว ไม่ได้เอามาแบ่ง"],["(a÷b)−c","แม่ให้เพิ่ม ต้องบวก"],["(a−b)+c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ"],["(a×b)+c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"]]},{"lv":["mid"],"f":"(a÷b)−c","by":"kid","story":"{คน1}แบ่ง{ของ} {a} {หน่วย} ให้เพื่อน {b} คน เท่าๆ กัน {คน2}ได้ส่วนของตัวเอง แล้วให้น้องไป {c} {หน่วย}","ask":"{คน2}เหลือกี่{หน่วย}","pic":[["pile","a","เอามาแบ่ง"],["share","b","แบ่ง {b} คน"],["out","c","{คน2}ให้น้อง"]],"yes":[["(a÷b)−c","หาส่วนที่แบ่งได้ก่อน แล้วลบที่ให้น้อง"]],"no":[["(a−c)÷b","{คน2}ให้น้องคนเดียว หลังแบ่งแล้ว"],["(a÷b)+c","ให้น้องไป ต้องลบ"],["a÷(b−c)","{c} คือ{ของ}ที่ให้น้อง ไม่ใช่จำนวนคน"],["(a−b)−c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ"],["(a×b)−c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"]]},{"lv":["mid","hard"],"f":"(a×b)×c","by":"shop","story":"{คน1}มีชั้นวาง{ของ} {a} ชั้น ชั้นละ {b} {กล่อง} {กล่อง}ละ {c} {หน่วย}","ask":"มี{ของ}ทั้งหมดกี่{หน่วย}","pic":[["rack","a","b","c","{a} ชั้น ชั้นละ {b} {กล่อง} {กล่อง}ละ {c}"]],"yes":[["(a×b)×c","หาว่ามีกี่{กล่อง}ก่อน แล้วคูณ{กล่อง}ละ {c}"],["a×(b×c)","หาว่า 1 ชั้นมีกี่{หน่วย}ก่อน แล้วคูณ {a} ชั้น"]],"no":[["(a×b)+c","ทุก{กล่อง}มี {c} ไม่ใช่มีแค่{กล่อง}เดียว"],["a×(b+c)","{b} คือจำนวน{กล่อง} เอามาบวกกับจำนวน{ของ}ไม่ได้"],["(a+b)×c","มี {a} ชั้น ชั้นละ {b} ต้องคูณกัน"],["(a+b)+c","ทุกชั้นมีเท่ากัน ต้องคูณ ไม่ใช่บวก"]]},{"lv":["mid","hard"],"f":"(a÷b)÷c","story":"ครูมี{ของ} {a} {หน่วย} แบ่งให้ {b} ห้อง เท่าๆ กัน แต่ละห้องแบ่งต่อให้เด็ก {c} กลุ่ม เท่าๆ กัน","ask":"ได้กลุ่มละกี่{หน่วย}","pic":[["pile","a","ครูมี"],["share","b","แบ่ง {b} ห้อง"],["share","c","ห้องละ {c} กลุ่ม"]],"yes":[["(a÷b)÷c","แบ่งให้ห้องก่อน แล้วแบ่งให้กลุ่ม"],["a÷(b×c)","หาว่ามีทั้งหมดกี่กลุ่มก่อน แล้วแบ่งทีเดียว"]],"no":[["(a÷b)×c","แบ่งต่ออีกครั้ง ต้องหาร ไม่ใช่คูณ"],["a÷(b+c)","ทุกห้องมี {c} กลุ่ม ต้องคูณ ไม่ใช่บวก"],["(a÷b)−c","{c} คือจำนวนกลุ่ม ไม่ใช่จำนวนที่เอาออก"],["(a−b)−c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่ลบ"],["(a−b)÷c","{b} คือจำนวนห้อง ไม่ใช่จำนวนที่เอาออก"]]},{"lv":["mid"],"f":"(a×b)÷c","story":"{กอง a b} เอามารวมกัน แล้วแบ่งใส่{ใบ} {c} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["share","c","แบ่ง {c} {ใบ}"]],"yes":[["(a×b)÷c","หาทั้งหมดก่อน แล้วแบ่ง"],["a×(b÷c)","แบ่งทีละ{กล่อง} แล้วรวมทั้ง {a} {กล่อง}"]],"no":[["(a+b)÷c","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["(a×b)×c","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["(a×b)−c","{c} คือจำนวน{ใบ} ไม่ใช่จำนวนที่เอาออก"],["a+(b÷c)","มี {a} {กล่อง} ต้องคูณ ไม่ใช่บวก"]]},{"lv":["mid"],"f":"(a÷b)×c","less":["c","b"],"story":"{คน1}จัด{ของ} {a} {หน่วย} ใส่ถุง {b} ใบ เท่าๆ กัน แล้ว{ขาย|ให้เพื่อน}ไป {c} ถุง","ask":"{ขาย|ให้}ไปกี่{หน่วย}","pic":[["pile","a","ทั้งหมด"],["share","b","ใส่ {b} ถุง"],["hand","c","{ขาย|ให้}ไป {c} ถุง"]],"yes":[["(a÷b)×c","หาว่า 1 ถุงมีเท่าไรก่อน แล้วคูณ {c} ถุง"]],"no":[["a÷(b×c)","{c} ถุงคือถุงที่{ขาย|ให้}ไป ไม่ได้แบ่งเพิ่ม"],["(a÷b)+c","{c} คือจำนวนถุง ไม่ใช่จำนวน{ของ}"],["(a÷b)−c","{c} คือจำนวนถุง ไม่ใช่จำนวน{ของ}"],["a−(b×c)","ต้องหาก่อนว่า 1 ถุงมีเท่าไร"],["(a−b)×c","แบ่งใส่ถุงเท่าๆ กันต้องหาร ไม่ใช่ลบ"]]},{"lv":["hard"],"f":"((a+b)+c)+d","item":"orange","story":"{คน1}{รับ|เก็บ}ส้ม วันจันทร์ได้ {a} ผล วันอังคาร {b} ผล วันพุธ {c} ผล และวันพฤหัส {d} ผล","ask":"รวมทั้งหมดกี่ผล","pic":[["pile","a","จันทร์"],["pile","b","อังคาร"],["pile","c","พุธ"],["pile","d","พฤหัส"]],"yes":[["((a+b)+c)+d","บวกทีละวัน ตามลำดับในเรื่อง"],["(a+b)+(c+d)","จับคู่ทีละ 2 วัน แล้วรวมกัน"],["a+((b+c)+d)","รวมสามวันหลังก่อน แล้วบวกวันจันทร์"]],"no":[["((a+b)+c)−d","วันพฤหัสก็ได้เพิ่ม ต้องบวก"],["((a+b)−c)+d","วันพุธก็ได้เพิ่ม ต้องบวก"],["(a+b)−(c+d)","สองวันหลังก็ได้เพิ่ม ต้องบวก"],["((a−b)+c)+d","วันอังคารก็ได้เพิ่ม ต้องบวก"]]},{"lv":["hard"],"f":"((a−b)−c)−d","story":"{มี a} วันจันทร์{ขาย|แจก}ไป {b} {หน่วย} วันอังคาร {c} {หน่วย} และวันพุธ {d} {หน่วย}","ask":"เหลือกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","จันทร์"],["out","c","อังคาร"],["out","d","พุธ"]],"yes":[["((a−b)−c)−d","ลบทีละวัน ตามลำดับในเรื่อง"],["a−((b+c)+d)","รวมสามวันก่อน แล้วลบทีเดียว"],["(a−b)−(c+d)","ลบวันจันทร์ แล้วลบสองวันหลังรวมกัน"]],"no":[["((a−b)−c)+d","วันพุธก็เอาออก ต้องลบ"],["((a−b)+c)−d","วันอังคารก็เอาออก ต้องลบ"],["(a−b)+(c+d)","สองวันหลังก็เอาออก ต้องลบ"],["((a+b)−c)−d","วันจันทร์ก็เอาออก ต้องลบ"]]},{"lv":["hard"],"f":"((a+b)−c)+d","icon":"man","max":50,"story":"บนรถเมล์มีคน {a} คน ป้ายแรกขึ้นมา {b} คน ลงไป {c} คน ป้ายที่สองขึ้นมาอีก {d} คน","ask":"ตอนนี้บนรถมีกี่คน","pic":[["pile","a","บนรถ"],["pile","b","ขึ้น"],["out","c","ลง"],["pile","d","ขึ้นอีก"]],"yes":[["((a+b)−c)+d","คิดตามลำดับในเรื่อง"],["((a+b)+d)−c","รวมคนที่ขึ้นทั้งหมดก่อน แล้วลบคนที่ลง"],["((a−c)+b)+d","ลบคนที่ลงก่อน แล้วรวมคนที่ขึ้น"]],"no":[["((a+b)+c)+d","คนที่ลงจากรถต้องลบ"],["(a+b)−(c+d)","แบบนี้ {d} คนหลังลงจากรถ แต่ในเรื่องขึ้นมา"],["((a−b)+c)+d","สลับกัน คนที่ขึ้นต้องบวก คนที่ลงต้องลบ"],["((a+b)−c)−d","ป้ายที่สองมีคนขึ้น ต้องบวก"]]},{"lv":["hard"],"f":"((a+b)−c)−d","story":"{มี a} {ได้ b} แล้ว{ออก c} {ออกอีก d}","ask":"เหลือกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["out","c","เอาออก"],["out","d","เอาออกอีก"]],"yes":[["((a+b)−c)−d","คิดตามลำดับในเรื่อง"],["(a+b)−(c+d)","รวมของที่มี แล้วลบของที่เอาออกรวมกัน"],["((a−c)+b)−d","เอาออกครั้งแรกก่อน แล้วรวมที่ได้เพิ่ม แล้วเอาออกอีก"]],"no":[["((a+b)−c)+d","ตอนท้ายก็เอาออก ต้องลบ"],["(a+b)−(c−d)","ในวงเล็บหลังต้องรวมของที่เอาออก ไม่ใช่ลบกัน"],["((a−b)−c)−d","{b} คือของที่ได้เพิ่ม ต้องบวก"],["((a+b)+c)−d","{c} คือของที่เอาออก ต้องลบ"]]},{"lv":["hard"],"f":"(a×b)+(c×d)","less":["b","d"],"story":"{คน1}มี{ของ}{กล่อง}เล็ก {a} {กล่อง} {กล่อง}ละ {b} {หน่วย} และ{กล่อง}ใหญ่ {c} {กล่อง} {กล่อง}ละ {d} {หน่วย}","ask":"มีทั้งหมดกี่{หน่วย}","pic":[["box","a","b","เล็ก {a} {กล่อง} {กล่อง}ละ {b}"],["box","c","d","ใหญ่ {c} {กล่อง} {กล่อง}ละ {d}"]],"yes":[["(a×b)+(c×d)","นับ{กล่อง}เล็กกับ{กล่อง}ใหญ่แยกกัน แล้วรวม"],["(c×d)+(a×b)","นับ{กล่อง}ใหญ่ก่อนก็ได้ แล้วรวม"],["(b+b)+(c×d)","{กล่อง}เล็ก 2 {กล่อง}คือ {b} กับ {b} แล้วรวม{กล่อง}ใหญ่","a=2"]],"no":[["(a×b)+(c+d)","{กล่อง}ใหญ่มี {c} {กล่อง} {กล่อง}ละ {d} ต้องคูณกัน"],["(a+b)+(c×d)","{กล่อง}เล็กมี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["(a+c)×(b+d)","{กล่อง}เล็กกับ{กล่อง}ใหญ่มีไม่เท่ากัน ต้องแยกคิด"],["(a×d)+(c×b)","สลับกัน {กล่อง}เล็กมี{กล่อง}ละ {b}"]]},{"lv":["hard"],"f":"(a×b)−(c×d)","by":"kid","story":"{กอง a b} แจกเพื่อน {c} คน คนละ {d} {หน่วย}","ask":"เหลือกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["give","c","d","แจก {c} คน คนละ {d}"]],"yes":[["(a×b)−(c×d)","หาทั้งหมด แล้วลบที่แจกไปทั้งหมด"],["((a×b)−d)−d","แจก 2 คน ก็ลบ {d} สองครั้ง","c=2"],["(b+b)−(c×d)","2 {กล่อง}คือ {b} กับ {b} แล้วลบที่แจกไป","a=2"]],"no":[["((a×b)−c)×d","{c} คือจำนวนคน ต้องหาว่าแจกไปเท่าไรก่อน"],["(a×b)−(c+d)","แจก {c} คน คนละ {d} ต้องคูณกัน"],["(a×b)+(c×d)","แจกไปต้องลบ ไม่ใช่บวก"],["(a+b)−(c×d)","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["((a×b)−c)−d","{c} คือจำนวนคน เอามาลบไม่ได้"]]},{"lv":["hard"],"f":"((a+b)+c)÷d","story":"{มี a} {ได้ b} {ได้อีก c} แล้วแบ่งใส่{ใบ} {d} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["pile","c","ได้อีก"],["share","d","แบ่ง {d} {ใบ}"]],"yes":[["((a+b)+c)÷d","รวมทั้งหมดก่อน แล้วแบ่ง"],["(a+(b+c))÷d","รวมที่ได้เพิ่มก่อน บวกของเดิม แล้วแบ่ง"]],"no":[["(a+b)+(c÷d)","แบบนี้แบ่งแค่ {c} แต่ในเรื่องแบ่งทั้งหมด"],["((a+b)+c)×d","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["((a+b)−c)÷d","{c} คือของที่ได้เพิ่ม ต้องบวก"],["a+((b+c)÷d)","แบบนี้ของเดิมไม่ได้เอามาแบ่ง"],["((a+b)+c)−d","{d} คือจำนวน{ใบ} ไม่ใช่จำนวนที่เอาออก"]]},{"lv":["hard"],"f":"((a−b)−c)÷d","story":"{มี a} {ออก b} {ออกอีก c} ที่เหลือแบ่งใส่{ใบ} {d} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["out","b","เอาออก"],["out","c","ออกอีก"],["share","d","แบ่ง {d} {ใบ}"]],"yes":[["((a−b)−c)÷d","หาที่เหลือก่อน แล้วแบ่ง"],["(a−(b+c))÷d","รวมที่เอาออกแล้วลบทีเดียว จากนั้นแบ่ง"]],"no":[["(a−b)−(c÷d)","แบบนี้แบ่งแค่ {c} แต่ในเรื่องแบ่งที่เหลือ"],["((a−b)+c)÷d","{c} คือของที่เอาออก ต้องลบ"],["((a−b)−c)×d","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["(a−(b−c))÷d","ในวงเล็บต้องรวมของที่เอาออก ไม่ใช่ลบกัน"]]},{"lv":["hard"],"f":"((a×b)÷c)×d","less":["d","c"],"story":"{กอง a b} เอามาจัดใหม่ใส่ถุง {c} ใบ เท่าๆ กัน แล้ว{ขาย|ให้เพื่อน}ไป {d} ถุง","ask":"{ขาย|ให้}ไปกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["share","c","ใส่ {c} ถุง"],["hand","d","{ขาย|ให้}ไป {d} ถุง"]],"yes":[["((a×b)÷c)×d","หาว่าถุงใหม่ 1 ใบมีเท่าไรก่อน แล้วคูณ {d} ถุง"]],"no":[["(a×b)÷(c×d)","{d} คือถุงที่{ขาย|ให้}ไป ไม่ได้แบ่งเพิ่ม"],["((a×b)÷c)+d","{d} คือจำนวนถุง ไม่ใช่จำนวน{ของ}"],["((a+b)÷c)×d","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["((a×b)÷c)−d","{d} คือจำนวนถุง ไม่ใช่จำนวน{ของ}"],["((a×b)−c)×d","จัดใส่ถุงเท่าๆ กันต้องหาร ไม่ใช่ลบ"]]},{"lv":["hard"],"f":"((a×b)+c)−d","story":"{กอง a b} {ได้ c} แล้ว{ออก d}","ask":"เหลือกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["pile","c","ได้เพิ่ม"],["out","d","เอาออก"]],"yes":[["((a×b)+c)−d","คิดตามลำดับในเรื่อง"],["((a×b)−d)+c","เอาออกก่อน แล้วรวมที่ได้เพิ่ม ก็เท่ากัน"],["(a×b)+(c−d)","เอาออกจากของที่ได้เพิ่ม แล้วรวมกับของเดิม"]],"no":[["(a×(b+c))−d","แบบนี้ทุก{กล่อง}ได้เพิ่ม {c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว"],["(a×b)−(c+d)","{c} คือของที่ได้เพิ่ม ต้องบวก"],["((a+b)+c)−d","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["((a×b)+c)+d","ตอนท้ายเอาออก ต้องลบ"],["((a×b)−c)+d","สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก"]]},{"lv":["hard"],"f":"((a+b)−c)÷d","story":"{มี a} {ได้ b} แล้ว{ออก c} ที่เหลือแบ่งใส่{ใบ} {d} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["pile","a","มีอยู่"],["pile","b","ได้เพิ่ม"],["out","c","เอาออก"],["share","d","แบ่ง {d} {ใบ}"]],"yes":[["((a+b)−c)÷d","หาที่เหลือก่อน แล้วแบ่ง"],["((a−c)+b)÷d","เอาออกก่อน แล้วรวมที่ได้เพิ่ม จากนั้นแบ่ง"]],"no":[["(a+b)−(c÷d)","แบบนี้แบ่งแค่ {c} แต่ในเรื่องแบ่งที่เหลือ"],["((a+b)+c)÷d","{c} คือของที่เอาออก ต้องลบ"],["((a+b)−c)×d","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"],["((a−b)+c)÷d","สลับกัน ได้เพิ่มก่อน แล้วค่อยเอาออก"],["((a+b)÷d)−c","เอาออกก่อน แล้วค่อยแบ่ง"]]},{"lv":["hard"],"f":"((a×b)−c)÷d","story":"{กอง a b} {ออก c} ที่เหลือแบ่งใส่{ใบ} {d} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["out","c","เอาออก"],["share","d","แบ่ง {d} {ใบ}"]],"yes":[["((a×b)−c)÷d","หาที่เหลือก่อน แล้วแบ่ง"],["((b+b)−c)÷d","2 {กล่อง}คือ {b} กับ {b} เอาออก แล้วแบ่ง","a=2"]],"no":[["(a×b)−(c÷d)","แบบนี้แบ่งแค่ {c} แต่ในเรื่องแบ่งที่เหลือ"],["((a×b)+c)÷d","{c} คือของที่เอาออก ต้องลบ"],["(a×(b−c))÷d","แบบนี้เอาออก{กล่อง}ละ {c} แต่ในเรื่องเอาออกแค่ครั้งเดียว"],["((a+b)−c)÷d","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["((a×b)−c)×d","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"]]},{"lv":["hard"],"f":"((a×b)+c)÷d","story":"{กอง a b} {ได้ c} แล้วแบ่งทั้งหมดใส่{ใบ} {d} ใบ เท่าๆ กัน","ask":"ได้{ใบ}ละกี่{หน่วย}","pic":[["box","a","b","{a} {กล่อง} {กล่อง}ละ {b}"],["pile","c","ได้เพิ่ม"],["share","d","แบ่ง {d} {ใบ}"]],"yes":[["((a×b)+c)÷d","รวมทั้งหมดก่อน แล้วแบ่ง"],["(c+(a×b))÷d","เริ่มจากที่ได้เพิ่มก็ได้ แล้วแบ่ง"]],"no":[["(a×b)+(c÷d)","แบบนี้แบ่งแค่ {c} แต่ในเรื่องแบ่งทั้งหมด"],["(a×(b+c))÷d","แบบนี้ทุก{กล่อง}ได้เพิ่ม {c} แต่ในเรื่องได้เพิ่มแค่ครั้งเดียว"],["((a+b)+c)÷d","มี {a} {กล่อง} {กล่อง}ละ {b} ต้องคูณกัน"],["((a×b)−c)÷d","{c} คือของที่ได้เพิ่ม ต้องบวก"],["((a×b)+c)×d","แบ่งเท่าๆ กันต้องหาร ไม่ใช่คูณ"]]}]};
+  var app = document.getElementById('app'), g = document.getElementById('g');
+  function speak(l) {
+    if (!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    [].concat(l).forEach(function (t) { var u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; u.rate = .9; speechSynthesis.speak(u); });
+  }
+  function open() {
+    var first = true;
+    window.Games.choose(app, { cfg: window.GameCfg(DATA, g.value), speak: speak, alive: function () { return true; },
+      render: function (h, keep) { app.innerHTML = h; if (!keep || first) scrollTo(0, 0); first = false; } });
+  }
+  g.onchange = open; open();
+})();
+</script>
+</body></html>

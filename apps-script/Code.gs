@@ -1,12 +1,14 @@
-// ACP-Tutor · Apps Script รุ่น 8 (รุ่น 7 ทั้งหมด + จดว่าใครเข้ามาเล่นเกมฟรี ลงแท็บ FreeGames_Log)
+// ACP-Tutor · Apps Script รุ่น 9 (รุ่น 8 ทั้งหมด + ตั้ง Admin ได้หลายคน จากช่อง Admin ในแท็บ Students หรือหน้า Admin บนเว็บ)
+// รุ่น 8 (รุ่น 7 ทั้งหมด + จดว่าใครเข้ามาเล่นเกมฟรี ลงแท็บ FreeGames_Log)
 // รุ่น 7 (รุ่น 6 ทั้งหมด + รับสถิติของเกมใหม่ที่เล่นรอบละ 5 ข้อได้เอง ไม่ต้องอัปเดตทุกครั้งที่มีเกมเพิ่ม)
 // รุ่น 6 (รุ่น 5 ทั้งหมด + สถิติเกมศัพท์อังกฤษ และเกมรอบละ 5 ข้ออีก 5 เกม ธ.ค. 2569)
 // ผูกกับไฟล์ Kids Scores · วางทับโค้ดเดิมทั้งไฟล์ แล้ว Deploy > Manage deployments > แก้ deployment เดิม (...KPFd73w) > Version: New version
 // ห้ามสร้าง deployment ใหม่ เพราะเว็บใช้ URL เดิม
 //
 // ข้อมูล (สร้างให้เองครั้งแรกที่มีคนเรียก ไม่ลบ/ไม่แก้ของเดิม):
-//  - ไฟล์ Kids List แท็บ Students   : Nickname | RealName | PinHash | VIP | Roblox | CreatedAt | ShowName   (คัดลอกจากแท็บ Kids เดิม)
+//  - ไฟล์ Kids List แท็บ Students   : Nickname | RealName | PinHash | VIP | Roblox | CreatedAt | ShowName | Admin   (คัดลอกจากแท็บ Kids เดิม)
 //      ShowName = วันที่กดรับทราบว่าเพื่อนเห็นชื่อจริงได้ (ว่าง = เพื่อนเห็นแค่ชื่อเล่น)
+//      Admin = ติ๊กแล้วเป็น admin (รุ่นนี้เพิ่มคอลัมน์ให้เองต่อท้าย หาจากหัวคอลัมน์ชื่อ Admin จึงย้ายไปอยู่คอลัมน์ไหนหลัง ShowName ก็ได้)
 //  - ไฟล์ Kids List แท็บ Enrollment : Nickname | Year | Grade | Room | UpdatedAt                (1 แถวต่อคนต่อปีการศึกษา)
 //  - ไฟล์ Kids Scores แท็บ Scores_<ปี>_T<ภาค> เช่น Scores_2569_T2 (คัดลอกแถวจากแท็บ Scores เดิม)
 //    คอลัมน์ A–K เหมือนเดิม + L GradeId | M PeriodId | N SubjectId | O ChapterId
@@ -20,10 +22,13 @@
 //  แท็บเดิม Kids / Scores เก็บไว้เหมือนเดิม ไม่ถูกแก้
 //
 // ลืมรหัส: Pyte กด "รีเซ็ต PIN" ในหน้า Admin (หรือลบช่อง PinHash ในแท็บ Students) เข้าครั้งหน้าจะให้ตั้งใหม่
-// Admin = ชื่อ Pyte (จองไว้ ลงทะเบียนชื่อนี้ไม่ได้) ทุกคำสั่ง admin ตรวจ PIN ของ Pyte ทุกครั้ง
+// Admin หลัก = ชื่อ Pyte (จองไว้ ลงทะเบียนชื่อนี้ไม่ได้) เป็น admin เสมอ ไม่ต้องติ๊ก ถอดไม่ได้ และเป็นคนเดียวที่ตั้ง/ถอด admin คนอื่นบนเว็บได้
+// Admin คนอื่น = ติ๊กช่อง Admin: ติ๊ก VIP ล้างรหัส แก้ชั้น ลบชื่อเด็กได้ แต่ล้างรหัสหรือลบคนที่เป็น admin ไม่ได้
+// ทุกคำสั่ง admin ตรวจ PIN และสิทธิ์จากชีตทุกครั้ง · ชื่อที่ยังไม่มีรหัสแล้วมีคนมาตั้งรหัส ช่อง Admin จะถูกเอาออก (กันคนอื่นชิงตั้งรหัสแล้วได้สิทธิ์) ให้ติ๊กใหม่หลังตั้งรหัสแล้ว
 
 var KIDS_LIST_ID = '1VF_qd6ujN-Aato6RfwSl2EYkTqd_JBYGijU6R27k8-Q';
-var ADMIN = 'pyte';
+var V = 9; // รุ่นของสคริปต์นี้
+var ADMIN = 'pyte'; // admin หลัก
 var GAME_HEAD = ['Time', 'Kid', 'Grade', 'Game', 'Size', 'Value', 'Secs'];
 var ROUND5 = { sizes: [1, 2, 3, 4, 5, 6], min: function () { return 5; }, max: 9999, step: 1, secs: true }; // เกมรอบละ 5 ข้อ นับผิด + เวลา
 var NEW5 = { sizes: [1, 2, 3, 4, 5, 6, 7, 8, 9], min: ROUND5.min, max: 9999, step: 1, secs: true }; // เกมใหม่ที่ไม่อยู่ในตาราง: เศษส่วน ทศนิยม ร้อยละ พื้นที่ กราฟ และเกมต่อ ๆ ไป
@@ -57,6 +62,8 @@ function first_(real) {
   var t = str_(real).replace(/^(เด็กชาย|เด็กหญิง|ด\.?\s?ช\.?\s|ด\.\s?ช\.|ด\.?\s?ญ\.?\s|ด\.\s?ญ\.|นางสาว|น\.\s?ส\.|นาย\s|นาง\s|(master|miss|mr|mrs|ms)[.\s])\s*/i, '').trim();
   return t.split(/\s+/)[0].slice(0, 20);
 }
+function yes_(v) { return v === true || /^(true|1|yes)$/i.test(str_(v)); }
+function isMain_(nick) { return low_(nick) === ADMIN; }
 function withLock_(fn) { var l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { l.releaseLock(); } }
 
 // ---------- ย้ายข้อมูลครั้งแรก (ทำซ้ำได้ ไม่สร้างซ้ำ) ----------
@@ -91,6 +98,18 @@ function setup_() {
   if (!hasAdmin) st.appendRow(['Pyte', 'Pyte', '', '', '', new Date()]);
   props.setProperty('adminRow', '1');
 }
+// คอลัมน์ Admin: หาจากหัวคอลัมน์ ถ้ายังไม่มี เพิ่มต่อท้ายคอลัมน์สุดท้ายที่มีข้อมูล (ไม่ทับของเดิม) พร้อมช่องติ๊กให้ทุกคนที่มีอยู่
+var ADM_COL = 0;
+function adminCol_(st) {
+  if (ADM_COL) return ADM_COL;
+  var n = Math.max(st.getLastColumn(), 7), head = st.getRange(1, 1, 1, n).getValues()[0];
+  for (var i = 7; i < n; i++) if (low_(head[i]) === 'admin') return ADM_COL = i + 1;
+  if (st.getMaxColumns() < n + 1) st.insertColumnsAfter(st.getMaxColumns(), n + 1 - st.getMaxColumns());
+  st.getRange(1, n + 1).setValue('Admin');
+  if (st.getLastRow() >= 2) tick_(st.getRange(2, n + 1, st.getLastRow() - 1, 1));
+  return ADM_COL = n + 1;
+}
+function tick_(rg) { try { rg.insertCheckboxes(); } catch (e) { /* ไม่มีช่องติ๊กก็พิมพ์ TRUE แทนได้ */ } }
 function scoreTab_(year, term, create) {
   var ss = scoreSS_(), name = 'Scores_' + year + '_T' + term, sh = ss.getSheetByName(name);
   if (sh || !create) return sh;
@@ -114,8 +133,10 @@ function students_() {
   setup_();
   var sh = kidsSS_().getSheetByName('Students'), n = sh.getLastRow();
   if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, 7).getValues().map(function (r, i) {
-    return { row: i + 2, nick: str_(r[0]), real: str_(r[1]), pin: str_(r[2]), vip: r[3] === true || /^(true|1|yes|vip)$/i.test(str_(r[3])), rb: str_(r[4]), show: !!r[6] };
+  var ac = adminCol_(sh);
+  return sh.getRange(2, 1, n - 1, ac).getValues().map(function (r, i) {
+    var main = isMain_(r[0]);
+    return { row: i + 2, nick: str_(r[0]), real: str_(r[1]), pin: str_(r[2]), vip: yes_(r[3]) || low_(r[3]) === 'vip', rb: str_(r[4]), show: !!r[6], main: main, admin: main || yes_(r[ac - 1]) };
   }).filter(function (k) { return k.nick; });
 }
 function findStudent_(nick) { nick = low_(nick); return students_().filter(function (k) { return k.nick.toLowerCase() === nick; })[0] || null; }
@@ -139,9 +160,8 @@ function auth_(p) { // คืน student ถ้าชื่อ + PIN ถูก
 function me_(k) {
   var y = acadYear_(), e = enrollOf_(k.nick, y), last = null;
   if (!e) enrollments_().forEach(function (x) { if (x.nick.toLowerCase() === k.nick.toLowerCase() && (!last || x.year > last.year)) last = x; });
-  var admin = k.nick.toLowerCase() === ADMIN;
-  return { r: 'ok', nick: k.nick, vip: k.vip || admin, admin: admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
-    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: 8, show: k.show };
+  return { r: 'ok', nick: k.nick, vip: k.vip || k.admin, admin: k.admin, year: y, grade: e ? e.grade : '', room: e ? e.room : 0,
+    lastGrade: last ? last.grade : '', lastYear: last ? last.year : 0, needEnroll: !e, needReal: !k.real, rb: k.rb, real: k.real, v: V, show: k.show };
 }
 
 function login_(p) {
@@ -156,7 +176,9 @@ function setPin_(p) { // ตั้งรหัสให้ชื่อที่�
     if (!k) return { r: 'nouser' };
     if (!isHash_(h)) return { r: 'bad' };
     if (k.pin) return k.pin === 'h' + h ? me_(k) : { r: 'taken' };
-    kidsSS_().getSheetByName('Students').getRange(k.row, 3).setValue('h' + h);
+    var sh = kidsSS_().getSheetByName('Students');
+    if (k.admin && !k.main) { sh.getRange(k.row, adminCol_(sh)).setValue(false); k.admin = false; } // ใครก็ตั้งรหัสให้ชื่อที่ว่างอยู่ได้ จึงไม่ให้สิทธิ์ admin ติดไปด้วย
+    sh.getRange(k.row, 3).setValue('h' + h);
     k.pin = 'h' + h;
     return me_(k);
   });
@@ -165,11 +187,14 @@ function register_(p) {
   return withLock_(function () {
     var nick = str_(p.nick), h = String(p.pin || '').toLowerCase(), real = str_(p.real).slice(0, 60), rb = str_(p.rb).replace(/^@+/, '');
     if (!NICK_RE.test(nick) || !isHash_(h) || !real || !okGrade_(p.grade) || !okRoom_(p.room) || (rb && !/^[A-Za-z0-9_]{3,20}$/.test(rb))) return { r: 'bad' };
-    if (nick.toLowerCase() === ADMIN) return { r: 'reserved' };
+    if (isMain_(nick)) return { r: 'reserved' };
     if (findStudent_(nick)) return { r: 'exists' };
-    kidsSS_().getSheetByName('Students').appendRow([nick, cut_(real, 60), 'h' + h, '', rb, new Date(), p.ok === '1' ? new Date() : '']);
+    var sh = kidsSS_().getSheetByName('Students');
+    sh.appendRow([nick, cut_(real, 60), 'h' + h, '', rb, new Date(), p.ok === '1' ? new Date() : '']);
     setEnroll_(nick, acadYear_(), p.grade, Number(p.room));
-    return me_(findStudent_(nick));
+    var k = findStudent_(nick);
+    tick_(sh.getRange(k.row, adminCol_(sh))); // ช่องติ๊กของคนใหม่ (ยังไม่ติ๊ก)
+    return me_(k);
   });
 }
 function profile_(p) { // ยืนยันชั้น/ห้องปีนี้ + ชื่อจริง + Roblox
@@ -207,8 +232,8 @@ function rename_(p) { // เปลี่ยนชื่อเล่น: ต้�
   return withLock_(function () {
     var k = auth_(p), to = str_(p.to), np = String(p.npin || '').toLowerCase();
     if (!k) return { r: 'bad' };
-    if (!NICK_RE.test(to) || !isHash_(np) || k.nick.toLowerCase() === ADMIN) return { r: 'bad' };
-    if (to.toLowerCase() === ADMIN) return { r: 'reserved' };
+    if (!NICK_RE.test(to) || !isHash_(np) || k.main) return { r: 'bad' };
+    if (isMain_(to)) return { r: 'reserved' };
     if (to.toLowerCase() !== k.nick.toLowerCase() && findStudent_(to)) return { r: 'exists' };
     kidsSS_().getSheetByName('Students').getRange(k.row, 1, 1, 3).setValues([[to, k.real, 'h' + np]]);
     var esh = kidsSS_().getSheetByName('Enrollment');
@@ -224,7 +249,7 @@ function rename_(p) { // เปลี่ยนชื่อเล่น: ต้�
 }
 function deleteSelf_(p) { // ลบชื่อตัวเอง (คะแนนยังอยู่ในชีต แต่ไม่ขึ้นกระดาน)
   return withLock_(function () {
-    var k = auth_(p); if (!k || k.nick.toLowerCase() === ADMIN) return { r: 'bad' };
+    var k = auth_(p); if (!k || k.main) return { r: 'bad' };
     deleteStudent_(k);
     return { r: 'ok' };
   });
@@ -311,25 +336,31 @@ function saveVisit_(d) {
   return 'ok';
 }
 
-// ---------- Admin (Pyte) ----------
+// ---------- Admin ----------
 function admin_(p) {
   var k = auth_(p);
-  if (!k || k.nick.toLowerCase() !== ADMIN) return { r: 'bad' };
+  if (!k || !k.admin) return { r: 'bad' };
   var y = acadYear_();
   if (p.action === 'adminList') {
     var en = enrollments_();
-    return { r: 'ok', year: y, list: students_().map(function (s) {
+    return { r: 'ok', v: V, year: y, main: k.main, list: students_().map(function (s) {
       var e = en.filter(function (x) { return x.nick.toLowerCase() === s.nick.toLowerCase() && x.year === y; })[0];
-      return { nick: s.nick, real: s.real, vip: s.vip, hasPin: !!s.pin, rb: s.rb, grade: e ? e.grade : '', room: e ? e.room : 0 };
+      return { nick: s.nick, real: s.real, vip: s.vip, hasPin: !!s.pin, rb: s.rb, grade: e ? e.grade : '', room: e ? e.room : 0, admin: s.admin, main: s.main };
     }) };
   }
   return withLock_(function () {
-    var t = findStudent_(p.who); if (!t) return { r: 'nouser' };
+    var by = findStudent_(k.nick), t = findStudent_(p.who); if (!by || !by.admin) return { r: 'bad' }; if (!t) return { r: 'nouser' };
     var sh = kidsSS_().getSheetByName('Students');
     if (p.action === 'adminVip') { sh.getRange(t.row, 4).setValue(p.vip === '1' ? 'TRUE' : ''); return { r: 'ok' }; }
-    if (p.action === 'adminResetPin') { if (t.nick.toLowerCase() === ADMIN) return { r: 'bad' }; sh.getRange(t.row, 3).setValue(''); return { r: 'ok' }; }
+    if (p.action === 'adminSet') { // ตั้ง/ถอด admin: เฉพาะ admin หลัก และต้องเป็นชื่อที่มีรหัสแล้ว
+      if (!by.main || t.main) return { r: 'bad' };
+      if (p.on === '1' && !t.pin) return { r: 'nopin' };
+      sh.getRange(t.row, adminCol_(sh)).setValue(p.on === '1'); return { r: 'ok' };
+    }
+    if (/^admin(ResetPin|Delete)$/.test(p.action) && (t.main || t.admin && !by.main)) return { r: 'bad' }; // admin คนอื่นแตะบัญชี admin ด้วยกันไม่ได้
+    if (p.action === 'adminResetPin') { if (t.admin) sh.getRange(t.row, adminCol_(sh)).setValue(false); sh.getRange(t.row, 3).setValue(''); return { r: 'ok' }; }
     if (p.action === 'adminClass') { if (!okGrade_(p.grade) || !okRoom_(p.room)) return { r: 'bad' }; setEnroll_(t.nick, y, p.grade, Number(p.room)); return { r: 'ok' }; }
-    if (p.action === 'adminDelete') { if (t.nick.toLowerCase() === ADMIN) return { r: 'bad' }; deleteStudent_(t); return { r: 'ok' }; }
+    if (p.action === 'adminDelete') { deleteStudent_(t); return { r: 'ok' }; }
     return { r: 'bad' };
   });
 }
@@ -338,7 +369,7 @@ function admin_(p) {
 function doGet(e) {
   var p = (e && e.parameter) || {}, a = p.action || '';
   try {
-    if (a === 'hello') return json_({ r: 'ok', v: 8, year: acadYear_() });
+    if (a === 'hello') return json_({ r: 'ok', v: V, year: acadYear_() });
     if (a === 'kids') return json_(students_().map(function (k) { return { nick: k.nick, hasPin: !!k.pin }; }));
     if (a === 'login') return json_(login_(p));
     if (a === 'setPin') return json_(setPin_(p));
@@ -354,8 +385,8 @@ function doGet(e) {
     if (a === 'names') return json_(names_(p));
     if (a === 'gameScores') return json_(gameScores_(Number(p.year) || acadYear_()));
     if (a === 'robloxList') return json_(robloxList_(p));
-    if (/^admin(List|Vip|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
-    return json_({ r: 'ok', v: 8, msg: 'ACP-Tutor ready' });
+    if (/^admin(List|Vip|Set|ResetPin|Class|Delete)$/.test(a)) return json_(admin_(p));
+    return json_({ r: 'ok', v: V, msg: 'ACP-Tutor ready' });
   } catch (err) {
     return json_({ r: 'error', msg: String(err && err.message || err) });
   }

@@ -239,7 +239,7 @@
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
     if (/^\d$/.test(ev.key)) act('k' + ev.key);
     else if (ev.key === 'Backspace') act('kx');
-    else if (ev.key === 'Enter' && (on ? !/^(t\d|set|say|aid)$/.test(on) : !/^(A|BUTTON|SUMMARY)$/.test(t.tagName))) { ev.preventDefault(); act('ok'); }
+    else if (ev.key === 'Enter' && (S.ph === 'type' && S.num && !S.wrong || (on ? !/^(t\d|set|say|aid)$/.test(on) : !/^(A|BUTTON|SUMMARY)$/.test(t.tagName)))) { ev.preventDefault(); act('ok'); } // พิมพ์เลขแล้ว Enter = ตรวจเสมอ
   });
 
   var G = function (app, e) {

@@ -1,5 +1,6 @@
 /* ย้ายข้างสมการ: หน้าเข้าใจสมการ 1.1 ถึง 1.5 และหน้าวิธีเล่น (ภาพมาจาก eqtoys.js ตัวเกมอยู่ใน equation.js)
-   ทุกขั้นรอให้เด็กกดต่อไปเอง K = ของกลางจาก equation.js: env, go(หน้า), html(โค้ด), q(ตัวเลือก), say(หน้า, คำ), run (เปลี่ยนเมื่อออกจากหน้า) */
+   ทุกขั้นรอให้เด็กกดต่อไปเอง K = ของกลางจาก equation.js: env, go(หน้า), html(โค้ด), q(ตัวเลือก), say(หน้า, คำ), run (เปลี่ยนเมื่อออกจากหน้า)
+   เสียง: K.voice(คำ) อ่านเองทุกขั้นที่กด ปิดได้ที่สวิตช์ K.box() ฟังซ้ำที่ปุ่ม K.ear() */
 (function () {
     'use strict';
     var T = window.EqToys, W = T.W, H = T.H, X = T.X, INV = T.INV, BOX = T.BOX, thing = T.thing, spots = T.spots, Scene = T.Scene, eqv = T.eqv, THREE = [0, 1, 2];
@@ -17,7 +18,7 @@
     function lesson(kit, k) {
         use(kit);
         var i = LIST.map(function (l) { return l[0]; }).indexOf(k), l = LIST[i], nx = LIST[i + 1];
-        K.html("<div class=\"em-les\">".concat(K.top(l[1] + ' ' + l[2], 'learn'), "\n<section class=\"em-cd\"><h2>ดูภาพ</h2>").concat(pic('em-sc', 'ภาพเคลื่อนไหวของ ' + l[3]), "<div class=\"em-eq\" id=\"em-eq\"></div><p class=\"em-cap\" id=\"em-cp\" role=\"status\"></p><div class=\"em-row2\" id=\"em-nav\"></div></section>\n<section class=\"em-cd\" id=\"em-try\"></section>\n<div class=\"em-row2 em-foot\">").concat(btn('เลือกบทอื่น', 'data-em="go:learn"')).concat(btn('บทต่อไป ' + (nx ? nx[2] : '1.5'), "data-em=\"go:".concat(nx ? 'les' + nx[0] : 'order', "\"")), "</div></div>"));
+        K.html("<div class=\"em-les\">".concat(K.top(l[1] + ' ' + l[2], 'learn', K.ear()), "\n<section class=\"em-cd\"><h2>ดูภาพ</h2>").concat(pic('em-sc', 'ภาพเคลื่อนไหวของ ' + l[3]), "<div class=\"em-eq\" id=\"em-eq\"></div><p class=\"em-cap\" id=\"em-cp\" role=\"status\"></p><div class=\"em-row2\" id=\"em-nav\"></div></section>\n<section class=\"em-cd\" id=\"em-try\"></section>\n<div class=\"em-row2 em-foot\">").concat(btn('เลือกบทอื่น', 'data-em="go:learn"')).concat(btn('บทต่อไป ' + (nx ? nx[2] : '1.5'), "data-em=\"go:".concat(nx ? 'les' + nx[0] : 'order', "\"")), "</div>").concat(K.box(), "</div>"));
         watch(k);
         TRY[k]($('#em-try'));
     }
@@ -29,7 +30,7 @@
         '÷': function (o) { return [[{ pre: 1, ops: [] }, 'none', "กล่องนี้มีเหรียญ ".concat(X, " เหรียญ ยังไม่รู้ว่ากี่เหรียญ")], [{ ops: o }, 'eq', 'แบ่งเป็น 3 กองเท่า ๆ กัน ได้กองละ 4 เหรียญ'], ['fly', '÷ 3 ข้าม = ไปอีกฝั่ง กลายเป็น × 3'], [{ ops: [], mv: { k: '×', n: 3 } }, 'mv', 'เอา 3 กอง กองละ 4 กลับมารวมกัน'], [{ ops: [], done: { n: 3 } }, 'end', "ได้ 12 เหรียญ ดังนั้น ".concat(X, " = 12")]]; }
     };
     // F = ขั้นทั้งหมด show(ขั้น, ไม่ต้องเคลื่อนไหว, เริ่มใหม่) · f.fly = ตัวที่ลอยข้ามตอนออกจากขั้นนี้ f.ft = คำที่ขึ้นระหว่างลอย
-    function steps(F, show, bar, last) {
+    function steps(F, show, bar, last, intro) { // intro = คำที่อ่านก่อนขั้นแรก
         var me = ++K.run, nav = $('#em-nav'), cp = $('#em-cp');
         var i = 0;
         var at = function (still) {
@@ -39,16 +40,19 @@
             cp.innerHTML = f.t;
             nav.innerHTML = btn(end ? 'ดูอีกครั้ง' : 'ย้อนกลับ', i ? '' : 'disabled') + (end ? last : btn("ต่อไป (".concat(i + 1, "/").concat(F.length, ")"), '', 'u-p'));
             var back = nav.firstChild, next = nav.lastChild;
-            back.onclick = function () { i = end ? 0 : i - 1; at(!!i); };
+            back.onclick = function () { i = end ? 0 : i - 1; at(!!i); K.voice(F[i].t); };
             if (!end)
                 next.onclick = function () {
                     back.disabled = next.disabled = true;
                     if (f.fly)
                         cp.innerHTML = f.ft;
+                    var t = F[i + 1].t; // อ่านคำตอนลอยข้ามต่อด้วยคำของขั้นถัดไปทีเดียว เสียงจะได้ไม่ขาดกลางทาง
+                    K.voice(f.fly ? [f.ft, t.indexOf(f.ft) ? t : t.slice(f.ft.length)] : t);
                     (f.fly ? T.fly(bar, f.fi || 0, f.fly, f.hand, 2800) : Promise.resolve()).then(function () { if (me !== K.run || !K.env.alive())
                         return; i++; at(); nav.lastChild.focus({ preventScroll: true }); });
                 };
         };
+        K.voice((intro || []).concat(F[0].t));
         at();
     }
     function watch(k) {
@@ -81,9 +85,9 @@
         var svg = $('#em-ts'), sc = new Scene(svg), go = $('#em-tk');
         var full = false;
         var show = function (still) { var r = draw(k, sc, still); box.querySelector('.em-eqs').innerHTML = r[0]; full = go.disabled = r[1]; }, add = function (d) { if (d > 0 ? full : !k)
-            return; k += d; show(); };
+            return; k += d; show(); tell(); }, old = [], tell = function () { var l = [].map.call(box.querySelectorAll('.em-eqs .em-eq'), function (e) { return e.textContent; }); K.voice(l.filter(function (t) { return old.indexOf(t) < 0; })); old = l; }; // พูดเฉพาะบรรทัดที่เปลี่ยน
         go.onclick = function () { return add(1); };
-        go.previousSibling.onclick = function () { k = 0; show(); };
+        go.previousSibling.onclick = function () { k = 0; old = []; show(); K.voice(tip); };
         svg.onclick = function (e) { var b = svg.getBoundingClientRect(); add(more && e.clientX > b.left + b.width * .54 ? -1 : 1); }; // + − แตะด้านขวา = ใส่คืน
         show(true);
     }
@@ -121,20 +125,20 @@
     ];
     function order(kit) {
         use(kit);
-        var me = K.run, msg = function (m, t) { $('#em-om').innerHTML = K.say(m, t); };
-        var page = function (n, body) { return K.html("<div class=\"em-les em-one\">".concat(K.top('1.5 ย้ายตัวไหนก่อน', 'learn', "<span class=\"u-pl\">".concat(n, "/3</span>")), "<section class=\"em-cd\">").concat(body, "</section><button type=\"button\" class=\"u-btn u-p em-tall\" id=\"em-on\" hidden></button></div>")); };
+        var me = K.run, msg = function (m, t, head) { $('#em-om').innerHTML = K.say(m, t); K.voice([head, t]); };
+        var page = function (n, body) { return K.html("<div class=\"em-les em-one\">".concat(K.top('1.5 ย้ายตัวไหนก่อน', 'learn', "<span class=\"u-pl\">".concat(n, "/3</span>") + K.ear()), "<section class=\"em-cd\">").concat(body, "</section><button type=\"button\" class=\"u-btn u-p em-tall\" id=\"em-on\" hidden></button>").concat(K.box(), "</div>")); };
         var more = function (t, f) { var b = $('#em-on'); b.hidden = false; b.textContent = t; b.onclick = f; window.UI.reach(b); };
         var shoes = function () {
             page(1, "<h2 id=\"em-oq\">ใส่ถุงเท้าก่อน แล้วใส่รองเท้า</h2><svg class=\"em-pic em-sc em-ft\" viewBox=\"0 0 260 168\" role=\"img\" aria-label=\"เท้าใส่ถุงเท้าและรองเท้า\">".concat(FOOT, "</svg><div id=\"em-om\"></div><div class=\"em-row2\" id=\"em-off\" hidden>").concat(btn('ถอดถุงเท้า', '', 'em-tall')).concat(btn('ถอดรองเท้า', '', 'em-tall'), "</div>"));
             var g = K.env && document.querySelectorAll('#app .em-wr'), show = function (a, b) { g[0].style.cssText = a ? '' : SOCK; g[1].style.cssText = b ? '' : SHOE; };
-            msg('idle', 'กดปุ่มใส่ทีละอย่าง ดูว่าอะไรก่อน อะไรหลัง');
+            msg('idle', 'กดปุ่มใส่ทีละอย่าง ดูว่าอะไรก่อน อะไรหลัง', 'ใส่ถุงเท้าก่อน แล้วใส่รองเท้า');
             more('ใส่ถุงเท้า', function () { show(1, 0); msg('idle', 'ใส่ถุงเท้าก่อน'); more('ใส่รองเท้า', function () { show(1, 1); msg('idle', 'แล้วใส่รองเท้าทีหลัง'); more('ต่อไป', ask); }); });
             var ask = function () {
                 var row = $('#em-off'), sock = row.firstChild, shoe = row.lastChild;
                 $('#em-on').hidden = true;
                 row.hidden = false;
                 $('#em-oq').textContent = 'ตอนถอด ต้องถอดอะไรก่อน';
-                msg('idle', 'แตะเลือกได้เลย');
+                msg('idle', 'แตะเลือกได้เลย', 'ตอนถอด ต้องถอดอะไรก่อน');
                 shoe.onclick = function () { shoe.disabled = true; show(1, 0); msg('yes', 'ถูกต้อง ตัวที่ใส่ทีหลัง ถอดก่อน'); };
                 sock.onclick = function () {
                     if (!shoe.disabled)
@@ -150,7 +154,7 @@
             var d = ORD[n], log = [];
             var ops = d.ops, c = d.c, busy = false;
             page(n + 2, '<h2>แตะตัวที่ต้องย้ายไปก่อน</h2><div class="em-eq em-xl" id="em-eq"></div><div class="em-log" id="em-lg"></div><div id="em-om"></div>');
-            msg('idle', d.first + ' ตอนย้ายให้ย้อนกลับ');
+            msg('idle', d.first + ' ตอนย้ายให้ย้อนกลับ', plain(ops) + ' = ' + c + '<br>แตะตัวที่ต้องย้ายไปก่อน');
             var bar = $('#em-eq'), draw = function () {
                 bar.innerHTML = eqv(ops, c, null, { tile: 1 });
                 bar.classList.toggle('em-win', !ops.length);
@@ -189,7 +193,7 @@
     // ---------- วิธีเล่น: ตัวอย่างตาม Level ที่เลือก q = โจทย์ตัวอย่าง text = สมการ lv = ชื่อ Level ----------
     function how(kit, q, text, lv) {
         use(kit);
-        K.html("<div class=\"em-play em-how\">".concat(K.top('วิธีเล่น', 'level', "<span class=\"u-pl\">".concat(lv, "</span>")), "<ol class=\"em-stp\"><li>ลากตัวเลขข้าม = ไปอีกฝั่ง</li><li>เครื่องหมายกลับข้าง ภาพเปลี่ยนตาม</li><li>พิมพ์คำตอบ แล้วกดตรวจคำตอบ</li></ol><div class=\"em-pc\">").concat(pic('em-sc', 'ตัวอย่าง ' + text), "</div><div class=\"em-eb\"><div class=\"em-eq\" id=\"em-eq\"></div><div class=\"em-eq em-an\" id=\"em-an\"></div></div><p class=\"em-cap\" id=\"em-cp\" role=\"status\"></p><div class=\"em-row2\" id=\"em-nav\"></div></div>"));
+        K.html("<div class=\"em-play em-how\">".concat(K.top('วิธีเล่น', 'level', "<span class=\"u-pl\">".concat(lv, "</span>") + K.ear()), "<ol class=\"em-stp\"><li>ลากตัวเลขข้าม = ไปอีกฝั่ง</li><li>เครื่องหมายกลับข้าง ภาพเปลี่ยนตาม</li><li>พิมพ์คำตอบ แล้วกดตรวจคำตอบ</li></ol><div class=\"em-pc\">").concat(pic('em-sc', 'ตัวอย่าง ' + text), "</div><div class=\"em-eb\"><div class=\"em-eq\" id=\"em-eq\"></div><div class=\"em-eq em-an\" id=\"em-an\"></div></div><p class=\"em-cap\" id=\"em-cp\" role=\"status\"></p><div class=\"em-row2\" id=\"em-nav\"></div>").concat(K.box(), "</div>"));
         var bar = $('#em-eq'), an = $('#em-an'), li = document.querySelectorAll('#app .em-stp li'), F = [], st = { st: q.st, x: q.x };
         var ops = q.ops, c = q.c, sc;
         while (ops.length) { // แต่ละขั้น: ภาพบนจอกับคำอธิบาย
@@ -214,7 +218,7 @@
             bar.classList.toggle('em-win', !!p.done);
             T.answer(an, bar, p.ops, p.mv, f.num, f.num ? 'em-ok' : '');
             [].forEach.call(li, function (l, j) { l.classList.toggle('em-on', j === f.on); });
-        }, bar, btn('เล่นเกม', 'data-em="go:play"', 'u-p'));
+        }, bar, btn('เล่นเกม', 'data-em="go:play"', 'u-p'), [].map.call(li, function (l) { return l.textContent; }));
     }
     window.EqLesson = { learn: learn, lesson: lesson, order: order, how: how };
 })();

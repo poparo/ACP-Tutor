@@ -64,9 +64,16 @@
     var btn = function (t, a, cls) { return "<button type=\"button\" class=\"u-btn ".concat(cls || '', "\" ").concat(AT, "=\"").concat(a, "\">").concat(t, "</button>"); };
     var top = function (t, back, sub) { return "<div class=\"em-top\">".concat(btn('กลับ', 'go:' + back), "<h1>").concat(t, "</h1>").concat(sub || '', "</div>"); };
     var say = function (m, t) { return "<div class=\"sv-say em-say sv-".concat(m, "\" role=\"status\">").concat(face(m), "<p>").concat(t.replace(/ ([+−×÷=]) /g, '\u00a0$1\u00a0'), "</p></div>"); };
-    var html = function (h, keep) { return env.render("<div class=\"sv em\">".concat(h, "</div>"), keep); };
+    var html = function (h, keep) { env.render("<div class=\"sv em\">".concat(h, "</div>"), keep); tune(); };
     var levels = function () { return LV.map(function (l) { return C.levels[l[0]]; }); }, board = function () { return "<h2>Score Board <small>".concat(G.board.note, "</small></h2><div id=\"em-bd\"></div>"); };
-    var kit = { env: null, run: 0, go: go, html: html, top: top, say: say, moved: moved, q: $ };
+    var kit = { env: null, run: 0, go: go, html: html, top: top, say: say, moved: moved, q: $, said: [],
+        voice: function (l, now) { kit.said = [].concat(l); if (now)
+            window.GameSay.tell(env, kit.said);
+        else
+            window.GameSay.auto(env, kit.said); },
+        box: function () { return "<div class=\"sv-au\">".concat(window.GameSay.box('อ่านให้ฟังเอง'), "</div>"); },
+        ear: function () { return "<button type=\"button\" class=\"u-hb\" ".concat(AT, "=\"say\" aria-label=\"อ่านให้ฟังอีกครั้ง\">").concat(window.UI.svg('sound'), "</button>"); }
+    }; // voice(คำ) = อ่านเองเมื่อเปิดสวิตช์ said = คำล่าสุด ไว้กดฟังซ้ำ box = สวิตช์เสียง ear = ปุ่มฟังอีกครั้ง
     var PAGE = {
         home: function () {
             html("<div class=\"em-home sv-start\"><header><img src=\"assets/games/equation.svg\" alt=\"\" width=\"400\" height=\"280\"><div><h1>".concat(TITLE, "</h1><p class=\"u-mut\">ย้ายตัวเลขข้าม = แล้วเครื่องหมายจะกลับข้าง</p></div></header>\n<button type=\"button\" class=\"em-big em-go1\" ").concat(AT, "=\"go:learn\"><b class=\"em-num\">1</b><span><b>เข้าใจสมการ</b><small>ดูภาพ แล้วลองทำเอง</small></span><svg class=\"em-pic\" viewBox=\"-4 -8 92 86\" aria-hidden=\"true\">").concat(T().BOX.box).concat([[24, 55], [60, 55], [42, 42]].map(function (p) { return "<g transform=\"translate(".concat(p[0], " ").concat(p[1], ")\">").concat(T().thing('coin', 0), "</g>"); }).join(''), "</svg></button>\n<button type=\"button\" class=\"em-big em-go2\" ").concat(AT, "=\"go:level\"><b class=\"em-num\">2</b><span><b>เล่นเกม</b><small>เลือก Level แล้วเล่น</small></span><svg class=\"em-pic\" viewBox=\"0 0 86 86\" aria-hidden=\"true\"><circle cx=\"43\" cy=\"43\" r=\"36\" fill=\"#fff\"/><path d=\"M34 26l28 17l-28 17z\" fill=\"#0d7a43\" stroke=\"#0d7a43\" stroke-width=\"6\" stroke-linejoin=\"round\"/></svg></button></div>"));
@@ -75,7 +82,7 @@
         order: function () { window.EqLesson.order(kit); },
         how: function () { var l = levels()[S.lv]; window.EqLesson.how(kit, sample(l.ex), l.ex, LV[S.lv][1]); },
         level: function (keep) {
-            html("<div class=\"em-home\">".concat(top('เล่นเกม', 'home'), "<div class=\"sv-fld\">เลือก Level<div class=\"sv-three\">").concat(levels().map(function (l, i) { return "<button type=\"button\" class=\"sv-lv\" ".concat(AT, "=\"lv").concat(i, "\" aria-pressed=\"").concat(i === S.lv, "\"><b>").concat(LV[i][1], "</b><span>").concat(l.ex.replace('x', T().X), "</span><small>").concat(env.esc(l.desc), "</small></button>"); }).join(''), "</div></div>\n").concat(btn('เล่นเกม', 'go:play', 'u-p em-tall')).concat(btn('วิธีเล่น', 'go:how'), "<p class=\"u-mut em-c\">รอบละ ").concat(C.round, " ข้อ ผิดได้ ลองใหม่ได้</p>").concat(board(), "</div>"), keep === true);
+            html("<div class=\"em-home\">".concat(top('เล่นเกม', 'home'), "<div class=\"sv-fld\">เลือก Level<div class=\"sv-three\">").concat(levels().map(function (l, i) { return "<button type=\"button\" class=\"sv-lv\" ".concat(AT, "=\"lv").concat(i, "\" aria-pressed=\"").concat(i === S.lv, "\"><b>").concat(LV[i][1], "</b><span>").concat(l.ex.replace('x', T().X), "</span><small>").concat(env.esc(l.desc), "</small></button>"); }).join(''), "</div></div>\n").concat(kit.box()).concat(btn('เล่นเกม', 'go:play', 'u-p em-tall')).concat(btn('วิธีเล่น', 'go:how'), "<p class=\"u-mut em-c\">รอบละ ").concat(C.round, " ข้อ ผิดได้ ลองใหม่ได้</p>").concat(board(), "</div>"), keep === true);
             env.board(S.lv + 1, $('#em-bd'));
         },
         play: function () { S.i = S.miss = S.sum = 0; S.seen = []; next(); S.iv = setInterval(function () { var t = env.alive() && $('#em-tm'); if (!t)
@@ -90,7 +97,9 @@
     };
     ['+', '−', '×', '÷'].forEach(function (k) { PAGE['les' + k] = function () { return window.EqLesson.lesson(kit, k); }; });
     function go(p) { kit.run++; if (window.speechSynthesis)
-        speechSynthesis.cancel(); stop(); S.scr = p; PAGE[p](); }
+        speechSynthesis.cancel(); stop(); S.scr = p; kit.said = []; PAGE[p](); }
+    function tune() { window.GameSay.bind(app(), function () { kit.voice(S.scr === 'play' ? words() : kit.said); }); }
+    var words = function () { return [$('.em-tale p').innerHTML, S.q.msg]; };
     /* ---------- เล่น ---------- */
     var secs = function () { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }, clock = function () { return window.UI.clock(secs()); }, took = function () { return Math.max(1, Math.round(S.sum / 1000)); };
     function stop() { clearInterval(S.iv); S.iv = 0; }
@@ -102,6 +111,7 @@
         html("<div class=\"em-play\"><div class=\"sv-hud\"><span class=\"u-pl\">ข้อ <b>".concat(S.i + 1, "/").concat(C.round, "</b></span><span class=\"u-pl\" role=\"timer\">เวลา <b id=\"em-tm\">").concat(clock(), "</b></span><span class=\"u-pl\">ผิด <b id=\"em-ms\">").concat(S.miss, "</b></span>").concat(btn('เลือก Level', 'go:level'), "</div>\n<div class=\"em-tale\"><button type=\"button\" class=\"u-hb\" ").concat(AT, "=\"say\" aria-label=\"อ่านให้ฟัง\">").concat(window.UI.svg('sound'), "</button><p>").concat(tale(S.q), "</p></div>\n<div class=\"em-pc\"><svg id=\"em-sc\" class=\"em-pic em-sc\" viewBox=\"0 0 ").concat(T().W, " ").concat(T().H, "\" role=\"img\" aria-label=\"ภาพประกอบเรื่อง\"></svg></div><div class=\"em-eb\"><div class=\"em-eq\" id=\"em-eq\"></div><div class=\"em-eq em-an\" id=\"em-an\"></div></div><div id=\"em-om\"></div><div id=\"em-pd\"></div><div id=\"em-ft\"></div></div>"));
         pic = new (T().Scene)($('#em-sc'));
         draw(true);
+        kit.voice(words());
     }
     function draw(still) {
         var q = S.q, bar = $('#em-eq'), an = $('#em-an'), off = q.mv ? '' : ' disabled', f = document.activeElement, was = f && f.getAttribute && f.getAttribute(AT);
@@ -115,7 +125,8 @@
         $('.em-play').classList.toggle('em-fin', !!q.done);
         T().answer(an, bar, q.ops, q.mv, q.num, q.no ? 'em-no' : '');
         $('#em-pd').innerHTML = q.done ? '' : "<div class=\"sv-pad\">".concat([1, 2, 3, 4, 5, 'x', 6, 7, 8, 9, 0].map(function (n) { return "<button type=\"button\" ".concat(AT, "=\"k").concat(n, "\"").concat(off).concat(n === 'x' ? ' class="sv-x" aria-label="ลบ"' : '', ">").concat(n === 'x' ? '⌫' : n, "</button>"); }).join(''), "</div>");
-        $('#em-ft').innerHTML = "<button type=\"button\" class=\"u-btn u-p em-tall\" ".concat(AT, "=\"").concat(q.done ? 'next' : 'ok', "\"").concat(q.done || q.num && !q.no ? '' : ' disabled', ">").concat(!q.done ? 'ตรวจคำตอบ' : S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล', "</button>");
+        $('#em-ft').innerHTML = window.GameSay.foot("<button type=\"button\" class=\"u-btn u-p em-tall\" ".concat(AT, "=\"").concat(q.done ? 'next' : 'ok', "\"").concat(q.done || q.num && !q.no ? '' : ' disabled', ">").concat(!q.done ? 'ตรวจคำตอบ' : S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล', "</button>"));
+        tune();
         var b = was && $("[".concat(AT, "=\"").concat(was, "\"]"));
         if (b && !b.disabled)
             b.focus({ preventScroll: true });
@@ -146,6 +157,7 @@
                     S.q.mood = 'idle';
                     S.q.msg = 'จับค้างไว้ แล้วลากข้าม = ไปอีกฝั่งนะ';
                     $('#em-om').innerHTML = say('idle', S.q.msg);
+                    kit.voice(S.q.msg);
                 }
             };
             t.onpointerup = function () { return end(true); };
@@ -165,6 +177,7 @@
             q.mood = 'hint';
             q.msg = inner(q.ops) ? 'ตัวที่อยู่นอกวงเล็บต้องไปก่อนนะ' : 'ย้าย + − ไปก่อนนะ แล้วค่อยย้าย × ÷';
             draw();
+            kit.voice(q.msg);
             $("#em-eq [data-i=\"".concat(i, "\"]")).classList.add('em-no');
             return;
         }
@@ -175,6 +188,7 @@
         q.mood = 'idle';
         q.msg = moved(q.st, q.c, o);
         draw();
+        kit.voice(["ย้าย ".concat(o.k, " ").concat(o.n, " เป็น ").concat(q.mv.k, " ").concat(o.n), q.msg, "".concat(q.c, " ").concat(q.mv.k, " ").concat(o.n, " ได้เท่าไร")]);
     }
     function type(d) {
         var q = S.q;
@@ -201,14 +215,16 @@
             q.no = 1;
             q.mood = 'hint';
             q.msg = q.bad > 1 ? "".concat(t, " = ").concat(v, " กด ").concat(v, " ได้เลย") : 'ยังไม่ถูก ' + (k === '÷' ? "".concat(n, " คูณอะไรได้ ").concat(q.c) : k === '×' ? "นับ ".concat(q.c, " รวมกัน ").concat(n, " ครั้ง") : k === '−' ? "มี ".concat(q.c, " เอาออก ").concat(n) : "เริ่มจาก ".concat(q.c, " นับต่อไปอีก ").concat(n));
-            return draw();
+            draw();
+            return kit.voice(q.msg);
         }
         q.mv = null;
         q.c = v;
         q.mood = 'yes';
         if (q.ops.length) {
             q.msg = q.st.sign === '()' ? "ถูกต้อง 1 ถุงมี ".concat(v, " เปิดถุงดู แล้วย้ายตัวต่อไป") : "ถูกต้อง เหลือ ".concat(q.ops[0].n, " ").concat(q.st.b, " รวม ").concat(v, " ").concat(q.st.u, " ย้ายตัวต่อไป");
-            return draw();
+            draw();
+            return kit.voice(q.msg);
         }
         S.sum += Date.now() - S.at;
         S.at = 0;
@@ -218,6 +234,7 @@
             S.res = env.best(S.lv + 1, 5 + S.miss, took()); // บันทึกทันที ไม่ต้องรอกดดูผล
         window.UI.calm();
         draw();
+        kit.voice(q.msg);
         window.UI.reach($('#em-ft button'));
     }
     function act(a) {
@@ -226,7 +243,7 @@
         if (a === 'ok')
             return check();
         if (a === 'say')
-            return env.speak(window.GameSay.list([$('.em-tale p').innerHTML, S.q.msg]).map(function (t) { return t.replace(/x/g, ' เอ็กซ์ '); }));
+            return kit.voice(S.scr === 'play' ? words() : kit.said, true);
         if (a === 'next') {
             window.UI.calm();
             if (S.i + 1 === C.round)
@@ -240,6 +257,7 @@
             t.getBoundingClientRect();
             t.classList.add('em-hi');
             t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            kit.voice($('#em-try .u-mut').innerHTML);
             return $('#em-tk').focus({ preventScroll: true });
         }
         if (a.indexOf('lv') === 0) {
@@ -258,7 +276,7 @@
             act(b.getAttribute(AT));
     });
     document.addEventListener('keydown', function (e) {
-        if (!env || !env.alive() || S.scr !== 'play' || !S.q.mv || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))
+        if (!env || !env.alive() || S.scr !== 'play' || !S.q.mv || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox')
             return;
         if (/^\d$/.test(e.key))
             type(e.key);

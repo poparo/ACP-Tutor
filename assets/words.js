@@ -109,6 +109,9 @@
     return '<div class="wg-bar"><button type="button" class="wg-x" data-w="quit" aria-label="ออกจากรอบนี้"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wg-dots" role="img" aria-label="ทำแล้ว ' + S.log.length + ' จาก ' + S.N + ' คำ">' + d + '</div><span class="wg-t">' + UI.svg('clock') + '<span id="wgt">' + UI.clock(secs()) + '</span></span></div>';
   }
   function say(w) { env.speak(w.e, 'en-US'); }
+  function thai(w) { return w.t.split(/\s*[\/()]\s*/).filter(Boolean); } // "ซ้าย / เหลือ" พูดทีละคำ ไม่อ่านเครื่องหมาย
+  function sayTh(w) { env.speak(thai(w), 'th-TH'); }
+  function sayBoth(w) { env.speak([w.e].concat(thai(w)), 'en-US'); } // app.js แยกเสียงอังกฤษกับไทยให้เอง
   function sp(i) { return '<button type="button" class="wg-sp" data-w="say:' + i + '" aria-label="ฟังเสียง ' + esc(S.L[i].e) + '">' + UI.svg('sound') + '</button>'; }
   // จบข้อ (ด่าน 1 = จับคู่ครบทั้งชุด): เวลาหยุดอยู่ รอกดปุ่มนี้
   function fin() { return '<button type="button" class="u-btn u-p u-wide wg-go" data-w="next">' + (S.i + 1 < S.q.length ? 'ข้อถัดไป' : 'ดูผล') + '</button>'; }
@@ -126,10 +129,12 @@
   }
   function tap(side, i) {
     if (S.lock) return; S.no = null; S.msg = ''; S[side] = S[side] === i ? -1 : i;
-    if (side === 'a' && S.a >= 0) say(S.L[i]);
+    // แตะอังกฤษพูดอังกฤษอย่างเดียว (พูดไทยด้วยจะเป็นการเฉลย) แตะไทยพูดไทย จับคู่ถูกพูดอังกฤษแล้วตามด้วยไทย
+    var yes = S.a >= 0 && S.b >= 0 && S.L[S.a] === S.R[S.b];
+    if (yes) sayBoth(S.L[S.a]); else if (S[side] >= 0) { if (side === 'a') say(S.L[i]); else sayTh(S.R[i]); }
     if (S.a >= 0 && S.b >= 0) {
-      var w = S.L[S.a], r = S.R[S.b];
-      if (w === r) { S.ok.push(w); S.log.push({ w: w, bad: S.miss[w.e] || 0 }); S.msg = '<span class="u-yes" lang="en">' + esc(w.e) + '</span> = ' + esc(w.t); if (side === 'b') say(w); }
+      var w = S.L[S.a];
+      if (yes) { S.ok.push(w); S.log.push({ w: w, bad: S.miss[w.e] || 0 }); S.msg = '<span class="u-yes" lang="en">' + esc(w.e) + '</span> = ' + esc(w.t); }
       else { S.bad++; S.miss[w.e] = (S.miss[w.e] || 0) + 1; S.no = { a: S.a, b: S.b }; S.msg = '<span class="u-bad">ยังไม่ใช่ ลองคำอื่น</span>'; }
       S.a = S.b = -1;
       if (S.ok.length === S.L.length) return wait();

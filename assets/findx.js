@@ -267,7 +267,7 @@
         sw('mul', 'sv-sw fx-s3', S.mul, '<b>ใส่ ×</b><em>' + (S.mul ? '3 × ' : '3') + X + '</em><i></i>', 'ใส่เครื่องหมายคูณหน้า x') +
         sw('fra', 'sv-sw fx-s3', S.frac, '<b>เศษส่วน</b><em>' + (S.frac ? fr(X, 2) : X + ' ÷ 2') + '</em><i></i>', 'เขียนหารเป็นเศษส่วน') + '</div>'
         : sw('aid', 'sv-sw', S.help, face(S.help ? 'yes' : 'idle') + '<span>ผู้ช่วย<small>ช่วยทำทีละขั้นตอน</small></span><i></i>')) +
-      '<button type="button" class="u-btn u-p u-wide sv-go" ' + AT + '="go">เริ่มเล่น</button></div>';
+      window.GameSay.foot('<button type="button" class="u-btn u-p u-wide sv-go" ' + AT + '="go">เริ่มเล่น</button>') + '</div>';
   }
   function play() {
     var done = S.ph === 'done', off = S.ph !== 'type' ? ' disabled' : '', more = /[×÷]/.test(C.ops);
@@ -278,7 +278,7 @@
       '<div class="sv-stage">' + eqs() + '</div>' +
       '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg.replace(/ ([+−×÷=]) /g, '\u00a0$1\u00a0') + '</p><button type="button" class="u-hb" ' + AT + '="say" aria-label="อ่านให้ฟัง">' + window.UI.svg('sound') + '</button></div>' +
       (done ? '' : '<div class="sv-pad">' + [1, 2, 3, 4, 5, 'x', 6, 7, 8, 9, 0].map(function (d) { return '<button type="button" ' + AT + '="k' + d + '"' + off + (d === 'x' ? ' class="sv-x" aria-label="ลบ"' : '') + '>' + (d === 'x' ? '⌫' : d) + '</button>'; }).join('') + '</div>') +
-      '<button type="button" class="u-btn u-p sv-go" ' + AT + '="ok"' + (S.ph === 'pick' || S.ph === 'type' && !S.num ? ' disabled' : '') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : S.ph === 'show' ? 'เข้าใจแล้ว ทำต่อ' : 'ตรวจคำตอบ') + '</button></div>';
+      window.GameSay.foot('<button type="button" class="u-btn u-p sv-go" ' + AT + '="ok"' + (S.ph === 'pick' || S.ph === 'type' && !S.num ? ' disabled' : '') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : S.ph === 'show' ? 'เข้าใจแล้ว ทำต่อ' : 'ตรวจคำตอบ') + '</button>') + '</div>';
   }
   function end() {
     var n = S.stars.filter(Boolean).length, N = C.round;
@@ -290,6 +290,7 @@
   function draw() {
     var f = document.activeElement, k = f && f.getAttribute && f.getAttribute(AT), b = S.fly != null && find('t' + S.fly), from = b && b.getBoundingClientRect();
     env.render(S.scr === 'start' ? start() : S.scr === 'play' ? play() : end(), S.scr === S.on); S.on = S.scr;
+    window.GameSay.bind(document.getElementById('app'), function () { if (S.scr === 'play') window.GameSay.tell(env, words()); });
     fit(); if (from) fly(from); S.fly = null;
     b = k && find(k); if (b && !b.disabled) b.focus({ preventScroll: true });
   }
@@ -331,11 +332,11 @@
     }, known ? 450 : 1250);
   }
   function act(a) {
-    var v = a.slice(1);
+    var v = a.slice(1), q = S.q, m = S.msg;
     if (a === 'go') begin();
     else if (a === 'set') { S.scr = 'start'; samples(); }
     else if (a === 'ok') check();
-    else if (a === 'say') return env.speak(window.GameSay.list([S.ph === 'pick' || S.full ? txt(S.e) : '', S.msg].map(function (s) { return s.replace(/x/g, ' เอ็กซ์ '); })));
+    else if (a === 'say') return window.GameSay.tell(env, words());
     else if (a === 'aid') { // เปิดปิดกลางข้อได้ ปิดแล้วเริ่มข้อนั้นใหม่จากโจทย์เดิม
       S.help = KEEP.help = !S.help;
       if (S.scr === 'play' && S.ph !== 'done') { S.aid = false; if (S.mv) S.e = S.old; if (!S.help) { S.e = S.q; S.log = []; } step(''); }
@@ -351,7 +352,10 @@
       S.signs = KEEP.signs = has ? S.signs.filter(function (s) { return s !== v; }) : S.signs.concat(v); samples();
     }
     draw();
+    if (S.scr !== 'play') window.GameSay.hush(); // อ่านเองหลังกด: ข้อใหม่กับข้อที่จบอ่านครบ นอกนั้นอ่านเฉพาะคำบอกที่เปลี่ยน
+    else if (S.q !== q || S.msg !== m) window.GameSay.auto(env, S.q !== q || S.ph === 'done' ? words() : S.msg);
   }
+  function words() { return [S.ph === 'done' ? 'x = ' + S.q.x : S.ph === 'pick' || S.full ? txt(S.e) : '', S.msg]; }
   document.addEventListener('click', function (ev) {
     if (!env || !env.alive() || !ev.target.closest) return;
     var b = ev.target.closest('[' + AT + ']'); if (b && !b.disabled) act(b.getAttribute(AT));
@@ -359,7 +363,7 @@
   document.addEventListener('keydown', function (ev) { // แป้นพิมพ์จริงบนคอม
     if (!env || !env.alive() || S.scr !== 'play' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var t = ev.target, on = t.getAttribute && t.getAttribute(AT) || '';
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && t.type !== 'checkbox') return;
     if (/^\d$/.test(ev.key)) act('k' + ev.key);
     else if (ev.key === 'Backspace') act('kx');
     else if (ev.key === 'Enter' && (S.ph === 'type' && S.num && !S.wrong || (on ? !/^(t\d|set|say|aid|mul|fra)$/.test(on) : !/^(A|BUTTON|SUMMARY)$/.test(t.tagName)))) { ev.preventDefault(); act('ok'); } // พิมพ์เลขแล้ว Enter = ตรวจเสมอ

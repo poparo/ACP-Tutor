@@ -113,7 +113,7 @@
         return btn('lv:' + i, 'sv-lv', l[1] + '<small>' + K.size(C, i, S.signs) + ' เครื่องหมาย</small>', ' aria-pressed="' + (S.lv === i) + '"');
       }).join('') + '</div></div>' +
       sw('sv-sw', face(S.help ? 'yes' : 'idle') + '<span>ผู้ช่วย<small>วาดภาพจากเรื่องให้ดู</small></span>') +
-      btn('go', 'u-btn u-p u-wide sv-go', 'เริ่มเล่น') + '</div>';
+      window.GameSay.foot(btn('go', 'u-btn u-p u-wide sv-go', 'เริ่มเล่น')) + '</div>';
   }
   function line() { // ช่องที่เรียง แตะเพื่อเอาออก ตอนใส่วงเล็บ แตะเครื่องหมายเพื่อครอบ
     function br(i, side, c) { return S.b.filter(function (b) { return b[side] === i; }).map(function () { return '<u>' + c + '</u>'; }).join(''); }
@@ -146,7 +146,7 @@
       '<div class="cs-tale"><p>' + q.s.replace(/(\d+) /g, '<b>$1</b>\u00a0').replace('เท่าๆ กัน', 'เท่าๆ\u00a0กัน') + ' <span class="cs-ask">' + q.k + '</span></p>' + (S.help || done ? kit().picture(q) : '') + '</div>' +
       (done ? answer() : S.mode ? '<div class="pb-ln pb-box"><span class="pb-ans' + (S.no ? ' pb-no' : '') + '">' + (S.num || '?') + '</span><span>' + q.unit + '</span></div>' : line()) +
       '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg + '</p>' + btn('say', 'u-hb', (window.UI ? window.UI.svg('sound') : ''), ' aria-label="อ่านให้ฟัง"') + '</div>' +
-      (done ? '' : S.mode ? pad() : tray()) + btn('ok', 'u-btn u-p sv-go', done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ', ready() ? '' : ' disabled') + '</div>';
+      (done ? '' : S.mode ? pad() : tray()) + window.GameSay.foot(btn('ok', 'u-btn u-p sv-go', done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ', ready() ? '' : ' disabled')) + '</div>';
   }
   function end() {
     var n = S.stars.filter(Boolean).length, N = C.round;
@@ -158,6 +158,7 @@
     var f = document.activeElement, a = f && f.getAttribute && f.getAttribute('data-pb'), at = S.scr + (S.scr === 'play' ? S.i + S.ph : '');
     env.render(S.scr === 'start' ? start() : S.scr === 'play' ? play() : end(), at === S.was); S.was = at;
     var app = document.getElementById('app'), b = a && app.querySelector('[data-pb="' + a + '"]');
+    window.GameSay.bind(app, function () { if (S.scr === 'play') window.GameSay.tell(env, words()); });
     fit(app); if (b && !b.disabled) b.focus({ preventScroll: true });
   }
   function fit(app) { // ประโยคต้องอยู่บรรทัดเดียว ย่อจนพอดีกรอบ
@@ -180,8 +181,16 @@
   };
   function act(a) {
     var p = a.split(':');
-    if (p[0] === 'say') return env.speak(window.GameSay.list([S.ph === 'done' ? '' : S.q.s + ' ' + S.q.k, S.msg.replace(/\( \)/g, 'วงเล็บ')]));
+    if (p[0] === 'say') return window.GameSay.tell(env, words());
+    var q = S.q, m = S.msg, ph = S.ph;
     DO[p[0]](p[1]); draw();
+    if (S.scr !== 'play') window.GameSay.hush(); // อ่านเองหลังกด: ข้อใหม่กับเฉลยอ่านครบ นอกนั้นอ่านเฉพาะคำบอกที่เปลี่ยน
+    else if (S.q !== q || S.ph !== ph) window.GameSay.auto(env, words());
+    else if (S.msg !== m) window.GameSay.auto(env, S.msg);
+  }
+  function words() { // เสียง: เรื่องกับคำบอก ข้อที่จบแล้วอ่านเฉลยทุกบรรทัด
+    if (S.ph !== 'done') return [S.q.s, S.q.k, S.msg];
+    return [S.msg].concat(answer().replace(/<\/(p|li)>/g, '<br>').split('<br>'));
   }
   document.addEventListener('click', function (ev) {
     if (!env || !env.alive() || !ev.target.closest) return;
@@ -190,7 +199,7 @@
   document.addEventListener('keydown', function (ev) { // แป้นพิมพ์จริงบนคอม (แบบหาคำตอบ)
     if (!env || !env.alive() || S.scr !== 'play' || !S.mode || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var t = ev.target, on = t.getAttribute && t.getAttribute('data-pb') || '';
-    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && t.type !== 'checkbox') return;
     if (/^\d$/.test(ev.key)) act('key:' + ev.key);
     else if (ev.key === 'Backspace') act('key:x');
     else if (ev.key === 'Enter' && ready() && !/^(set|say|aid)$/.test(on) && !/^(A|SUMMARY)$/.test(t.tagName)) { ev.preventDefault(); act('ok'); }

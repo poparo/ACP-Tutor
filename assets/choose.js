@@ -189,7 +189,7 @@
         return '<button type="button" class="sv-lv" data-cs="l' + i + '" aria-pressed="' + (S.lv === i) + '">' + l[1] + '<small>' + size(C, i, S.signs) + ' เครื่องหมาย</small><small>' + (i ? 'ถูกได้หลายอัน' : 'ถูกอันเดียว') + '</small><span' + (S.ex[i].length > 11 ? ' class="sv-long"' : '') + '>' + S.ex[i] + '</span></button>';
       }).join('') + '</div></div>' +
       sw('sv-sw', face(S.help ? 'yes' : 'idle') + '<span>ผู้ช่วย<small>วาดภาพจากเรื่องให้ดู</small></span>') +
-      '<button type="button" class="u-btn u-p u-wide sv-go" data-cs="go">เริ่มเล่น</button></div>';
+      window.GameSay.foot('<button type="button" class="u-btn u-p u-wide sv-go" data-cs="go">เริ่มเล่น</button>') + '</div>';
   }
   function play() {
     var q = S.q, done = S.ph === 'done';
@@ -202,7 +202,7 @@
       '<div class="cs-tale"><p>' + q.s.replace(/(\d+) /g, '<b>$1</b>\u00a0').replace('เท่าๆ กัน', 'เท่าๆ\u00a0กัน') + ' <span class="cs-ask">' + q.k + '</span></p>' + (S.help || done ? picture(q) : '') + '</div>' +
       '<div class="cs-ops' + (S.lv === 2 || done ? '' : ' cs-two') + (S.lv ? '' : ' cs-uno') + '">' + list.join('') + '</div>' + (done ? '<div class="cs-why"><span>อันที่ไม่ใช่ แตะดูเหตุผล</span>' + why + '</div>' : '') +
       '<div class="sv-say sv-' + S.mood + '" role="status">' + face(S.mood) + '<p>' + S.msg.replace(/(\d+) อัน/g, '$1\u00a0อัน') + '</p><button type="button" class="u-hb" data-cs="say" aria-label="อ่านให้ฟัง">' + window.UI.svg('sound') + '</button></div>' +
-      '<button type="button" class="u-btn u-p sv-go" data-cs="ok"' + (done || q.c.some(function (c) { return c.on; }) ? '' : ' disabled') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ') + '</button></div>';
+      window.GameSay.foot('<button type="button" class="u-btn u-p sv-go" data-cs="ok"' + (done || q.c.some(function (c) { return c.on; }) ? '' : ' disabled') + '>' + (done ? S.i + 1 < C.round ? 'ข้อถัดไป' : 'ดูผล' : 'ตรวจคำตอบ') + '</button>') + '</div>';
   }
   function end() {
     var n = S.stars.filter(Boolean).length, N = C.round;
@@ -214,6 +214,7 @@
     var f = document.activeElement, k = f && f.getAttribute && f.getAttribute('data-cs'), at = S.scr + (S.scr === 'play' ? S.i + S.ph : '');
     env.render(S.scr === 'start' ? start() : S.scr === 'play' ? play() : end(), at === S.was); S.was = at;
     var app = document.getElementById('app'), b = k && app.querySelector('[data-cs="' + k + '"]');
+    window.GameSay.bind(app, function () { if (S.scr === 'play') window.GameSay.tell(env, words()); });
     fit(app); if (b && !b.disabled) b.focus({ preventScroll: true });
   }
   function fitPic(app) { // ภาพต้องอยู่แถวเดียว ย่อจนพอดีกรอบ
@@ -229,11 +230,11 @@
     });
   }
   function act(a) {
-    var v = a.slice(1), c;
+    var v = a.slice(1), c, q = S.q, m = S.msg, p = S.ph;
     if (a === 'go') begin();
     else if (a === 'set') { S.scr = 'start'; samples(); }
     else if (a === 'ok') check();
-    else if (a === 'say') return env.speak(window.GameSay.list([S.ph === 'done' ? '' : S.q.s + ' ' + S.q.k, S.msg]));
+    else if (a === 'say') return window.GameSay.tell(env, words());
     else if (a === 'aid') S.help = KEEP.help = !S.help;
     else if (a.charAt(0) === 'l') S.lv = KEEP.lv = Number(v);
     else if (a.charAt(0) === 'p') pick(Number(v));
@@ -244,6 +245,13 @@
       S.signs = KEEP.signs = has ? S.signs.filter(function (s) { return s !== v; }) : S.signs.concat(v); samples();
     }
     draw();
+    if (S.scr !== 'play') window.GameSay.hush(); // อ่านเองหลังกด: ข้อใหม่กับเฉลยอ่านครบ นอกนั้นอ่านเฉพาะคำบอก
+    else if (S.q !== q || S.ph !== p) window.GameSay.auto(env, words());
+    else if (S.msg !== m || a.charAt(0) === 'w') window.GameSay.auto(env, S.msg);
+  }
+  function words() { // เสียง: เรื่องกับคำบอก ข้อที่จบแล้วอ่านทุกอันที่ถูกพร้อมเหตุผล
+    if (S.ph !== 'done') return [S.q.s, S.q.k, S.msg];
+    return S.look >= 0 ? [S.msg] : rights().reduce(function (l, c) { return l.concat(c.t + ' = ' + S.q.ans, c.why); }, [S.msg]);
   }
   document.addEventListener('click', function (ev) {
     if (!env || !env.alive() || !ev.target.closest) return;

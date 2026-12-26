@@ -22,12 +22,25 @@
       return t.replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, '').replace(/[?()•]/g, ' ').replace(/\s+/g, ' ').trim();
     },
     list: function (l) { return l.filter(Boolean).map(Say.text).filter(Boolean); },
-    box: function () { return '<label class="ar-auto"><input type="checkbox" data-auto' + (Say.on() ? ' checked' : '') + '> อ่านโจทย์ให้ฟังเอง</label>'; },
+    box: function (t) { return '<label class="ar-auto"><input type="checkbox" data-auto' + (Say.on() ? ' checked' : '') + '> ' + (t || 'อ่านโจทย์ให้ฟังเอง') + '</label>'; },
     bind: function (app, again) { // again = อ่านขั้นที่ค้างอยู่ทันทีเมื่อเปิดเสียง
       var a = app.querySelector('[data-auto]');
       if (a) a.onchange = function () { Say.set(a.checked); if (a.checked) again(); else if (window.speechSynthesis) speechSynthesis.cancel(); };
     }
   };
+  /* เสียงของ 5 เกมสมการ: อ่าน x กับวงเล็บออกเสียงด้วย แต่ละบรรทัดเป็นหนึ่งประโยค
+     tell = อ่านเดี๋ยวนี้  auto = อ่านเองเมื่อเปิดสวิตช์ไว้  hush = เงียบ */
+  Say.words = function (l) {
+    var out = [];
+    [].concat(l).filter(Boolean).forEach(function (t) { out = out.concat(String(t).split(/<br>/)); });
+    return Say.list(out.map(function (t) {
+      return t.replace(/<[^>]+>/g, '').replace(/\(\s*\)/g, 'วงเล็บ').replace(/\(/g, ' วงเล็บเปิด ').replace(/\)/g, ' วงเล็บปิด ').replace(/x/g, ' เอ็กซ์ ');
+    }));
+  };
+  Say.tell = function (env, l) { env.speak(Say.words(l)); };
+  Say.auto = function (env, l) { if (Say.on()) Say.tell(env, l); };
+  Say.hush = function () { if (window.speechSynthesis) speechSynthesis.cancel(); };
+  Say.foot = function (b) { return '<div class="sv-ft">' + b + Say.box('<span>อ่านให้<br>ฟังเอง</span>') + '</div>'; }; // ปุ่มหลักของข้อ กับสวิตช์เสียงข้าง ๆ
 
   /* def = { icon, title, intro, log, label, round, wide, note, tip,
              modes: [{ id, name, icon, levels: { easy: { name, desc, icon, make(ข้อที่, โจทย์ก่อนหน้า) } } }] }

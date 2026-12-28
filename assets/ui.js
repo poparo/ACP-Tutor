@@ -97,6 +97,8 @@
     var r = a.getBoundingClientRect(), n = nv.getBoundingClientRect(); if (r.left < n.left || r.right > n.right) nv.scrollLeft += r.left - n.left - 16;
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(seek); // font มาทีหลังทำให้แท็บกว้างขึ้น
+  function barH() { var b = top.querySelector('.u-bar'); if (b && b.offsetHeight) top.style.setProperty('--bar', b.offsetHeight + 'px'); } // มือถือ: ui.css ใช้เลื่อนแถบปุ่มพ้นจอพอดี ให้เหลือแต่เมนู
+  if (window.ResizeObserver) new ResizeObserver(barH).observe(top); // หมุนจอ หรือ font มาทีหลัง
   function header(o) {
     cur = o;
     var nv = top.querySelector('.u-nav'), sx = nv ? nv.scrollLeft : 0, was = nv && nv.getAttribute('data-at'),
@@ -111,6 +113,7 @@
       '<button type="button" class="u-hb u-lng" id="lng"' + langAttr() + '>' + langFace() + '</button>' +
       popBtn('fnt', tl('เลือก font'), 'Aa', tl('Font ของฉัน'), o.fonts.map(function (f) { return '<button type="button" data-ft="' + f[0] + '" aria-pressed="' + (o.font === f[0]) + '" style="font-family:\'' + f[0] + '\',sans-serif">กขค Abc <small>' + f[1] + '</small></button>'; })) + '</div>' +
       (o.inn ? '<nav class="u-nav" data-at="' + esc(at) + '" aria-label="' + tl('เมนู') + '">' + o.nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (n[0] === o.v ? ' aria-current="page"' : '') + '>' + (n[2] || '') + esc(n[1]) + '</a>'; }).join('') + '</nav>' : '');
+    barH();
     nv = top.querySelector('.u-nav'); if (!nv) return;
     nv.scrollLeft = sx; // วาดซ้ำในหน้าเดิม = อยู่ตรงที่เด็กปัดไว้
     if (was !== at) seek();

@@ -287,16 +287,19 @@ body[data-free] .wg-best,body[data-free] .wg-stars{display:none} /* เล่น
 .u-adm .u-k small{display:block;margin:0;font-size:calc(.78*var(--u))}.u-adm td:nth-child(1){white-space:normal}
 }
 @media (max-width:560px){
-.u-top{top:calc(-6.2*var(--u))}
-.u-bar{height:calc(6.2*var(--u));flex-wrap:wrap;align-content:center}
+.u-top{top:calc(-1*var(--bar,calc(6.2*var(--u))))} /* --bar = ความสูงจริงของแถบปุ่ม (ui.js วัดให้) เลื่อนลงแล้วเหลือแต่เมนูค้างบนจอ */
+.u-bar{height:auto;flex-wrap:wrap;gap:calc(.4*var(--u)) calc(.25*var(--u));padding-block:calc(.4*var(--u))}
 .u-brand{margin-right:auto}
 .u-lv{order:9;flex:0 0 100%}
+/* ปุ่มทุกปุ่มต้องอยู่แถวเดียวตั้งแต่จอกว้าง 320px */
+#snd{padding:0 calc(.35*var(--u));gap:calc(.2*var(--u))}.u-lng{padding:0 calc(.3*var(--u));gap:calc(.05*var(--u))}
 /* ไม่มีช่องเลือกระดับ (ก่อนเข้าสู่ระบบ และตอนเล่นเกม) = แถบหัวเหลือแถวเดียว */
-.u-top:not(:has(.u-lv)),body[data-ng] .u-top{top:calc(-3.5*var(--u))}
-.u-bar:not(:has(.u-lv)),body[data-ng] .u-bar{height:calc(3.5*var(--u))}
+.u-bar:not(:has(.u-lv)),body[data-ng] .u-bar{padding-block:calc(.5*var(--u))}
 .u-fw .u-menu{right:calc(-.2*var(--u))}
+#snd+.u-menu{right:auto;left:calc(-1*var(--u))}
 .u-rb{gap:calc(.4*var(--u))}.u-rb .u-btn{padding:0 calc(.6*var(--u));font-size:calc(.86*var(--u))}.u-rb .u-btn svg{display:none}.u-cp{min-width:calc(4.8*var(--u))}
 }
+@media (max-width:345px){.u-bar{padding-inline:calc(.5*var(--u));column-gap:calc(.15*var(--u))}}
 @media (max-width:640px){.u-af{grid-template-columns:1fr 1fr 1.4fr}.u .u-adm :is(th,td){padding-inline:calc(.3*var(--u))}.u .u-adm :is(th,td):not(:first-child){width:1%}.u .u-adm :is(th,td):first-child{padding-left:calc(.8*var(--u));width:100%}.u-adm .u-k{overflow-wrap:anywhere}.u-g3{grid-template-columns:minmax(0,1fr)}}
 /* ชนะกฎเดิมใน style.css ที่จับ input/select/button แบบกว้าง ๆ */
 :root[data-theme=dark] .u .u-in{background:var(--card);color:var(--ink)}

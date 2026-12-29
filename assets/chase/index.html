@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เกมหนีผี</title>
+<meta name="robots" content="noindex">
+<!-- หน้านี้เปิดผ่าน assets/chase.js ในหน้าเกมของเว็บเท่านั้น เปิดตรงๆ จะพากลับไปที่หน้าเกม แก้ด้วย _tools/chase/import.py -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Chonburi;src:url(fonts/chonburi-thai-400-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:Chonburi;src:url(fonts/chonburi-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+@font-face{font-family:"Bai Jamjuree";src:url(fonts/bai-jamjuree-thai-400-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:"Bai Jamjuree";src:url(fonts/bai-jamjuree-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+@font-face{font-family:"Bai Jamjuree";font-weight:700;src:url(fonts/bai-jamjuree-thai-700-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:"Bai Jamjuree";font-weight:700;src:url(fonts/bai-jamjuree-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+:root{--ground:#060a08;--paint:#1f3a2e;--paint2:#2c5241;--enamel:#ddd6bd;--ink:#14180f;--red:#d8432a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:dark;background:var(--ground);color:var(--enamel);font:16px/1.5 "Bai Jamjuree",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+h1,h2{font-family:Chonburi,"Bai Jamjuree",serif;font-weight:400;line-height:1.25;text-wrap:balance}
+button{font:700 15px/1.2 "Bai Jamjuree",system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ui{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#ui button,#stick,#map,#mini{pointer-events:auto}
+#ui>*{display:none}
+[data-v=hall] #top,[data-v=lift] #top,[data-v=hall] #desc,[data-v=lift] #desc,[data-v=hall] #low,[data-v=lift] #low{display:flex}
+#top{position:absolute;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));flex-direction:column;align-items:flex-start;gap:8px}
+#hearts{display:flex;gap:5px;filter:drop-shadow(0 1px 4px #000)}
+#hearts path{fill:var(--red);stroke:#fff;stroke-opacity:.35;stroke-width:1}
+#hearts .off path{fill:#1b1f1b;stroke-opacity:.5}
+#jobs{font-weight:700;font-size:17px;text-shadow:0 1px 6px #000,0 0 2px #000}
+#jobs.ok{color:#8fe7a6}
+#mute{min-height:44px;padding:0 14px;border-radius:6px;background:rgba(8,14,11,.72);font-size:14px}
+#desc{position:absolute;left:50%;top:calc(170px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(88vw,430px);justify-content:center;text-align:center;font-weight:700;font-size:18px;line-height:1.4;text-shadow:0 1px 8px #000,0 0 3px #000,0 0 14px #000;text-wrap:balance}
+#map{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:118px;height:118px;padding:0;border-radius:8px;background:rgba(6,12,9,.72);opacity:.94;touch-action:manipulation;cursor:pointer}
+[data-v=hall] #map{display:block}
+#map.big{width:min(76vw,46vh,380px);height:min(76vw,46vh,380px);background:rgba(6,12,9,.92)}
+#low{position:absolute;left:0;right:0;bottom:0;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 14px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#tools{display:grid;grid-template-columns:auto auto;gap:12px;align-items:end;justify-items:end;margin-left:auto}
+#tools button{touch-action:none;border-radius:50%;width:78px;height:78px;padding:4px;font-size:17px;background:var(--enamel);color:var(--ink);box-shadow:0 3px 0 #8d8770}
+#tools button:active{transform:translateY(3px);box-shadow:none}
+#tools .hot{background:#e3b02c;color:var(--ink);box-shadow:0 3px 0 #86650f}
+#tools .on{background:var(--paint2);color:#fff;box-shadow:0 3px 0 #13261d}
+#tools .wait{background:#6f6c5c;color:#1b1c16;box-shadow:none}
+#tools button:nth-child(1){grid-area:2/1/3/3;width:auto;height:56px;padding:0 20px;border-radius:28px;min-width:168px}
+#tools button:nth-child(2){grid-area:3/2}
+#tools button:nth-child(3){grid-area:3/1}
+#tools .fix{grid-area:1/1/2/3;width:auto;height:62px;min-width:168px;padding:0 22px;border-radius:8px;font-size:19px;background:var(--red);color:#fff;box-shadow:0 4px 0 #7f1f10}
+#out{min-height:54px;margin:0 auto;padding:0 30px;font-size:19px;border-radius:8px;background:var(--red);color:#fff;box-shadow:0 4px 0 #7f1f10}
+#out:disabled{background:var(--paint2);box-shadow:none}
+[data-v=lift] #jobs{display:none}
+.fixing #low,.fixing #desc{display:none!important}
+#stick{width:128px;height:128px;flex:none;border-radius:50%;background:rgba(221,214,189,.13);border:2px solid rgba(221,214,189,.45);display:grid;place-items:center;touch-action:none}
+#knob{width:56px;height:56px;border-radius:50%;background:var(--enamel);opacity:.9}
+#mini{position:absolute;display:none;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,440px,54vh);background:#101a15;border-radius:10px;padding:10px;box-shadow:0 0 0 2px rgba(221,214,189,.35),0 10px 40px #000}
+.fixing #mini{display:block}
+#mini header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+#mini h2{font-size:21px}
+#mTip{font-size:15px;line-height:1.35;color:#d9d3bb;min-height:1.35em}
+#mQuit{flex:none;min-height:44px;min-width:72px;border-radius:6px;background:var(--enamel);color:var(--ink)}
+#mc{display:block;width:100%;aspect-ratio:1;border-radius:6px;touch-action:none}
+#say{position:fixed;z-index:2;transform:translate(-50%,-100%);max-width:min(300px,78vw);padding:8px 14px;border-radius:12px;background:var(--enamel);color:var(--ink);font-weight:700;font-size:17px;line-height:1.4;text-align:center;text-wrap:balance;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+#say::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg)}
+.page{position:fixed;inset:0;display:none;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:calc(30px + env(safe-area-inset-top)) 22px calc(30px + env(safe-area-inset-bottom));pointer-events:none}
+[data-v=title] #title,[data-v=pick] #pick,[data-v=know] #know,[data-v=win] #end,[data-v=over] #end{display:flex}
+#title{background:linear-gradient(#060a08d9,#060a0800 34%,#060a0800 58%,#060a08f2)}
+body.escaping #end{display:none}
+#pick,#end{background:linear-gradient(#060a08cc,#060a0800 26%,#060a0800 60%,#060a08f0)}
+.page button{pointer-events:auto}
+h1{font-size:clamp(36px,8.5vw,64px);color:#efe9d2;text-shadow:0 2px 26px #000}
+.page p{max-width:34ch;margin:0 auto 16px;color:#e3ddc6;text-shadow:0 1px 8px #000;text-wrap:balance}
+#pName{font-size:24px;margin-bottom:2px}
+.big_{min-height:58px;padding:0 34px;font-size:20px;border-radius:8px;background:var(--red);color:#fff;box-shadow:0 4px 0 #7f1f10}
+.big_:disabled{background:var(--paint);box-shadow:none;color:#b9c2b0;cursor:progress}
+.calm{min-height:48px;padding:0 20px;border-radius:8px;background:rgba(8,14,11,.72);margin-top:10px}
+.row{display:flex;flex-direction:column;align-items:center}
+#mode{display:flex;justify-content:center;gap:6px;margin:0 auto 8px;pointer-events:auto}#mode button{min-height:50px;min-width:92px;padding:0 12px;border-radius:8px;background:rgba(8,14,11,.78);color:#e3ddc6;font-size:17px;box-shadow:inset 0 0 0 1px #e3ddc655}#mode button[aria-pressed=true]{background:#e3ddc6;color:#14180f;font-weight:700;box-shadow:none}
+@media(min-aspect-ratio:1/1){.fixing #map{display:none!important}#mini{left:auto;right:calc(16px + env(safe-area-inset-right));bottom:50%;transform:translateY(50%);width:min(44vw,72vh,520px)}#desc{top:calc(70px + env(safe-area-inset-top))}#map{width:150px;height:150px}}
+@media(max-height:480px){#stick{width:108px;height:108px}#tools{gap:8px}#tools button{width:62px;height:62px;font-size:15px}#tools button:nth-child(1){height:44px}#tools .fix{height:48px}#top{flex-direction:row;align-items:center}#desc{top:58px}#map{width:112px;height:112px}#mini{width:min(44vw,64vh)}#mini header{margin-bottom:4px}#mini h2{font-size:17px}#mTip{font-size:13px}.page{padding:12px 22px}h1{font-size:30px}.page p{margin-bottom:8px}.big_{min-height:48px}.row{flex-direction:row;justify-content:center;gap:12px}.calm{margin:0}}
+#know{background:#060a08e6;gap:14px;pointer-events:auto;overflow-y:auto;touch-action:pan-y}
+#know h2{font-size:clamp(24px,6.4vw,38px);color:#efe9d2}
+#know .ghosts{display:flex;flex-direction:column;gap:14px;width:min(100%,430px);margin:auto 0}
+#know article{display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;background:#101a15;box-shadow:0 0 0 1px #ddd6bd40}
+#know img{display:block;width:100%;height:auto;aspect-ratio:5/2;object-fit:cover;object-position:50% 34%}
+#know article>div{padding:8px 14px 12px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+#know h3{font:400 24px/1.3 Chonburi,"Bai Jamjuree",serif;color:#efe9d2}
+#know p{max-width:none;margin:0;text-shadow:none}
+#know .fl{font-size:15px;color:#b9c2b0}
+#know ul{grid-column:1/3;list-style:none;padding:0;margin:4px 0 6px;display:grid;gap:3px}
+#know li{display:flex;align-items:center;gap:9px;font-size:17px;line-height:1.4}
+#know svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#know .no svg,#know .no b{color:#8fe7a6}#know .yes svg,#know .yes b{color:#ff8a72}
+#know .how{grid-column:1/3;font-size:17px;line-height:1.4;color:#efe9d2}#know .how b{color:#f0c552}
+#know .big_{flex:none}
+@media(min-aspect-ratio:1/1){#know .ghosts{flex-direction:row;width:min(100%,920px);align-items:stretch}#know article{flex:1}#know img{aspect-ratio:16/9}}
+@media(max-height:760px) and (max-aspect-ratio:1/1){#know{padding-top:14px;padding-bottom:14px;gap:10px}#know .ghosts{gap:10px}#know img{aspect-ratio:3/1}}
+@media(min-aspect-ratio:1/1){#end .row{flex-direction:row;justify-content:center;gap:12px}#end .calm{margin:0}#end p{margin-bottom:10px}}
+@media(max-height:480px){#know{gap:8px}#know h2{font-size:20px}#know article{flex-direction:row}#know img{width:38%;aspect-ratio:auto;height:auto}#know h3{font-size:19px}#know li,#know .how{font-size:14.5px}#know .fl{font-size:13px}#know svg{width:20px;height:20px}#know article>div{padding:6px 12px 8px}}
+/* ปุ่มออกของเว็บ: มุมขวาบนทุกหน้า ตอนเดินในตึกซ่อนไว้ (เป็นที่ของแผนที่) จอเตี้ยตอนอยู่ในลิฟต์ย้ายไปต่อจากปุ่มเสียง */
+#exit{position:fixed;z-index:1;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 16px;border-radius:6px;background:rgba(8,14,11,.72);font-size:15px}
+[data-v=hall] #exit{display:none}
+@media(max-height:480px){[data-v=lift] #exit{right:auto;left:calc(200px + env(safe-area-inset-left))}}
+</style>
+</head>
+<body data-v="title">
+<canvas id="c" aria-label="ภาพ 3 มิติของเกม"></canvas>
+<div id="say" role="status" hidden></div>
+<div id="ui">
+  <div id="top"><div id="hearts" role="img"></div><div id="jobs"></div><button id="mute" aria-pressed="false">ปิดเสียง</button></div>
+  <div id="desc" aria-live="polite"></div>
+  <canvas id="map" width="240" height="240" role="button" aria-label="แผนที่ แตะเพื่อขยาย"></canvas>
+  <div id="low"><div id="stick" hidden aria-label="ลากเพื่อเดิน"><div id="knob"></div></div><button id="out" hidden>ออกไป</button><div id="tools"></div></div>
+  <div id="mini" hidden><header><div><h2 id="mTitle"></h2><div id="mTip" aria-live="polite"></div></div><button id="mQuit">หนี</button></header><canvas id="mc" width="360" height="360"></canvas></div>
+</div>
+<div class="page" id="title"><h1>เกมหนีผี</h1><div><p id="msg">ลงลิฟต์จากชั้น 5 ให้ถึงทางออกที่ชั้น 1 มีเสียงดังและผีพุ่งใส่จอ</p><div id="mode" role="group" aria-label="เลือกโหมด"><button data-m="easy">ง่าย</button><button data-m="mid">ปานกลาง</button><button data-m="hard">ยาก</button></div><p id="mText" aria-live="polite"></p><div class="row"><button id="go" class="big_" disabled>กำลังสร้างตึก</button><button id="fresh" class="calm" hidden>เริ่มใหม่จากชั้น 5</button></div></div></div>
+<div class="page" id="pick"><h2>เลือกตัวละคร</h2><div><h2 id="pName"></h2><p id="pText" aria-live="polite"></p><button id="play" class="big_">เข้าไปในตึก</button></div></div>
+<div class="page" id="know"><h2>รู้จักผีก่อนเข้าตึก</h2><div class="ghosts"><article><img src="img/crawler.jpg" alt="ผีคลานตัวผอมยาวอยู่ในทางเดินมืด" width="800" height="600"><div><h3>ผีคลาน</h3><p class="fl">อยู่ชั้น 5, 3 และ 1</p><ul><li class="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3 3l18 18"/></svg><span><b>ตาบอด</b> มองไม่เห็นเรา</span></li><li class="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 9.500a5.700 5.700 0 0 1 11.400 0c0 3.600-3.400 4.600-3.900 7.300-.4 2.300-1.600 4.200-3.800 4.200-1.900 0-3.200-1.300-3.200-3"/><path d="M9.500 9.700a2.700 2.700 0 0 1 5.400 0c0 1.900-2.100 2.200-2.100 4"/></svg><span><b>หูไว</b> ได้ยินเสียงวิ่ง</span></li></ul><p class="how"><b>วิธีรอด</b> ย่องเบาๆ อย่าวิ่งใกล้มัน</p></div></article><article><img src="img/krasue.jpg" alt="กระสือผมสั้นลอยอยู่ในทางเดินมืด" width="800" height="600"><div><h3>กระสือ</h3><p class="fl">อยู่ชั้น 4, 2 และ 1</p><ul><li class="no"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 9.500a5.700 5.700 0 0 1 11.400 0c0 3.600-3.400 4.600-3.900 7.300-.4 2.300-1.600 4.200-3.800 4.200-1.900 0-3.200-1.300-3.200-3"/><path d="M9.500 9.700a2.700 2.700 0 0 1 5.400 0c0 1.900-2.100 2.200-2.100 4"/><path d="M3 3l18 18"/></svg><span><b>หูหนวก</b> ไม่ได้ยินเสียงเรา</span></li><li class="yes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg><span><b>ตาดี</b> เห็นเราจากไกลๆ</span></li></ul><p class="how"><b>วิธีรอด</b> มุดช่องที่กำแพง หรือกดย่องหลบหลังโต๊ะและเตียง</p></div></article></div><button id="enter" class="big_">เข้าใจแล้ว เข้าเกม</button></div>
+<div class="page" id="end"><h1 id="eTitle"></h1><div><p id="eText"></p><div class="row"><button id="again" class="big_">เล่นอีกครั้ง</button><button id="other" class="calm">เปลี่ยนตัวละคร</button><button id="swap" class="calm">เปลี่ยนโหมด</button></div></div></div>
+<button id="exit" type="button">ออกจากเกม</button>
+<script>
+if (parent === window || !parent.ChaseHost) location.replace('../../#/game/chase');
+else ['site', 'lib/three.min', 'js/util', 'js/audio', 'js/world', 'js/floors', 'js/things', 'js/map', 'js/stations-b', 'js/stations', 'js/ghosts', 'js/krasue', 'js/people', 'js/kids', 'js/father', 'js/helper', 'js/outside', 'js/lift', 'js/mini-a', 'js/mini-b', 'js/mini', 'js/game', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+</script>
+</body>
+</html>

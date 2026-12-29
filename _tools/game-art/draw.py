@@ -94,6 +94,7 @@ COVER = {
     'words': ('#54d8b1', '#2bcda3', '#024030'), 'match': ('#fea387', '#f69374', '#5a210e'),
     'pattern': ('#01ac9f', '#019c91', '#003f39'), 'hunt': ('#ffe27a', '#ffd24d', '#403402'),
     'lift': ('#6e67bd', '#6158b5', '#322c61'), 'sniper': ('#91c1ff', '#7fb4f9', '#0f3562'),
+    'chase': ('#3d5a80', '#365176', '#10203a'),
 }
 
 
@@ -443,8 +444,35 @@ def sniper():
     return left + right + ring + inner(clip + f'<g clip-path="url(#lens)">{lens}<path d="M70 164h190v40H70z" fill="#8fd9a8"/>' + crook + bag + '</g>') + hl('M104 72q12-24 34-32', .7) + cross
 
 
+def runner(x, y, s, shirt, stripe, hair, mood='open', d=1):
+    """เด็กวิ่งหนีเข้าหาเรา: เสื้อลายขวาง กางเกงยีน (d = ขาข้างที่ก้าว)"""
+    leg = P(f'M{-15*d} 66q{-6*d} 18 {-2*d} 34h{15*d}q{4*d}-18 {2*d}-34z', '#4a6fa8') + P(f'M{1*d} 66h{17*d}q{8*d} 10 {14*d} 14l{-7*d} 13q{-18*d}-6 {-24*d}-20z', '#5b82bd') + E(-8*d, 104, 12, 6.5, '#fff6e0') + E(33*d, 88, 7, 10, '#fff6e0', 5, 35*d)
+    arm = P(f'M{-20*d} 34q{-22*d}-2 {-24*d}-22l{11*d}-3q{3*d} 11 {17*d} 11z', shirt) + C(-39*d, 7, 7, '#ffd9b0') + P(f'M{19*d} 36q{20*d} 8 {24*d} 24l{-10*d} 5q{-7*d}-10 {-18*d}-13z', shirt) + C(39*d, 65, 7, '#ffd9b0')
+    body = R(-22, 26, 44, 44, 13, shirt) + inner(f'<path d="M-20.500 41h41M-20.500 56h41" stroke="{stripe}" stroke-width="6.5" stroke-linecap="butt"/>')
+    return G(leg + arm + body + C(0, 0, 30, '#ffd9b0') + hair + face(0, 7, .95, mood) + (L('M-19-4l10-5M19-4l-10-5', 3.6) if mood == 'oh' else ''), f'translate({x} {y}) scale({s})')
+
+
+SPIKY = P('M-31 2q-3-14 2-22l-3-11 11 3 3-12 10 8 7-12 7 11 11-7 1 12 10-1-4 11q6 9 4 20-8-13-28-13t-31 13z', '#33241f')
+FRINGE = P('M-31 5q-6-37 31-38 37 1 31 38-5-14-14-17-20 8-34 1-11 4-14 16z', '#4a3026')
+
+
+def krasue(x, y, s, mood='smile'):
+    """กระสือแบบการ์ตูน: หัวลอยผมบ๊อบ มีแสงเขียวกับหางไฟ ไม่มีเลือด"""
+    tail = P('M-17 24q-4 26 7 38-5 18 6 34 1-17 9-26 9 10 5 25 14-16 8-34 10-15 3-37z', '#8fffb0') + inner('<path d="M-5 36q-2 22 6 40M8 36q4 14 1 28" fill="none" stroke="#d9ffe4" stroke-width="5"/>')
+    head = P('M-42 24q-12-68 42-68t42 68q-10 9-22 6h-40q-12 3-22-6z', '#241a2e') + E(0, 2, 28, 29, '#e4f7dc')
+    bang = P('M-29-3q0-27 29-28 29 1 29 28-14-9-29-9t-29 9z', '#241a2e', 0)
+    eye = inner('<circle cx="-12" cy="5" r="7.500" fill="#ff5d5d"/><circle cx="12" cy="5" r="7.500" fill="#ff5d5d"/><circle cx="-11" cy="5" r="3" fill="#fff"/><circle cx="13" cy="5" r="3" fill="#fff"/><path d="M-22-6l15 5M22-6l-15 5" stroke="#241a2e" stroke-width="4"/>' + f'<path d="M-15 16q15 7 30 0-2 14-15 14t-15-14z" fill="{INK}"/><path d="M-10 18l4 6 4-5 3 5 4-5 3 4 3-5z" fill="#fff"/>')
+    return G(tail + head + bang + eye, f'translate({x} {y}) scale({s})')
+
+
+def chase():
+    """เกมหนีผี: เด็กสองคนวิ่งหนีออกจากทางเดินมืด กระสือเรืองแสงลอยไล่หลัง"""
+    hall = P('M44 184V44q0-28 28-28h176q28 0 28 28v140z', '#1c2747') + inner('<path d="M50 178l62-52h96l62 52z" fill="#31406f"/><path d="M112 126V56h96v70z" fill="#0f1730"/><path d="M66 158V60l26 14v66zM254 158V60l-26 14v66z" fill="#2f5b52"/><circle cx="87" cy="106" r="3" fill="#ffd23f"/><circle cx="233" cy="106" r="3" fill="#ffd23f"/><circle cx="160" cy="78" r="50" fill="#8fffb0" fill-opacity=".22"/>')
+    return hall + krasue(160, 68, 1.16) + runner(86, 88, 1, '#ffd23f', '#9aa3ad', SPIKY, 'oh', 1) + runner(234, 92, 1, '#5cc84f', '#fff', FRINGE, 'oh', -1)
+
+
 ART = {f.__name__: f for f in (add, sub, mul, hanyao, hansan, shop, pack, equation, weigh, detect, chef, sort, ruler, clock,
-                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper)}
+                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper, chase)}
 
 
 # วางตำแหน่งเองเฉพาะรูปที่ค่าปกติไม่พอดี: x, y, ขนาด

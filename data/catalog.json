@@ -432,6 +432,16 @@
    "href": "#/game/sniper",
    "benefit": "ฝึกสังเกตหน้าตาและการแต่งตัว หาคนร้ายในฝูงชนให้ทัน", "benefitEn": "Observe faces and clothes to find the crooks in the crowd in time",
    "cat": "mind"
+  },
+  {
+   "id": "chase",
+   "name": "เกมหนีผี",
+   "en": "Ghost Chase",
+   "icon": "chase",
+   "pic": "assets/games/chase.svg",
+   "href": "#/game/chase",
+   "benefit": "ฝึกอ่านแผนที่ วางแผนหนี และแก้มินิเกม 20 แบบ มีเสียงดังและผีพุ่งใส่จอ", "benefitEn": "Practise reading a map, planning an escape and solving 20 mini-games. Has loud sounds and jump scares",
+   "cat": "mind"
   }
  ]
 }

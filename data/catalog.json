@@ -473,6 +473,16 @@
    "href": "#/game/chase",
    "benefit": "ฝึกอ่านแผนที่ วางแผนหนี และแก้มินิเกม 20 แบบ มีเสียงดังและผีพุ่งใส่จอ", "benefitEn": "Practise reading a map, planning an escape and solving 20 mini-games. Has loud sounds and jump scares",
    "cat": "mind"
+  },
+  {
+   "id": "mini",
+   "name": "มินิเกม",
+   "en": "Mini-games",
+   "icon": "mini",
+   "pic": "assets/games/mini.svg",
+   "href": "#/game/mini",
+   "benefit": "เกมสั้นๆ 20 เกม ฝึกจำ สังเกต และคิดแก้ปัญหา ไม่จับเวลา", "benefitEn": "20 short games to practise memory, observation and problem solving, with no timer",
+   "cat": "mind"
   }
  ]
 }

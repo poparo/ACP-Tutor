@@ -31,7 +31,7 @@ try {
 } catch (e) { fail(`manifest.webmanifest: ${e.message}`); }
 
 // ---------- 2) syntax ของ assets/*.js ----------
-const jsFiles = ['', 'lift/', 'sniper/', 'chase/', 'chase/js/'].flatMap((d) => fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.js')).map((f) => d + f));
+const jsFiles = ['', 'lift/', 'sniper/', 'chase/', 'chase/js/', 'mini/'].flatMap((d) => fs.readdirSync(path.join(root, 'assets', d)).filter((f) => f.endsWith('.js')).map((f) => d + f));
 for (const f of jsFiles) {
   const code = fs.readFileSync(path.join(root, 'assets', f), 'utf8');
   try { new vm.Script(code, { filename: `assets/${f}` }); }

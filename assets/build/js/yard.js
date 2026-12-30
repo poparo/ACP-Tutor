@@ -1,7 +1,7 @@
 // The building site and the town round it. Nothing here moves except the clouds.
 G.EDGE = { x0: -14, x1: 19, z0: -16.5, z1: 13 };
 // places where the materials wait. at: middle; r: how close to stand
-G.STORE = { wood: { at: [-9.5, 5.6], r: 2.3 }, brick: { at: [-9.5, 1.8], r: 2.3 }, glass: { at: [-9.5, -2], r: 2.3 }, tile: { at: [-9.5, -5.8], r: 2.3 }, wall: { at: [12.6, .4], r: 5.2 }, door: { at: [12.6, -6], r: 4.8 }, roof: { at: [2, -12], r: 8.4 } };
+G.STORE = { wood: { at: [-9.5, 4.4], r: 2.3 }, brick: { at: [-9.5, 1], r: 2.3 }, glass: { at: [-9.5, -2.4], r: 2.3 }, tile: { at: [-9.5, -5.8], r: 2.3 }, wall: { at: [12.6, .4], r: 5.2 }, door: { at: [12.6, -6], r: 4.8 }, roof: { at: [2, -12], r: 8.4 } };
 G.buildYard = scene => {
   const s = new Geo(), r = rng(21), out = { solid: [] }, E = G.EDGE;
   // lawn in big soft squares
@@ -11,8 +11,8 @@ G.buildYard = scene => {
   const flat = (w, d, x, z, c, y = .02, h = .06) => s.box(w, h, d, x, y, z, c, .02);
   // plot, yards, road
   flat(12.4, 11, 0, .4, '#c99a63', .02, .08); flat(11.6, 10.2, 0, .4, '#d3a66e', .03, .08);
-  flat(4.4, 16.4, -9.7, -.1, '#e9d6ae', .02); flat(6.4, 13.4, 12.6, -2.4, '#e9d6ae', .02); flat(8.6, 5.6, 2, -12, '#e9d6ae', .02);
-  flat(13.4, 5.4, 9.6, 11.6, '#8d95a3', .02); for (let i = 0; i < 4; i++) flat(.16, 4.8, 3.5 + i * 4.05, 11.6, '#ffffff', .035); flat(12.4, .16, 9.6, 9.2, '#ffffff', .035);
+  flat(4.4, 14.4, -9.7, -.7, '#e9d6ae', .02); flat(6.4, 13.4, 12.6, -2.4, '#e9d6ae', .02); flat(8.6, 5.6, 2, -12, '#e9d6ae', .02);
+  flat(13.4, 5.4, 9.6, 11.6, '#8d95a3', .02); flat(10.6, 5.2, -9, 11.6, '#8d95a3', .02); for (let i = 0; i < 4; i++) flat(.16, 4.6, -14.1 + i * 3.4, 11.6, '#ffffff', .035); flat(5.6, 5.4, -8.2, -12.6, '#d9dde3', .02); for (let i = 0; i < 4; i++) flat(.16, 4.8, 3.5 + i * 4.05, 11.6, '#ffffff', .035); flat(12.4, .16, 9.6, 9.2, '#ffffff', .035);
   flat(2.6, 7.4, -1.6, 9.6, '#efe3c6', .025); flat(120, 7, 0, 19.5, '#6d7482', .02); flat(120, 1.3, 0, 15.4, '#d9dde3', .06, .16); flat(120, 1.3, 0, 23.6, '#d9dde3', .06, .16); for (let i = 0; i < 24; i++) flat(2, .22, -46 + i * 4, 19.5, '#ffffff', .04);
   // white fence round the site, open to the road
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .62), a = Math.atan2(x1 - x0, z1 - z0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; for (const y of [.42, .82]) s.box(.09, .12, L, mx, y, mz, '#f4f4f0', .03, 0, a); for (let i = 0; i <= n; i++) s.box(.2, 1.05, .13, lerp(x0, x1, i / n), .55, lerp(z0, z1, i / n), '#ffffff', .05, 0, a + Math.PI / 2); };
@@ -25,9 +25,9 @@ G.buildYard = scene => {
   home(-15, 31, Math.PI, '#bfe6ff', '#3f7fd6'); home(-3, 32, Math.PI, '#ffd9e6', '#e0567f'); home(10, 31.5, Math.PI, '#e2f3c4', '#58a846'); home(23, 32, Math.PI, '#fff0c2', '#f0903a'); home(-30, -1, Math.PI / 2, '#ffe3bd', '#c8553d'); home(35, 1, -Math.PI / 2, '#d9ccff', '#7a5bd0'); home(-10, -30, 0, '#fff', '#e0567f'); home(6, -32, 0, '#ffe9a8', '#3f7fd6'); home(20, -30, 0, '#cdeee6', '#2f9e93');
   // cones, planks, signs
   const cone = (x, z) => { s.box(.6, .08, .6, x, .1, z, '#ff7a1a', .03).cyl(.2, .6, x, .4, z, '#ff7a1a', 'y', .05).cyl(.155, .16, x, .42, z, '#ffffff', 'y', .115); };
-  [[-6.6, 6.4], [6.6, 6.2], [-6.8, -5.6], [6.8, -5.8], [-3.4, 12.6], [16.6, 6.9]].forEach(q => cone(...q));
+  [[6.6, 6.2], [-6.8, -5.6], [6.8, -5.8], [-3.4, 13.2], [16.6, 6.9]].forEach(q => cone(...q));
   const stripes = (x, z, ry) => { const p = q => { const v = V(q, 0, 0).applyAxisAngle(V(0, 1, 0), ry); return [x + v.x, z + v.z]; }; for (const e of [-1, 1]) { const [a, b] = p(e * .9); s.box(.12, 1, .12, a, .5, b, '#8b919c', .03, 0, ry).box(.4, .08, .5, a, .06, b, '#8b919c', .03, 0, ry); } for (let i = 0; i < 6; i++) { const [a, b] = p(-.9 + (i + .5) * .36); s.box(.36, .32, .1, a, .85, b, i % 2 ? '#ffffff' : '#ef3e36', .02, 0, ry); } };
-  stripes(-6.9, 9, .5); stripes(-12.6, 9.4, -.3); stripes(17.4, -14.6, .7);
+  stripes(-13, 7.2, -.3); stripes(17.4, -14.6, .7);
   for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 21 + r() * 20, x = 2 + Math.cos(a) * d, z = -2 + Math.sin(a) * d; if (z > 14.4 && z < 24.6) continue; s.box(.1, .22, .1, x, .1, z, '#3fa94a', .02).box(.26, .14, .26, x, .26, z, ['#ffffff', '#ffd23f', '#ff8fbd', '#b48cff'][r() * 4 | 0], .05); }
   // stands under the big pieces, pallets under the small ones
   for (const k of ['wood', 'brick', 'glass', 'tile']) { const [x, z] = G.STORE[k].at; for (let i = 0; i < 5; i++) s.box(2.3, .1, .36, x, .2, z - .92 + i * .46, i % 2 ? '#d79a55' : '#c98843', .02); for (const e of [-1, 0, 1]) s.box(.2, .14, 2.2, x + e, .1, z, '#a86f35', .02); }

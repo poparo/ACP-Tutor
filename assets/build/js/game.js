@@ -7,7 +7,7 @@
   const scene = G.scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .1, 400); scene.fog = new THREE.Fog('#cdeeff', 50, 170);
   const light = s => { const h = new THREE.HemisphereLight('#dff2ff', '#b99a6a', 1.75), d = new THREE.DirectionalLight('#fff0d2', 2.5); d.position.set(14, 24, 16); s.add(h, d, d.target); return d; };
   const sun = light(scene); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 80 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035;
-  const bits = G.bits = new G.Bits(scene), yard = G.buildYard(scene), cars = G.makeCars(), kid = new G.Kid(); scene.add(kid.group);
+  const bits = G.bits = new G.Bits(scene), yard = G.buildYard(scene), cars = G.makeCars(), kid = new G.Kid(), site = G.buildGround(scene); scene.add(kid.group);
 
   // ---------- the example, turning in the corner ----------
   let lawn; const exScene = new THREE.Scene(), exCam = new THREE.PerspectiveCamera(30, 1, 1, 80); light(exScene); exScene.background = new THREE.Color('#a8e0ff'); { const g = new Geo(); g.cyl(7.2, .3, 0, -.16, .4, '#7fd05a', 'y', 7.2, 40); exScene.add(lawn = g.mesh()); }
@@ -15,7 +15,9 @@
   // ---------- steps ----------
   const PAINT = { k: 'paint', by: 'kid', say: 'เลือกสี แล้วแตะที่บ้าน ทาได้ตามใจเลย' };
   const COLORS = ['#e5383b', '#ff8c1a', '#ffd23f', '#4cb944', '#17b3a6', '#2f80ed', '#8e5bd0', '#ff7eb6', '#fff8ec', '#8a5a3b'];
-  const S = G.S = { view: 'title', step: 0, done: new Set(), pal: 0, painted: new Set(), busy: 0, t: 0 }, placed = {}, big = {}, store = {}, mounds = [], look = { yaw: Math.PI, pitch: .3, rest: 0, dist: 7 }, stick = { x: 0, y: 0 }, keys = new Set();
+  // before the floor comes: four small jobs, one for each of the vehicles that work the ground
+  const GROUND = [{ k: 'dirt', by: 'dozer' }, { k: 'dig', by: 'digger', say: 'ขับรถขุดไปที่หลุม แล้วกดปุ่มขุดดิน' }, { k: 'gravel', by: 'dump', say: 'ขับรถดัมพ์ไปรับหิน มาเทลงหลุม' }, { k: 'pour', by: 'mixer', say: 'ขับรถโม่ปูนไปที่หลุม แล้วกดปุ่มเทปูน' }], cur = () => S.step ? STEPS[S.step] : S.ph ? GROUND[S.ph] : STEPS[0];
+  const S = G.S = { view: 'title', step: 0, ph: 0, done: new Set(), pal: 0, painted: new Set(), busy: 0, t: 0 }, placed = {}, big = {}, store = {}, mounds = [], look = { yaw: Math.PI, pitch: .3, rest: 0, dist: 7 }, stick = { x: 0, y: 0 }, keys = new Set();
   const small = s => s.by === 'kid' && s !== PAINT, isBig = p => STEPS[p.step].by !== 'kid', kind = p => STEPS[p.step].k, stepOf = i => P.filter(p => p.step === i), isKid = () => !kid.car, state = () => ({ done: S.done, base: slab.visible, inside: inside.visible });
   // outlines of the house to come
   const ghostFill = [0, 1].map(i => new THREE.MeshBasicMaterial({ color: i ? '#ffe14a' : '#5fd0ff', transparent: true, opacity: i ? .5 : .22, depthWrite: false, side: THREE.DoubleSide })), ghostLine = [0, 1, 2].map(i => new THREE.LineBasicMaterial({ color: ['#ffffff', '#ffffff', '#ffffff'][i], transparent: true, opacity: [.95, 1, .3][i] }));
@@ -41,13 +43,13 @@
   function clear() {
     for (const k in placed) { scene.remove(placed[k]); delete placed[k]; } for (const k in big) { scene.remove(big[k]); delete big[k]; } for (const k in store) { store[k].forEach(q => scene.remove(q)); delete store[k]; } mounds.splice(0).forEach(m => scene.remove(m.g)); if (kid.hold) kid.hold.items.forEach(q => kid.sock.remove(q));
     kid.hold = null; kid.car = null; kid.hop = null; Object.assign(kid, { x: -1.6, z: 10.4, y: 0, h: Math.PI, v: 0 }); for (const k in cars) { const c = cars[k]; Object.assign(c, { x: c.home[0], z: c.home[1], h: Math.PI, v: 0, w: 0, hold: null, clear: false }); }
-    S.done.clear(); S.painted.clear(); S.step = 0; S.busy = 0; slab.visible = inside.visible = false; G.tweens = []; kid.roller.visible = false;
+    S.done.clear(); S.painted.clear(); S.step = S.ph = 0; site.reset(); for (const k in cars) if (cars[k].reset) cars[k].reset(); S.busy = 0; slab.visible = inside.visible = false; G.tweens = []; kid.roller.visible = false;
     for (const p of P) { p.ghost.visible = false; p.flying = false; if (isBig(p)) { const g = big[p.id] = G.makePiece(p); HS.rack(p, g); g.userData.depth = (p.box.max.y - p.box.min.y) * g.scale.x; g.userData.tall = (p.box.max.y - p.at[1]) * g.scale.x + .04; scene.add(g); } }
     for (const s of STEPS) if (small(s)) { store[s.at] = stepOf(STEPS.indexOf(s)).map((p, n) => { const m = s.own ? miniOf(p) : G.makeItem(s.item || s.at, n); m.userData.n = n; if (s.own) m.userData.pid = p.id; inStore(m, s.at); return m; }); }
     HS.mounds.forEach(([x, z], i) => { const g = new Geo(), r = rng(40 + i), C = ['#a8713f', '#b98048', '#96622f', '#c48c54']; g.box(1.9, .7, 1.8, 0, .3, 0, C[0], .3).box(1.2, .6, 1.2, .1, .75, -.05, C[1], .28); for (let j = 0; j < 12; j++) { const a = r() * 6.28, d = .7 + r() * .55; g.box(.3 + r() * .4, .25 + r() * .3, .3 + r() * .4, Math.cos(a) * d, .15 + r() * .2, Math.sin(a) * d, C[r() * 4 | 0], .09, 0, r() * 3); } g.box(.34, .3, .34, .3, 1.1, .2, '#9aa0a8', .1); const m = g.mesh(); m.position.set(x, 0, z); scene.add(m); mounds.push({ g: m, x, z, hp: 1, i }); });
   }
   // things that stop a walker (kid) or a vehicle (car)
-  const R = G.rect, YARD = [R(11.3, 14.2, -1.9, 2.8), R(11.3, 14.2, -7.4, -4.7)], LEGS = [R(-.1, .5, -13.8, -10.2), R(3.5, 4.1, -13.8, -10.2)], FULL = R(-.9, 4.9, -13.9, -10.1);
+  const R = G.rect, YARD = [R(11.3, 14.2, -1.9, 2.8), R(11.3, 14.2, -7.4, -4.7), G.TOWER.solid], LEGS = [R(-.1, .5, -13.8, -10.2), R(3.5, 4.1, -13.8, -10.2)], FULL = R(-.9, 4.9, -13.9, -10.1);
   function solids(forCar, c) {
     const a = forCar && !c.clear ? [] : HS.solids(forCar, c || kid, state());
     a.push(...YARD, ...HS.always || []); if (P.some(p => big[p.id] && STEPS[p.step].at === 'roof' && cars.crane.hold !== big[p.id])) a.push(HS.roofRack || FULL); else a.push(...LEGS); return a;
@@ -59,17 +61,17 @@
     for (const b of rounds) { const ex = x + dx - b[0], ez = z + dz - b[1], d = Math.hypot(ex, ez) || .01, m = r + b[2] - d; if (m > 0) { dx += ex / d * m; dz += ez / d * m; } }
     const nx = clamp(x + dx, E.x0 + r, E.x1 - r), nz = clamp(z + dz, E.z0 + r, E.z1 - r + 1.4); return [nx - x, nz - z];
   }
-  const rounds = (me, dozer) => { const a = []; for (const k in store) { const [x, z] = G.STORE[k].at; a.push([x, z, 1.15]); } if (!dozer) for (const m of mounds) if (m.hp > 0) a.push([m.x, m.z, .6 + .6 * m.hp]); for (const k in cars) if (cars[k] !== me) for (const [d, r] of cars[k].circles) a.push([cars[k].x + Math.sin(cars[k].h) * d, cars[k].z + Math.cos(cars[k].h) * d, r]); return a; };
+  const rounds = (me, dozer) => { const a = []; if (S.step === 0 && S.ph) for (const p of site.pits) if (me || site.open(p)) a.push([p.x, p.z, G.PIT]); for (const k in store) { const [x, z] = G.STORE[k].at; a.push([x, z, 1.15]); } if (!dozer) for (const m of mounds) if (m.hp > 0) a.push([m.x, m.z, .6 + .6 * m.hp]); for (const k in cars) if (cars[k] !== me) for (const [d, r] of cars[k].circles) a.push([cars[k].x + Math.sin(cars[k].h) * d, cars[k].z + Math.cos(cars[k].h) * d, r]); return a; };
 
   // ---------- step by step ----------
-  const need = () => S.step === 0 ? mounds.some(m => m.hp > 0) : S.step === LAST ? true : stepOf(S.step).some(p => !S.done.has(p.id));
-  function strip() { $('strip').innerHTML = STEPS.map((s, i) => `<i class="${i < S.step ? 'ok' : i === S.step ? 'now' : ''}"><svg viewBox="0 0 48 48"><use href="#i-${s.k}"/></svg></i>`).join(''); }
-  function hint(loud = true) { const s = STEPS[S.step]; $('hint').innerHTML = `<svg viewBox="0 0 48 48"><use href="#i-${s.by}"/></svg><span></span>`; $('hint').lastChild.textContent = s.say; if (loud) G.sound.say(s.say); }
+  const need = () => S.step === 0 ? [() => mounds.some(m => m.hp > 0), () => site.pits.some(p => p.n < site.SCOOPS), () => site.pits.some(p => !p.rock), () => site.pits.some(p => !p.wet)][S.ph]() : S.step === LAST ? true : stepOf(S.step).some(p => !S.done.has(p.id));
+  function strip() { const at = S.step ? S.step + 3 : S.ph; $('strip').innerHTML = [STEPS[0], ...GROUND.slice(1), ...STEPS.slice(1)].map((s, i) => `<i class="${i < at ? 'ok' : i === at ? 'now' : ''}"><svg viewBox="0 0 48 48"><use href="#i-${s.k}"/></svg></i>`).join(''); }
+  function hint(loud = true) { const s = cur(); $('hint').innerHTML = `<svg viewBox="0 0 48 48"><use href="#i-${s.by}"/></svg><span></span>`; $('hint').lastChild.textContent = s.say; if (loud) G.sound.say(s.say); }
   function ghosts() { for (const p of P) { const on = S.view === 'play' && !S.done.has(p.id) && !p.flying && S.step > 0, now = p.step === S.step; p.ghost.visible = on && (now || p.step > S.step); p.f.visible = now; p.f.material = ghostFill[p === S.want ? 1 : 0]; p.l.material = ghostLine[now ? (p === S.want ? 1 : 0) : 2]; } }
   // vehicles nobody is using drive themselves back, so they never block the door
   function park() { for (const k in cars) { const c = cars[k]; if (c === kid.car || c.hold || Math.hypot(c.x - c.home[0], c.z - c.home[1]) < 1.5) continue; bits.dust(V(c.x, .2, c.z), 12, 1.6, '#ffffff'); Object.assign(c, { x: c.home[0], z: c.home[1], h: Math.PI, v: 0, w: 0, pt: null }); bits.dust(V(c.x, .2, c.z), 12, 1.6, '#ffffff'); } }
-  function setStep(i, loud) { S.step = i; park(); strip(); hint(loud); body.classList.toggle('painting', i === LAST && S.view === 'play'); kid.roller.visible = i === LAST; if (i === LAST) { inside.visible = true; kid.ink.color.set(COLORS[S.pal]); } save(); }
-  function check() { if (S.step < LAST && !need()) { G.sound.done(); const i = S.step; if (i === 0) floorIn(true); bits.burst(V(kid.x, 2.6, kid.z), 26, COLORS); setStep(i + 1, true); if (i === LAST - 1) party(); } save(); }
+  function setStep(i, loud, ph = 0) { S.step = i; S.ph = ph; site.all.visible = i === 0 && ph > 0; park(); strip(); hint(loud); body.classList.toggle('painting', i === LAST && S.view === 'play'); kid.roller.visible = i === LAST; if (i === LAST) { inside.visible = true; kid.ink.color.set(COLORS[S.pal]); } save(); }
+  function check() { if (S.step < LAST && !need()) { G.sound.done(); const i = S.step; bits.burst(V(kid.x, 2.6, kid.z), 26, COLORS); if (i === 0 && S.ph < 3) return setStep(0, true, S.ph + 1); if (i === 0) floorIn(true); setStep(i + 1, true); if (i === LAST - 1) party(); } save(); }
   function floorIn(show) { slab.visible = true; for (const k in cars) cars[k].clear = false; if (show) { slab.scale.set(1, .05, 1); G.tween(.6, t => { slab.scale.y = ease(t); }); for (const x of [-3, 0, 3]) bits.dust(V(x, .2, 0), 10, 1.8); } }
   function finish(p) { // the piece is in place
     S.done.add(p.id); p.flying = false; const c = p.box.getCenter(V()), g = placed[p.id], roof = kind(p) === 'roof' || kind(p) === 'floor', wall = kind(p) === 'wall'; G.setHome(g, p); G.sound.put(wall || roof); S.shake = roof ? .22 : wall ? .12 : .04; bits.dust(V(c.x, Math.max(.2, p.box.min.y), c.z), roof ? 26 : 14, roof ? 3.4 : wall ? 2 : 1); bits.burst(c, 10, ['#ffe14a', '#ffffff', '#5fd0ff'], 5); if (kind(p) === 'roof') { const w = P.filter(q => kind(q) === 'wall' && placed[q.id]); G.tween(.4, t => { for (const q of w) placed[q.id].scale.y = 1 - .03 * Math.sin(t * Math.PI); }); } check();
@@ -107,10 +109,31 @@
   const ray = new THREE.Raycaster();
   function tap(x, y) { if (S.view !== 'play' || S.step !== LAST) return; ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const h = ray.intersectObjects(Object.values(placed), true).find(q => q.object.userData.part && !cut.has(q.object.userData.part)); if (h) { paint(h.object.userData.part, h.point); if (isKid()) kid.h = Math.atan2(h.point.x - kid.x, h.point.z - kid.z); } }
 
+  // ---------- digging, stones and concrete ----------
+  const nearPit = (c, ok) => site.pits.filter(ok).sort((a, b) => dist(c.x, c.z, [a.x, a.z]) - dist(c.x, c.z, [b.x, b.z]))[0];
+  // while a vehicle works, the camera swings to the side so the work can be seen
+  const watch = (c, p, a = Math.atan2(p.x - c.x, p.z - c.z)) => { const y = [1.15, -1.15].map(k => wrap(a + k)); S.show = { x: p.x, z: p.z, yaw: Math.abs(wrap(y[0] - look.yaw)) < Math.abs(wrap(y[1] - look.yaw)) ? y[0] : y[1] }; };
+  function digPit(c, p) { watch(c, p); c.v = 0; S.busy = 2.15; G.sound.arm(); c.dig(p, p.heapAt, p.n / site.SCOOPS * .95 + .1, () => { p.n++; G.sound.dig(); S.shake = .05; bits.dust(V(p.x, .2, p.z), 10, .9, '#b98048'); }, q => { G.sound.dig(); bits.dust(q, 8, .6, '#b98048'); bits.dust(V(p.heapAt.x, .5, p.heapAt.z), 8, .8, '#b98048'); }, () => check()); }
+  function loadUp(c) { watch(c, { x: G.TOWER.at[0] + 2, z: G.TOWER.at[1] }, Math.PI / 2 + Math.PI); c.v = 0; S.busy = 2; const to = () => c.bed.localToWorld(V(0, .8, 1.5)); site.throwRocks(34, 1.35, () => site.mouth, to); G.sound.rocks(1.6); G.tween(1.9, t => { c.full = Math.max(.03, t); if (t > .2 && Math.random() < .2) bits.dust(to(), 1, .5, '#c3c9d2'); }, () => { c.full = 1; G.sound.put(true); }); }
+  // the lorry turns its back to the pit by itself, at a place where nothing is in the way
+  function backTo(c, p, far, end) {
+    const a0 = Math.atan2(c.x - p.x, c.z - p.z), L = solids(true, c), Q = rounds(c), free = a => { const x = p.x + Math.sin(a) * far, z = p.z + Math.cos(a) * far; return Math.max(...c.circles.map(([d, r]) => Math.hypot(...push(x + Math.sin(a) * d, z + Math.cos(a) * d, r - .06, L, Q)))); }; let a = a0, m = 9; for (let i = 0; i < 32; i++) { const b = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .2, f = free(b); if (f < m - .01) { m = f; a = b; } if (f < .02) break; }
+    const x0 = c.x, z0 = c.z, h0 = c.h, dh = wrap(a - h0); G.tween(.9, t => { const k = ease(t); c.x = lerp(x0, p.x + Math.sin(a) * far, k); c.z = lerp(z0, p.z + Math.cos(a) * far, k); c.h = wrap(h0 + dh * k); }, end); c.v = 0; watch({ x: p.x + Math.sin(a), z: p.z + Math.cos(a) }, p);
+  }
+  function tip(c, p) { S.busy = 3.5; const all = c.full, rest = all > .75 && site.pits.filter(q => !q.rock).length > 1 ? .5 : 0; backTo(c, p, 3.6, () => { G.sound.arm(); G.sound.rocks(1.5, .5); site.throwRocks(34, 1.1, () => c.bed.localToWorld(V(rand(-.6, .6), .3, -.1)), () => V(p.x, site.level(p), p.z)); G.tween(2.5, t => { c.tilt = .85 * ease(clamp(t / .3)) * (1 - ease(clamp((t - .75) / .25))); const k = clamp((t - .18) / .5); c.full = lerp(all, rest, k); p.fill = ease(k); }, () => { c.tilt = 0; c.full = rest; p.rock = 1; p.fill = 1; G.sound.put(true); bits.dust(V(p.x, .1, p.z), 14, 1.2, '#dfe3e8'); check(); }); }); }
+  function pourIn(c, p) { S.busy = 4; backTo(c, p, 3.85, () => { c.pour = 1; G.sound.pour(2.3); G.tween(3, t => { const k = clamp((t - .16) / .7); if (k > 0 && k < 1) { p.pour = k; site.stream(c.chute.localToWorld(c.mouth.clone()), site.level(p)); if (Math.random() < .12) bits.dust(V(p.x, .15, p.z), 1, .4, '#ffffff'); } else site.stream(null); if (t > .86) c.pour = 0; }, () => { site.stream(null); p.wet = 1; p.pour = 1; c.pour = 0; G.sound.put(true); check(); }); }); }
+  function groundAct(c) {
+    if (S.ph === 1) { const p = nearPit(c, q => q.n < site.SCOOPS); if (p && dist(c.x, c.z, [p.x, p.z]) < 4.6) return { i: 'dig', go: () => digPit(c, p) }; }
+    if (S.ph === 2 && !c.full && dist(c.x, c.z, G.TOWER.under) < 2.7) return { i: 'gravel', go: () => loadUp(c) };
+    if (S.ph === 2 && c.full) { const p = nearPit(c, q => !q.rock); if (p && dist(c.x, c.z, [p.x, p.z]) < 5.4) return { i: 'tip', go: () => tip(c, p) }; }
+    if (S.ph === 3) { const p = nearPit(c, q => !q.wet); if (p && dist(c.x, c.z, [p.x, p.z]) < 5.6) return { i: 'pour', go: () => pourIn(c, p) }; } return null;
+  }
+
   // ---------- what the big button does now ----------
   function action() {
-    if (S.view !== 'play' || S.busy > 0) return null; const s = STEPS[S.step], c = kid.car; S.want = null;
+    if (S.view !== 'play' || S.busy > 0) return null; const s = cur(), c = kid.car; S.want = null;
     if (c) {
+      if (S.step === 0 && S.ph) return s.by === c.type ? groundAct(c) : null;
       if (c.hold) { S.want = c.piece; const [far, by] = (HS.put || { crane: [6.8, 0], tractor: [5.4, 0] })[c.type]; if (dBox(c.piece, c.x, c.z) < far || dist(c.x, c.z, c.piece.stand) < by) return { i: 'put', go: () => putBig(c) }; return null; }
       if (s.by === c.type && c.type !== 'dozer') { const p = nextBig(), q = G.STORE[s.at]; if (p && dist(c.x, c.z, q.at) < q.r) return { i: 'take', go: () => takeBig(p, c) }; }
       return null;
@@ -122,7 +145,11 @@
   }
   // where to go now: a point on the ground, the height of the arrow, and whether to get out first
   function goal() {
-    const s = STEPS[S.step], c = kid.car; if (S.step === LAST) return null; if (s.by !== 'kid' && (!c || c.type !== s.by)) { if (c) return { out: true }; const v = cars[s.by]; return { x: v.x, z: v.z, top: s.by === 'crane' ? 4 : 3.4, near: 2.6, r: 2.6 }; } if (s.by === 'kid' && c) return { out: true };
+    const s = cur(), c = kid.car; if (S.step === LAST) return null; if (s.by !== 'kid' && (!c || c.type !== s.by)) { if (c) return { out: true }; const v = cars[s.by]; return { x: v.x, z: v.z, top: s.by === 'crane' ? 4 : 3.4, near: 2.6, r: 2.6 }; } if (s.by === 'kid' && c) return { out: true };
+    if (S.step === 0 && S.ph) {
+      if (S.ph === 2 && !c.full) { const [x, z] = G.TOWER.under; return { x, z, top: 4.2, near: .8, r: 1.8, by: [-16, -6, -8.6, 7] }; }
+      const p = nearPit(c, [0, q => q.n < site.SCOOPS, q => !q.rock, q => !q.wet][S.ph]); return p && { x: p.x, z: p.z, top: 1.1, near: 3.6, r: 1.7 };
+    }
     if (S.step === 0) { const m = mounds.filter(q => q.hp > 0).sort((a, b) => dist(c.x, c.z, [a.x, a.z]) - dist(c.x, c.z, [b.x, b.z]))[0]; return m && { x: m.x, z: m.z, top: 1.9, near: .5, r: 1.6 }; }
     if (c ? c.hold : kid.hold) { const p = S.want || freeSpots()[0]; if (!p) return null; const q = p.box.getCenter(V()); return { x: p.stand[0], z: p.stand[1], ax: q.x, az: q.z, top: p.box.max.y + .35, near: .6, r: 0, up: p.up }; }
     const q = G.STORE[s.at], w = G.toStore.go[s.at]; if (c ? !nextBig() : !items(s.at).length) return null; return { x: w ? w[0] : q.at[0], z: w ? w[1] : q.at[1], ax: q.at[0], az: q.at[1], top: G.toStore.top[s.at] || 1.9, near: w ? .6 : 1.4, r: w ? 0 : 1.7 };
@@ -143,7 +170,7 @@
     const g = S.view === 'play' && S.busy <= 0 ? goal() : null, me = kid.car || kid; S.goal = g; $('out').classList.toggle('hot', !!(g && g.out)); const on = g && !g.out; arrow.visible = !!on; ring.visible = !!(on && g.r); let n = 0;
     if (on) {
       const T = S.t; arrow.position.set(g.ax ?? g.x, g.top + .35 + Math.abs(Math.sin(T * 3.4)) * .5, g.az ?? g.z); arrow.rotation.y = T * 2; if (g.r) { ring.position.set(g.x, .13, g.z); ring.scale.setScalar(g.r * (1 + .06 * Math.sin(T * 5))); }
-      const way = G.way(me.x, me.z, g.x, g.z, !!kid.car, g.up), start = kid.car ? 3 : 1.2; let total = 0; for (let i = 1; i < way.length; i++) total += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
+      const way = g.by ? round([me.x, me.z], [g.x, g.z], g.by) : G.way(me.x, me.z, g.x, g.z, !!kid.car, g.up), start = kid.car ? 3 : 1.2; S.way = way; let total = 0; for (let i = 1; i < way.length; i++) total += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
       let s = start + (T * 1.6 % 1.3), acc = 0, i = 1, py = kid.car ? 0 : kid.y; const stop = total - (g.r || .4) - .3; while (n < 26 && s < stop) { let L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); while (s > acc + L && i < way.length - 1) { acc += L; i++; L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); } const k = (s - acc) / L, x = lerp(way[i - 1][0], way[i][0], k), z = lerp(way[i - 1][1], way[i][1], k); py = ground(x, z, py + .7); o3.position.set(x, .13 + py, z); o3.rotation.set(0, Math.atan2(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]), 0); const f = clamp((s - start) * 1.5) * clamp((stop - s) * 1.5); o3.scale.setScalar(.35 + .75 * f); o3.updateMatrix(); chev.setMatrixAt(n++, o3.matrix); s += 1.3; }
     }
     chev.count = n; chev.visible = n > 0; chev.instanceMatrix.needsUpdate = true;
@@ -180,11 +207,11 @@
   function camera(dt, q) {
     const wide = cam.aspect > 1; cam.fov = wide ? 52 : 64;
     // a parked vehicle right in front of the turning end camera would cover the finished house
-    for (const k in cars) cars[k].group.visible = S.view !== 'end' || Math.hypot(cars[k].x - eye.x, cars[k].z - eye.z) > 9;
+    for (const k in cars) cars[k].group.visible = S.view !== 'end' && !(S.view === 'title' && cars[k].x < 0) || Math.hypot(cars[k].x - eye.x, cars[k].z - eye.z) > 9;
     scenery.visible = S.view !== 'title'; if (S.view !== 'play') { cutaway(new Set()); for (const m of scenery.children) m.visible = true; const a = S.t * .12 + (S.view === 'end' ? S.endA : .55), W = HS.view, d = (S.view === 'end' ? 15 : 16) * (wide ? 1 : 1.42) * W.d, ey = wide ? W.eye : W.eye * 1.42; aim.set(0, (wide ? W.y : W.y + .4) - (S.view === 'title' ? wide ? 1.5 : 1.9 : 0), W.z || 0); eye.set(Math.sin(a) * d, ey, Math.cos(a) * d); if (S.view === 'title') { const t = Math.sin(S.t * .16) * .4 - .28; eye.set(Math.sin(t) * d, ey - .4, Math.cos(t) * d); } cam.position.copy(eye); cam.lookAt(aim); snap = true; }
     else {
-      const c = kid.car, me = c || kid; look.rest -= dt; if (look.rest < 0 && q.k > .1) { const d = wrap(me.h - look.yaw); if (c || Math.abs(d) < 2.5) look.yaw = wrap(look.yaw + d * (1 - Math.exp(-(c ? 2.1 : 1.3) * dt))); look.pitch = damp(look.pitch, c ? .4 : .32, 1.2, dt); }
-      const far = c ? c.cam[0] : 6.2, up = c ? c.cam[1] + (c.hold && c.type === 'crane' ? 1 : 0) : 1.35 + kid.y, tx = me.x + (c ? Math.sin(c.h) * 1.2 : 0), tz = me.z + (c ? Math.cos(c.h) * 1.2 : 0); if (snap) aim.set(tx, up, tz); aim.x = damp(aim.x, tx, 12, dt); aim.z = damp(aim.z, tz, 12, dt); aim.y = damp(aim.y, up, 6, dt);
+      const c = kid.car, me = c || kid, w = S.busy > 0 && c ? S.show : null; look.rest -= dt; if (w) { look.rest = .5; look.yaw = wrap(look.yaw + wrap(w.yaw - look.yaw) * (1 - Math.exp(-3.4 * dt))); look.pitch = damp(look.pitch, .5, 3, dt); } else S.show = null; if (look.rest < 0 && q.k > .1) { const d = wrap(me.h - look.yaw); if (c || Math.abs(d) < 2.5) look.yaw = wrap(look.yaw + d * (1 - Math.exp(-(c ? 2.1 : 1.3) * dt))); look.pitch = damp(look.pitch, c ? .4 : .32, 1.2, dt); }
+      let far = c ? c.cam[0] : 6.2, up = c ? c.cam[1] + (c.hold && c.type === 'crane' ? 1 : 0) : 1.35 + kid.y, tx = me.x + (c ? Math.sin(c.h) * 1.2 : 0), tz = me.z + (c ? Math.cos(c.h) * 1.2 : 0); if (w) { tx = lerp(c.x, w.x, .6); tz = lerp(c.z, w.z, .6); up = 1.1; } if (snap) aim.set(tx, up, tz); aim.x = damp(aim.x, tx, 12, dt); aim.z = damp(aim.z, tz, 12, dt); aim.y = damp(aim.y, up, 6, dt);
       const dir = V(-Math.sin(look.yaw) * Math.cos(look.pitch), Math.sin(look.pitch), -Math.cos(look.yaw) * Math.cos(look.pitch)); let L = far * (wide ? 1 : 1.18), hit = L; const room = inRoom(), off = new Set(); // never look through the walls
       const through = b => { let t0 = 0, t1 = L; for (const k of ['x', 'y', 'z']) { let u = (b.min[k] - .15 - aim[k]) / (dir[k] || 1e-6), v = (b.max[k] + .15 - aim[k]) / (dir[k] || 1e-6); if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); } return t0 < t1 ? t0 : 0; };
       for (const p of P) if (S.done.has(p.id)) if (room && !room[5] && p.at[1] > room[4] + 2.6) off.add(p.id); else if (BLOCK.includes(kind(p))) { const t0 = through(p.box); if (t0 > 0) { if (room && kind(p) !== 'floor') { off.add(p.id); for (const q of partsOf(p)) off.add(q.id); } else if (HS.see && t0 < 3.4) { off.add(p.id); for (const q of partsOf(p)) off.add(q.id); } else hit = Math.min(hit, t0); } else if (room && !room[5] && kind(p) === 'roof') { off.add(p.id); for (const q of partsOf(p)) off.add(q.id); } } cutaway(off); for (const m of scenery.children) { const t = m.userData.box ? through(m.userData.box) : 0, w = t > 0 || m.userData.leaf && m.userData.box.containsPoint(eye); m.visible = !(w && (room || m.userData.leaf)); if (w && m.visible) hit = Math.min(hit, t); }
@@ -196,14 +223,14 @@
 
   // ---------- buttons ----------
   let act = null, shown = '';
-  function buttons() { act = action(); const c = kid.car, id = act ? act.i : '', key = [id, !!c, S.view].join(); if (key === shown) return; shown = key; $('act').hidden = !act; if (act) $('act').firstElementChild.firstElementChild.setAttribute('href', '#i-' + id); $('act').setAttribute('aria-label', { put: 'วาง', take: 'หยิบ', paint: 'ทาสี', dozer: 'ขึ้นรถดันดิน', tractor: 'ขึ้นรถแทรกเตอร์', crane: 'ขึ้นรถเครน' }[id] || ''); $('jump').hidden = !!c; $('out').hidden = $('horn').hidden = !c; }
+  function buttons() { act = action(); const c = kid.car, id = act ? act.i : '', key = [id, !!c, S.view].join(); if (key === shown) return; shown = key; $('act').hidden = !act; if (act) $('act').firstElementChild.firstElementChild.setAttribute('href', '#i-' + id); $('act').setAttribute('aria-label', { put: 'วาง', take: 'หยิบ', paint: 'ทาสี', dozer: 'ขึ้นรถดันดิน', tractor: 'ขึ้นรถแทรกเตอร์', crane: 'ขึ้นรถเครน', digger: 'ขึ้นรถขุด', dump: 'ขึ้นรถดัมพ์', mixer: 'ขึ้นรถโม่ปูน', dig: 'ขุดดิน', gravel: 'รับหิน', tip: 'เทหิน', pour: 'เทปูน' }[id] || ''); $('jump').hidden = !!c; $('out').hidden = $('horn').hidden = !c; }
   const doAct = () => { if (act) { const a = act; act = null; a.go(); shown = '-'; } else if (!kid.car) jump(); }, jump = () => { if (S.view === 'play' && isKid() && !kid.air && !kid.hop && S.busy <= 0) { kid.vy = 6.6; kid.y += .05; kid.air = true; G.sound.jump(); } }, horn = () => { if (kid.car) G.sound.horn(kid.car.type); };
   const press = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); G.sound.start(); fn(); }), click = (id, fn) => $(id).addEventListener('click', () => { G.sound.start(); fn(); });
   press('act', doAct); press('jump', jump); press('out', leave); press('horn', horn);
   // keyboard use of the round buttons
   for (const [id, fn] of [['act', doAct], ['jump', jump], ['out', leave], ['horn', horn]]) $(id).addEventListener('click', e => { if (e.detail === 0) fn(); });
   click('go', () => begin(false)); click('fresh', () => begin(true)); click('more', () => { S.view = 'play'; body.dataset.v = 'play'; setStep(LAST, false); shown = '-'; place('front'); }); click('again', () => begin(true)); click('done', end);
-  click('ex', () => { $('ex').classList.toggle('big'); layout(); G.sound.pick(); }); click('mute', () => { S.mute = !S.mute; G.sound.mute(S.mute); $('mute').classList.toggle('off', S.mute); $('mute').setAttribute('aria-pressed', S.mute); }); click('hint', () => G.sound.say(STEPS[S.step].say));
+  click('ex', () => { $('ex').classList.toggle('big'); layout(); G.sound.pick(); }); click('mute', () => { S.mute = !S.mute; G.sound.mute(S.mute); $('mute').classList.toggle('off', S.mute); $('mute').setAttribute('aria-pressed', S.mute); }); click('hint', () => G.sound.say(cur().say));
   $('pal').innerHTML = COLORS.map((c, i) => `<button type="button" style="--c:${c}" aria-label="สี ${['แดง', 'ส้ม', 'เหลือง', 'เขียว', 'เขียวน้ำทะเล', 'น้ำเงิน', 'ม่วง', 'ชมพู', 'ขาว', 'น้ำตาล'][i]}" aria-pressed="${!i}"></button>`).join('');
   [...$('pal').children].forEach((b, i) => b.addEventListener('click', () => { S.pal = i; [...$('pal').children].forEach((q, j) => q.setAttribute('aria-pressed', i === j)); kid.ink.color.set(COLORS[i]); G.sound.start(); G.sound.pick(); }));
   { // the round stick; drag anywhere else to look about; tap the house to paint
@@ -215,12 +242,12 @@
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => G.sound.pause(document.hidden));
 
   // ---------- keeping the game for later (this device only) ----------
-  const KEY = () => (window.BUILD_KEY || '') + HS.key, save = () => { if (S.view !== 'play') return; try { const c = {}; for (const id of S.painted) c[id] = placed[id].userData.main.material.userData.hex; localStorage.setItem(KEY(), JSON.stringify({ step: S.step, done: [...S.done], c, m: mounds.map(q => +(q.hp > 0)) })); } catch (_) {} };
+  const KEY = () => (window.BUILD_KEY || '') + HS.key, save = () => { if (S.view !== 'play') return; try { const c = {}; for (const id of S.painted) c[id] = placed[id].userData.main.material.userData.hex; localStorage.setItem(KEY(), JSON.stringify({ step: S.step, done: [...S.done], c, m: mounds.map(q => +(q.hp > 0)), g: { ph: S.ph, p: site.get() } })); } catch (_) {} };
   const saved = (h = HS) => { try { const d = JSON.parse(localStorage.getItem((window.BUILD_KEY || '') + h.key)); return d && Array.isArray(d.done) && (d.step > 0 || d.m.includes(0)) ? d : null; } catch (_) { return null; } };
-  function restore(d) { const ids = new Set(d.done); let i = 0; mounds.forEach((m, j) => { if (d.step > 0 || !d.m[j]) { m.hp = 0; m.g.visible = false; } }); if (d.step > 0) { floorIn(false); i = 1; while (i < LAST && stepOf(i).every(p => ids.has(p.id))) i++; }
+  function restore(d) { const ids = new Set(d.done); let i = 0; mounds.forEach((m, j) => { if (d.step > 0 || !d.m[j]) { m.hp = 0; m.g.visible = false; } }); if (!(d.step > 0) && !d.m.includes(1)) { S.ph = 1; site.set(d.g && d.g.p); while (S.ph < 3 && !need()) S.ph++; } if (d.step > 0) { floorIn(false); i = 1; while (i < LAST && stepOf(i).every(p => ids.has(p.id))) i++; }
     for (const p of P) if (ids.has(p.id) && p.step <= i) { S.done.add(p.id); const g = big[p.id] || G.makePiece(p); if (big[p.id]) delete big[p.id]; else { const l = items(STEPS[p.step].at), q = l.find(n => n.userData.pid === p.id) || l[0]; if (q) q.visible = false; scene.add(g); } G.setHome(g, p); placed[p.id] = g; } for (const id in d.c || {}) if (placed[id] && placed[id].userData.main && COLORS.includes(d.c[id])) { G.paintTo(placed[id].userData.main.material, d.c[id]); S.painted.add(id); } if (HS.taken) HS.taken(null, big); return i; }
   function place(w) { if (w === 'front') { kid.car = null; Object.assign(kid, { x: -1.2, z: 12.4, y: 0, h: 2.65, v: 0, wave: 0, act: 0 }); look.yaw = 2.65; look.pitch = .3; snap = true; } }
-  function begin(fresh) { const d = fresh ? null : saved(); S.view = 'none'; clear(); exScene.add(ex); const i = d ? restore(d) : 0; S.view = 'play'; body.dataset.v = 'play'; place('front'); setStep(i, true); $('done').hidden = S.painted.size < 3; $('ex').classList.remove('big'); shown = '-'; bits.dust(V(0, .5, 0), 30, 4); G.sound.pick(); layout(); }
+  function begin(fresh) { const d = fresh ? null : saved(); S.view = 'none'; clear(); exScene.add(ex); const i = d ? restore(d) : 0; S.view = 'play'; body.dataset.v = 'play'; place('front'); setStep(i, true, i ? 0 : S.ph); $('done').hidden = S.painted.size < 3; $('ex').classList.remove('big'); shown = '-'; bits.dust(V(0, .5, 0), 30, 4); G.sound.pick(); layout(); }
   function end() { if (kid.car) { kid.car.v = 0; } kid.car = null; kid.hop = null; S.view = 'end'; park(); S.endA = .5 - S.t * .12; body.dataset.v = 'end'; body.classList.remove('painting'); Object.assign(kid, { x: HS.view.end[0], z: HS.view.end[1], y: 0, h: .2, v: 0 }); kid.wave = 999; kid.roller.visible = false; G.sound.win(); S.boom = 0; shown = '-'; }
   function title() { S.view = 'title'; body.dataset.v = 'title'; clear(); scene.add(ex); Object.assign(kid, { x: HS.view.kid[0], z: HS.view.kid[1], h: .5 }); kid.wave = 1e9; mounds.forEach(m => { m.g.visible = false; m.hp = 0; }); $('fresh').hidden = !saved(); strip(); cards(); }
   // which house: a row of pictures on the first page; the last choice is remembered on this device
@@ -238,12 +265,12 @@
     if (S.view === 'play' && exBox && ex.parent === exScene) { const [x, y, w, h] = exBox, a = S.t * .45, [k, ky, ly, lz] = HS.view.ex; exCam.position.set(Math.sin(a) * k, ky, Math.cos(a) * k + lz); exCam.lookAt(0, ly, lz); if (exCam.aspect !== w / h) { exCam.aspect = w / h; exCam.updateProjectionMatrix(); } renderer.setScissorTest(true); renderer.setScissor(x, Hh - y - h, w, h); renderer.setViewport(x, Hh - y - h, w, h); renderer.clear(); const s = renderer.shadowMap.enabled; renderer.render(exScene, exCam); renderer.shadowMap.enabled = s; renderer.setScissorTest(false); }
   }
   G.tick = dt => {
-    S.t += dt; if (S.busy > 0) S.busy -= dt; const q = move(dt); G.runTweens(dt); buttons(); ghosts(); guide(dt); ghostFill[1].opacity = .38 + .2 * Math.sin(S.t * 6); ghostFill[0].opacity = .2 + .07 * Math.sin(S.t * 3); bits.update(dt); yard.update(dt);
+    S.t += dt; if (S.busy > 0) S.busy -= dt; const q = move(dt); G.runTweens(dt); buttons(); ghosts(); guide(dt); ghostFill[1].opacity = .38 + .2 * Math.sin(S.t * 6); ghostFill[0].opacity = .2 + .07 * Math.sin(S.t * 3); bits.update(dt); yard.update(dt); site.update(dt);
     if (S.view === 'end' && (S.boom -= dt) < 0) { S.boom = .7; bits.burst(V(rand(-7, 7), rand(6, 9), rand(-5, 6)), 30, COLORS, 6); }
     camera(dt, q);
   };
   let last = 0; const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); if (last && !document.hidden) { frames++; slow += Math.min(.2, (t - last) / 1000); if (frames === 90) { if (slow / 90 > .03 && ratio > 1) { ratio = Math.max(1, ratio - .4); layout(); } else if (slow / 90 > .045 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } frames = 0; slow = 0; } } last = t; G.tick(dt); draw(); };
-  G.draw = draw; G.layout = layout; G.renderer = renderer; G.debug = { get STEPS() { return STEPS; }, get house() { return HS; }, kid, cars, stick, look, mounds, pick, saved, placed, cam, tap, leave, doAct, paint, end, begin, action: () => act, COLORS };
+  G.draw = draw; G.layout = layout; G.renderer = renderer; G.debug = { get STEPS() { return STEPS; }, get house() { return HS; }, get cur() { return cur(); }, site, kid, cars, stick, look, mounds, pick, saved, placed, cam, tap, leave, doAct, paint, end, begin, action: () => act, COLORS };
   addEventListener('resize', layout); if (window.ResizeObserver) { const ro = new ResizeObserver(layout); ro.observe(body); }
   { let id = 'one'; try { id = localStorage.getItem(LAST_HOUSE) || id; } catch (_) {} useHouse(id); } title(); layout(); G.tick(.001); $('go').disabled = false; body.classList.add('ready'); requestAnimationFrame(loop);
 }

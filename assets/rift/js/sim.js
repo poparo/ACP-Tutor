@@ -8,16 +8,22 @@
     // n = floor, world = G.buildFloor(n), team = [{ who: index in G.WHO, save }], on(name, ...args), cheat = { hearts: true } keeps every heart
     constructor(n, world, team, on, cheat = {}) {
       Object.assign(this, { n, world, on, cheat, L: G.LEVELS[n], def: G.ORBS.find(o => o.floor === n) || null, time: 0, tries: 1, mobs: [], shots: [], zones: [], rifts: [], exit: null, ways: world.field(), run: world.field(), flowT: 0 });
-      this.players = team.map((t, i) => ({ id: i, who: t.who, save: t.save, W: G.WHO[t.who], input: { x: 0, z: 0, fire: false, skill: false, look: null }, x: 0, z: 0, dir: 0, ready: 0, combo: 0, fist: 0, fight: 0, foe: null }));
+      this.players = team.map((t, i) => this.player(t, i));
       this.reset(3); this.players.forEach(p => this.place(p));
     }
+    // net = null for a player on this device; for one on another device it holds what that device last told (room.js): it walks by itself there, everything else is decided here
+    player(t, i) { return { id: t.id === undefined ? i : t.id, who: t.who, save: t.save, net: t.net || null, W: G.WHO[t.who], input: { x: 0, z: 0, fire: false, skill: false, look: null }, x: 0, z: 0, dir: 0, ready: 0, combo: 0, fist: 0, fight: 0, foe: null, warp: 0 }; }
+    // somebody comes into a game that is already running, or leaves it
+    join(t) { const p = Object.assign(this.player(t, 0), { hearts: R.hearts, out: false, back: 0, orb: false }); this.players.push(p); this.place(p); return p; }
+    quit(id) { const p = this.players.find(q => q.id === id); if (!p) return; this.players.splice(this.players.indexOf(p), 1); if (p.orb) this.letGo(p); if (this.players.length && this.players.every(q => q.out)) this.again(); }
+    letGo(p) { p.orb = false; Object.assign(this.orb, { is: 'floor', x: p.x, z: p.z, t: R.pick }); this.on('orb', 'free'); }
     // the floor from its first wave; coins and weapons are in the save and stay
     reset(rest) {
       this.mobs.length = this.shots.length = this.zones.length = this.rifts.length = 0; this.exit = null; this.wave = 0; this.left = []; this.count = this.killed = 0; this.state = 'rest'; this.rest = rest;
       this.orb = this.def ? { is: 'held', x: 0, z: 0, t: 0 } : null; this.thief = null;
       for (const p of this.players) Object.assign(p, { hearts: R.hearts, out: false, back: 0, orb: false });
     }
-    place(p) { const k = p.id; Object.assign(p, { x: [0, -1, 1, 0][k % 4], z: 5.2 + (k > 2 ? 1 : 0), dir: 0, safe: 1.4, cool: 0, busy: 0, slow: 0, dash: 0, sure: 0, moving: 0, target: null }); }
+    place(p) { const k = p.id; p.warp++; Object.assign(p, { x: [0, -1, 1, 0][k % 4], z: 5.2 + (k > 2 ? 1 : 0), dir: 0, safe: 1.4, cool: 0, busy: 0, slow: 0, dash: 0, sure: 0, moving: 0, target: null }); }
     get waves() { return this.L.waves; }
     gun(p) { return p.save.gun === 'bare' && p.W.skill.bare ? G.BARE : G.GUNS[p.save.gun] || G.GUNS.spark; }
     inside(p) { return this.world.inLift(Math.round(p.x), Math.round(p.z)); }
@@ -25,15 +31,15 @@
 
     // ---- waves ----
     begin(w) {
-      const W = this.waves[w]; this.wave = w; this.left = W.mobs.flatMap(([k, n]) => Array(n).fill(k)).sort(() => Math.random() - .5); { const b = this.left.filter(k => G.KIND[k].boss); this.left = [...b.slice(1), ...this.left.filter(k => !G.KIND[k].boss), ...b.slice(0, 1)]; } // a boss comes out first
+      const W = this.waves[w], more = this.players.length - 1; this.wave = w; this.left = W.mobs.flatMap(([k, n]) => Array(G.KIND[k].boss ? n : Math.round(n * (1 + more * G.TEAM.mobs))).fill(k)).sort(() => Math.random() - .5); { const b = this.left.filter(k => G.KIND[k].boss); this.left = [...b.slice(1), ...this.left.filter(k => !G.KIND[k].boss), ...b.slice(0, 1)]; } // a boss comes out first
       this.count = this.left.length; this.killed = 0; this.state = 'fight'; this.spawnT = 1.1; this.near(); this.rifts = []; for (let i = 0; i < W.rifts; i++) this.openRift(W);
-      if (this.def && w === this.waves.length - 1) { this.count++; const o = this.L.orb, r = this.rifts[0] || { x: 0, z: 8 }, m = this.add(o.by, r.x, r.z); Object.assign(m, { hp: o.hp, full: o.hp, orb: true, fast: o.speed, flee: o.flee, big: true, r: m.r * 1.2, tall: m.tall * 1.25 }); this.thief = m; this.on('orb', 'seen'); }
+      if (this.def && w === this.waves.length - 1) { this.count++; const o = this.L.orb, r = this.rifts[0] || { x: 0, z: 8 }, m = this.add(o.by, r.x, r.z); const hp = o.hp * (1 + more * G.TEAM.tough); Object.assign(m, { hp, full: hp, orb: true, fast: o.speed, flee: o.flee, big: true, r: m.r * 1.2, tall: m.tall * 1.25 }); this.thief = m; this.on('orb', 'seen'); }
       this.on('wave', w);
     }
     // where the players are, for everybody who hunts them
     near() { const q = this.players.filter(p => !p.out); this.ways.from(q.length ? q : [{ x: 0, z: 4 }]); }
     openRift(W, big) { const [lo, hi] = W.from; let best = null, far = -1; for (let i = 0; i < 14; i++) { const q = this.ways.spot(lo + 2, hi, big ? null : this.world.wide) || this.ways.spot(lo, 60); if (!q) break; const d = Math.min(30, ...this.rifts.map(r => D(r, q))) + Math.random(); if (d > far) { far = d; best = q; } } if (best) { const r = { uid: uid++, x: best.x, z: best.z, t: 0 }; this.rifts.push(r); this.on('rift', r); } }
-    add(id, x, z) { const k = G.KIND[id], W = this.waves[this.wave], hp = k.hp > 10 && id !== 'king' ? k.hp * W.tough : k.hp, m = { uid: uid++, id, k, x, z, dir: 0, hp, full: hp, r: k.r, tall: G.tall(id), stun: 0, reel: 0, slow: 0, px: 0, pz: 0, wait: .7, awake: 0, thin: 0, stuck: 0, armor: 0, go: 0, trick: 2.5, act: null }; this.mobs.push(m); this.on('spawn', m); return m; }
+    add(id, x, z) { const k = G.KIND[id], W = this.waves[this.wave], hp = (k.hp > 10 && id !== 'king' ? k.hp * W.tough : k.hp) * (k.boss ? 1 + (this.players.length - 1) * G.TEAM.tough : 1), m = { uid: uid++, id, k, x, z, dir: 0, hp, full: hp, r: k.r, tall: G.tall(id), stun: 0, reel: 0, slow: 0, px: 0, pz: 0, wait: .7, awake: 0, thin: 0, stuck: 0, armor: 0, go: 0, trick: 2.5, act: null }; this.mobs.push(m); this.on('spawn', m); return m; }
     spawn() {
       const W = this.waves[this.wave], ok = this.rifts.filter(r => this.players.every(p => p.out || D(p, r) > 3.2)); let l = ok.filter(r => { const s = this.ways.steps(r); return s >= 0 && s <= W.from[1] + 5; });
       if (!l.length) { const old = this.rifts.shift(); if (old) this.on('unrift', old); this.openRift(W); l = this.rifts.slice(-1); } if (!l.length) return; const r = pick(l), a = rand(6.28); this.add(this.left.pop(), r.x + Math.cos(a) * .3, r.z + Math.sin(a) * .3); r.hot = 1;
@@ -60,7 +66,7 @@
     blast(x, y, z, g, p) { this.on('blast', x, y, z, g); for (const m of [...this.mobs]) { const d = D(m, { x, z }); if (d < g.blast + m.r && this.world.see({ x, z }, m)) this.strike(m, g.power * (1 - .5 * clamp((d - .5) / g.blast)), g, (m.x - x) / (d || 1), (m.z - z) / (d || 1), p); } }
     hurt(p, m) {
       if (p.out || p.safe > 0 || p.dash > 0 || this.inside(p) || this.state === 'clear') return false; p.safe = 2.2; if (!this.cheat.hearts) p.hearts -= Math.max(.5, Math.round(2 / this.stat(p, 'defence')) / 2); this.on('hurt', p, m);
-      if (p.hearts <= 0) { p.out = true; p.back = R.back; if (p.orb) { p.orb = false; Object.assign(this.orb, { is: 'floor', x: p.x, z: p.z, t: R.pick }); this.on('orb', 'free'); } if (this.players.every(q => q.out)) this.again(); else this.on('out', p); } return true;
+      if (p.hearts <= 0) { p.out = true; p.back = R.back; if (p.orb) this.letGo(p); if (this.players.every(q => q.out)) this.again(); else this.on('out', p); } return true;
     }
     // everybody out of hearts = this floor starts over; coins and weapons stay, and there is time to shop
     again() { this.tries++; this.reset(this.L.rest); this.players.forEach(p => this.place(p)); this.on('again'); }
@@ -86,8 +92,9 @@
     blow(p, sn, cs, far, part) { const g = G.BARE, k = p.combo++ % 4, b = { ...g, stall: part.stall || 0, push: k === 1 || k === 3 ? 3.2 : 1.8 }; this.on('blow', p, k); for (const m of [...this.mobs]) { const dx = m.x - p.x, dz = m.z - p.z, d = Math.hypot(dx, dz) || .01; if (d < far + m.r && (dx * sn + dz * cs) / d > .35 && this.world.see(p, m)) this.strike(m, g.moves[k].power * (m.k.boss && part.boss || part.power || part), b, dx / d, dz / d, p); } }
     // the father, weapon in hand: a monster within arm's reach, on any side, gets fists and feet at once; true = his hands are full, no shooting
     fists(p, C) { let b = null, s = 1e9; if (!this.inside(p) && p.dash <= 0) for (const m of this.mobs) { const d = D(m, p) - m.r; if (m.hp > 0 && d < C.far && d < s && this.world.see(p, m)) { s = d; b = m; } } p.foe = b; if (!b) return false; p.fight = .3; p.busy = .3; if (p.fist <= 0) { p.fist = C.wait; p.dir = Math.atan2(b.x - p.x, b.z - p.z); this.blow(p, Math.sin(p.dir), Math.cos(p.dir), C.far, C); } return true; }
-    tickShots(dt) {
-      for (let i = this.shots.length - 1; i >= 0; i--) { const s = this.shots[i], g = s.g; if (!s) continue; s.l -= dt; s.age += dt; if (s.t && s.t.hp > 0) { const v = Math.hypot(s.vx, s.vz), a = turn(Math.atan2(s.vx, s.vz), Math.atan2(s.t.x - s.x, s.t.z - s.z), Math.min(1, dt * s.turn)); s.vx = Math.sin(a) * v; s.vz = Math.cos(a) * v; s.dir = a; } s.vy -= s.gy * dt; const n = Math.ceil(Math.hypot(s.vx, s.vz) * dt / .2); let end = s.l <= 0 ? 'far' : '', hit = null;
+    steer(s, dt) { s.l -= dt; s.age += dt; if (s.t && s.t.hp > 0) { const v = Math.hypot(s.vx, s.vz), a = turn(Math.atan2(s.vx, s.vz), Math.atan2(s.t.x - s.x, s.t.z - s.z), Math.min(1, dt * s.turn)); s.vx = Math.sin(a) * v; s.vz = Math.cos(a) * v; s.dir = a; } s.vy -= s.gy * dt; }
+    tickShots(dt) { // room.js moves the same shots on the other devices
+      for (let i = this.shots.length - 1; i >= 0; i--) { const s = this.shots[i], g = s.g; if (!s) continue; this.steer(s, dt); const n = Math.ceil(Math.hypot(s.vx, s.vz) * dt / .2); let end = s.l <= 0 ? 'far' : '', hit = null;
         for (let q = 0; q < n && !end; q++) { s.x += s.vx * dt / n; s.z += s.vz * dt / n; s.y = Math.max(.15, s.y + s.vy * dt / n); if (this.world.solid(s.x, s.z)) { end = 'wall'; break; } for (const m of this.mobs) if (Math.hypot(m.x - s.x, m.z - s.z) < m.r + .22) { end = 'mob'; hit = m; break; } }
         if (!end) continue; this.shots.splice(i, 1); this.on('end', s, end); const tries = this.tries; if (g.blast) this.blast(s.x, s.y, s.z, g, s.p); else if (hit) { const v = Math.hypot(s.vx, s.vz); this.strike(hit, g.power, g, s.vx / v, s.vz / v, s.p); } if (this.tries !== tries) return; }
     }
@@ -95,13 +102,21 @@
       const k = p.W.skill; if (p.ready > 0 || p.out || k.auto || k.bare) return; if (this.inside(p) && k.do === 'dash') return; p.ready = k.wait;
       if (k.do === 'dash') { const i = p.input, l = Math.hypot(i.x, i.z); p.dash = k.time; p.dashDir = l > .15 ? Math.atan2(i.x, i.z) : p.dir; p.dir = p.dashDir; p.hit = new Set(); } if (k.do === 'sure') p.sure = k.time; this.on('skill', p, k.do);
     }
+    // the legs: walking, and the dash
+    walk(p, dt) {
+      const i = p.input, w = this.world, k = p.W.skill, l = Math.hypot(i.x, i.z), s = l < .12 ? 0 : Math.min(1, l); p.moving = s;
+      if (p.dash > 0) { const n = Math.ceil(k.speed * dt / .25); for (let q = 0; q < n; q++) { p.x += Math.sin(p.dashDir) * k.speed * dt / n; p.z += Math.cos(p.dashDir) * k.speed * dt / n; w.slide(p, .34); } p.dir = p.dashDir; p.moving = 1; }
+      else if (s) { const v = (p.save.shoes ? 6.1 : 4.8) * this.stat(p, 'speed') * s * (p.slow > 0 ? .55 : 1); p.x += i.x / l * v * dt; p.z += i.z / l * v * dt; if (p.busy <= 0 && !i.look) p.dir = turn(p.dir, Math.atan2(i.x, i.z), Math.min(1, dt * 12)); }
+      w.slide(p, .34);
+    }
+    // a player on another device walks there; here it goes to where that device says it is. away = it is in the shop or on the menu, or has gone quiet: nothing can hurt it
+    follow(p, dt) { const n = p.net; n.age += dt; if (n.age > 1) { n.away = true; p.input.fire = false; n.mv = 0; } if (n.away) p.safe = Math.max(p.safe, .8); p.moving = n.mv; if (n.warp !== p.warp) return; const e = 1 - Math.exp(-dt * 25); p.x += (n.x - p.x) * e; p.z += (n.z - p.z) * e; if (p.busy <= 0) p.dir = turn(p.dir, n.dir, e); }
     tickPlayer(p, dt) {
       if (p.out) { p.back -= dt; if (p.back <= 0) { p.out = false; p.hearts = R.hearts; this.place(p); p.safe = R.guard; this.on('back', p); } return; }
       const i = p.input, w = this.world, k = p.W.skill, g = this.gun(p); for (const q of ['safe', 'cool', 'busy', 'fist', 'fight', 'slow', 'dash', 'sure', 'ready']) p[q] = Math.max(0, p[q] - dt); if (i.skill) { i.skill = false; this.useSkill(p); }
-      const l = Math.hypot(i.x, i.z), s = l < .12 ? 0 : Math.min(1, l); p.moving = s;
-      if (p.dash > 0) { const n = Math.ceil(k.speed * dt / .25); for (let q = 0; q < n; q++) { p.x += Math.sin(p.dashDir) * k.speed * dt / n; p.z += Math.cos(p.dashDir) * k.speed * dt / n; w.slide(p, .34); } p.dir = p.dashDir; p.moving = 1; for (const m of [...this.mobs]) if (!p.hit.has(m) && D(m, p) < m.r + 1) { p.hit.add(m); const d = D(m, p) || 1; this.strike(m, k.power, { skill: true, push: k.push / 2 }, (m.x - p.x) / d, (m.z - p.z) / d, p); } }
-      else if (s) { const v = (p.save.shoes ? 6.1 : 4.8) * this.stat(p, 'speed') * s * (p.slow > 0 ? .55 : 1); p.x += i.x / l * v * dt; p.z += i.z / l * v * dt; if (p.busy <= 0 && !i.look) p.dir = turn(p.dir, Math.atan2(i.x, i.z), Math.min(1, dt * 12)); }
-      w.slide(p, .34); this.aim(p, g); if (k.close && !(g.bare && i.fire) && this.fists(p, k.close)) ; else if (i.fire && p.cool <= 0 && p.dash <= 0) { if (this.inside(p)) { p.cool = .5; this.on('safe', p); } else { const n = this.tries; p.fight = 0; this.shoot(p, g); if (this.tries !== n) return; } }
+      if (p.net) this.follow(p, dt); else this.walk(p, dt);
+      if (p.dash > 0) { for (const m of [...this.mobs]) if (!p.hit.has(m) && D(m, p) < m.r + 1) { p.hit.add(m); const d = D(m, p) || 1; this.strike(m, k.power, { skill: true, push: k.push / 2 }, (m.x - p.x) / d, (m.z - p.z) / d, p); } }
+      this.aim(p, g); if (k.close && !(g.bare && i.fire) && this.fists(p, k.close)) ; else if (i.fire && p.cool <= 0 && p.dash <= 0) { if (this.inside(p)) { p.cool = .5; this.on('safe', p); } else { const n = this.tries; p.fight = 0; this.shoot(p, g); if (this.tries !== n) return; } }
       if (i.look && p.busy <= 0) p.dir = Math.atan2(i.look.fx, i.look.fz); else if ((p.foe || p.target) && p.busy > 0) p.dir = turn(p.dir, Math.atan2((p.foe || p.target).x - p.x, (p.foe || p.target).z - p.z), Math.min(1, dt * 16));
       // the mother: a monster about to touch her, and she screams by herself; the cockroach does not mind, the king loses strength
       if (k.do === 'scream' && p.ready <= 0 && p.safe <= 0 && !this.inside(p) && this.mobs.some(m => m.id !== 'bug' && D(m, p) < m.r + k.near && m.wait <= .3)) { p.ready = k.wait; this.on('skill', p, 'scream'); for (const m of [...this.mobs]) { if (m.id === 'bug') continue; if (m.id === 'king') { m.armor = 0; m.hp -= 350; const d = D(m, p) || 1; push(m, (m.x - p.x) / d, (m.z - p.z) / d, 5); this.on('hit', m, 350, true, { glow: 0xffd23f }, p); if (m.hp <= 0) this.dead(m, p); } else this.dead(m, p); } }
@@ -150,7 +165,7 @@
 
     step(dt) {
       this.time += dt; for (const p of this.players) this.tickPlayer(p, dt); this.flowT -= dt; if (this.flowT <= 0) { this.flowT = .25; this.near(); }
-      if (this.state === 'fight') { this.spawnT -= dt; const W = this.waves[this.wave]; if (this.left.length && this.mobs.length < W.alive && this.spawnT <= 0) { this.spawnT = W.every; this.spawn(); } if (!this.left.length && this.rifts.length && !this.L.king && this.spawnT < -1.5) { this.rifts.forEach(r => this.on('unrift', r)); this.rifts = []; } } else if (this.state === 'rest') { this.rest -= dt; if (this.rest <= 0) this.begin(this.wave); }
+      if (this.state === 'fight') { this.spawnT -= dt; const W = this.waves[this.wave]; if (this.left.length && this.mobs.length < W.alive + Math.floor((this.players.length - 1) * G.TEAM.alive) && this.spawnT <= 0) { this.spawnT = W.every; this.spawn(); } if (!this.left.length && this.rifts.length && !this.L.king && this.spawnT < -1.5) { this.rifts.forEach(r => this.on('unrift', r)); this.rifts = []; } } else if (this.state === 'rest') { this.rest -= dt; if (this.rest <= 0) this.begin(this.wave); }
       this.tickMobs(dt); this.tickShots(dt); this.tickZones(dt); this.tickOrb(dt);
     }
   };

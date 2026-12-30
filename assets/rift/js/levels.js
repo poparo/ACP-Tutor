@@ -42,5 +42,7 @@ G.ORBS = [
 G.KING = { every: 2.7, stomp: { warn: 1, r: 3.4 }, fire: { warn: 1.25, r: 1.5, n: 3 }, cold: { warn: 1, r: 7, slow: 3 }, call: { n: 3, max: 5 }, rush: { warn: .8, speed: 13, time: .75 }, armor: { at: [1, .6, .3], hp: 260 } };
 // back = seconds a player waits by the lift after running out of hearts while others still play (with one player, or when all are out, the floor starts over). guard = seconds of safety afterwards. pick = seconds before another monster picks up a dropped orb.
 G.RULES = { hearts: 3, back: 10, guard: 3, pick: 6, right: 2 };
+// More players in one game (room.js): each one after the first brings this much more. mobs = more monsters in a wave (never more bosses), alive = more of them out at once, tough = more strength for the bosses and for the one that holds the orb. One player: nothing changes.
+G.TEAM = { mobs: .5, alive: 1.4, tough: .6 };
 // Manual aim. help = how far beside a monster (in blocks) the middle of the screen may point and still hit it. power = shots hit this much harder than with auto aim, because aiming by hand is harder. slow = the view turns this much slower while it points at one.
 G.AIM = { help: .8, power: 2, slow: .5, turn: .0065, back: 2.9, side: .8, up: 1.95 };

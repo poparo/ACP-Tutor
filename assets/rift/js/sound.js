@@ -16,7 +16,10 @@
     note() { const f = [523, 659, 784, 880, 784, 659, 587, 698][tune++ % 8]; tone('triangle', f, f, .2, .15); tone('sine', f * 2, f * 2, .12, .05); },
     jelly() { tone('sine', 340, 170, .2, .2); tone('sine', 250, 520, .22, .12, .11); hiss(700, .12, .06, 2, .05); },
     hammer() { tone('square', 150, 90, .1, .08); tone('triangle', 240, 760, .22, .2, .03); hiss(500, .14, .16); },
-    //SND
+    ribbon() { tone('sine', 880, 1380, .06, .08); tone('sine', 1380, 940, .07, .07, .05); },
+    cube() { [420, 560, 420, 840].forEach((f, i) => tone('square', f, f, .035, .06, i * .045)); tone('sine', 1680, 1680, .14, .05, .18); },
+    bloom() { [523, 659, 988].forEach((f, i) => tone('triangle', f, f * 1.01, .34, .12, i * .08)); hiss(1100, .3, .08, .7); },
+    galaxy() { tone('sine', 85, 420, .5, .26); tone('sine', 1250, 210, .45, .08); tone('triangle', 640, 1280, .3, .07, .12); },
     hit() { tone('triangle', 420, 190, .09, .18); }, burst() { for (let i = 0; i < 5; i++) tone('triangle', 260 + i * 90, 160 + i * 60, .1, .12, i * .035); hiss(700, .2, .16); }, coin() { tone('square', 988, 988, .06, .05); tone('square', 1319, 1319, .16, .05, .06); }, buy() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .16, .14, i * .07)); }, no() { tone('triangle', 220, 160, .18, .16); }, click() { tone('triangle', 620, 520, .05, .1); }, tickle() { [520, 440, 560, 400].forEach((f, i) => tone('sine', f, f * .8, .1, .16, i * .07)); }, ding() { tone('sine', 1175, 1175, .5, .14); tone('sine', 880, 880, .7, .14, .18); }, door() { hiss(300, .45, .14, .6); },
     // the right weapon: lower and heavier than a normal hit
     heavy() { tone('sine', 190, 55, .2, .42); tone('triangle', 330, 90, .12, .2); hiss(260, .12, .2, .7); }, armor() { tone('triangle', 240, 200, .12, .16); tone('sine', 420, 380, .14, .08); },

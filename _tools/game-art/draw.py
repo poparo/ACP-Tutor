@@ -94,7 +94,7 @@ COVER = {
     'words': ('#54d8b1', '#2bcda3', '#024030'), 'match': ('#fea387', '#f69374', '#5a210e'),
     'pattern': ('#01ac9f', '#019c91', '#003f39'), 'hunt': ('#ffe27a', '#ffd24d', '#403402'),
     'lift': ('#6e67bd', '#6158b5', '#322c61'), 'sniper': ('#91c1ff', '#7fb4f9', '#0f3562'),
-    'chase': ('#3d5a80', '#365176', '#10203a'),
+    'chase': ('#3d5a80', '#365176', '#10203a'), 'rift': ('#e06aa6', '#d65d9a', '#54123a'),
 }
 
 
@@ -471,8 +471,28 @@ def chase():
     return hall + krasue(160, 68, 1.16) + runner(86, 88, 1, '#ffd23f', '#9aa3ad', SPIKY, 'oh', 1) + runner(234, 92, 1, '#5cc84f', '#fff', FRINGE, 'oh', -1)
 
 
+def block_kid(x, y, s, shirt, stripe, hair, d=1):
+    """เด็กตัวบล็อกถือปืนพลังงานแบบของเล่น (d = 1 หันขวา)"""
+    b = R(-17, 58, 15, 34, 2, '#4a6fa8') + R(2, 58, 15, 34, 2, '#5b82bd') + R(-20, 22, 40, 38, 3, shirt) + inner(f'<path d="M-18.500 34h37M-18.500 47h37" stroke="{stripe}" stroke-width="6.5" stroke-linecap="butt"/>')
+    head = R(-26, -28, 52, 50, 4, '#ffd9b0') + P(hair, '#33241f') + inner(f'<rect x="1" y="-6" width="7" height="11" fill="{INK}"/><rect x="16" y="-6" width="7" height="11" fill="{INK}"/><rect x="5" y="-6" width="3" height="4" fill="#fff"/><rect x="20" y="-6" width="3" height="4" fill="#fff"/><path d="M4 11h13v5H4z" fill="#c2364d"/>')
+    gun = R(10, 28, 46, 17, 3, '#3a3f7a') + R(52, 31, 12, 11, 2, '#8fe9ff') + R(16, 43, 11, 14, 2, '#3a3f7a') + inner('<path d="M18 36.500h28" stroke="#8fe9ff" stroke-width="5"/>') + R(-6, 32, 26, 12, 3, shirt) + R(18, 32, 11, 12, 2, '#ffd9b0')
+    return G(b + head + gun, f'translate({x} {y}) scale({s*d} {s})')
+
+
+def rift():
+    """Rift Monster Shooter: ปีศาจตัวบล็อกโผล่จากรอยแยกสีม่วง เด็กสองคนยิงพลังงานใส่จากสองข้าง ลูกแก้ว 5 สี ลูกหนึ่งอยู่กับปีศาจ"""
+    hole = P('M222 6L256 34L268 78L262 128L236 172L206 186L178 160L166 116L170 66L190 28z', '#5a2fc2') + inner('<path d="M220 24L244 44L253 80L248 124L228 158L207 168L189 148L180 114L183 72L198 40z" fill="#8f5bff"/><path d="M219 46L234 60L240 86L236 118L222 142L208 148L198 134L193 110L195 80L204 58z" fill="#d3b8ff"/>')
+    imp = R(188, 116, 18, 34, 3, '#1f9c86') + R(222, 116, 18, 34, 3, '#1f9c86') + R(180, 62, 70, 62, 5, '#2fc4a8') + R(166, 80, 16, 34, 3, '#1f9c86') + R(248, 80, 16, 34, 3, '#1f9c86') + P('M184 62V44h12v18zM234 62V44h12v18z', '#ffcf33')
+    eyes = inner(f'<rect x="188" y="76" width="22" height="20" fill="#fff"/><rect x="220" y="76" width="22" height="20" fill="#fff"/><rect x="190" y="82" width="10" height="12" fill="{INK}"/><rect x="222" y="82" width="10" height="12" fill="{INK}"/><path d="M190 104h50v12h-50z" fill="{INK}"/><path d="M194 104h8v6h-8zM210 104h8v6h-8zM226 104h8v6h-8z" fill="#fff"/>')
+    shot = R(96, 118, 9, 9, 2, '#8fe9ff') + R(215, 118, 9, 9, 2, '#8fe9ff')
+    orbs = ''.join(C(x, y, 10, c) + inner(f'<circle cx="{x-3}" cy="{y-3}" r="3" fill="#fff"/>') for x, y, c in ((34, 28, '#ff4d5e'), (76, 16, '#3fa9ff'), (244, 16, '#39c96a'), (286, 28, '#ffcf33'), (160, 146, '#b25cff')))
+    flat = 'M-29-10V-32H29V-12H12V-18H-12V-10z'
+    spiky = 'M-29-8V-30H-24V-42H-15V-32H-8V-46H2V-32H9V-43H18V-32H29V-14H14V-20H-10V-8z'
+    return G(hole + imp + eyes, 'translate(-55 6) scale(1)') + orbs + shot + block_kid(38, 90, .9, '#5cc84f', '#fff', flat) + block_kid(282, 90, .9, '#ffd23f', '#9aa3ad', spiky, -1)
+
+
 ART = {f.__name__: f for f in (add, sub, mul, hanyao, hansan, shop, pack, equation, weigh, detect, chef, sort, ruler, clock,
-                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper, chase)}
+                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper, chase, rift)}
 
 
 # วางตำแหน่งเองเฉพาะรูปที่ค่าปกติไม่พอดี: x, y, ขนาด

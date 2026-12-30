@@ -62,7 +62,7 @@ G.HOUSES = {};
     return g;
   };
   G.setHome = (g, d) => { g.position.set(...d.at); g.rotation.set(0, d.ry, 0); if (d.rx) g.rotateX(d.rx); g.scale.setScalar(1); };
-  G.exampleHouse = h => { const g = new THREE.Group(); g.add(h.base()); for (const d of h.pieces) { const q = G.makePiece(d, true); G.setHome(q, d); g.add(q); } if (h.gifts) g.add(h.gifts()); return g; };
+  G.exampleHouse = h => { const g = new THREE.Group(); g.add(h.base()); for (const d of h.pieces) { const q = G.makePiece(d, true); G.setHome(q, d); g.add(q); } if (h.gifts) g.add(h.gifts()); if (h.scene) g.add(h.scene()); return g; };
   G.kit = { TH, TRIM, WOOD, WOOD2, RAW, holeShape, slab, bricks, stack };
 
   // ---------- sides of a rectangle, used for walls and for the way round ----------

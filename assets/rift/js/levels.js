@@ -32,12 +32,19 @@ G.LEVELS = {
   0: { rest: 14, dash: 1.3, dashFar: 3, king: true, waves: [{ alive: 1, every: 1, speed: 1, tough: 1, from: [8, 16], rifts: 3, mobs: [['king', 1]] }] }
 };
 // The five orbs. id is what a save stores: never rename or reuse one. power = what the king can do when the monsters got away with it.
+// floor = the old fixed order, floor 5 to 1. Since Dec 30 (Pyte) every run deals the colours to the floors anew, or red, always on the easiest floor, would hardly ever reach the king. A run's own order is row in its save: five ids, floor 5 first.
+// A run that was under way before that has no row and keeps the old order to its end.
 G.ORBS = [
   { id: 'red', floor: 5, color: '#ff4a3d', name: 'สีแดง', power: 'fire', gives: 'ขว้างลูกไฟ' },
   { id: 'blue', floor: 4, color: '#2f9bff', name: 'สีฟ้า', power: 'cold', gives: 'ปล่อยลมหนาวให้เดินช้า' },
   { id: 'green', floor: 3, color: '#2fd06a', name: 'สีเขียว', power: 'call', gives: 'เรียกลูกน้อง' },
   { id: 'yellow', floor: 2, color: '#ffd23f', name: 'สีเหลือง', power: 'rush', gives: 'พุ่งชน' },
   { id: 'purple', floor: 1, color: '#b25cff', name: 'สีม่วง', power: 'armor', gives: 'มีเกราะ' }];
+// row -> the five orbs with the floor each one is on in that run, floor 5 first; a missing or broken row is the old order
+G.row = r => { const l = Array.isArray(r) && r.length === 5 ? G.ORBS.map((_, i) => G.ORBS.find(o => o.id === r[i])) : []; return l.length && new Set(l).size === 5 && l.every(Boolean) ? l.map((o, i) => ({ ...o, floor: 5 - i })) : G.ORBS; };
+G.orbAt = (r, n) => G.row(r).find(o => o.floor === n) || null;
+// a new order; the first floor's colour is never the one it was in the run before
+G.deal = last => { const l = G.ORBS.map(o => o.id), was = G.row(last)[0].id; do for (let i = 4; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } while (l[0] === was); return l; };
 // The king: every = seconds between two of his tricks, warn = seconds the spot on the ground glows before it counts. stomp is his own, the other five come from stolen orbs.
 G.KING = { every: 2.7, stomp: { warn: 1, r: 3.4 }, fire: { warn: 1.25, r: 1.5, n: 3 }, cold: { warn: 1, r: 7, slow: 3 }, call: { n: 3, max: 5 }, rush: { warn: .8, speed: 13, time: .75 }, armor: { at: [1, .6, .3], hp: 260 } };
 // back = seconds a player waits by the lift after running out of hearts while others still play (with one player, or when all are out, the floor starts over). guard = seconds of safety afterwards. pick = seconds before another monster picks up a dropped orb.

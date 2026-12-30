@@ -1,5 +1,5 @@
-/* วาดภาพปกของเส้นจำนวน Ten frame และ Number bond จากชิ้นส่วนเดียวกับในเกม (assets/numgame.js) และภาพปกมินิเกม
-   ใช้: node _tools/game-art/number-covers.js  → เขียน assets/games/{numline,tenframe,numbond,mini}.svg */
+/* วาดภาพปกของเส้นจำนวน Ten frame และ Number bond จากชิ้นส่วนเดียวกับในเกม (assets/numgame.js) ภาพปกมินิเกม และ Little Builder
+   ใช้: node _tools/game-art/number-covers.js  → เขียน assets/games/{numline,tenframe,numbond,mini,build}.svg */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '../..');
 const box = { window: {}, document: {} }; vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/numgame.js'), 'utf8'), box);
@@ -30,6 +30,14 @@ const ART = {
     const cog = [0, 45, 90, 135].map(d => `<rect x="-6" y="-33" width="12" height="66" rx="3" fill="#ff9f43" transform="rotate(${d})"/>`).join('') + C(0, 0, 25, '#ff9f43') + C(0, 0, 17, '#ffc93c') + C(0, 0, 7, '#2b2d42');
     const lamp = (x, y, f) => C(x, y, 14.5, '#2b2d42') + C(x, y, 11.5, f);
     return card(68, 106, -10, sock('#ff5a4a')) + card(252, 106, 10, cog) + card(160, 94, 0, lamp(-17, -30, '#ff5a4a') + lamp(17, -30, '#ffc93c') + lamp(-17, 2, '#3fa7f0') + lamp(17, 2, '#45bf63') + P('M0 22l4.500 9.500 10.300 1.300-7.600 7.200 2 10.200L0 45.300l-9.200 4.900 2-10.200-7.600-7.200 10.300-1.300z', '#ffd23f', '#fff', 2));
+  })()],
+  build: ['#2a50d8', '#2346c6', '#0a1a5c', (() => { // รถเครนกำลังวางหลังคาบ้าน ช่างน้อยยืนรอ
+    const wheel = (x, r) => C(x, 172, r, '#33363d') + C(x, 172, r * .42, '#ffd23f');
+    const house = R(78, 104, 118, 74, 4, '#ffd54d') + P('M80 122H194M80 140H194M80 158H194', 'none', '#eebb2c', 3) + R(94, 122, 32, 56, 4, '#2f80ed') + C(119, 152, 3, '#ffd23f') + R(142, 120, 40, 32, 3, '#fff') + R(146, 124, 32, 24, 2, '#a9e4ff') + P('M162 124V148M146 136H178', 'none', '#fff', 3);
+    const roof = G(137, 62, 1, `<g transform="rotate(-6)">${P('M0-28L78 22H-78z', '#ff6b52') + P('M0-28L78 22H62L0-16L-62 22H-78z', '#d9402a') + C(0, 6, 8, '#fff') + C(0, 6, 5, '#a9e4ff')}</g>`);
+    const crane = P('M262 140L128 10l9-9L278 128z', '#ff9f1c') + P('M242 121l9-9M218 98l9-9M194 74l9-9M170 51l9-9', 'none', '#d97a00', 4) + R(212, 136, 96, 30, 7, '#ff9f1c') + P('M262 138V112q0-7 7-7h17q5 0 8 5l14 28z', '#ff9f1c') + P('M271 132V115h14l9 17z', '#a9e4ff') + wheel(232, 15) + wheel(286, 15);
+    const kid = P('M20 178V150q0-15 21-15t21 15V178z', '#ff7a1a') + R(36, 136, 10, 42, 0, '#38b6ff') + R(22, 98, 38, 38, 13, '#ffc89a') + P('M20 108Q20 82 41 82T62 108z', '#ffe14a') + R(14, 104, 54, 8, 4, '#ffe14a') + C(33, 121, 3, '#3b2320') + C(49, 121, 3, '#3b2320') + P('M36 128q5 4 10 0', 'none', '#3b2320', 3);
+    return G(12, 13, .925, house + crane + P('M134 10V36', 'none', '#33363d', 4) + roof + kid);
   })()]
 };
 Object.keys(ART).forEach(id => {

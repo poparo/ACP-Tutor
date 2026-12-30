@@ -483,6 +483,15 @@
    "href": "#/game/mini",
    "benefit": "เกมสั้นๆ 20 เกม ฝึกจำ สังเกต และคิดแก้ปัญหา ไม่จับเวลา", "benefitEn": "20 short games to practise memory, observation and problem solving, with no timer",
    "cat": "mind"
+  },
+  {
+   "id": "build",
+   "name": "Little Builder",
+   "icon": "build",
+   "pic": "assets/games/build.svg",
+   "href": "#/game/build",
+   "benefit": "ขับรถก่อสร้าง ขนของ ต่อบ้าน 3 มิติให้เหมือนแบบ แล้วทาสีเอง", "benefitEn": "Drive building machines, carry the parts, match a 3D house to its plan, then paint it",
+   "cat": "shape"
   }
  ]
 }

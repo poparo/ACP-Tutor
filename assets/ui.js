@@ -48,6 +48,7 @@
    mini:'<rect x="3" y="3" width="8" height="8" rx="2"/><circle cx="17" cy="7" r="4"/><path d="M7 13.500l4 7H3z"/><path d="M17 13v8M13 17h8"/>',
    build:'<path d="M3 11.500L12 4l9 7.500M5.500 9.800V20h13V9.800"/><path d="M10 20v-5.500h4V20"/>',
    chase:'<path d="M5 20.500V11a7 7 0 0 1 14 0v9.500l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2zM9.500 10.500h.01M14.500 10.500h.01M10.500 14.500h3"/>',
+   rift:'<path d="M12 2.500l5 5-2 4.500 2 4.500-5 5-5-5 2-4.500-2-4.500zM3 7v3h2M21 7v3h-2M3 17v-3h2M21 17v-3h-2M12 9.500v5"/>',
    play:'<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10.500 9v5l4-2.500z"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', pie:'<path d="M12 12V3.500A8.500 8.500 0 1 0 20.500 12zM15.500 3.800a8.500 8.500 0 0 1 4.700 4.700h-4.700z"/>'
   };
   function clock(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); } // 65 → 1:05

@@ -63,7 +63,13 @@ h1{font-weight:700;font-size:58px;line-height:1.2;color:#fff;text-shadow:6.0px 0
 .big_:disabled{background:#8d95a3;box-shadow:0 7px 0 #6d7482}
 .calm{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 22px 0 16px;margin:16px 6px 0;border-radius:28px;background:var(--paper);box-shadow:0 4px 0 var(--line);font-size:19px}
 .calm svg{flex:none;width:32px;height:32px;margin-right:8px}
-#msg{font-weight:700;margin-bottom:10px}
+#msg{font-weight:700}#msg:not(:empty){margin-bottom:10px}
+#homes{font-size:0;margin:0 auto 6px;max-width:640px}
+#homes button{position:relative;display:inline-block;vertical-align:top;width:134px;margin:0 6px 12px;padding:5px 5px 6px;border-radius:20px;background:var(--paper);box-shadow:0 4px 0 var(--line);font-size:16px;line-height:1.3}
+#homes img{display:block;width:124px;height:85px;object-fit:cover;border-radius:15px;margin-bottom:4px;pointer-events:none}
+#homes [aria-pressed=true]{background:var(--sun);box-shadow:0 4px 0 var(--sun2)}
+#homes .built::after{content:"";position:absolute;right:-6px;top:-6px;width:32px;height:32px;border-radius:50%;background:var(--go);border:3px solid #fff}
+#homes .built::before{content:"";position:absolute;z-index:1;right:4px;top:0;width:9px;height:15px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
 @media(max-width:720px){
 #strip{padding:4px;border-radius:14px}#strip i{width:33px;height:33px;padding:4px;margin-right:2px;border-radius:9px}
 #hint{top:calc(60px + var(--t));max-width:236px;padding-right:12px;font-size:15px;line-height:1.3;border-radius:22px}#hint svg{left:6px;margin-top:-18px;width:36px;height:36px}
@@ -79,7 +85,8 @@ h1{font-size:44px;text-shadow:5.0px 0.0px 0 var(--ink),4.8px 1.3px 0 var(--ink),
 @media(max-width:374px){#strip i{width:30px;height:33px;padding:4px 2px;margin-right:1px}#hint{max-width:calc(100vw - 142px)}}
 @media(max-width:1000px){#bar{width:250px;margin-left:-125px}#done{margin:10px 0 0}}
 @media(max-width:1000px) and (max-aspect-ratio:1/1){#bar{left:0;right:0;width:auto;margin:0;bottom:calc(164px + var(--b))}#pal{width:248px}#done{margin:0 0 0 10px;width:70px;height:70px}}
-@media(max-height:480px){#hint{top:calc(62px + var(--t))}#ex{width:120px;height:108px}#ex.big{width:300px;height:270px}#mute{right:calc(140px + var(--r))}#stick{width:128px;height:128px;bottom:calc(12px + var(--b))}#act{width:96px;height:96px;padding:14px;bottom:calc(18px + var(--b))}#jump,#horn{width:62px;height:62px;padding:10px;right:calc(130px + var(--r));bottom:calc(14px + var(--b))}#out{width:62px;height:62px;padding:10px;right:calc(38px + var(--r));bottom:calc(128px + var(--b))}#bar{bottom:calc(8px + var(--b));width:330px;margin-left:-165px}#pal{width:248px;padding:4px}#pal button{width:44px;height:42px}#done{margin:0 0 0 8px;width:62px;height:62px;padding:12px}h1{font-size:40px}.top{top:calc(12px + var(--t))}.low{bottom:calc(14px + var(--b))}.big_{height:62px}.calm{margin-top:0}}
+@media(max-width:374px){h1{font-size:36px}#homes button{width:112px;margin:0 5px 10px;padding:4px 4px 5px;font-size:15px}#homes img{width:104px;height:71px}}
+@media(max-height:480px){#homes{margin-bottom:2px}#homes button{width:100px;margin:0 5px 10px;padding:4px 4px 5px;font-size:14px;border-radius:16px}#homes img{width:92px;height:60px;border-radius:12px;margin-bottom:2px}#hint{top:calc(62px + var(--t))}#ex{width:120px;height:108px}#ex.big{width:300px;height:270px}#mute{right:calc(140px + var(--r))}#stick{width:128px;height:128px;bottom:calc(12px + var(--b))}#act{width:96px;height:96px;padding:14px;bottom:calc(18px + var(--b))}#jump,#horn{width:62px;height:62px;padding:10px;right:calc(130px + var(--r));bottom:calc(14px + var(--b))}#out{width:62px;height:62px;padding:10px;right:calc(38px + var(--r));bottom:calc(128px + var(--b))}#bar{bottom:calc(8px + var(--b));width:330px;margin-left:-165px}#pal{width:248px;padding:4px}#pal button{width:44px;height:42px}#done{margin:0 0 0 8px;width:62px;height:62px;padding:12px}h1{font-size:40px}.top{top:calc(12px + var(--t))}.low{bottom:calc(14px + var(--b))}.big_{height:62px}.calm{margin-top:0}}
 @media(prefers-reduced-motion:reduce){#act,#out.hot,#done{animation:none}}
 /* ปุ่มออกของเว็บ: หน้าแรกกับหน้าจบอยู่มุมขวาบน ตอนเล่นอยู่ใต้ปุ่มเสียง (มุมขวาบนเป็นบ้านตัวอย่าง) */
 #exit{position:fixed;right:calc(12px + var(--r));top:calc(12px + var(--t));width:48px;height:48px;padding:10px;border-radius:15px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
@@ -102,6 +109,10 @@ h1{font-size:44px;text-shadow:5.0px 0.0px 0 var(--ink),4.8px 1.3px 0 var(--ink),
 <symbol id="i-glass" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="4" fill="#a9e4ff" stroke="#3a7fa8" stroke-width="3"/><path d="M15 28l13-14M20 34l15-16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="i-roof" viewBox="0 0 48 48"><path d="M24 2v11M19 9a5 5 0 0 0 10 0" fill="none" stroke="#2b2320" stroke-width="3" stroke-linecap="round"/><path d="M24 14L3 36h42z" fill="#d79a55" stroke="#8a5524" stroke-width="2.500" stroke-linejoin="round"/><circle cx="24" cy="28" r="4" fill="#fff" stroke="#8a5524" stroke-width="2"/></symbol>
 <symbol id="i-tile" viewBox="0 0 48 48"><g stroke="#8f2415" stroke-width="1.800"><path d="M4 28h14v9a7 7 0 0 1-14 0zM17 28h14v9a7 7 0 0 1-14 0zM30 28h14v9a7 7 0 0 1-14 0z" fill="#e8503a"/><path d="M10 15h14v10a7 7 0 0 1-14 0zM24 15h14v10a7 7 0 0 1-14 0z" fill="#f47a63"/><path d="M4 8h40v8H4z" fill="#c93b27"/></g></symbol>
+<symbol id="i-post" viewBox="0 0 48 48"><path d="M3 40h42v4H3z" fill="#c99a63"/><g fill="#b5743c" stroke="#7d4320" stroke-width="1.800"><rect x="7" y="12" width="7" height="29" rx="2"/><rect x="20.500" y="12" width="7" height="29" rx="2"/><rect x="34" y="12" width="7" height="29" rx="2"/><rect x="4" y="6" width="40" height="7" rx="2" fill="#d79a55"/></g></symbol>
+<symbol id="i-floor" viewBox="0 0 48 48"><g fill="#7d4320"><path d="M8 25h5v18H8zM35 25h5v18h-5z"/></g><path d="M12 12h24l9 11H3z" fill="#e8b579" stroke="#8a5524" stroke-width="2" stroke-linejoin="round"/><path d="M3 23h42v5H3z" fill="#c98843" stroke="#8a5524" stroke-width="2" stroke-linejoin="round"/><path d="M20 12l-3 11M28 12l3 11" stroke="#8a5524" stroke-width="2"/></symbol>
+<symbol id="i-stair" viewBox="0 0 48 48"><path d="M4 43V34h10v-9h10v-9h10V7h10v36z" fill="#d79a55" stroke="#7d4320" stroke-width="2.500" stroke-linejoin="round"/><path d="M4 34h10M14 25h10M24 16h10M34 7h10" stroke="#ffe0b0" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 48 48"><path d="M9 22h30v21H9z" fill="#ffd54d" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><path d="M4 24L24 6l20 18" fill="none" stroke="#e8503a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 43V30h10v13z" fill="#2f80ed"/></symbol>
 <symbol id="i-paint" viewBox="0 0 48 48"><rect x="6" y="6" width="30" height="13" rx="4" fill="#ff5d8f" stroke="#2b2320" stroke-width="2.500"/><path d="M36 12h6v11H25v6" fill="none" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><rect x="21" y="29" width="8" height="15" rx="3" fill="#d79a55" stroke="#2b2320" stroke-width="2.500"/></symbol>
 <symbol id="i-kid" viewBox="0 0 48 48"><path d="M8 45c0-10 7-14 16-14s16 4 16 14z" fill="#ff7a1a"/><path d="M20 31h8v14h-8z" fill="#38b6ff"/><rect x="12" y="14" width="24" height="20" rx="8" fill="#ffc89a"/><path d="M11 19C11 9 17 4 24 4s13 5 13 15z" fill="#ffd21f" stroke="#b98200" stroke-width="1.500"/><rect x="7" y="17" width="34" height="5" rx="2.500" fill="#ffd21f" stroke="#b98200" stroke-width="1.500"/><circle cx="19" cy="26" r="2" fill="#2b2320"/><circle cx="29" cy="26" r="2" fill="#2b2320"/></symbol>
 <symbol id="i-dozer" viewBox="0 0 48 48"><path d="M16 9h15v3h-2v9h-2v-9h-8v9h-3z" fill="#1c5fb8"/><path d="M12 20h24a3 3 0 0 1 3 3v8H12z" fill="#2f86f0"/><rect x="9" y="30" width="29" height="12" rx="6" fill="#33363d"/><g fill="#ffd23f"><circle cx="15" cy="36" r="3.400"/><circle cx="23.500" cy="36" r="3.400"/><circle cx="32" cy="36" r="3.400"/></g><path d="M41 23c-1 7 0 14 4 19h-5c-3-6-3-12-2-19z" fill="#ffc21a" stroke="#8a5a00" stroke-width="1.500"/></symbol>
@@ -131,14 +142,14 @@ h1{font-size:44px;text-shadow:5.0px 0.0px 0 var(--ink),4.8px 1.3px 0 var(--ink),
 </div>
 
 <div class="page title top"><h1>Little Builder</h1></div>
-<div class="page title low"><p id="msg"></p><button id="go" class="big_" type="button" disabled><svg viewBox="0 0 48 48"><use href="#i-play"/></svg><b>เล่นเลย</b></button><br><button id="fresh" class="calm" type="button" hidden><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>เริ่มสร้างใหม่</b></button></div>
+<div class="page title low"><p id="msg"></p><div id="homes" role="group" aria-label="เลือกบ้านที่จะสร้าง"></div><button id="go" class="big_" type="button" disabled><svg viewBox="0 0 48 48"><use href="#i-play"/></svg><b>เล่นเลย</b></button><button id="fresh" class="calm" type="button" hidden><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>เริ่มสร้างใหม่</b></button></div>
 <div class="page end top"><h1>บ้านเสร็จแล้ว!</h1></div>
-<div class="page end low"><button id="more" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-paint"/></svg><b>ทาสีต่อ</b></button><button id="again" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>สร้างใหม่</b></button></div>
+<div class="page end low"><button id="more" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-paint"/></svg><b>ทาสีต่อ</b></button><button id="again" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>สร้างใหม่</b></button><button id="homesbtn" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-home"/></svg><b>เลือกบ้าน</b></button></div>
 
 <button id="exit" type="button" aria-label="ออกจากเกม"><svg viewBox="0 0 48 48"><path d="M10 10l28 28M38 10L10 38" fill="none" stroke="#2b2320" stroke-width="8" stroke-linecap="round"/></svg></button>
 <script>
 if (parent === window || !parent.BuildHost) location.replace('../../#/game/build');
-else ['site', 'lib/three.min', 'js/base', 'js/house', 'js/cars', 'js/kid', 'js/yard', 'js/sound', 'js/game'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+else ['site', 'lib/three.min', 'js/base', 'js/house', 'js/thai', 'js/cars', 'js/kid', 'js/yard', 'js/sound', 'js/game'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
 </script>
 </body>
 </html>

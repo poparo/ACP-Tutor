@@ -1,8 +1,9 @@
-// The house, cut into the pieces that are carried. Everything is measured from the middle of the plot; the front looks to +z.
+// How houses are made: helpers for pieces, and the first house, cut into the pieces that are carried.
+// Everything is measured from the middle of the plot; the front looks to +z. Each house registers itself in G.HOUSES (see the end of this file for what a house needs).
+G.HOUSES = {};
 {
   const Y = .3, WALL = 3, HX = 4, HZ = 3, TH = .3, TOP = Y + WALL, SL = Math.atan(2.2 / 3.6), RIDGE = 3 * Math.tan(SL), SLEN = Math.hypot(3.6, 2.2);
   const RAW = '#efe4cf', TRIM = '#ffffff', WOOD = '#d79a55', WOOD2 = '#c98843', BRICK = '#d2643f', BRICK2 = '#c25432', BRICK3 = '#dd7650';
-  G.H = { Y, HX, HZ, TOP, FLOOR: .38, RIDGE };
 
   // a wall of boards; holes are [from x, to x, from row, to row], a row is .3 high
   const boards = (g, len, holes = []) => {
@@ -24,7 +25,7 @@
     e.box(2, .1, .3, 0, -.7, .24, TRIM, .03);
   };
   const tileRows = g => { const n = 11, m = 6, w = 9.3 / n, d = SLEN / m + .14, r = rng(9); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) g.raw(pose(rbox(w - .03, .15, d, .06), (i + .5) * w - 4.65, .06 + .03 * (i % 2), -SLEN / 2 + (j + .5) * SLEN / m, .09, 0, 0), r() < .3 ? '#ffffff' : r() < .5 ? '#ececec' : '#dedede'); };
-  const D = G.PIECES = [
+  const D = [
     ...[-1, 1].map(s => ({ id: 'wood' + s, step: 1, at: [s * 1.86, .34, 0], ry: 0, stand: [s * 1.9, 4.6], parts(p, e) { for (let i = 0; i < 9; i++) e.box(3.7, .08, .58, 0, 0, -2.4 + i * .6, i % 2 ? WOOD : WOOD2, .02); }, shape: () => slab(3.7, .1, 5.4) })),
     { id: 'step', step: 2, at: [-1.8, .1, 3.75], ry: 0, stand: [-1.8, 5.4], paint: 1, raw: BRICK, ex: '#d2643f', parts(p) { bricks(p, 2.2, .2, .9, -.1); p.box(2.3, .06, 1, 0, .12, 0, '#ffffff', .02); }, shape: () => slab(2.3, .26, 1) },
     { id: 'bed', step: 2, at: [1.9, .3, 3.72], ry: 0, stand: [1.9, 5.4], paint: 1, raw: BRICK, ex: '#d2643f', parts(p, e) { bricks(p, 2.7, .6, .8, -.3); e.box(2.4, .1, .6, 0, .3, 0, '#6b4a2f', .02); const c = ['#ff6fa8', '#ffd23f', '#ffffff', '#ff8c1a', '#b07cff']; for (let i = 0; i < 9; i++) { const x = -1.05 + i * .26, z = i % 2 ? .13 : -.12, h = .24 + (i * 7 % 5) * .035; e.box(.05, h, .05, x, .32 + h / 2, z, '#3f9a45', .01).box(.17, .1, .17, x, .34 + h, z, c[i % 5], .04).box(.07, .12, .07, x, .35 + h, z, '#fff3b0', .02).box(.18, .06, .1, x + .06, .4, z, '#57b84f', .02); } }, shape: () => slab(2.7, .6, .8) },
@@ -52,13 +53,48 @@
     const g = new THREE.Group(); g.userData.id = d.id;
     if (d.glass) { const m = new THREE.Mesh(rbox(1.5, 1.1, .05, .02), glassMat), q = new Geo(); q.box(.1, .9, .02, -.3, .02, .04, '#ffffff', .01, 0, 0, -.5).box(.05, .7, .02, -.05, .02, .04, '#ffffff', .01, 0, 0, -.5); m.renderOrder = 2; g.add(m, q.mesh(G.matte, false)); return g; }
     const p = new Geo(), e = new Geo(); d.parts(p, e);
-    if (p.list.length) { const m = p.mesh(G.paintable(example ? d.ex : d.raw || RAW)); m.userData.part = d.id; g.userData.main = m; if (d.door) { const h = new THREE.Group(); h.position.x = -.6; m.position.x = .6; h.add(m); g.add(h); g.userData.hinge = h; } else g.add(m); }
+    if (p.list.length) { const m = p.mesh(G.paintable(example ? d.ex : d.raw || RAW)); m.userData.part = d.id; g.userData.main = m; if (d.door) { const h = new THREE.Group(); const w = d.hw || .6; h.position.x = -w; m.position.x = w; h.add(m); g.add(h); g.userData.hinge = h; } else g.add(m); }
     if (e.list.length) { const m = e.mesh(); m.userData.part = d.id; g.add(m); g.userData.extra = m; }
+    if (d.pane) { const m = new THREE.Mesh(rbox(d.pane[0], d.pane[1], .05, .02), glassMat); m.renderOrder = 2; g.add(m); }
     return g;
   };
   G.setHome = (g, d) => { g.position.set(...d.at); g.rotation.set(0, d.ry, 0); if (d.rx) g.rotateX(d.rx); g.scale.setScalar(1); };
-  G.makeSlab = () => new Geo().box(8.7, .3, 6.7, 0, .15, 0, '#b9bcc2', .06).mesh();
-  G.exampleHouse = () => { const g = new THREE.Group(); g.add(G.makeSlab()); for (const d of D) { const q = G.makePiece(d, true); G.setHome(q, d); g.add(q); } return g; };
-  // what waits inside when the house is finished
-  G.furniture = () => { const g = new Geo(); g.box(2.6, .03, 1.8, .2, .4, .2, '#ff9db8', .01).box(2.1, .03, 1.3, .2, .415, .2, '#fff1d6', .01).box(1.3, .1, .8, .2, 1.0, .2, '#c98843', .04); for (const x of [-.3, .7]) for (const z of [-.08, .48]) g.box(.1, .6, .1, x, .68, z, '#a86f35', .02); g.box(.24, .26, .24, .2, 1.18, .2, '#ff6fa8', .05).box(.14, .2, .14, .2, 1.4, .2, '#57b84f', .05); g.box(2.2, .4, 1.3, 2.4, .6, -1.9, '#ffffff', .08).box(2.1, .2, 1.24, 2.4, .86, -1.9, '#5fb4ff', .08).box(.5, .18, .9, 3.2, 1, -1.9, '#ffffff', .08).box(.14, 1.1, 1.36, 3.55, .9, -1.9, '#c98843', .05); g.box(.14, 1.5, .14, -3.1, 1.1, -2.1, '#8b8f98', .04).box(.6, .5, .6, -3.1, 1.95, -2.1, '#ffd23f', .1); return g.mesh(); };
+  G.exampleHouse = h => { const g = new THREE.Group(); g.add(h.base()); for (const d of h.pieces) { const q = G.makePiece(d, true); G.setHome(q, d); g.add(q); } if (h.gifts) g.add(h.gifts()); return g; };
+  G.kit = { TH, TRIM, WOOD, WOOD2, RAW, holeShape, slab, bricks };
+
+  // ---------- sides of a rectangle, used for walls and for the way round ----------
+  const R = G.rect = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });
+  const STORE = { go: { wall: [8.3, .4], door: [8.6, -6], roof: [8, -9] }, top: { wall: 2.6, door: 2.3, roof: 2.6 } };
+  G.toStore = STORE;
+  const RACK = { back: 0, left: 1, right: 2, front: 3, door: 0, win1: 1, win2: 2 };
+
+  // What a house needs
+  //  steps: k = picture, by = who does it, at = which store it comes from, say = the hint
+  //  pieces: as above, step = place in steps; up: 1 when the child has to stand upstairs
+  //  base: what lies there after the ground is level; inside: what waits in the finished house; gifts: extra things on the ground when finished
+  //  rack: how a big piece waits; ground: how high the floor is; solids: what stops a walker or a vehicle; way: the way there
+  G.HOUSES.one = {
+    id: 'one', name: 'บ้านหลังเล็ก', key: 'house-building-1', pieces: D,
+    steps: [
+      { k: 'dirt', by: 'dozer', say: 'ขึ้นรถสีน้ำเงิน ดันกองดินให้เรียบ' },
+      { k: 'wood', at: 'wood', by: 'kid', say: 'เดินไปหยิบไม้ มาปูพื้นบ้าน' },
+      { k: 'brick', at: 'brick', by: 'kid', say: 'หยิบอิฐ มาทำบันไดกับกระบะดอกไม้' },
+      { k: 'wall', at: 'wall', by: 'tractor', say: 'ขึ้นรถสีแดง ยกผนังมาตั้ง' },
+      { k: 'door', at: 'door', by: 'tractor', say: 'ขับรถสีแดง ยกประตูกับหน้าต่าง' },
+      { k: 'glass', at: 'glass', by: 'kid', say: 'เดินไปหยิบกระจก มาใส่หน้าต่าง' },
+      { k: 'roof', at: 'roof', by: 'crane', say: 'ขึ้นรถสีเหลือง ยกหลังคาไปวางบนบ้าน' },
+      { k: 'tile', at: 'tile', by: 'kid', say: 'เดินไปหยิบกระเบื้อง มามุงหลังคา' }],
+    mounds: [[-2.3, 1.7], [2.2, 1.5], [-2, -1.7], [2.4, -1.6]], dirt: [-4.6, 4.6, -3.8, 4.6], clear: [7, -6.4, 6.4], rooms: [[-3.8, 3.8, -2.8, 2.8, .2]],
+    view: { d: 1, y: 2.2, eye: 6, ex: [27, 13, 2.1, 0], kid: [-3.6, 6.6], end: [-1.8, 6.4] },
+    base: () => new Geo().box(8.7, .3, 6.7, 0, .15, 0, '#b9bcc2', .06).mesh(),
+    inside: () => { const g = new Geo(); g.box(2.6, .03, 1.8, .2, .4, .2, '#ff9db8', .01).box(2.1, .03, 1.3, .2, .415, .2, '#fff1d6', .01).box(1.3, .1, .8, .2, 1.0, .2, '#c98843', .04); for (const x of [-.3, .7]) for (const z of [-.08, .48]) g.box(.1, .6, .1, x, .68, z, '#a86f35', .02); g.box(.24, .26, .24, .2, 1.18, .2, '#ff6fa8', .05).box(.14, .2, .14, .2, 1.4, .2, '#57b84f', .05); g.box(2.2, .4, 1.3, 2.4, .6, -1.9, '#ffffff', .08).box(2.1, .2, 1.24, 2.4, .86, -1.9, '#5fb4ff', .08).box(.5, .18, .9, 3.2, 1, -1.9, '#ffffff', .08).box(.14, 1.1, 1.36, 3.55, .9, -1.9, '#c98843', .05); g.box(.14, 1.5, .14, -3.1, 1.1, -2.1, '#8b8f98', .04).box(.6, .5, .6, -3.1, 1.95, -2.1, '#ffd23f', .1); return g.mesh(); },
+    rack(p, g) { const i = RACK[p.id], k = this.steps[p.step].k; if (k === 'wall') { g.scale.setScalar(.6); g.position.set(11.6 + i * .5, 1.24, .4); g.rotation.set(0, -Math.PI / 2, 0); } else if (k === 'door') { g.scale.setScalar(.75); g.position.set(11.8 + i * .65, .34 + (i ? .62 : .8), -6); g.rotation.set(0, -Math.PI / 2, 0); } else { g.scale.setScalar(.6); g.position.set(2, .8, -12); g.rotation.set(0, 0, 0); } },
+    // done: pieces in place; base: the ground is level; inside: the furniture is in
+    ground: (x, z, y, { done, base }) => base && Math.abs(x) < 4.4 && Math.abs(z) < 3.4 ? done.has(x < 0 ? 'wood-1' : 'wood1') ? .38 : .3 : done.has('step') && Math.abs(x + 1.8) < 1.3 && z > 3 && z < 4.35 ? .24 : 0,
+    solids(car, me, { done, base, inside }) {
+      const a = []; if (car) { if (base) a.push(R(-4.4, 4.4, -3.4, 3.4)); if (done.has('bed') || done.has('step')) a.push(R(-3, 3.4, 3.2, 4.3)); return a; }
+      if (done.has('back')) a.push(R(-4, 4, -3.02, -2.7)); if (done.has('front')) a.push(R(-4, -2.5, 2.7, 3.02), R(-1.1, 4, 2.7, 3.02)); if (done.has('left')) a.push(R(-4.02, -3.7, -2.9, 2.9)); if (done.has('right')) a.push(R(3.7, 4.02, -2.9, 2.9)); if (done.has('bed')) a.push(R(.55, 3.25, 3.3, 4.12)); if (inside) a.push(R(-.5, .9, -.25, .65), R(1.3, 3.6, -2.7, -1.2)); return a;
+    },
+    way: (round, a, b, car, { done, base }) => { if (car ? !base : !done.has('back')) return [a, b]; const m = car ? 2.5 : .5; return round(a, b, [-4.2 - m, 4.2 + m, -3.2 - m, (done.has('bed') ? 4 : 3.2) + m]); },
+  };
 }

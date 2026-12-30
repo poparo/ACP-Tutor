@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29T23:58:11Z",
- "catalog": "5a52546",
+ "generated": "2026-12-30T01:38:57Z",
+ "catalog": "17f70a3",
  "games": {
   "area": "d1e0d8f",
   "chef": "26af5e1",
@@ -12,6 +12,7 @@
   "fracadd": "562aac6",
   "lift": "6e660d6",
   "matra": "320a19b",
+  "mini": "eb691ca",
   "numbond": "747d827",
   "numline": "c91bc47",
   "pack": "58a023f",

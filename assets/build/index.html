@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Little Builder</title>
+<meta name="robots" content="noindex">
+<!-- หน้านี้เปิดผ่าน assets/build.js ในหน้าเกมของเว็บเท่านั้น เปิดตรงๆ จะพากลับไปที่หน้าเกม แก้ด้วย _tools/build/import.py -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Mitr;font-weight:500;src:url(fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:Mitr;font-weight:500;src:url(fonts/mitr-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+@font-face{font-family:Mitr;font-weight:700;src:url(fonts/mitr-thai-700-normal.woff2) format("woff2");unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:Mitr;font-weight:700;src:url(fonts/mitr-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF;font-display:swap}
+:root{--sun:#ffd21f;--sun2:#d99a00;--ink:#2b2320;--paper:#fffdf6;--line:#d8cfba;--go:#2fb457;--go2:#1c7d39;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;background:#8fd3fb;color:var(--ink);font:500 17px/1.4 Mitr,"Noto Sans Thai",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+button{white-space:normal;font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation;background:none}
+button:focus-visible{outline:4px solid #1b6fe0;outline-offset:3px}
+svg{display:block;width:100%;height:100%}
+.hud{display:none}
+[data-v=play] .hud{display:block}
+#strip{position:fixed;left:calc(10px + var(--l));top:calc(10px + var(--t));padding:5px;border-radius:16px;background:var(--paper);box-shadow:0 3px 0 var(--line);white-space:nowrap;font-size:0;line-height:0}
+#strip i{display:inline-block;position:relative;width:38px;height:38px;padding:5px;margin-right:3px;border-radius:11px}
+#strip i:last-child{margin-right:0}
+#strip .now{background:var(--sun)}
+#strip .ok{background:#d9f3df}
+#strip .ok::after{content:"";position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:50%;background:var(--go)}
+#strip .ok::before{content:"";position:absolute;z-index:1;right:6px;bottom:6px;width:5px;height:8px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+#hint{position:fixed;left:calc(10px + var(--l));top:calc(66px + var(--t));min-height:48px;max-width:350px;padding:4px 16px 4px 55px;border-radius:24px;background:var(--ink);color:#fff;text-align:left}
+#hint svg{position:absolute;left:5px;top:50%;margin-top:-20px;width:40px;height:40px;padding:3px;border-radius:50%;background:#fff}
+#hint span{display:block}
+#ex{position:fixed;right:calc(10px + var(--r));top:calc(10px + var(--t));width:150px;height:134px;border:6px solid var(--paper);border-radius:18px;box-shadow:0 3px 0 var(--line);z-index:1}
+#ex.big{width:360px;height:320px}
+#mute{position:fixed;right:calc(172px + var(--r));top:calc(10px + var(--t));width:48px;height:48px;padding:9px;border-radius:15px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
+#mute .x{display:none}#mute.off .x{display:block}#mute.off .w{display:none}
+#stick{position:fixed;left:calc(20px + var(--l));bottom:calc(20px + var(--b));width:148px;height:148px;border-radius:50%;background:rgba(255,255,255,.38);border:5px solid rgba(255,255,255,.85);touch-action:none;cursor:grab}
+#knob{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--paper);box-shadow:0 4px 0 var(--line)}
+.rb{position:fixed;border-radius:50%;touch-action:none;background:var(--paper);box-shadow:0 5px 0 var(--line)}
+.rb:active{transform:translateY(4px);box-shadow:none}
+#act{right:calc(22px + var(--r));bottom:calc(26px + var(--b));width:112px;height:112px;padding:17px;background:var(--sun);box-shadow:0 7px 0 var(--sun2);animation:beat 1s ease-in-out infinite}
+#jump,#horn{right:calc(146px + var(--r));bottom:calc(22px + var(--b));width:74px;height:74px;padding:13px}
+#out{right:calc(40px + var(--r));bottom:calc(156px + var(--b));width:74px;height:74px;padding:13px}
+#out.hot{background:var(--sun);box-shadow:0 5px 0 var(--sun2);animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+#bar{position:fixed;left:50%;bottom:calc(18px + var(--b));width:584px;margin-left:-292px;text-align:center;font-size:0;pointer-events:none}
+#bar>*{pointer-events:auto}
+body:not(.painting) #bar{display:none}
+#pal{display:inline-block;vertical-align:middle;padding:7px;border-radius:22px;background:var(--paper);box-shadow:0 4px 0 var(--line)}
+#pal button{display:inline-block;vertical-align:top;width:44px;height:48px;padding:0;border:solid var(--paper);border-width:5px 3px;border-radius:14px;background:var(--c);background-clip:padding-box;box-shadow:inset 0 0 0 1.5px rgba(43,35,32,.18)}
+#pal button[aria-pressed=true]{border-color:var(--ink);border-width:4px;border-radius:14px}
+#done{display:inline-block;vertical-align:middle;width:76px;height:76px;margin-left:12px;padding:15px;border-radius:50%;background:var(--go);box-shadow:0 5px 0 var(--go2);animation:beat 1s ease-in-out infinite}
+.page{display:none;position:fixed;left:0;right:0;text-align:center;padding:0 20px;pointer-events:none}
+.page button{pointer-events:auto}
+[data-v=title] .title,[data-v=end] .end{display:block}
+.top{top:calc(26px + var(--t))}.low{bottom:calc(30px + var(--b))}
+h1{font-weight:700;font-size:58px;line-height:1.2;color:#fff;text-shadow:6.0px 0.0px 0 var(--ink),5.8px 1.6px 0 var(--ink),5.2px 3.0px 0 var(--ink),4.2px 4.2px 0 var(--ink),3.0px 5.2px 0 var(--ink),1.6px 5.8px 0 var(--ink),0.0px 6.0px 0 var(--ink),-1.6px 5.8px 0 var(--ink),-3.0px 5.2px 0 var(--ink),-4.2px 4.2px 0 var(--ink),-5.2px 3.0px 0 var(--ink),-5.8px 1.6px 0 var(--ink),-6.0px 0.0px 0 var(--ink),-5.8px -1.6px 0 var(--ink),-5.2px -3.0px 0 var(--ink),-4.2px -4.2px 0 var(--ink),-3.0px -5.2px 0 var(--ink),-1.6px -5.8px 0 var(--ink),-0.0px -6.0px 0 var(--ink),1.6px -5.8px 0 var(--ink),3.0px -5.2px 0 var(--ink),4.2px -4.2px 0 var(--ink),5.2px -3.0px 0 var(--ink),5.8px -1.6px 0 var(--ink);letter-spacing:-.5px}
+.big_{display:inline-flex;align-items:center;justify-content:center;height:76px;padding:0 38px 0 30px;border-radius:38px;background:var(--go);box-shadow:0 7px 0 var(--go2);color:#fff;font-weight:700;font-size:28px}
+.big_ svg{flex:none;width:44px;height:44px;margin-right:10px}
+.big_:active,.calm:active{transform:translateY(4px);box-shadow:none}
+.big_:disabled{background:#8d95a3;box-shadow:0 7px 0 #6d7482}
+.calm{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 22px 0 16px;margin:16px 6px 0;border-radius:28px;background:var(--paper);box-shadow:0 4px 0 var(--line);font-size:19px}
+.calm svg{flex:none;width:32px;height:32px;margin-right:8px}
+#msg{font-weight:700;margin-bottom:10px}
+@media(max-width:720px){
+#strip{padding:4px;border-radius:14px}#strip i{width:33px;height:33px;padding:4px;margin-right:2px;border-radius:9px}
+#hint{top:calc(60px + var(--t));max-width:236px;padding-right:12px;font-size:15px;line-height:1.3;border-radius:22px}#hint svg{left:6px;margin-top:-18px;width:36px;height:36px}
+#ex{top:calc(60px + var(--t));width:112px;height:104px}#ex.big{width:300px;height:270px}
+#mute{right:calc(10px + var(--r));top:calc(172px + var(--t));width:44px;height:44px;padding:8px}
+h1{font-size:44px;text-shadow:5.0px 0.0px 0 var(--ink),4.8px 1.3px 0 var(--ink),4.3px 2.5px 0 var(--ink),3.5px 3.5px 0 var(--ink),2.5px 4.3px 0 var(--ink),1.3px 4.8px 0 var(--ink),0.0px 5.0px 0 var(--ink),-1.3px 4.8px 0 var(--ink),-2.5px 4.3px 0 var(--ink),-3.5px 3.5px 0 var(--ink),-4.3px 2.5px 0 var(--ink),-4.8px 1.3px 0 var(--ink),-5.0px 0.0px 0 var(--ink),-4.8px -1.3px 0 var(--ink),-4.3px -2.5px 0 var(--ink),-3.5px -3.5px 0 var(--ink),-2.5px -4.3px 0 var(--ink),-1.3px -4.8px 0 var(--ink),-0.0px -5.0px 0 var(--ink),1.3px -4.8px 0 var(--ink),2.5px -4.3px 0 var(--ink),3.5px -3.5px 0 var(--ink),4.3px -2.5px 0 var(--ink),4.8px -1.3px 0 var(--ink)}
+}
+@media(max-width:720px) and (min-aspect-ratio:1/1){#ex{top:calc(10px + var(--t))}#mute{right:calc(130px + var(--r));top:calc(10px + var(--t))}}
+@media(max-width:480px){
+#stick{left:calc(14px + var(--l));bottom:calc(16px + var(--b));width:128px;height:128px}#knob{width:58px;height:58px;margin:-29px 0 0 -29px}
+#act{right:calc(16px + var(--r));bottom:calc(20px + var(--b));width:98px;height:98px;padding:14px}#jump,#horn{right:calc(122px + var(--r));bottom:calc(16px + var(--b));width:62px;height:62px;padding:10px}#out{right:calc(34px + var(--r));bottom:calc(134px + var(--b));width:62px;height:62px;padding:10px}
+}
+@media(max-width:374px){#strip i{width:30px;height:33px;padding:4px 2px;margin-right:1px}#hint{max-width:calc(100vw - 142px)}}
+@media(max-width:1000px){#bar{width:250px;margin-left:-125px}#done{margin:10px 0 0}}
+@media(max-width:1000px) and (max-aspect-ratio:1/1){#bar{left:0;right:0;width:auto;margin:0;bottom:calc(164px + var(--b))}#pal{width:248px}#done{margin:0 0 0 10px;width:70px;height:70px}}
+@media(max-height:480px){#hint{top:calc(62px + var(--t))}#ex{width:120px;height:108px}#ex.big{width:300px;height:270px}#mute{right:calc(140px + var(--r))}#stick{width:128px;height:128px;bottom:calc(12px + var(--b))}#act{width:96px;height:96px;padding:14px;bottom:calc(18px + var(--b))}#jump,#horn{width:62px;height:62px;padding:10px;right:calc(130px + var(--r));bottom:calc(14px + var(--b))}#out{width:62px;height:62px;padding:10px;right:calc(38px + var(--r));bottom:calc(128px + var(--b))}#bar{bottom:calc(8px + var(--b));width:330px;margin-left:-165px}#pal{width:248px;padding:4px}#pal button{width:44px;height:42px}#done{margin:0 0 0 8px;width:62px;height:62px;padding:12px}h1{font-size:40px}.top{top:calc(12px + var(--t))}.low{bottom:calc(14px + var(--b))}.big_{height:62px}.calm{margin-top:0}}
+@media(prefers-reduced-motion:reduce){#act,#out.hot,#done{animation:none}}
+/* ปุ่มออกของเว็บ: หน้าแรกกับหน้าจบอยู่มุมขวาบน ตอนเล่นอยู่ใต้ปุ่มเสียง (มุมขวาบนเป็นบ้านตัวอย่าง) */
+#exit{position:fixed;right:calc(12px + var(--r));top:calc(12px + var(--t));width:48px;height:48px;padding:10px;border-radius:15px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
+#exit:active{transform:translateY(3px);box-shadow:none}
+[data-v=play] #exit{right:calc(172px + var(--r));top:calc(68px + var(--t))}
+@media(max-width:720px){#exit{width:44px;height:44px;padding:9px}[data-v=play] #exit{right:calc(10px + var(--r));top:calc(226px + var(--t))}}
+@media(max-width:720px) and (max-aspect-ratio:1/1){.top{top:calc(70px + var(--t))}}
+@media(max-width:720px) and (min-aspect-ratio:1/1){[data-v=play] #exit{right:calc(130px + var(--r));top:calc(62px + var(--t))}}
+@media(max-height:480px){[data-v=play] #exit{right:calc(140px + var(--r));top:calc(66px + var(--t))}}
+</style>
+</head>
+<body data-v="title">
+<canvas id="c" aria-label="ภาพเกมสร้างบ้าน"></canvas>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="i-dirt" viewBox="0 0 48 48"><path d="M3 41c2-12 8-21 15-24 5-2 9 0 12 5 6 1 12 9 15 19z" fill="#a8713f"/><path d="M12 41c1-7 5-12 9-13 4 1 6 4 8 13z" fill="#c99a63"/><path d="M34 6v12M28.500 13l5.500 6 5.500-6" fill="none" stroke="#2f86f0" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-wood" viewBox="0 0 48 48"><g stroke="#8a5524" stroke-width="2"><rect x="4" y="27" width="40" height="10" rx="3" fill="#d79a55"/><rect x="8" y="14" width="36" height="10" rx="3" fill="#e8b579"/></g><path d="M14 19h12M11 32h9M27 32h9" stroke="#8a5524" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-brick" viewBox="0 0 48 48"><g fill="#d2643f"><rect x="4" y="9" width="24" height="9" rx="2"/><rect x="31" y="9" width="13" height="9" rx="2"/><rect x="4" y="20.500" width="13" height="9" rx="2" fill="#e27c57"/><rect x="20" y="20.500" width="24" height="9" rx="2"/><rect x="4" y="32" width="24" height="9" rx="2"/><rect x="31" y="32" width="13" height="9" rx="2" fill="#e27c57"/></g></symbol>
+<symbol id="i-wall" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="33" rx="3" fill="#ffc93c" stroke="#8a5a00" stroke-width="2"/><path d="M5 16h38M5 24h38M5 32h38" stroke="#b97f00" stroke-width="2"/><rect x="26" y="15" width="12" height="12" fill="#fff" stroke="#8a5a00" stroke-width="2"/></symbol>
+<symbol id="i-door" viewBox="0 0 48 48"><rect x="6" y="5" width="19" height="38" rx="3" fill="#2f80ed" stroke="#174a94" stroke-width="2"/><circle cx="20" cy="25" r="2.200" fill="#ffd23f"/><rect x="29" y="12" width="16" height="18" rx="2" fill="#a9e4ff" stroke="#2b2320" stroke-width="2.500"/><path d="M37 12v18M29 21h16" stroke="#2b2320" stroke-width="2"/></symbol>
+<symbol id="i-glass" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="4" fill="#a9e4ff" stroke="#3a7fa8" stroke-width="3"/><path d="M15 28l13-14M20 34l15-16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="i-roof" viewBox="0 0 48 48"><path d="M24 2v11M19 9a5 5 0 0 0 10 0" fill="none" stroke="#2b2320" stroke-width="3" stroke-linecap="round"/><path d="M24 14L3 36h42z" fill="#d79a55" stroke="#8a5524" stroke-width="2.500" stroke-linejoin="round"/><circle cx="24" cy="28" r="4" fill="#fff" stroke="#8a5524" stroke-width="2"/></symbol>
+<symbol id="i-tile" viewBox="0 0 48 48"><g stroke="#8f2415" stroke-width="1.800"><path d="M4 28h14v9a7 7 0 0 1-14 0zM17 28h14v9a7 7 0 0 1-14 0zM30 28h14v9a7 7 0 0 1-14 0z" fill="#e8503a"/><path d="M10 15h14v10a7 7 0 0 1-14 0zM24 15h14v10a7 7 0 0 1-14 0z" fill="#f47a63"/><path d="M4 8h40v8H4z" fill="#c93b27"/></g></symbol>
+<symbol id="i-paint" viewBox="0 0 48 48"><rect x="6" y="6" width="30" height="13" rx="4" fill="#ff5d8f" stroke="#2b2320" stroke-width="2.500"/><path d="M36 12h6v11H25v6" fill="none" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><rect x="21" y="29" width="8" height="15" rx="3" fill="#d79a55" stroke="#2b2320" stroke-width="2.500"/></symbol>
+<symbol id="i-kid" viewBox="0 0 48 48"><path d="M8 45c0-10 7-14 16-14s16 4 16 14z" fill="#ff7a1a"/><path d="M20 31h8v14h-8z" fill="#38b6ff"/><rect x="12" y="14" width="24" height="20" rx="8" fill="#ffc89a"/><path d="M11 19C11 9 17 4 24 4s13 5 13 15z" fill="#ffd21f" stroke="#b98200" stroke-width="1.500"/><rect x="7" y="17" width="34" height="5" rx="2.500" fill="#ffd21f" stroke="#b98200" stroke-width="1.500"/><circle cx="19" cy="26" r="2" fill="#2b2320"/><circle cx="29" cy="26" r="2" fill="#2b2320"/></symbol>
+<symbol id="i-dozer" viewBox="0 0 48 48"><path d="M16 9h15v3h-2v9h-2v-9h-8v9h-3z" fill="#1c5fb8"/><path d="M12 20h24a3 3 0 0 1 3 3v8H12z" fill="#2f86f0"/><rect x="9" y="30" width="29" height="12" rx="6" fill="#33363d"/><g fill="#ffd23f"><circle cx="15" cy="36" r="3.400"/><circle cx="23.500" cy="36" r="3.400"/><circle cx="32" cy="36" r="3.400"/></g><path d="M41 23c-1 7 0 14 4 19h-5c-3-6-3-12-2-19z" fill="#ffc21a" stroke="#8a5a00" stroke-width="1.500"/></symbol>
+<symbol id="i-tractor" viewBox="0 0 48 48"><path d="M8 7h18v3h-2l3 11h-3l-3-11h-7v12h-3V10H8z" fill="#a8201a"/><path d="M10 20h29a2 2 0 0 1 2 2v9H10z" fill="#ef3e36"/><path d="M34 20V9" stroke="#33363d" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="32" r="10.500" fill="#33363d"/><circle cx="14" cy="32" r="5" fill="#ffd23f"/><circle cx="36" cy="36" r="6.500" fill="#33363d"/><circle cx="36" cy="36" r="3" fill="#ffd23f"/></symbol>
+<symbol id="i-crane" viewBox="0 0 48 48"><path d="M10 28L36 5l3 3-22 23z" fill="#ef3e36"/><path d="M37 7v13" stroke="#33363d" stroke-width="2"/><path d="M34 20h6v3a3 3 0 1 1-4 3" fill="none" stroke="#33363d" stroke-width="2.500" stroke-linecap="round"/><path d="M3 27h26v11H3z" fill="#ffbf1f"/><path d="M29 25h10l5 7v6H29z" fill="#ffbf1f"/><path d="M33 28h5l3 5h-8z" fill="#a9e4ff"/><g fill="#33363d"><circle cx="11" cy="39" r="5"/><circle cx="23" cy="39" r="5"/><circle cx="37" cy="39" r="5"/></g><g fill="#fff"><circle cx="11" cy="39" r="2"/><circle cx="23" cy="39" r="2"/><circle cx="37" cy="39" r="2"/></g></symbol>
+<symbol id="i-take" viewBox="0 0 48 48"><rect x="9" y="28" width="30" height="16" rx="4" fill="#d79a55" stroke="#2b2320" stroke-width="3"/><path d="M24 24V6M14.500 14.500L24 5l9.500 9.500" fill="none" stroke="#2b2320" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-put" viewBox="0 0 48 48"><path d="M24 4v19M14.500 14.500L24 24l9.500-9.500" fill="none" stroke="#2b2320" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="30" width="32" height="14" rx="4" fill="#5fd0ff" stroke="#2b2320" stroke-width="3" stroke-dasharray="6 4"/></symbol>
+<symbol id="i-jump" viewBox="0 0 48 48"><path d="M24 34V9M12 20L24 8l12 12" fill="none" stroke="#2f86f0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 42h24" stroke="#2b2320" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="i-horn" viewBox="0 0 48 48"><path d="M5 19h9l16-10v30L14 29H5z" fill="#ff7a1a" stroke="#2b2320" stroke-width="3" stroke-linejoin="round"/><path d="M36 17c3 4 3 10 0 14M41 12c6 7 6 17 0 24" fill="none" stroke="#2b2320" stroke-width="3.500" stroke-linecap="round"/></symbol>
+<symbol id="i-out" viewBox="0 0 48 48"><path d="M22 6H10a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4h12" fill="none" stroke="#2b2320" stroke-width="5" stroke-linecap="round"/><path d="M18 24h23M32 14l10 10-10 10" fill="none" stroke="#ef3e36" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ok" viewBox="0 0 48 48"><path d="M7 26l12 12L42 11" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 48 48"><path d="M13 7l28 17-28 17z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="i-new" viewBox="0 0 48 48"><path d="M39 26a15 15 0 1 1-5-13" fill="none" stroke="#2b2320" stroke-width="5" stroke-linecap="round"/><path d="M36 4v11H25z" fill="#2b2320"/></symbol>
+</defs></svg>
+
+<div class="hud">
+<div id="strip"></div>
+<button id="hint" type="button" aria-label="ฟังคำบอกอีกครั้ง"></button>
+<button id="ex" type="button" aria-label="บ้านตัวอย่าง แตะเพื่อดูใหญ่"></button>
+<button id="mute" type="button" aria-label="ปิดเสียง" aria-pressed="false"><svg viewBox="0 0 48 48"><path d="M5 18h9l12-10v32L14 30H5z" fill="#2b2320"/><path class="w" d="M33 17c3 4 3 10 0 14M38 11c6 7 6 19 0 26" fill="none" stroke="#2b2320" stroke-width="4" stroke-linecap="round"/><path class="x" d="M32 18l12 12M44 18L32 30" stroke="#ef3e36" stroke-width="5" stroke-linecap="round"/></svg></button>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<button id="out" class="rb" type="button" aria-label="ลงจากรถ" hidden><svg viewBox="0 0 48 48"><use href="#i-out"/></svg></button>
+<button id="horn" class="rb" type="button" aria-label="บีบแตร" hidden><svg viewBox="0 0 48 48"><use href="#i-horn"/></svg></button>
+<button id="jump" class="rb" type="button" aria-label="กระโดด"><svg viewBox="0 0 48 48"><use href="#i-jump"/></svg></button>
+<button id="act" class="rb" type="button" hidden><svg viewBox="0 0 48 48"><use href="#i-take"/></svg></button>
+<div id="bar"><div id="pal"></div><button id="done" type="button" aria-label="ทาเสร็จแล้ว" hidden><svg viewBox="0 0 48 48"><use href="#i-ok"/></svg></button></div>
+</div>
+
+<div class="page title top"><h1>Little Builder</h1></div>
+<div class="page title low"><p id="msg"></p><button id="go" class="big_" type="button" disabled><svg viewBox="0 0 48 48"><use href="#i-play"/></svg><b>เล่นเลย</b></button><br><button id="fresh" class="calm" type="button" hidden><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>เริ่มสร้างใหม่</b></button></div>
+<div class="page end top"><h1>บ้านเสร็จแล้ว!</h1></div>
+<div class="page end low"><button id="more" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-paint"/></svg><b>ทาสีต่อ</b></button><button id="again" class="calm" type="button"><svg viewBox="0 0 48 48"><use href="#i-new"/></svg><b>สร้างใหม่</b></button></div>
+
+<button id="exit" type="button" aria-label="ออกจากเกม"><svg viewBox="0 0 48 48"><path d="M10 10l28 28M38 10L10 38" fill="none" stroke="#2b2320" stroke-width="8" stroke-linecap="round"/></svg></button>
+<script>
+if (parent === window || !parent.BuildHost) location.replace('../../#/game/build');
+else ['site', 'lib/three.min', 'js/base', 'js/house', 'js/cars', 'js/kid', 'js/yard', 'js/sound', 'js/game'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+</script>
+</body>
+</html>

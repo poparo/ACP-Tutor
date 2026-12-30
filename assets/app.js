@@ -1970,15 +1970,16 @@
     function k(g) { var i = g.grade ? ord.indexOf(g.grade) : me0; return i <= me0 ? me0 - i : ord.length + i - me0; }
     return l.map(function (g, i) { return [k(g), i, g]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
+  function fromAge(g) { return esc(LANG.pick(g, 'age') || nm(gradeOf(g.grade))); } // "อนุบาล ขึ้นไป" หรือชั้นที่เริ่มเล่นได้
   // การ์ดใหญ่: รูปจาก "pic" ใน catalog.json ไม่มีรูปหรือโหลดไม่ได้ = ไอคอนใหญ่บนพื้นสีหมวด
   function gameCardBig(g, c) {
     return '<a class="u-gk" href="' + esc(g.href) + '"' + UI.sty(c.color) + '><span class="u-gp">' + UI.icon(g.icon || 'pad') + (g.pic ? '<img src="' + esc(g.pic) + '" alt="" width="320" height="200" loading="lazy" decoding="async">' : '') +
       '</span><span class="u-gn"><b>' + esc(nm(g)) + '</b>' + (g.en ? '<span class="u-rn">' + esc(nm2(g)) + '</span>' : '') +
-      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + (g.grade ? '<span class="u-gt">' + tl('{0} ขึ้นไป', esc(nm(gradeOf(g.grade)))) + '</span>' : '') + '</span></a>';
+      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + (g.grade ? '<span class="u-gt">' + tl('{0} ขึ้นไป', fromAge(g)) + '</span>' : '') + '</span></a>';
   }
   function gameRow(g, c) {
     return '<a class="u-row" href="' + esc(g.href) + '"' + UI.sty(c.color) + '>' + UI.icon(g.icon || 'pad') + '<span class="u-t">' + esc(nm(g)) + (g.en ? ' <span class="u-rn">' + esc(nm2(g)) + '</span>' : '') +
-      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + tl('{0} <span>ขึ้นไป</span>', esc(nm(gradeOf(g.grade)))) + '</span>' : '') + '</a>';
+      (g.benefit || g.desc ? '<small>' + esc(LANG.pick(g, 'benefit') || g.desc) + '</small>' : '') + '</span>' + (g.grade ? '<span class="u-st u-gl">' + tl('{0} <span>ขึ้นไป</span>', fromAge(g)) + '</span>' : '') + '</a>';
   }
   var GVIEW = 'acp:gview'; // มุมมองหน้าเกม จำไว้ในเครื่อง: 'list' = รายการ นอกนั้น = การ์ดใหญ่
   function gamesPage() {

@@ -12,7 +12,7 @@ G.buildYard = scene => {
   // plot, yards, road
   flat(12.4, 11, 0, .4, '#c99a63', .02, .08); flat(11.6, 10.2, 0, .4, '#d3a66e', .03, .08);
   flat(4.4, 16.4, -9.7, -.1, '#e9d6ae', .02); flat(6.4, 13.4, 12.6, -2.4, '#e9d6ae', .02); flat(8.6, 5.6, 2, -12, '#e9d6ae', .02);
-  flat(13.4, 5.4, 9.6, 9.6, '#8d95a3', .02); for (let i = 0; i < 4; i++) flat(.16, 4.8, 3.5 + i * 4.05, 9.6, '#ffffff', .035); flat(12.4, .16, 9.6, 7.2, '#ffffff', .035);
+  flat(13.4, 5.4, 9.6, 11.6, '#8d95a3', .02); for (let i = 0; i < 4; i++) flat(.16, 4.8, 3.5 + i * 4.05, 11.6, '#ffffff', .035); flat(12.4, .16, 9.6, 9.2, '#ffffff', .035);
   flat(2.6, 7.4, -1.6, 9.6, '#efe3c6', .025); flat(120, 7, 0, 19.5, '#6d7482', .02); flat(120, 1.3, 0, 15.4, '#d9dde3', .06, .16); flat(120, 1.3, 0, 23.6, '#d9dde3', .06, .16); for (let i = 0; i < 24; i++) flat(2, .22, -46 + i * 4, 19.5, '#ffffff', .04);
   // white fence round the site, open to the road
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .62), a = Math.atan2(x1 - x0, z1 - z0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; for (const y of [.42, .82]) s.box(.09, .12, L, mx, y, mz, '#f4f4f0', .03, 0, a); for (let i = 0; i <= n; i++) s.box(.2, 1.05, .13, lerp(x0, x1, i / n), .55, lerp(z0, z1, i / n), '#ffffff', .05, 0, a + Math.PI / 2); };

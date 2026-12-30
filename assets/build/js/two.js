@@ -20,6 +20,7 @@
     { id: 'front' + n, step, at: [0, y, 2.85], ry: 0, stand: up ? [3.4, 7] : [0, 6.9], paint: 1, raw: RAW, ex: col, parts(p, e) { planks(p, 7.9, f); post(e, -3.85); post(e, 3.85); }, shape: () => cut(8, f) }];
   const bar = (g, a, b) => { const x = a[0] === b[0], len = x ? Math.abs(b[1] - a[1]) : Math.abs(b[0] - a[0]), n = Math.round(len / .36), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, w = (l, h, d, q, y, c) => g.box(x ? d : l, h, x ? l : d, mx + (x ? 0 : q), y - .45, mz + (x ? q : 0), c, .035); w(len + .1, .12, .16, 0, .9, '#ffffff'); w(len, .1, .12, 0, .12, '#ffffff'); for (let i = 0; i <= n; i++) w(.1, .9, .1, -len / 2 + i * len / n, .45, '#f0f0f0'); };
   const low = (pts) => { const g = new THREE.BufferGeometry(), a = []; for (const [x0, z0, x1, z1] of pts) a.push(slab(x1 - x0, .95, z1 - z0).toNonIndexed().translate((x0 + x1) / 2, 0, (z0 + z1) / 2).attributes.position.array); const n = a.reduce((s, q) => s + q.length, 0), v = new Float32Array(n); let i = 0; for (const q of a) { v.set(q, i); i += q.length; } g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.computeVertexNormals(); return g; };
+  Object.assign(G.kit, { bar, low, frame });
   const FX = (BX + 4.3) / 2, FZ = (BZ - 3.3) / 2; // middle of the upper floor piece
 
   const D = [
@@ -64,7 +65,7 @@
       { k: 'door', at: 'glass', own: 1, by: 'kid', say: 'หยิบประตูหน้าต่าง เดินขึ้นไปใส่ชั้นบน' },
       { k: 'roof', at: 'roof', by: 'crane', say: 'ขึ้นรถสีเหลือง ยกหลังคาไปวางบนบ้าน' }],
     mounds: [[-2.3, 1.7], [2.2, 1.5], [-2, -1.7], [2.4, -1.6]], dirt: [-4.6, 4.6, -3.8, 4.6], clear: [7, -6.4, 7.4], put: { crane: [4.6, 1.6], tractor: [4.6, 1.6] }, roofRack: R(-.7, 4.7, -14.2, -9.8),
-    rooms: [[-3.8, 3.8, -2.8, 2.8, .3], [-3.8, 3.8, -2.8, 2.8, F], [BX, BR, 2.8, BZ, F]],
+    rooms: [[-3.8, 3.8, -2.8, 2.8, .3], [-3.8, 3.8, -2.8, 2.8, F], [BX, BR, 2.8, BZ, F, 1]],
     view: { d: 1.4, y: 3.9, eye: 7.6, ex: [36, 16, 4, .4], kid: [-3.6, 7.4], end: [-3, 7.6] },
     base: () => { const g = new Geo(); g.box(8.7, .3, 6.7, 0, .15, 0, '#b9bcc2', .06); for (let i = 0; i < 9; i++) g.box(7.5, .06, .58, 0, .31, -2.42 + i * .605, i % 2 ? WOOD : WOOD2, .02); for (const x of [-5.5, -2.75, 0]) g.box(.6, .16, .6, x, .08, 4.6, '#b9bcc2', .05); return g.box(2.2, .24, 1, DOOR1, .12, 3.8, '#d2643f', .04).box(1.7, .06, 1.5, SX, .04, -2.4, '#efe3c6', .02).mesh(); },
     inside: () => {

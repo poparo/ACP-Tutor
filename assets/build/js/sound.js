@@ -14,6 +14,7 @@
   const hiss = (t, d, v, f, q = 1, to) => { if (!ac) return; const o = ac.createBufferSource(), g = ac.createGain(), b = ac.createBiquadFilter(), s = ac.currentTime + t; o.buffer = noiseBuf; b.type = 'bandpass'; b.frequency.setValueAtTime(f, s); if (to) b.frequency.exponentialRampToValueAtTime(to, s + d); b.Q.value = q; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(b); b.connect(g); g.connect(out); o.start(s, Math.random() * .5, d + .05); };
   S.engine = (car, v) => { if (!eng) return; const t = ac.currentTime, base = { dozer: 44, tractor: 58, crane: 50 }[car] || 50; eng.g.gain.setTargetAtTime(car ? .07 + .05 * clamp(v / 5) : 0, t, .12); eng.a.frequency.setTargetAtTime(base * (1 + v * .11), t, .1); eng.b.frequency.setTargetAtTime(base * .5 * (1 + v * .11), t, .1); eng.f.frequency.setTargetAtTime(260 + v * 70, t, .1); };
   S.step = () => hiss(0, .07, .1, 900, 1.2); S.jump = () => tone(300, 0, .22, .16, 'triangle', 640);
+  S.slide = () => { tone(980, 0, .75, .14, 'sine', 240); hiss(0, .7, .12, 1400, .8, 500); };
   S.pick = () => { tone(520, 0, .1, .18, 'triangle'); tone(780, .08, .14, .18, 'triangle'); };
   S.put = big => { tone(big ? 110 : 190, 0, .28, .5, 'sine', 48); hiss(0, .16, .35, big ? 420 : 900, .8); tone(660, .12, .16, .13, 'triangle'); tone(990, .2, .22, .13, 'triangle'); };
   S.dig = () => hiss(0, .16, .16, 300, .7); S.done = () => [523, 659, 784, 1047].forEach((f, i) => { tone(f, i * .11, .3, .17, 'triangle'); tone(f * 2, i * .11, .2, .05); });

@@ -23,6 +23,7 @@
   S.win = () => [523, 523, 659, 784, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, i * .15, .4, .17, 'triangle'); tone(f / 2, i * .15, .4, .1, 'triangle'); });
   S.horn = k => { const f = { dozer: 210, tractor: 330, crane: 165, digger: 260, dump: 140, mixer: 185 }[k]; for (const [t, d] of [[0, .16], [.22, .36]]) { tone(f, t, d, .13, 'square'); tone(f * 1.26, t, d, .11, 'square'); } };
   S.enter = () => { hiss(0, .4, .2, 160, 1, 500); tone(70, 0, .5, .3, 'sawtooth', 120); }; S.leave = () => tone(420, 0, .16, .14, 'triangle', 260); S.no = () => tone(200, 0, .16, .12, 'triangle', 150);
+  S.bark = () => { for (const t of [0, .2]) { tone(520, t, .11, .2, 'square', 230); hiss(t, .09, .16, 900, 1); } }; S.turn = () => tone(440, 0, .1, .15, 'triangle', 620);
   S.paint = () => { hiss(0, .32, .3, 700, 1.4, 2600); tone(rand(500, 800), .04, .18, .1, 'sine', 1200); };
   // reads the hint aloud for a child who can't read yet, when the device has a Thai voice
   S.say = text => { try { const s = window.speechSynthesis; if (!on || !s) return; const v = s.getVoices().find(q => /^th/i.test(q.lang)); if (!v) return; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = .95; s.speak(u); } catch (_) {} };

@@ -1,0 +1,11 @@
+{
+ "schema": 2,
+ "game": "numbond",
+ "round": 10,
+ "scenes": ["snack"],
+ "levels": {
+  "easy": { "desc": "หากลุ่มที่หาย", "n": [4, 10] },
+  "mid": { "desc": "แยกให้ครบทุกแบบ", "n": [5, 9], "round": 5 },
+  "hard": { "desc": "แยกเป็น 5 กับเศษ", "each": [6, 9], "round": 5 }
+ }
+}

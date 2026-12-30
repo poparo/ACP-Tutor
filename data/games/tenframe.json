@@ -1,0 +1,11 @@
+{
+ "schema": 2,
+ "game": "tenframe",
+ "round": 10,
+ "scenes": ["bus"],
+ "levels": {
+  "easy": { "desc": "นับถึง 10", "n": [1, 10] },
+  "mid": { "desc": "เติมให้เต็ม 10", "a": [1, 9] },
+  "hard": { "desc": "รวมกันเกิน 10", "each": [3, 9], "big": 6 }
+ }
+}

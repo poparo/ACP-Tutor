@@ -1,0 +1,35 @@
+/* วาดภาพปกของเส้นจำนวน Ten frame และ Number bond จากชิ้นส่วนเดียวกับในเกม (assets/numgame.js)
+   ใช้: node _tools/game-art/number-covers.js  → เขียน assets/games/{numline,tenframe,numbond}.svg */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '../..');
+const box = { window: {}, document: {} }; vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/numgame.js'), 'utf8'), box);
+const { R, C, P, G, head } = box.window.NumGame;
+// ตัวเลขเป็นเส้น ไม่ต้องใช้ฟอนต์
+const NUM = ['M0-8C-7-8-7 8 0 8S7-8 0-8z', 'M-4-5L1-8V8', 'M-5-4C-5-10 6-10 5-3C4 1-3 4-5 8H6', 'M-5-7C2-10 7-3-1-1C8 0 5 10-5 7', 'M2 8V-8L-6 3H6', 'M5-8H-4L-5-1C2-4 7 0 5 4C3 9-3 9-6 6'];
+const digit = (x, y, n, f) => G(x, y, .95, P(NUM[n], 'none', f, 4));
+const cookie = C(0, 0, 13, '#d99a55') + C(0, 0, 13, 'none', 'stroke="#b97a38" stroke-width="2"') + [[-5, -2], [4, -5], [6, 3], [-1, 5], [-7, 5], [0, -1]].map(a => C(a[0], a[1], 1.9, '#5f3517')).join('');
+const parcel = R(-11, -8, 22, 17, 3, '#e2a45f') + R(-3, -8, 6, 17, 0, '#ff6b6b') + R(-11, -8, 22, 4, 2, '#c98743') + P('M0 -8q-6 -7 -7 -1q0 2 7 1q6 -7 7 -1q0 2 -7 1', '#ff6b6b');
+const ART = {
+  numline: ['#1f2a63', '#1a2456', '#0a1030', (() => {
+    const y = i => 170 - i * 27, hop = i => `M62 ${y(i)}C34 ${y(i)} 34 ${y(i + 1)} 58 ${y(i + 1)}`;
+    return R(144, 26, 130, 160, 8, '#ff8a5c') + [0, 1, 2, 3, 4, 5].map(i => R(150, y(i) - 13, 118, 25, 0, i % 2 ? '#ffe3b0' : '#fff0d0')).join('') + R(150, 22, 46, 161, 4, '#33406f') + [0, 1, 4, 5].map(i => R(214, y(i) - 8, 16, 15, 3, '#7cc4f5') + R(240, y(i) - 8, 16, 15, 3, '#7cc4f5')).join('') +
+      R(152, 73, 42, 44, 7, '#ffd23f') + G(173, 97, .95, head('cat')) + P('M173 24V73', 'none', '#fff', 3) + G(236, 90, .78, head('rabbit')) + G(236, 113, .8, parcel) +
+      R(66, 20, 46, 166, 14, '#fff7e4') + P('M104 34V172', 'none', '#33406f', 4) + [0, 1, 2, 3, 4, 5].map(i => P(`M98 ${y(i)}H110`, 'none', '#33406f', 4) + digit(83, y(i), i, i === 3 ? '#e2531f' : '#33406f')).join('') + P(hop(0) + hop(1) + hop(2), 'none', '#3ddba4', 6);
+  })()],
+  tenframe: ['#e8512f', '#dc4524', '#5e1505', (() => {
+    const k = ['bear', 'rabbit', 'cat', 'frog', 'chick'];
+    let b = R(28, 30, 258, 128, 22, '#ffcf3f') + R(28, 30, 258, 18, 9, '#ffe07d') + R(28, 134, 258, 24, 8, '#f0a81c');
+    for (let i = 0; i < 10; i++) { const x = 40 + (i % 5) * 41, y = 50 + (i > 4) * 42; b += R(x, y, 36, 37, 7, '#d8f1ff') + (i < 7 ? G(x + 18, y + 20, .82, head(k[i % 5])) : R(x + 9, y + 15, 18, 19, 5, '#8fc7e8')); }
+    return b + R(248, 56, 34, 40, 8, '#d8f1ff') + C(279, 142, 6, '#fff6c9') + [84, 226].map(x => C(x, 160, 18, '#3b3f55') + C(x, 160, 8, '#dfe4f0')).join('');
+  })()],
+  numbond: ['#a9703f', '#9d6534', '#3d1f08', P('M160 72L88 132M160 72L232 132', 'none', '#7a4a21', 8) + C(160, 58, 40, '#fff3da') + [[-14, -14], [14, -14], [-14, 14], [14, 14], [0, 0]].map(a => G(160 + a[0] * 1.2, 58 + a[1] * 1.2, .86, cookie)).join('') +
+    C(80, 142, 36, '#ffd9a0') + C(240, 142, 36, '#ffd9a0') + [[66, 128], [96, 128], [80, 156], [226, 142], [256, 142]].map(a => G(a[0], a[1], 1.15, cookie)).join('') + G(34, 104, 1.35, head('bear')) + G(286, 104, 1.35, head('rabbit'))]
+};
+Object.keys(ART).forEach(id => {
+  const [bg, dot, shade, art] = ART[id]; let dots = '';
+  for (let x = 0; x < 9; x++) for (let y = 0; y < 6; y++) dots += `<circle cx="${18 + x * 36 + (y % 2) * 18}" cy="${16 + y * 34}" r="5"/>`;
+  const css = `.o *{fill:#fff;stroke:#fff;stroke-width:15px;stroke-linejoin:round;stroke-linecap:round;opacity:1}.h{opacity:.24}.h *{fill:${shade};stroke:${shade};stroke-width:15px;stroke-linejoin:round;stroke-linecap:round;opacity:1}.o path[fill=none],.h path[fill=none]{fill:none}`;
+  const body = art.replace(/ +\/>/g, '/>').replace(/ >/g, '>').replace(/-?\d+\.\d{3,}/g, m => String(Math.round(m * 100) / 100));
+  fs.writeFileSync(path.join(root, 'assets/games', id + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 200"><!-- วาดจาก _tools/game-art/number-covers.js --><style>${css}</style><rect width="320" height="200" fill="${bg}"/><g fill="${dot}">${dots}</g><g class="h" transform="translate(4 7)">${body}</g><g class="o">${body}</g><g>${body}</g></svg>`);
+  console.log(id, fs.statSync(path.join(root, 'assets/games', id + '.svg')).size);
+});

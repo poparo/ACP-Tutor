@@ -96,14 +96,14 @@
 
   /* ---------- เล่น ---------- */
   function stop() { clearInterval(S.iv); S.iv = 0; S.at = S.sum = 0; S.lock = false; if (S.v === 'play' && window.speechSynthesis) speechSynthesis.cancel(); }
-  function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
+  function secs() { return (S.sum + (S.at ? window.GameBack.now() - S.at : 0)) / 1000; }
   function start(k) {
-    stop(); S.v = 'play'; S.st = k; S.i = S.bad = 0; S.log = []; S.at = Date.now();
+    stop(); S.v = 'play'; S.st = k; S.i = S.bad = 0; S.log = []; S.at = window.GameBack.now();
     if (!k) { S.q = boards(); S.N = S.q.reduce(function (a, b) { return a + b.length; }, 0); board(); } else { S.q = draw10(); S.N = S.q.length; next(); }
     S.iv = setInterval(function () { var e = document.getElementById('wgt'); if (!env.alive()) return stop(); if (e) e.textContent = UI.clock(secs()); }, 500);
   }
-  function hold() { if (S.at) { S.sum += Date.now() - S.at; S.at = 0; } S.lock = true; }
-  function run() { S.at = Date.now(); S.lock = false; }
+  function hold() { if (S.at) { S.sum += window.GameBack.now() - S.at; S.at = 0; } S.lock = true; }
+  function run() { S.at = window.GameBack.now(); S.lock = false; }
   function bar() {
     var d = ''; for (var i = 0; i < S.N; i++) d += '<i class="' + (S.log[i] ? S.log[i].bad ? 'n' : 'y' : S.st && i === S.i ? 'c' : '') + '"></i>';
     return '<div class="wg-bar"><button type="button" class="wg-x" data-w="quit" aria-label="ออกจากรอบนี้"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="wg-dots" role="img" aria-label="ทำแล้ว ' + S.log.length + ' จาก ' + S.N + ' คำ">' + d + '</div><span class="wg-t">' + UI.svg('clock') + '<span id="wgt">' + UI.clock(secs()) + '</span></span></div>';

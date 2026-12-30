@@ -123,3 +123,15 @@ section{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb))}h
 #story .card{gap:6px;padding:10px 16px;width:min(100%,560px)}#story{justify-content:center}#sText{line-height:1.35}
 #rideBox{margin-top:0;padding:2px 18px 6px;min-width:120px}#rideNo{font-size:38px}#rideText{font-size:14px;min-height:20px}#cText{font-size:20px;min-height:30px;-webkit-text-stroke-width:6px}
 #tip{width:52px;height:40px}}
+/* twenty weapons: the shelf scrolls and always shows a cut-off row, so it is clear there is more below; what is chosen and the buttons stay in place */
+#goods{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;grid-auto-rows:max-content;scrollbar-width:thin;scrollbar-color:var(--ink) #ddd2ee}#goods button{touch-action:pan-y}#detail{flex:none}
+#zRight{flex-wrap:wrap;gap:2px 10px}#zRight span{display:grid;justify-items:center;font-size:14px;line-height:1.2}
+/* the board with all the player's weapons */
+#pick{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:rgba(43,27,77,.45);padding:calc(10px + var(--st)) calc(10px + var(--sr)) calc(10px + var(--sb)) calc(10px + var(--sl))}
+#pick>div{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(100%,480px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px;background:var(--paper);clip-path:var(--notch)}
+#pick button{position:relative;min-height:78px;padding:4px 2px 6px;background:#fff;box-shadow:inset 0 0 0 3px #cfc2e4;font-size:15px;touch-action:pan-y}#pick button>img{display:block;width:100%;height:46px;object-fit:contain}#pick .held{background:#bdecc3}#pick .right{background:#ffe04a;box-shadow:inset 0 0 0 5px var(--red)}#pick em{position:absolute;left:5px;top:5px}#pick em img{display:block;width:28px;height:24px;object-fit:contain}
+.picking #acts,.picking #stick,.picking #enter,.picking #cross,.picking #tip,.picking #say{visibility:hidden}
+@media(min-aspect-ratio:1/1){#pick>div{grid-template-columns:repeat(7,1fr);width:min(100%,900px)}}
+@media(max-height:520px){#pick>div{gap:5px;padding:8px}#pick button{min-height:62px;padding:3px 2px 4px;font-size:13px}#pick button>img{height:34px}#zRight span{font-size:12px}#zRight{gap:0 6px}}
+@media(max-height:520px) and (min-aspect-ratio:1/1){#goods{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}#goods button{min-height:74px;white-space:nowrap}#detail{padding-top:0}#bars{gap:0;margin:0 0 4px}#bars div{font-size:14px;line-height:1.35}#bars i{height:11px}}
+@media(max-width:380px){#pick button{font-size:13px}}

@@ -7,7 +7,7 @@
   G.Sim = class {
     // n = floor, world = G.buildFloor(n), team = [{ who: index in G.WHO, save }], on(name, ...args), cheat = { hearts: true } keeps every heart
     constructor(n, world, team, on, cheat = {}) {
-      Object.assign(this, { n, world, on, cheat, L: G.LEVELS[n], def: G.ORBS.find(o => o.floor === n) || null, time: 0, tries: 1, mobs: [], shots: [], zones: [], rifts: [], exit: null, ways: world.field(), run: world.field(), flowT: 0 });
+      Object.assign(this, { n, world, on, cheat, L: G.LEVELS[n], def: G.orbAt(team[0] && team[0].save.row, n), time: 0, tries: 1, mobs: [], shots: [], zones: [], rifts: [], exit: null, ways: world.field(), run: world.field(), flowT: 0 });
       this.players = team.map((t, i) => this.player(t, i));
       this.reset(3); this.players.forEach(p => this.place(p));
     }
@@ -65,7 +65,8 @@
     }
     blast(x, y, z, g, p) { this.on('blast', x, y, z, g); for (const m of [...this.mobs]) { const d = D(m, { x, z }); if (d < g.blast + m.r && this.world.see({ x, z }, m)) this.strike(m, g.power * (1 - .5 * clamp((d - .5) / g.blast)), g, (m.x - x) / (d || 1), (m.z - z) / (d || 1), p); } }
     hurt(p, m) {
-      if (p.out || p.safe > 0 || p.dash > 0 || this.inside(p) || this.state === 'clear') return false; p.safe = 2.2; if (!this.cheat.hearts) p.hearts -= Math.max(.5, Math.round(2 / this.stat(p, 'defence')) / 2); this.on('hurt', p, m);
+      if (p.out || p.safe > 0 || p.dash > 0 || this.inside(p) || this.state === 'clear') return false; p.safe = 2.2; if (!this.cheat.hearts && !p.keep) /* keep = the cheat of one player who joined a room */ p.hearts -= Math.max(.5, Math.round(2 / this.stat(p, 'defence')) / 2); this.on('hurt', p, m);
+      if (p.hearts <= 0 && p.fill) { p.hearts = R.hearts; this.on('refill', p); return true; } // the cheat for judging how hard a floor is, one player's own: full again on the spot, nothing lost
       if (p.hearts <= 0) { p.out = true; p.back = R.back; if (p.orb) this.letGo(p); if (this.players.every(q => q.out)) this.again(); else this.on('out', p); } return true;
     }
     // everybody out of hearts = this floor starts over; coins and weapons stay, and there is time to shop

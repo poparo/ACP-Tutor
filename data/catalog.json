@@ -492,6 +492,15 @@
    "href": "#/game/build",
    "benefit": "ขับรถก่อสร้าง ขนของ ต่อบ้าน 3 มิติให้เหมือนแบบ แล้วทาสีเอง", "benefitEn": "Drive building machines, carry the parts, match a 3D house to its plan, then paint it",
    "cat": "shape"
+  },
+  {
+   "id": "rift",
+   "name": "Rift Monster Shooter",
+   "icon": "rift",
+   "pic": "assets/games/rift.svg",
+   "href": "#/game/rift",
+   "benefit": "ปราบปีศาจ 5 ชั้น ฝึกสังเกตว่าตัวไหนแพ้ปืนอะไร และวางแผนใช้เหรียญซื้ออาวุธ ภาพสว่าง ไม่มีเลือด", "benefitEn": "Beat monsters on five floors, spot which blaster each one is weak to, and plan how to spend coins. Bright, with no blood",
+   "cat": "mind"
   }
  ]
 }

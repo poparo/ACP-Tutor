@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Rift Monster Shooter</title>
+<meta name="robots" content="noindex">
+<!-- หน้านี้เปิดผ่าน assets/rift.js ในหน้าเกมของเว็บเท่านั้น เปิดตรงๆ จะพากลับไปที่หน้าเกม แก้ด้วย _tools/rift/import.py -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.write('<link rel="stylesheet" href="style.css' + location.search + '">');</script>
+<style>
+/* ปุ่มออกของเว็บ: มุมซ้ายบนของหน้าแรกกับหน้าชนะ ตอนเล่นกดหยุดเกมแล้วกลับหน้าแรกก่อน */
+#exit{position:fixed;z-index:2;display:none;left:calc(12px + var(--sl));top:calc(12px + var(--st));width:46px;height:46px;padding:12px;background:var(--paper);box-shadow:inset 0 0 0 4px var(--ink)}
+#exit svg{display:block;width:100%;height:100%}
+[data-v=title] #exit,[data-v=end] #exit{display:block}
+</style>
+</head>
+<body data-v="title">
+<canvas id="c" aria-label="ภาพ 3 มิติของเกม"></canvas>
+<div id="load"><b>กำลังต่อบล็อก</b></div>
+<div id="hud">
+  <div id="top"><div class="line"><b id="floorNo"></b><div id="hearts" role="img"></div></div><div id="orbs" class="orbs"></div><div class="line"><div id="purse"><i class="coin"></i><b id="coins">0</b></div><button id="pause">หยุดเกม</button></div></div>
+  <div id="goal"><b id="goalText"></b><div id="pips" aria-hidden="true"></div><div id="boss" hidden><b id="bossName"></b><div id="bossBar"><i></i></div></div></div>
+  <canvas id="map" width="188" height="188" aria-label="แผนที่ จุดสีเหลืองคือลิฟต์"></canvas>
+  <div id="cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="tip" aria-hidden="true" hidden><img alt=""></div>
+  <div id="stick" aria-label="ลากเพื่อเดิน"><div id="knob"></div></div>
+  <div id="nums" aria-hidden="true"></div>
+  <div id="acts"><button id="swap" aria-label="เปลี่ยนอาวุธ"><img alt=""><span>เปลี่ยน</span><img id="swapTo" alt="" hidden></button><button id="skill" aria-label="สกิล" hidden><i aria-hidden="true"></i><span>สกิล</span><b></b></button><button id="fire">ยิง</button></div>
+  <button id="enter" hidden>เข้าร้าน</button>
+  <div id="wait" hidden></div>
+</div>
+<div id="say" aria-live="polite"></div>
+<section id="title"><header><h1 id="name"></h1><div id="tOrbs" class="orbs"></div></header><div class="foot"><div id="who" role="group" aria-label="เลือกตัวละคร"></div><p id="skillText"></p><div class="menu"><button id="go" class="big"></button><button id="toShop" class="mid">ร้านค้า</button><button id="toZoo" class="mid"></button><button id="toOpts" class="mid">ตัวเลือก</button></div></div></section>
+<section id="opts"><div class="card"><h2>ตัวเลือก</h2><div class="aim" role="group" aria-label="การเล็ง"></div><button class="mute mid" aria-pressed="false">ปิดเสียง</button><button id="oNew" class="mid"></button><h3>รีเซ็ตคาแรคเตอร์</h3><div id="resets"></div><button id="oBack" class="big">กลับ</button></div></section>
+<section id="story"><div class="card"><h2 id="sHead"></h2><div id="sOrbs" class="orbs"></div><p id="sText"></p><button id="sGo" class="big">ไปช่วยกัน</button></div></section>
+<section id="ride"><div id="rideBox"><b id="rideNo"></b><span id="rideText"></span></div></section>
+<section id="scene"><button id="cSkip" class="mid">ข้าม</button><p id="cText" aria-live="polite"></p></section>
+<section id="zoo"><header><button id="zBack" class="mid">กลับ</button></header><div class="foot card"><h2 id="zName"></h2><p id="zText"></p><p id="zFacts"></p><div id="zRight"></div><div class="three"><button id="zPrev" class="mid" aria-label="ตัวก่อนหน้า">◀</button><button id="zHit" class="big">ตีให้แตก</button><button id="zNext" class="mid" aria-label="ตัวถัดไป">▶</button></div></div></section>
+<section id="shop"><div class="panel"><div class="bar"><h2>ร้านในลิฟต์</h2><div class="purse"><i class="coin"></i><b id="sCoins">0</b></div></div><div id="goods"></div><div id="detail"><h3 id="dName"></h3><p id="dText"></p><div id="dBeats"></div><div id="bars"></div><button id="buy" class="big"></button></div><div class="two"><button id="down" class="mid"></button><button id="leave" class="mid"></button></div></div></section>
+<section id="rest"><div class="card"><h2>หยุดเกมอยู่</h2><div class="aim" role="group" aria-label="การเล็ง"></div><button class="mute mid" aria-pressed="false">ปิดเสียง</button><div id="cheat" hidden></div><div class="two"><button id="pHome" class="mid">หน้าแรก</button><button id="pGo" class="big">เล่นต่อ</button></div></div></section>
+<section id="end"><div class="card"><h2>ชนะจอมปีศาจแล้ว</h2><div id="eOrbs" class="orbs"></div><p id="eText"></p><div class="two"><button id="eHome" class="mid">หน้าแรก</button><button id="eMore" class="big">เล่นอีกรอบ</button></div></div></section>
+<button id="exit" type="button" aria-label="ออกจากเกม"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19" fill="none" stroke="#2b1b4d" stroke-width="5"/></svg></button>
+<script>
+if (parent === window || !parent.RiftHost) location.replace('../../#/game/rift');
+else ['site', 'lib/three.min', 'js/util', 'js/sound', 'js/floors', 'js/people', 'js/weapons', 'js/roach', 'js/levels', 'js/save', 'js/monsters', 'js/blocks', 'js/sim', 'js/draw', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+</script>
+</body>
+</html>

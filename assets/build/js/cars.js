@@ -90,5 +90,6 @@
     }
     carry(dt) { const p = this.hold, e = this.grab = Math.min(1, (this.grab || 0) + dt * 1.3), q = this.rope.quaternion.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, this.h, 0))), to = this.end.clone().add(V(0, -.3 - p.userData.tall, 0).applyQuaternion(this.rope.quaternion)); p.position.lerpVectors(p.userData.from.p, to, ease(e)); p.quaternion.slerpQuaternions(p.userData.from.q, q, ease(e)); }
   }
-  G.makeCars = () => { const c = { dozer: new Dozer('dozer', 5.6, 11.6), tractor: new Tractor('tractor', 9.4, 11.6), crane: new Crane('crane', 13.6, 11.6) }; for (const k in c) G.scene.add(c[k].group); return c; };
+  G.carKit = { Car, Dozer, cab, face, DARK, GREY };
+  G.makeCars = () => { const c = { dozer: new Dozer('dozer', 5.6, 11.6), tractor: new Tractor('tractor', 9.4, 11.6), crane: new Crane('crane', 13.6, 11.6), ...G.newCars() }; for (const k in c) G.scene.add(c[k].group); return c; };
 }

@@ -3,12 +3,12 @@
 // it sees a room number and nothing else. No names, no coins, no save ever leaves a device: players are known by which of the four characters they are, and only the weapon in hand and the shoes are told.
 // Coins: each device keeps its own. It is told only what its own player earned, never what the others did (Pyte 17:15, 17:16).
 {
-  const PRE = 'rift-monster-shooter-room-', VER = 1, MAX = 4, r2 = x => Math.round(x * 100) / 100, num = (x, d = 0) => Number.isFinite(x) ? x : d;
+  const PRE = 'rift-monster-shooter-room-', VER = 4, MAX = 4, r2 = x => Math.round(x * 100) / 100, num = (x, d = 0) => Number.isFinite(x) ? x : d;
   let lib = null; const load = () => lib = lib || (window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { lib = null; no(new Error('lib')); }; document.head.append(s); }));
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, ...(window.HUNT_PEER || {}) }); // HUNT_PEER: another matching server, for the tests
 
   // ---- what happens, told in short: one letter per argument. n plain, m monster, p player, g weapon, s shot, z spot, r rift; a capital letter = the whole thing, because it is new ----
-  const SIG = { spawn: 'M', rift: 'R', unrift: 'r', wave: 'n', waveDone: 'n', clear: '', again: '', orb: 'np', dead: 'mnpn', armor: 'mnn', blast: 'nnng', hurt: 'pm', out: 'p', back: 'p', cold: 'p', safe: 'p', skill: 'pn', blow: 'pn', trick: 'mn', rush: 'm', fire: 'pgnnn', shot: 'S', beam: 'pgnnnnn', end: 'sn', hit: 'mnngp', zone: 'Z', bang: 'z' };
+  const SIG = { spawn: 'M', rift: 'R', unrift: 'r', wave: 'n', waveDone: 'n', clear: '', again: '', orb: 'np', dead: 'mnpn', armor: 'mnn', blast: 'nnng', hurt: 'pm', refill: 'p', out: 'p', back: 'p', cold: 'p', safe: 'p', skill: 'pn', blow: 'pn', trick: 'mn', rush: 'm', fire: 'pgnnn', shot: 'S', beam: 'pgnnnnn', end: 'sn', hit: 'mnngp', zone: 'Z', bang: 'z' };
   const put = { n: x => typeof x === 'number' ? r2(x) : x === undefined ? 0 : x, m: m => m ? m.uid : 0, p: p => p ? p.id : -1, r: r => r.uid, z: z => z.uid, s: s => [s.uid, r2(s.x), r2(s.y), r2(s.z)], g: g => G.GUNS[g.id] === g ? g.id : [g.glow || 0, g.bare ? 1 : 0, g.skill ? 1 : 0],
     M: m => ({ uid: m.uid, id: m.id, x: r2(m.x), z: r2(m.z), hp: r2(m.hp), full: r2(m.full), big: m.big ? 1 : 0 }), R: r => ({ uid: r.uid, x: r2(r.x), z: r2(r.z), big: r.big ? 1 : 0 }), S: s => [s.uid, s.g.id, s.p.id, s.i, r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vz), r2(s.vy), r2(s.gy), r2(s.l), s.t ? s.t.uid : 0, s.turn, r2(s.dir)],
     Z: z => ({ uid: z.uid, kind: z.kind, x: r2(z.x), z: r2(z.z), r: z.r, l: z.l, a: z.a, t: r2(z.t), T: z.T, color: z.color, lob: z.lob ? 1 : 0, slow: z.slow || 0, by: z.by ? z.by.uid : 0 }) };
@@ -69,20 +69,30 @@
   };
 
   // ---- the room ----
-  // on: list() somebody came, went or changed; ride(n, orbs) the lift goes; go(n) the first device has started that floor; asked(what) somebody pressed a button that is for all; gone(why) the room is over; left(who)
+  // list: who is in the room. ok = has pressed ready; in = is in the running game. The game starts when everybody is ready (Pyte, Dec 30); whoever comes later waits in the room, picks a character and goes in on pressing ready, while the others play on.
+  // on: list() somebody came, went or changed; ride(n, orbs, row) the lift goes; rest() the game ended while we were still on the way in; go(n) the first device has started that floor; asked(what) somebody pressed a button that is for all; gone(why) the room is over; left(who)
   G.Room = class {
     constructor(on) { Object.assign(this, { on, host: false, code: '', id: 0, list: [], links: new Map(), trip: 0, at: null, peer: null, up: null, heard: 0, over: false, sent: 0 }); }
+    get missing() { return this.list.filter(q => !q.ok); } // still not ready
+    get inside() { return this.list.filter(q => q.in); }
+    said() { this.all({ k: 'list', list: this.list, at: this.at }); }
+    entry(g) { return this.list.find(q => q.id === g.id) || {}; }
+    lift(live) { return { k: 'ride', n: this.at, trip: this.trip, orbs: this.orbs(), row: this.row(), live }; }
+    // the first device: that player is ready, or not after all. In a running game ready means: come in now
+    set(g, on) { const q = this.entry(g); if (q.in && this.at !== null) return; q.ok = on ? 1 : 0; const come = !!q.ok && this.at !== null; if (come) { q.in = 1; g.live = false; g.q = []; g.want = ''; } this.said(); if (come) { this.tell(this.lift(!!this.sim), g.c); if (this.sim) this.seat(g); } this.on.list(); }
+    // the first device: the game is over, everybody is back in the room and says ready anew
+    rest() { this.sim = null; this.at = null; if (!this.host) return; for (const q of this.list) if (q.id) q.ok = 0; this.said(); this.all({ k: 'rest' }); }
     get full() { return this.links.size + 1 >= MAX; }
     async open(who) {
       await load(); this.host = true;
       for (let i = 0; i < 6; i++) { const code = String(10000 + Math.floor(Math.random() * 90000)); try { await this.start(PRE + code); this.code = code; break; } catch (e) { if (e.type !== 'unavailable-id' || i === 5) { this.leave(); throw e; } } }
-      this.list = [{ id: 0, who }]; this.peer.on('connection', c => this.knock(c)); this.peer.on('disconnected', () => { if (!this.over) setTimeout(() => { try { if (!this.over && this.peer.disconnected) this.peer.reconnect(); } catch (_) {} }, 1500); }); this.beat = setInterval(() => this.pulse(), 1000);
+      this.list = [{ id: 0, who, ok: 1, in: 0 }]; this.peer.on('connection', c => this.knock(c)); this.peer.on('disconnected', () => { if (!this.over) setTimeout(() => { try { if (!this.over && this.peer.disconnected) this.peer.reconnect(); } catch (_) {} }, 1500); }); this.beat = setInterval(() => this.pulse(), 1000);
     }
     start(id) { return new Promise((ok, no) => { const p = this.peer = id ? new Peer(id, options()) : new Peer(options()), t = setTimeout(() => { p.destroy(); no(Object.assign(new Error('slow'), { type: 'network' })); }, 12000); p.on('open', () => { clearTimeout(t); ok(); }); p.on('error', e => { clearTimeout(t); if (this.lost) this.lost(e); no(e); }); }); }
     async enter(code, who) {
       await load(); this.code = code; await this.start('');
       try { await new Promise((ok, no) => { const t = setTimeout(() => no(Object.assign(new Error('slow'), { type: 'apart' })), 14000), end = f => v => { clearTimeout(t); this.lost = null; f(v); }; this.lost = end(no); const c = this.up = this.peer.connect(PRE + code, { reliable: true, serialization: 'raw' });
-        c.on('open', () => this.tell({ k: 'hi', v: VER, who })); c.on('close', () => { end(no)(Object.assign(new Error('closed'), { type: 'apart' })); this.end('host'); }); c.on('data', d => { const m = this.read(d); if (!m) return; this.heard = Date.now(); if (m.k === 'no') { end(no)(Object.assign(new Error(m.why), { type: m.why })); return; } if (m.k === 'hi') { this.id = m.id; this.list = m.list; this.at = m.at; this.trip = m.trip; this.hello = m; this.going = !!m.live; end(ok)(); return; } this.guest(m); }); }); } catch (e) { this.leave(); throw e; }
+        c.on('open', () => this.tell({ k: 'hi', v: VER, who })); c.on('close', () => { end(no)(Object.assign(new Error('closed'), { type: 'apart' })); this.end('host'); }); c.on('data', d => { const m = this.read(d); if (!m) return; this.heard = Date.now(); if (m.k === 'no') { end(no)(Object.assign(new Error(m.why), { type: m.why })); return; } if (m.k === 'hi') { this.id = m.id; this.list = m.list; this.at = m.at; end(ok)(); return; } this.guest(m); }); }); } catch (e) { this.leave(); throw e; }
       this.beat = setInterval(() => this.pulse(), 1000);
     }
     read(d) { try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch (_) { return null; } }
@@ -97,24 +107,25 @@
     knock(c) {
       let g = null; const no = why => { this.tell({ k: 'no', why }, c); setTimeout(() => c.close(), 400); };
       c.on('data', d => { const m = this.read(d); if (!m || this.over) return;
-        if (!g) { if (m.k !== 'hi') return; if (m.v !== VER) return no('version'); if (this.full) return no('full'); const used = this.list.map(q => q.id), id = [1, 2, 3].find(i => !used.includes(i)), who = this.free(m.who) ? m.who : G.WHO.findIndex((_, i) => this.free(i)); g = { id, who, c, heard: Date.now(), live: false, want: '', q: [], gear: { gun: 'spark', shoes: false, stats: {}, own: [] }, net: null }; this.links.set(id, g); this.list.push({ id, who }); this.tell({ k: 'hi', id, list: this.list, at: this.at, trip: this.trip, live: !!this.sim, orbs: this.orbs() }, c); this.all({ k: 'list', list: this.list }); this.on.list(); if (this.sim) this.seat(g); return; }
+        if (!g) { if (m.k !== 'hi') return; if (m.v !== VER) return no('version'); if (this.full) return no('full'); const used = this.list.map(q => q.id), id = [1, 2, 3].find(i => !used.includes(i)), who = this.free(m.who) ? m.who : G.WHO.findIndex((_, i) => this.free(i)); g = { id, who, c, heard: Date.now(), live: false, want: '', q: [], gear: { gun: 'spark', shoes: false, stats: {}, own: [] }, net: null }; this.links.set(id, g); this.list.push({ id, who, ok: 0, in: 0 }); this.tell({ k: 'hi', id, list: this.list, at: this.at }, c); this.said(); this.on.list(); return; }
         g.heard = Date.now(); this.listen(g, m); });
       c.on('close', () => { if (g) this.drop(g); });
     }
     free(i) { return Number.isInteger(i) && !!G.WHO[i] && !this.list.some(q => q.who === i); }
-    drop(g) { if (this.links.get(g.id) !== g) return; this.links.delete(g.id); this.list = this.list.filter(q => q.id !== g.id); try { g.c.close(); } catch (_) {} if (this.over) return; if (this.sim) this.sim.quit(g.id); this.all({ k: 'list', list: this.list }); this.on.left(g.who); this.on.list(); }
+    drop(g) { if (this.links.get(g.id) !== g) return; this.links.delete(g.id); this.list = this.list.filter(q => q.id !== g.id); try { g.c.close(); } catch (_) {} if (this.over) return; if (this.sim) this.sim.quit(g.id); this.said(); this.on.left(g.who); this.on.list(); }
     listen(g, m) { switch (m.k) {
-      case 'pick': if (this.at === null && this.free(m.who)) { g.who = m.who; this.list.find(q => q.id === g.id).who = m.who; this.all({ k: 'list', list: this.list }); this.on.list(); } break;
+      case 'pick': if ((this.at === null || !this.entry(g).in) && this.free(m.who)) { g.who = this.entry(g).who = m.who; this.said(); this.on.list(); } break;
+      case 'set': this.set(g, !!m.on); break;
       case 'ready': g.want = m.trip + ':' + m.n; if (this.sim) this.wake(g); break;
-      case 'i': { const n = g.net, p = this.sim && this.sim.players.find(q => q.id === g.id); if (!n || !p) break; const I = p.input; n.age = 0; n.away = !!m.a; n.warp = m.w; n.x = num(m.x, p.x); n.z = num(m.z, p.z); n.dir = num(m.d); n.mv = clamp(num(m.m)); I.x = num(m.ix); I.z = num(m.iz); I.fire = !!m.f && !m.a; if (m.s) I.skill = true; const L = m.l; I.look = Array.isArray(L) && L.length === 6 && L.every(Number.isFinite) ? { x: L[0], y: L[1], z: L[2], fx: L[3], fy: L[4], fz: L[5] } : null; if (G.GUNS[m.g] || m.g === 'bare') g.gear.gun = m.g; g.gear.shoes = !!m.o; break; }
+      case 'i': { const n = g.net, p = this.sim && this.sim.players.find(q => q.id === g.id); if (!n || !p) break; const I = p.input; n.age = 0; n.away = !!m.a; n.warp = m.w; n.x = num(m.x, p.x); n.z = num(m.z, p.z); n.dir = num(m.d); n.mv = clamp(num(m.m)); I.x = num(m.ix); I.z = num(m.iz); I.fire = !!m.f && !m.a; if (m.s) I.skill = true; p.keep = m.c === 1; p.fill = m.c === 2; const L = m.l; I.look = Array.isArray(L) && L.length === 6 && L.every(Number.isFinite) ? { x: L[0], y: L[1], z: L[2], fx: L[3], fy: L[4], fz: L[5] } : null; if (G.GUNS[m.g] || m.g === 'bare') g.gear.gun = m.g; g.gear.shoes = !!m.o; break; }
       case 'heart': { const p = this.sim && this.sim.players.find(q => q.id === g.id); if (p && !p.out) p.hearts = Math.min(G.RULES.hearts, p.hearts + 1); break; }
       case 'ask': this.on.asked(m.what); break; case 'bye': this.drop(g); break; } }
     // the first device's game. gear stands in for the save of a player elsewhere: no coins in it
-    team(save) { return this.list.map(q => { if (q.id === 0) return { id: 0, who: q.who, save }; const g = this.links.get(q.id); return { id: q.id, who: q.who, save: this.gear(g), net: g.net }; }); }
-    gear(g) { const run = this.orbs; g.net = { x: 0, z: 0, dir: 0, mv: 0, warp: -1, age: 0, away: true }; const o = g.gear; return { get gun() { return o.gun; }, get shoes() { return o.shoes; }, stats: {}, own: [], get orbs() { return run(); }, get coins() { return 0; }, set coins(_) {} }; }
+    team(save) { return this.inside.map(q => { if (q.id === 0) return { id: 0, who: q.who, save }; const g = this.links.get(q.id); return { id: q.id, who: q.who, save: this.gear(g), net: g.net }; }); }
+    gear(g) { const run = this.orbs, row = this.row; g.net = { x: 0, z: 0, dir: 0, mv: 0, warp: -1, age: 0, away: true }; const o = g.gear; return { get gun() { return o.gun; }, get shoes() { return o.shoes; }, stats: {}, own: [], get orbs() { return run(); }, get row() { return row(); }, get coins() { return 0; }, set coins(_) {} }; }
     seat(g) { this.sim.join({ id: g.id, who: g.who, save: this.gear(g), net: g.net }); }
-    ride(n) { this.trip++; this.at = n; this.sim = null; for (const g of this.links.values()) { g.live = false; g.q = []; } this.all({ k: 'ride', n, trip: this.trip, orbs: this.orbs() }); }
-    begin(sim) { this.sim = sim; for (const g of this.links.values()) { g.live = false; this.wake(g); } this.all({ k: 'go', n: sim.n, trip: this.trip }); }
+    ride(n) { if (this.at === null) for (const q of this.list) q.in = q.ok; this.trip++; this.at = n; this.sim = null; this.said(); for (const g of this.links.values()) { g.live = false; g.q = []; if (this.entry(g).in) this.tell(this.lift(false), g.c); } }
+    begin(sim) { this.sim = sim; for (const g of this.links.values()) { g.live = false; this.wake(g); if (this.entry(g).in) this.tell({ k: 'go', n: sim.n, trip: this.trip }, g.c); } }
     // that device has built the floor: tell it all that is there, then only what is new
     wake(g) { const s = this.sim; if (g.live || g.want !== this.trip + ':' + s.n) return; g.live = true; g.q = [...s.rifts, ...(s.exit ? [s.exit] : [])].map(r => pack('rift', [r])).concat(s.mobs.map(m => pack('spawn', [m])), s.zones.map(z => pack('zone', [z]))); this.tell({ k: 's', trip: this.trip, e: g.q, s: state(s) }, g.c); g.q = []; }
     // every thing the Sim tells passes here too; coins only to the one who earned them
@@ -123,11 +134,11 @@
     flush(dt) { for (const m of this.sim.mobs) if (m.bit) m.bitten = true; this.sent += dt; if (this.sent < 1 / 28) return; this.sent = 0; let s = null; for (const g of this.links.values()) { if (!g.live) continue; s = s || JSON.stringify(state(this.sim)); this.tell(`{"k":"s","trip":${this.trip},"e":${JSON.stringify(g.q)},"s":${s}}`, g.c); g.q = []; } for (const m of this.sim.mobs) m.bitten = false; }
 
     // the other devices
-    guest(m) { switch (m.k) { case 'list': this.list = m.list; this.on.list(); break; case 'ride': this.trip = m.trip; this.at = m.n; this.going = false; this.sim = null; this.on.ride(m.n, m.orbs || {}); break; case 'go': if (m.trip === this.trip) { this.going = true; this.on.go(m.n); } break; case 'bye': this.end('host'); break;
+    guest(m) { switch (m.k) { case 'list': this.list = m.list; this.at = m.at; this.on.list(); break; case 'ride': this.trip = m.trip; this.at = m.n; this.going = !!m.live; this.sim = null; this.on.ride(m.n, m.orbs || {}, m.row); break; case 'rest': this.on.rest(); break; case 'go': if (m.trip === this.trip) { this.going = true; this.on.go(m.n); } break; case 'bye': this.end('host'); break;
       case 's': if (this.sim && m.trip === this.trip && m.s.n === this.sim.n) { this.fed = Date.now(); this.sim.happen(m.e); if (this.sim) this.sim.take(m.s); } break; } }
     ready(mirror) { this.sim = mirror; this.fed = Date.now(); this.tell({ k: 'ready', n: mirror.n, trip: this.trip }); }
     ask(what) { this.tell({ k: 'ask', what }); }
-    send(dt, away) { const s = this.sim, p = s.me, i = p.input, L = i.look; this.sent += dt; if (this.sent < 1 / 32 && !s.pressed) return; this.sent = 0; this.tell({ k: 'i', x: r2(p.x), z: r2(p.z), d: r2(p.dir), m: r2(p.moving), ix: r2(i.x), iz: r2(i.z), f: i.fire ? 1 : 0, s: s.pressed ? 1 : 0, w: p.warp, a: away ? 1 : 0, g: p.save.gun, o: p.save.shoes ? 1 : 0, l: L ? [L.x, L.y, L.z, L.fx, L.fy, L.fz].map(v => Math.round(v * 1000) / 1000) : 0 }); s.pressed = false; }
+    send(dt, away, keep) { const s = this.sim, p = s.me, i = p.input, L = i.look; this.sent += dt; if (this.sent < 1 / 32 && !s.pressed) return; this.sent = 0; this.tell({ k: 'i', x: r2(p.x), z: r2(p.z), d: r2(p.dir), m: r2(p.moving), ix: r2(i.x), iz: r2(i.z), f: i.fire ? 1 : 0, s: s.pressed ? 1 : 0, w: p.warp, a: away ? 1 : 0, c: keep, g: p.save.gun, o: p.save.shoes ? 1 : 0, l: L ? [L.x, L.y, L.z, L.fx, L.fy, L.fz].map(v => Math.round(v * 1000) / 1000) : 0 }); s.pressed = false; }
   };
   // how many of a monster's coins are for player id: all to the one who shot it down, the king's in equal parts
   G.share = (sim, m, pay, p, id) => !pay ? 0 : m.id === 'king' ? Math.round(pay / sim.players.length) : (p && p.save ? p : sim.players[0]).id === id ? pay : 0;

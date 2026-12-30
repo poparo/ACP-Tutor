@@ -1,10 +1,25 @@
 // Short, soft sounds made in code. Nothing plays by itself: no monster noises, no music.
 {
-  let ac, out, on = true; const last = {};
+  let ac, out, on = true; const last = {}; let tune = 0; // the horn plays the next note of its tune
   const tone = (type, a, b, len, vol, at = 0) => { if (!ac || !on) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02); };
   let nb; const hiss = (f, len, vol, q = 1, at = 0) => { if (!ac || !on) return; const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } s.buffer = nb; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + len); };
   const S = {
     spark() { tone('square', 980, 240, .1, .07); tone('sine', 1500, 500, .08, .06); }, storm() { tone('square', 720, 300, .05, .045); }, prism() { [880, 700, 560].forEach((f, i) => tone('sawtooth', f, f * .3, .16, .045, i * .01)); hiss(1400, .12, .1); }, frost() { tone('sine', 1600, 700, .16, .1); tone('triangle', 2100, 1500, .12, .05, .03); }, nova() { tone('sine', 260, 110, .2, .28); hiss(400, .14, .12); }, rail() { tone('sawtooth', 1400, 90, .4, .09); tone('sine', 700, 60, .45, .22); }, boomer() { tone('sine', 150, 45, .35, .4); hiss(350, .3, .28, .6); },
+    // one sound for each weapon, named by the weapon's id
+    bubble() { tone('sine', 280, 860, .12, .14); tone('sine', 620, 1500, .07, .07, .07); },
+    hoop() { [340, 430, 540].forEach((f, i) => tone('triangle', f, f * 1.25, .07, .13, i * .05)); },
+    paper() { hiss(2600, .16, .15, .8); hiss(1500, .14, .11, .8, .09); tone('sine', 1250, 1650, .08, .035, .02); },
+    spring() { [190, 460, 230, 520, 270].forEach((f, i) => tone('sine', f, i % 2 ? f * .6 : f * 1.7, .07, .17, i * .05)); },
+    firefly() { [2100, 2500, 2300].forEach((f, i) => { tone('sine', f, f * 1.12, .05, .05, i * .06); tone('triangle', f / 4, f / 4, .05, .06, i * .06); }); },
+    wave() { hiss(480, .42, .3, .5); hiss(1500, .3, .1, .6, .1); tone('sine', 210, 120, .3, .12); },
+    top() { tone('sawtooth', 130, 330, .28, .07); tone('triangle', 260, 620, .28, .12); hiss(900, .1, .08); },
+    note() { const f = [523, 659, 784, 880, 784, 659, 587, 698][tune++ % 8]; tone('triangle', f, f, .2, .15); tone('sine', f * 2, f * 2, .12, .05); },
+    jelly() { tone('sine', 340, 170, .2, .2); tone('sine', 250, 520, .22, .12, .11); hiss(700, .12, .06, 2, .05); },
+    hammer() { tone('square', 150, 90, .1, .08); tone('triangle', 240, 760, .22, .2, .03); hiss(500, .14, .16); },
+    ribbon() { tone('sine', 880, 1380, .06, .08); tone('sine', 1380, 940, .07, .07, .05); },
+    cube() { [420, 560, 420, 840].forEach((f, i) => tone('square', f, f, .035, .06, i * .045)); tone('sine', 1680, 1680, .14, .05, .18); },
+    bloom() { [523, 659, 988].forEach((f, i) => tone('triangle', f, f * 1.01, .34, .12, i * .08)); hiss(1100, .3, .08, .7); },
+    galaxy() { tone('sine', 85, 420, .5, .26); tone('sine', 1250, 210, .45, .08); tone('triangle', 640, 1280, .3, .07, .12); },
     hit() { tone('triangle', 420, 190, .09, .18); }, burst() { for (let i = 0; i < 5; i++) tone('triangle', 260 + i * 90, 160 + i * 60, .1, .12, i * .035); hiss(700, .2, .16); }, coin() { tone('square', 988, 988, .06, .05); tone('square', 1319, 1319, .16, .05, .06); }, buy() { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .16, .14, i * .07)); }, no() { tone('triangle', 220, 160, .18, .16); }, click() { tone('triangle', 620, 520, .05, .1); }, tickle() { [520, 440, 560, 400].forEach((f, i) => tone('sine', f, f * .8, .1, .16, i * .07)); }, ding() { tone('sine', 1175, 1175, .5, .14); tone('sine', 880, 880, .7, .14, .18); }, door() { hiss(300, .45, .14, .6); },
     // the right weapon: lower and heavier than a normal hit
     heavy() { tone('sine', 190, 55, .2, .42); tone('triangle', 330, 90, .12, .2); hiss(260, .12, .2, .7); }, armor() { tone('triangle', 240, 200, .12, .16); tone('sine', 420, 380, .14, .08); },

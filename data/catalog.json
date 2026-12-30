@@ -66,7 +66,7 @@
    "name": "คิดเลข", "en": "Arithmetic",
    "icon": "math-ep",
    "color": "#1d5bbf",
-   "lead": ["add", "sub", "mul", "hansan", "hanyao"]
+   "lead": ["numline", "tenframe", "numbond", "add", "sub", "mul", "hansan", "hanyao"]
   },
   {
    "id": "frac",
@@ -100,6 +100,37 @@
   }
  ],
  "games": [
+  {
+   "id": "numline",
+   "name": "เส้นจำนวน",
+   "en": "Number line",
+   "icon": "numline",
+   "pic": "assets/games/numline.svg",
+   "href": "#/game/numline",
+   "benefit": "ขยับลิฟต์บนเส้นจำนวน เห็นว่าบวกและลบคืออะไร", "benefitEn": "Move the lift along the number line to see adding and taking away",
+   "grade": "p1", "age": "อนุบาล", "ageEn": "Kindergarten",
+   "cat": "calc"
+  },
+  {
+   "id": "tenframe",
+   "name": "Ten frame",
+   "icon": "tenframe",
+   "pic": "assets/games/tenframe.svg",
+   "href": "#/game/tenframe",
+   "benefit": "เห็นจำนวนเป็นภาพ และเติมให้เต็ม 10", "benefitEn": "See numbers as pictures and fill up to 10",
+   "grade": "p1", "age": "อนุบาล", "ageEn": "Kindergarten",
+   "cat": "calc"
+  },
+  {
+   "id": "numbond",
+   "name": "Number bond",
+   "icon": "numbond",
+   "pic": "assets/games/numbond.svg",
+   "href": "#/game/numbond",
+   "benefit": "แยกจำนวนเป็นสองส่วน แล้วรวมให้เร็วขึ้น", "benefitEn": "Split a number into two parts to add faster",
+   "grade": "p1", "age": "อนุบาล", "ageEn": "Kindergarten",
+   "cat": "calc"
+  },
   {
    "id": "add",
    "name": "บวกเลข",

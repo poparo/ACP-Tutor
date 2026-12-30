@@ -14,7 +14,8 @@
   window.RiftBack = () => {
     if (el('load') || document.body.classList.contains('paused') || view() === 'title') return false;
     const v = view();
-    if (CLOSE[v]) el(CLOSE[v]).click();
+    if (v === 'end' && el('eHome').hidden) el('eMore').click(); // ชนะในห้องหลายคน: ปุ่มที่มีคือ "กลับห้อง"
+    else if (CLOSE[v]) el(CLOSE[v]).click();
     if (v === 'story') G.test.go('title'); // หน้าเล่าเรื่องไม่มีปุ่มกลับ
     if (v === 'ride' || v === 'scene') { G.test.go('play'); G.test.pause(true); G.test.go(v); } // เกมหยุดได้เฉพาะหน้า play จึงสลับไปหยุดแล้วกลับมาในจังหวะเดียว
     else if (view() === 'play') el('pause').click(); // รวมร้านที่เปิดระหว่างเล่น: ออกจากร้านแล้วหยุด

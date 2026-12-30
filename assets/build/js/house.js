@@ -17,6 +17,9 @@ G.HOUSES = {};
   const slab = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   const bricks = (g, w, h, d, y0) => { const rows = Math.round(h / .2), r = rng(5); for (let j = 0; j < rows; j++) { const n = Math.round(w / .42), off = j % 2 ? .21 : 0; for (let i = 0; i <= n; i++) { let a = -w / 2 + i * w / n - (off ? w / n / 2 : 0), b = a + w / n; a = Math.max(a, -w / 2); b = Math.min(b, w / 2); if (b - a > .05) g.box(b - a - .02, .18, d, (a + b) / 2, y0 + .1 + j * .2, 0, r() < .35 ? '#ffffff' : r() < .5 ? '#eeeeee' : '#dcdcdc', .03); } } };
 
+  // a brick chimney, n rows high
+  const stack = (e, x, y, z, n) => { const r = rng(3); for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) e.box(.4, .19, .4, x + (i - .5) * .42, y + j * .2, z + (k - .5) * .42, [BRICK, BRICK2, BRICK3][r() * 3 | 0], .03); e.box(1, .16, 1, x, y + n * .2 + .08, z, '#8b8f98', .04); };
+
   // id, step, where it goes, how it is turned, where to stand when putting it in, what it looks like, simple outline
   // paint: the part that takes colour; ex: its colour in the example; raw: its colour before painting
   const winParts = (p, e) => { // window with shutters, in the hole 1.6 x 1.2
@@ -42,7 +45,7 @@ G.HOUSES = {};
       parts(p, e) {
         for (const s of [-1, 1]) { const sh = new THREE.Shape([new THREE.Vector2(-3, 0), new THREE.Vector2(3, 0), new THREE.Vector2(0, RIDGE - .02)]), g = new THREE.ExtrudeGeometry(sh, { depth: TH, bevelEnabled: false }); g.translate(0, 0, -TH / 2); g.rotateY(Math.PI / 2); g.translate(s * 3.85, 0, 0); p.raw(g, '#ffffff', .02); e.cyl(.34, .4, s * 3.85, .78, 0, TRIM, 'x').cyl(.24, .44, s * 3.85, .78, 0, '#7cc8ee', 'x'); }
         for (const s of [-1, 1]) for (let i = 0; i < 5; i++) e.raw(pose(rbox(9.2, .14, SLEN / 5 - .02, .03), 0, RIDGE + .06 - (i + .5) / 5 * 2.2, s * (i + .5) / 5 * 3.6, s * SL), i % 2 ? WOOD : WOOD2);
-        e.box(9.3, .2, .3, 0, RIDGE + .1, 0, WOOD2, .05); const r = rng(3); for (let j = 0; j < 9; j++) for (let i = 0; i < 2; i++) for (let k = 0; k < 2; k++) e.box(.4, .19, .4, 2.4 + (i - .5) * .42, .9 + j * .2, -1.3 + (k - .5) * .42, [BRICK, BRICK2, BRICK3][r() * 3 | 0], .03); e.box(1, .16, 1, 2.4, 2.78, -1.3, '#8b8f98', .04);
+        e.box(9.3, .2, .3, 0, RIDGE + .1, 0, WOOD2, .05); stack(e, 2.4, .9, -1.3, 9);
       }, shape: () => { const s = new THREE.Shape([new THREE.Vector2(-3.6, -.3), new THREE.Vector2(3.6, -.3), new THREE.Vector2(0, RIDGE + .1)]), g = new THREE.ExtrudeGeometry(s, { depth: 9.2, bevelEnabled: false }); g.translate(0, 0, -4.6); g.rotateY(Math.PI / 2); return g; } },
     ...[1, -1].map(s => ({ id: 'tile' + s, step: 7, at: [0, TOP + RIDGE - 1.1 + .24, s * 1.86], ry: s > 0 ? 0 : Math.PI, rx: SL, stand: [0, s * 6.2], paint: 1, raw: '#c9b8a4', ex: '#e8503a', parts(p) { tileRows(p); }, shape: () => slab(9.2, .2, SLEN) })),
   ];
@@ -55,12 +58,12 @@ G.HOUSES = {};
     const p = new Geo(), e = new Geo(); d.parts(p, e);
     if (p.list.length) { const m = p.mesh(G.paintable(example ? d.ex : d.raw || RAW)); m.userData.part = d.id; g.userData.main = m; if (d.door) { const h = new THREE.Group(); const w = d.hw || .6; h.position.x = -w; m.position.x = w; h.add(m); g.add(h); g.userData.hinge = h; } else g.add(m); }
     if (e.list.length) { const m = e.mesh(); m.userData.part = d.id; g.add(m); g.userData.extra = m; }
-    if (d.pane) { const m = new THREE.Mesh(rbox(d.pane[0], d.pane[1], .05, .02), glassMat); m.renderOrder = 2; g.add(m); }
+    if (d.pane) { const m = new THREE.Mesh(rbox(d.pane[0], d.pane[1], .05, .02), glassMat), h = g.userData.hinge; m.renderOrder = 2; m.position.set(h ? d.hw || .6 : 0, d.pane[2] || 0, 0); (h || g).add(m); }
     return g;
   };
   G.setHome = (g, d) => { g.position.set(...d.at); g.rotation.set(0, d.ry, 0); if (d.rx) g.rotateX(d.rx); g.scale.setScalar(1); };
   G.exampleHouse = h => { const g = new THREE.Group(); g.add(h.base()); for (const d of h.pieces) { const q = G.makePiece(d, true); G.setHome(q, d); g.add(q); } if (h.gifts) g.add(h.gifts()); return g; };
-  G.kit = { TH, TRIM, WOOD, WOOD2, RAW, holeShape, slab, bricks };
+  G.kit = { TH, TRIM, WOOD, WOOD2, RAW, holeShape, slab, bricks, stack };
 
   // ---------- sides of a rectangle, used for walls and for the way round ----------
   const R = G.rect = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });

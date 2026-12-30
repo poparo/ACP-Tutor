@@ -1,5 +1,5 @@
-/* วาดภาพปกของเส้นจำนวน Ten frame และ Number bond จากชิ้นส่วนเดียวกับในเกม (assets/numgame.js)
-   ใช้: node _tools/game-art/number-covers.js  → เขียน assets/games/{numline,tenframe,numbond}.svg */
+/* วาดภาพปกของเส้นจำนวน Ten frame และ Number bond จากชิ้นส่วนเดียวกับในเกม (assets/numgame.js) และภาพปกมินิเกม
+   ใช้: node _tools/game-art/number-covers.js  → เขียน assets/games/{numline,tenframe,numbond,mini}.svg */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '../..');
 const box = { window: {}, document: {} }; vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/numgame.js'), 'utf8'), box);
@@ -23,7 +23,14 @@ const ART = {
     return b + R(248, 56, 34, 40, 8, '#d8f1ff') + C(279, 142, 6, '#fff6c9') + [84, 226].map(x => C(x, 160, 18, '#3b3f55') + C(x, 160, 8, '#dfe4f0')).join('');
   })()],
   numbond: ['#a9703f', '#9d6534', '#3d1f08', P('M160 72L88 132M160 72L232 132', 'none', '#7a4a21', 8) + C(160, 58, 40, '#fff3da') + [[-14, -14], [14, -14], [-14, 14], [14, 14], [0, 0]].map(a => G(160 + a[0] * 1.2, 58 + a[1] * 1.2, .86, cookie)).join('') +
-    C(80, 142, 36, '#ffd9a0') + C(240, 142, 36, '#ffd9a0') + [[66, 128], [96, 128], [80, 156], [226, 142], [256, 142]].map(a => G(a[0], a[1], 1.15, cookie)).join('') + G(34, 104, 1.35, head('bear')) + G(286, 104, 1.35, head('rabbit'))]
+    C(80, 142, 36, '#ffd9a0') + C(240, 142, 36, '#ffd9a0') + [[66, 128], [96, 128], [80, 156], [226, 142], [256, 142]].map(a => G(a[0], a[1], 1.15, cookie)).join('') + G(34, 104, 1.35, head('bear')) + G(286, 104, 1.35, head('rabbit'))],
+  mini: ['#8a35e8', '#7d28db', '#2f0a5c', (() => { // ถุงเท้า ปุ่มไฟ เฟือง: 3 การ์ดจากเมนูของเกม
+    const card = (x, y, a, b) => `<g transform="translate(${x} ${y}) rotate(${a})">${R(-46, -58, 92, 116, 16, '#fff') + R(-39, -51, 78, 102, 11, '#bfe6fb') + b}</g>`;
+    const sock = f => P('M-11-34H11V4C11 9 14 11 20 14C30 19 27 34 14 34H2C-7 34-11 28-11 20z', f) + R(-13, -38, 26, 11, 4, '#fff6dc') + P('M-11-16H11M-11-4H11', 'none', '#ffd23f', 6);
+    const cog = [0, 45, 90, 135].map(d => `<rect x="-6" y="-33" width="12" height="66" rx="3" fill="#ff9f43" transform="rotate(${d})"/>`).join('') + C(0, 0, 25, '#ff9f43') + C(0, 0, 17, '#ffc93c') + C(0, 0, 7, '#2b2d42');
+    const lamp = (x, y, f) => C(x, y, 14.5, '#2b2d42') + C(x, y, 11.5, f);
+    return card(68, 106, -10, sock('#ff5a4a')) + card(252, 106, 10, cog) + card(160, 94, 0, lamp(-17, -30, '#ff5a4a') + lamp(17, -30, '#ffc93c') + lamp(-17, 2, '#3fa7f0') + lamp(17, 2, '#45bf63') + P('M0 22l4.500 9.500 10.300 1.300-7.600 7.200 2 10.200L0 45.300l-9.200 4.900 2-10.200-7.600-7.200 10.300-1.300z', '#ffd23f', '#fff', 2));
+  })()]
 };
 Object.keys(ART).forEach(id => {
   const [bg, dot, shade, art] = ART[id]; let dots = '';

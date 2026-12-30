@@ -4,21 +4,41 @@
 // power = damage of one hit, wait = seconds between shots, far = reach in blocks, n = bolts in one shot.
 {
   const S = .044, INK = '#2b2447', W = '#f3f6fb', G1 = '#b9c4d6', G2 = '#7d88a3';
-  // [solid cubes, glowing cubes]
+  // Round shapes for the toys: ball = a ball around 0,0,0 (hollow from r0 outwards), ring = a disc or ring that faces the front, side = the same seen from the side, like a wheel.
+  Object.assign(Vox.prototype, {
+    ball(r, c, r0 = 0) { const n = Math.ceil(r); return this.box(-n, -n, -n, n * 2 + 1, n * 2 + 1, n * 2 + 1, (x, y, z) => { const d = Math.hypot(x, y, z); return d > r || d < r0 ? undefined : typeof c === 'function' ? c(x, y, z) : c; }); },
+    ring(cx, cy, z, r0, r1, c, d = 1) { const n = Math.ceil(r1); return this.box(cx - n, cy - n, z, n * 2 + 1, n * 2 + 1, d, (x, y, Z) => { const q = Math.hypot(x - cx, y - cy); return q > r1 || q < r0 ? undefined : typeof c === 'function' ? c(x, y, Z) : c; }); },
+    side(x, cy, cz, r0, r1, c, d = 1) { const n = Math.ceil(r1); return this.box(x, cy - n, cz - n, d, n * 2 + 1, n * 2 + 1, (X, y, z) => { const q = Math.hypot(y - cy, z - cz); return q > r1 || q < r0 ? undefined : typeof c === 'function' ? c(X, y, z) : c; }); } });
+  // [solid cubes, glowing cubes]. In the order of the shop: cheap to dear.
   const T = {
     spark: { name: 'สปาร์ค', full: 'ปืนพกสปาร์ค', price: 0, power: 10, wait: .36, far: 8, glow: 0x39e6ff, beats: ['tv'], text: 'คู่ใจนักล่า ยิงแม่น', make: () => [
       new Vox().box(-1, 1, -4, 3, 3, 12, W).box(-1, 4, -4, 3, 1, 7, '#2f6bf0').box(-2, 2, -3, 5, 1, 5, '#2f6bf0').box(-1, 0, -3, 3, 1, 8, G2).box(-1, -5, -3, 3, 5, 3, INK).box(0, -2, 0, 1, 1, 3, G2).box(0, -1, 2, 1, 1, 1, G2).box(-1, 1, 8, 3, 3, 1, INK).box(0, 5, -4, 1, 1, 2, INK),
       new Vox().box(0, 2, 9, 1, 1, 2, '#39e6ff').box(-2, 3, 3, 1, 1, 4, '#39e6ff').box(2, 3, 3, 1, 1, 4, '#39e6ff').box(-1, 4, 4, 3, 1, 1, '#39e6ff').box(-1, 4, 6, 3, 1, 1, '#39e6ff')] },
+    bubble: { name: 'ฟองสบู่', full: 'ปืนเป่าฟองสบู่', price: 60, power: 11, wait: .42, far: 7, glow: 0x8fe9ff, beats: ['imp'], text: 'ฟองลอยดุ๊กดิ๊ก แตะแล้วแตกโป๊ะ', make: () => [
+      new Vox().soft(-2, 0, -7, 5, 5, 9, '#ff9ecb', 1, 1).box(-1, -5, -4, 3, 5, 3, INK).box(0, 1, 2, 1, 2, 5, W).ring(0, 2, 7, 3.4, 4.6, '#ff6fae').box(-1, 5, -5, 3, 2, 3, W),
+      new Vox().ring(0, 2, 7, 0, 3.3, (x, y) => (x + y) % 3 ? '#c9f6ff' : '#ffd9f3').box(-3, 2, -5, 1, 1, 5, '#8fe9ff').box(3, 2, -5, 1, 1, 5, '#8fe9ff')] },
+    hoop: { name: 'ห่วงกลิ้ง', full: 'ปืนห่วงกลิ้ง', price: 90, power: 14, wait: .5, far: 8, glow: 0x9dff4a, beats: ['bin'], text: 'ห่วงแสงกลิ้งไปชนเหมือนล้อ', make: () => [
+      new Vox().box(-1, 0, -8, 3, 4, 15, '#2fae5a').box(-1, -5, -4, 3, 5, 3, INK).box(-2, 1, -8, 5, 2, 4, W).box(-1, -1, 2, 3, 1, 5, INK).box(-1, 4, -2, 3, 1, 2, INK).box(-1, 4, 5, 3, 1, 2, INK),
+      new Vox().side(0, 7, 2, 2.6, 4.6, (x, y, z) => (y + z + 40) % 4 < 2 ? '#9dff4a' : '#f4ffd8').box(0, 1, 7, 1, 2, 3, '#9dff4a')] },
     storm: { name: 'พายุ', full: 'ปืนกลพายุแสง', price: 120, power: 5, wait: .1, far: 8, spread: .07, glow: 0xffe23b, beats: ['imp'], text: 'รัวไม่ยั้ง ยิงได้ 10 นัดต่อวินาที', make: () => [
       new Vox().box(-1, 0, -8, 3, 5, 14, '#ff8a1f').box(-1, 0, -12, 3, 4, 4, INK).box(-1, 4, -12, 3, 1, 5, INK).box(-2, 1, -3, 5, 3, 7, INK).box(-1, -5, -4, 3, 5, 3, INK).box(-1, -6, 2, 3, 6, 3, G2).box(-1, 5, -3, 3, 1, 7, INK).box(-1, 6, -3, 1, 1, 7, INK).box(1, 6, -3, 1, 1, 7, INK)
         .box(-2, 0, 6, 2, 2, 11, G1).box(1, 0, 6, 2, 2, 11, G1).box(-2, 3, 6, 2, 2, 11, G1).box(1, 3, 6, 2, 2, 11, G1).box(-2, 0, 11, 5, 5, 1, INK).box(-2, 0, 16, 5, 5, 1, INK),
       new Vox().box(-2, 2, -2, 1, 1, 5, '#ffe23b').box(2, 2, -2, 1, 1, 5, '#ffe23b').box(0, 2, 6, 1, 1, 12, '#ffe23b').box(-1, -5, 5, 3, 4, 1, '#ffe23b')] },
+    paper: { name: 'นกกระดาษ', full: 'ปืนนกกระดาษ', price: 150, power: 16, wait: .5, far: 11, glow: 0xffb3a0, beats: ['lamp'], text: 'นกพับร่อนส่ายไปหาเป้า บินไกล', make: () => [
+      new Vox().box(-1, 0, -9, 3, 3, 16, '#fff3dc').box(-1, -5, -4, 3, 5, 3, INK).box(-2, -1, -9, 5, 1, 13, '#f0634a').box(-3, 3, -4, 7, 1, 9, (x, y, z) => Math.abs(x) <= 3 - Math.max(0, z - 1) * .8 ? '#ffffff' : undefined).box(-4, 4, -4, 2, 1, 5, '#f0634a').box(3, 4, -4, 2, 1, 5, '#f0634a').box(0, 4, -3, 1, 2, 6, '#ffd9cc'),
+      new Vox().box(0, 1, 7, 1, 1, 3, '#ffb3a0').box(-2, 1, -7, 1, 1, 9, '#ff8a70').box(2, 1, -7, 1, 1, 9, '#ff8a70')] },
     prism: { name: 'ปริซึม', full: 'ลูกซองปริซึม', price: 180, power: 9, n: 5, wait: .72, far: 5.5, glow: 0xff5fd0, beats: ['lamp'], text: 'ยิงทีละ 5 ลำ ใกล้ยิ่งแรง', make: () => [
       new Vox().box(-1, 0, -11, 3, 4, 7, '#6b2bd9').box(-1, 1, -4, 3, 4, 8, W).box(-2, 1, -3, 5, 3, 5, '#6b2bd9').box(-1, -5, -4, 3, 5, 3, INK).box(-1, -1, 3, 3, 2, 6, INK).box(-2, 1, 4, 5, 4, 5, '#8b4bf5').box(-3, 0, 9, 7, 6, 3, W).box(-4, -1, 12, 9, 8, 2, '#6b2bd9').box(-3, 0, 12, 7, 6, 2, null),
       new Vox().box(-3, 0, 12, 7, 6, 1, (x, y) => (x + y) % 2 ? '#ff5fd0' : '#ffb3ec').box(0, 5, -3, 1, 1, 7, '#ff5fd0').box(-2, 5, 5, 5, 1, 1, '#ff5fd0').box(-2, 5, 7, 5, 1, 1, '#ff5fd0')] },
+    spring: { name: 'สปริง', full: 'ปืนสปริงเด้งดึ๋ง', price: 210, power: 18, wait: .55, far: 7, push: 3, glow: 0xff5a4d, beats: ['bin', 'tv'], text: 'สปริงยืดหด ดันปีศาจให้ถอยไกล', make: () => [
+      new Vox().box(-2, -1, -8, 5, 6, 8, '#2f6bf0').box(-1, -5, -4, 3, 5, 3, INK).box(-1, 5, -6, 3, 1, 4, W).box(0, 1, 0, 1, 2, 9, G1).soft(-3, -2, 9, 7, 8, 2, '#2f6bf0', 1, 1),
+      (() => { const v = new Vox(); for (let k = 0; k < 60; k++) v.set(Math.round(Math.cos(k * .42) * 2.6), 2 + Math.round(Math.sin(k * .42) * 2.6), Math.floor(k * .15), k % 2 ? '#ff5a4d' : '#ffb0a6'); return v; })()] },
     frost: { name: 'เหมันต์', full: 'ปืนเหมันต์', price: 240, power: 14, wait: .5, far: 9, freeze: 1.6, glow: 0x9af4ff, beats: ['bug'], text: 'โดนแล้วปีศาจแข็ง ขยับไม่ได้', make: () => [
       new Vox().box(-1, 0, -9, 3, 4, 15, '#dff3ff').box(-1, -5, -4, 3, 5, 3, '#1f4f8f').box(-2, 0, -9, 5, 3, 4, '#1f4f8f').box(-1, -3, 3, 3, 3, 3, '#1f4f8f').box(-2, 0, 6, 5, 4, 3, '#1f4f8f').box(-1, 4, -8, 3, 1, 3, '#1f4f8f').box(-1, 4, 2, 3, 1, 4, '#1f4f8f'),
       new Vox().soft(-2, 4, -5, 5, 5, 7, (x, y, z) => hash(x, y, z) > .55 ? '#e8fdff' : '#7fe6ff', 1, 1).box(0, 1, 9, 1, 2, 9, '#b8f7ff').box(-2, 1, 9, 1, 1, 6, '#7fe6ff').box(2, 1, 9, 1, 1, 6, '#7fe6ff').box(0, 3, 9, 1, 1, 5, '#7fe6ff').box(-1, 0, 9, 3, 1, 3, '#7fe6ff')] },
+    firefly: { name: 'หิ่งห้อย', full: 'โคมปล่อยหิ่งห้อย', price: 280, power: 9, n: 3, wait: .7, far: 8, glow: 0xd9ff5a, beats: ['imp', 'cloth'], text: 'ปล่อยทีละ 3 ตัว บินแยกกันไปหาเป้า', make: () => [
+      new Vox().box(-1, 0, -9, 3, 3, 9, '#8a5a34').box(-1, -5, -4, 3, 5, 3, INK).soft(-3, -1, 0, 7, 1, 7, '#5d3a20', 1, 0).soft(-3, 6, 0, 7, 2, 7, '#5d3a20', 1, 1).box(-3, 0, 0, 1, 6, 1, INK).box(3, 0, 0, 1, 6, 1, INK).box(-3, 0, 6, 1, 6, 1, INK).box(3, 0, 6, 1, 6, 1, INK).box(-1, 8, 2, 3, 1, 3, INK),
+      new Vox().box(-1, 1, 2, 2, 2, 2, '#d9ff5a').box(1, 3, 4, 2, 2, 2, '#fff7a0').box(-2, 4, 1, 1, 1, 1, '#d9ff5a').box(0, 2, 7, 1, 2, 2, '#d9ff5a')] },
     nova: { name: 'โนวา', full: 'เครื่องยิงโนวา', price: 350, power: 35, wait: 1.1, far: 9, blast: 2.3, glow: 0xff9a2e, beats: ['cloth', 'fridge'], text: 'ลูกไฟระเบิด โดนทั้งกลุ่ม', make: () => [
       new Vox().soft(-3, -1, -10, 7, 7, 20, (x, y, z) => (z + 40) % 7 === 0 ? INK : '#1f8f78', 1, 1).box(-3, -1, 10, 7, 7, 3, '#ffb42e').soft(-4, -2, 13, 9, 9, 3, '#1f8f78', 1, 1).box(-2, 0, 10, 5, 5, 6, null).box(-1, -6, -4, 3, 5, 3, INK).box(-1, -6, 4, 3, 5, 3, INK).box(-2, 6, -4, 5, 2, 6, INK).soft(-4, -2, -13, 9, 9, 3, '#ffb42e', 1, 1),
       new Vox().soft(-2, 0, 11, 5, 5, 4, (x, y, z) => hash(x, y, z) > .5 ? '#ffe08a' : '#ff9a2e', 1, 1).box(-4, 2, -7, 1, 1, 4, '#ff9a2e').box(4, 2, -7, 1, 1, 4, '#ff9a2e').box(-4, 2, 1, 1, 1, 6, '#ff9a2e').box(4, 2, 1, 1, 1, 6, '#ff9a2e').box(-1, 6, 3, 3, 1, 5, '#ff9a2e')] },
@@ -32,9 +52,10 @@
   };
   // What each weapon's shot looks like in the air. EVERY WEAPON HAS ITS OWN: shape and movement differ, not only colour, so a child can tell them apart.
   // v = blocks per second, make(i) = the thing that flies (i = which bolt of the shot), move(thing, age, i) = how it moves on its way, trail(put, i) = bits left behind.
-  // Hits are counted along the straight line; make and move are looks only. lob = height of the longest throw in blocks. The rail draws a beam (main.js) and has none of these.
+  // Hits are counted along the straight line; make and move are looks only. lob = height of the longest throw in blocks. The rail draws a beam (draw.js) and has none of these. boom = the two colours of the blast and of its ring, for a weapon with blast.
   const LM = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), geos = {}, shape = (k, s, o, f) => () => new THREE.Mesh(geos[k] = geos[k] || f().geo(s, o, 0), LM);
   const RAIN = [['#ff4d6d', '#ffc2cd'], ['#ff9f1c', '#ffe3b0'], ['#25c26e', '#c4ffdc'], ['#2f8df0', '#cfe8ff'], ['#a64bf5', '#ecd2ff']];
+  const GLASS = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, depthWrite: false });
   const SHOT = {
     // a lightning bolt that flips from side to side as it flies
     spark: { v: 16, make: shape('spark', .058, [4, 6, 1], () => { const v = new Vox(); ['....bbbb', '...bwwb.', '..bwwb..', '.bwwbbb.', '.bwwwwwb', '.bbbbwwb', '....bwb.', '...bwb..', '..bwb...', '..bb....', '.bb.....', '.b......'].forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') v.box(x, 11 - y, 0, 1, 1, 2, c === 'w' ? '#f2ffff' : '#0b5cff'); })); return v; }), move: (m, t) => { const k = Math.floor(t * 22) % 2 ? 1 : -1; m.scale.x = k; m.rotation.z = k * .35; } },
@@ -45,7 +66,17 @@
     // one big snowflake turning slowly, with snow falling behind it
     frost: { v: 11, make: shape('frost', .062, [.5, .5, .5], () => { const v = new Vox(), B = '#38a9ff', I = '#f4fdff'; for (let k = -6; k <= 6; k++) { v.box(k, 0, 0, 1, 1, 1, I).box(0, k, 0, 1, 1, 1, I); if (Math.abs(k) < 5) v.box(k, k, 0, 1, 1, 1, B).box(k, -k, 0, 1, 1, 1, B); } for (const s of [-1, 1]) for (const e of [-1, 1]) v.box(4 * s, e, 0, 1, 1, 1, B).box(5 * s, 2 * e, 0, 1, 1, 1, B).box(e, 4 * s, 0, 1, 1, 1, B).box(2 * e, 5 * s, 0, 1, 1, 1, B).box(s, e, 0, 1, 1, 1, I); return v; }), move: (m, t) => { m.rotation.z = t * 4; }, trail: put => { put('#ffffff', .11, .7, 3); put('#7fd0ff', .08, .6, 3); } },
     // a heavy fireball thrown in a high arc, with flames and smoke behind it
-    nova: { v: 9.5, lob: 2, make: shape('nova', .1, [3.5, 3.5, 3.5], () => new Vox().soft(0, 0, 0, 7, 7, 7, (x, y, z) => { const h = hash(x, y, z); return h > .62 ? '#ffe36b' : h > .3 ? '#ff7a1a' : '#d8321a'; }, 2, 2)), move: (m, t) => { m.rotation.x = t * 7; }, trail: put => { put('#ff7a1a', .2, .35, 0); put('#ffd23f', .14, .3, 0); put('#6b6480', .17, .75, -2); } }
+    nova: { v: 9.5, lob: 2, make: shape('nova', .1, [3.5, 3.5, 3.5], () => new Vox().soft(0, 0, 0, 7, 7, 7, (x, y, z) => { const h = hash(x, y, z); return h > .62 ? '#ffe36b' : h > .3 ? '#ff7a1a' : '#d8321a'; }, 2, 2)), move: (m, t) => { m.rotation.x = t * 7; }, trail: put => { put('#ff7a1a', .2, .35, 0); put('#ffd23f', .14, .3, 0); put('#6b6480', .17, .75, -2); } },
+    // a see-through soap bubble, slow, squashing and stretching like jelly
+    bubble: { v: 7.5, make: () => { const g = new THREE.Group(), m = shape('bubble', .062, [.5, .5, .5], () => new Vox().ball(5, (x, y) => y > 2 ? '#ffd0f0' : y < -2 ? '#8fd6ff' : '#d8fbff', 3.9))(); m.material = GLASS; g.add(m, shape('bubbleShine', .062, [.5, .5, .5], () => new Vox().box(-3, 2, -5, 2, 2, 11, '#ffffff').box(-1, 4, -4, 2, 1, 9, '#ffffff').box(2, -3, -5, 1, 1, 11, '#ffffff').box(-2, 1, -3, 5, 3, 7, null))()); return g; }, move: (m, t) => { const k = Math.sin(t * 11) * .24; m.scale.set(1 + k, 1 - k, 1 + k); m.position.y = Math.sin(t * 5) * .14; } },
+    // an upright hoop with stripes, rolling forward like a wheel and hopping a little
+    hoop: { v: 12, make: () => { const g = new THREE.Group(), m = shape('hoop', .07, [1, .5, .5], () => new Vox().side(0, 0, 0, 3.6, 5.6, (x, y, z) => Math.floor((Math.atan2(y, z) + 7) / .7854) % 2 ? '#3fd12f' : '#f6ffd0', 2))(); g.add(m); g.rotation.y = .75; return g; }, move: (m, t) => { m.children[0].rotation.x = t * 15; m.position.y = Math.abs(Math.sin(t * 8)) * .16 - .15; } },
+    // a folded paper bird gliding from side to side, leaning into every turn
+    paper: { v: 12, make: shape('paper', .07, [.5, 1, 6], () => { const v = new Vox(); for (let z = 0; z < 12; z++) { const w = z < 2 ? 0 : Math.max(0, Math.round((12 - z) * .72)); v.box(0, 0, z, 1, 2, 1, '#f0634a'); for (let x = 1; x <= w; x++) for (const s of [-1, 1]) v.set(x * s, 1 + (x > 3 ? 1 : 0) + (x > 6 ? 1 : 0), z, x === w || x === 4 ? '#ff8a70' : '#ffffff'); } return v.box(0, 2, 0, 1, 3, 2, '#ffffff').box(0, 1, 12, 1, 1, 2, '#ffcf33'); }), move: (m, t) => { m.position.x = Math.sin(t * 9) * .38; m.rotation.z = -Math.cos(t * 9) * .75; m.rotation.y = Math.cos(t * 9) * .3; } },
+    // a coil that stretches long and squeezes short again and again
+    spring: { v: 12, make: shape('spring', .062, [.5, .5, 7], () => { const v = new Vox(); for (let k = 0; k < 170; k++) { const a = k * .148, x = Math.round(Math.cos(a) * 4), y = Math.round(Math.sin(a) * 4), z = Math.floor(k * .083); v.set(x, y, z, Math.floor(k / 21) % 2 ? '#ff3d2e' : '#ffe0a8'); } return v; }), move: (m, t) => { const k = Math.sin(t * 20); m.scale.set(1 - k * .22, 1 - k * .22, 1.05 + k * .6); m.rotation.y = .35; } },
+    // three fireflies beating their wings, each wandering its own way
+    firefly: { v: 10, make: () => { const g = new THREE.Group(), wing = s => { const m = shape('fireflyWing' + s, .06, [s > 0 ? 0 : 1, .5, 2], () => new Vox().box(s > 0 ? 0 : -4, 0, 0, 5, 1, 4, (x, y, z, i, j, k) => (s > 0 ? i : 4 - i) + Math.abs(k - 1.5) > 5 ? undefined : (i + k) % 3 ? '#e9fbff' : '#a8e4ff'))(); m.position.set(s * .07, .13, 0); return m; }; g.add(shape('firefly', .06, [1.5, 1.5, 4], () => new Vox().box(0, 0, 5, 3, 3, 2, '#4a2f6b').box(0, 0, 3, 3, 3, 2, '#7a4b2a').soft(-1, -1, -1, 5, 5, 4, (x, y, z) => hash(x, y, z) > .4 ? '#e6ff3d' : '#fffcb0', 1, 1).box(0, 3, 7, 1, 1, 1, '#4a2f6b').box(2, 3, 7, 1, 1, 1, '#4a2f6b'))(), wing(1), wing(-1)); return g; }, move: (m, t, i) => { const f = Math.sin(t * 48 + i) * .85; m.children[1].rotation.z = f; m.children[2].rotation.z = -f; m.position.set(Math.sin(t * 7 + i * 2.1) * .3, Math.cos(t * 9 + i * 1.7) * .26, 0); } }
   };
   for (const k in SHOT) T[k].shot = SHOT[k];
   const mat = G.solid(), light = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -56,7 +87,7 @@
     // the same thing, turned side-on and centred, about `size` wide
     o.show = size => { const g = new THREE.Group(), m = o.model(), s = size / o.span; m.scale.setScalar(s); m.position.set(-o.mid[0] * s, -o.mid[1] * s, -o.mid[2] * s); g.add(m); return g; };
   }
-  G.GUNS = T; G.ITEMS = I; G.RIGHT = id => Object.values(T).filter(g => (g.beats || []).includes(id));
+  G.GUNS = T; G.ITEMS = I; G.RIGHT = id => Object.values(T).filter(g => (g.beats || []).includes(id)).sort((a, b) => b.price - a.price); // the best one first
   // Bare hands: not in the shop, never in a save's list of weapons; the character whose skill is bare may always choose it. moves = the four blows, one after the other: how long the arm or leg takes and how hard it lands.
   G.BARE = { id: 'bare', name: 'มือเปล่า', full: 'มวยไทย มือเปล่า', bare: true, far: 1.9, wait: .34, glow: 0xffe08a, moves: [{ name: 'หมัด', power: 20 }, { name: 'เตะ', power: 28 }, { name: 'เข่า', power: 24 }, { name: 'ศอก', power: 36 }] }; const all = Object.values(T), top = f => Math.max(...all.map(f)); // bars in the shop
   G.stats = o => [['พลัง', o.power, o.n ? `${o.power} × ${o.n}` : String(o.power), Math.sqrt(o.power * (o.n || 1) / 60)], ['ความไว', 1 / o.wait, `${+(1 / o.wait).toFixed(1)} นัด/วิ`, Math.sqrt(1 / o.wait / top(q => 1 / q.wait))], ['ระยะ', o.far, `${o.far} บล็อก`, o.far / top(q => q.far)]];

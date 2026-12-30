@@ -22,7 +22,7 @@ G.Kid = class {
     if (this.car) { l = [-1.45, -1.45]; a = [-1.15, -1.15]; out = -.12; }
     else if (this.air) { a = [-2.6, -2.6]; l = [.5, -.5]; }
     else { const s = Math.sin(this.ph) * .95 * run; l = [s, -s]; a = [-s * .9, s * .9]; bob = Math.abs(Math.cos(this.ph)) * .07 * run + Math.sin(T * 2.4) * .008; }
-    if (this.hold) { a = [-1.35, -1.35]; out = .02; }
+    if (this.hold || this.lift) { a = [-1.35, -1.35]; out = .02; }
     if (this.act > 0) { this.act -= dt; a[1] = -2.1 + Math.sin(this.act * 16) * .55; }
     else if (this.roller.visible && !this.car && !this.air) a[1] = -.55 + a[1] * .3;
     if (this.wave > 0) { this.wave -= dt; a = [-.1, -2.9]; arms[1].rotation.z = .25 + Math.sin(T * 9) * .35; } else arms[1].rotation.z = damp(arms[1].rotation.z, out, 12, dt); arms[0].rotation.z = damp(arms[0].rotation.z, -out, 12, dt);

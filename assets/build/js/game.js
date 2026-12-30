@@ -1,6 +1,7 @@
 // The game: what to do next, buttons, walking, driving, carrying, painting, camera and picture.
 {
-  const $ = id => document.getElementById(id), cv = $('c'), body = document.body, H = G.H, P = G.PIECES, UP = V(0, 1, 0);
+  const $ = id => document.getElementById(id), cv = $('c'), body = document.body, UP = V(0, 1, 0);
+  let HS, P, STEPS, LAST, ex, slab, inside; // the house being built, its pieces and steps, its example, base and furniture
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('msg').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดด้วยเครื่องอื่นหรือ Chrome รุ่นใหม่'; $('go').hidden = true; throw e; }
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
   const scene = G.scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .1, 400); scene.fog = new THREE.Fog('#cdeeff', 50, 170);
@@ -9,25 +10,23 @@
   const bits = G.bits = new G.Bits(scene), yard = G.buildYard(scene), cars = G.makeCars(), kid = new G.Kid(); scene.add(kid.group);
 
   // ---------- the example, turning in the corner ----------
-  const exScene = new THREE.Scene(), exCam = new THREE.PerspectiveCamera(30, 1, 1, 80), ex = G.exampleHouse(); light(exScene); exScene.background = new THREE.Color('#a8e0ff'); { const g = new Geo(); g.cyl(7.2, .3, 0, -.16, .4, '#7fd05a', 'y', 7.2, 40); exScene.add(g.mesh()); }
+  const exScene = new THREE.Scene(), exCam = new THREE.PerspectiveCamera(30, 1, 1, 80); light(exScene); exScene.background = new THREE.Color('#a8e0ff'); { const g = new Geo(); g.cyl(7.2, .3, 0, -.16, .4, '#7fd05a', 'y', 7.2, 40); exScene.add(g.mesh()); }
 
   // ---------- steps ----------
-  const STEPS = [
-    { k: 'dirt', by: 'dozer', say: 'ขึ้นรถสีน้ำเงิน ดันกองดินให้เรียบ' },
-    { k: 'wood', by: 'kid', say: 'เดินไปหยิบไม้ มาปูพื้นบ้าน' },
-    { k: 'brick', by: 'kid', say: 'หยิบอิฐ มาทำบันไดกับกระบะดอกไม้' },
-    { k: 'wall', by: 'tractor', say: 'ขึ้นรถสีแดง ยกผนังมาตั้ง' },
-    { k: 'door', by: 'tractor', say: 'ขับรถสีแดง ยกประตูกับหน้าต่าง' },
-    { k: 'glass', by: 'kid', say: 'เดินไปหยิบกระจก มาใส่หน้าต่าง' },
-    { k: 'roof', by: 'crane', say: 'ขึ้นรถสีเหลือง ยกหลังคาไปวางบนบ้าน' },
-    { k: 'tile', by: 'kid', say: 'เดินไปหยิบกระเบื้อง มามุงหลังคา' },
-    { k: 'paint', by: 'kid', say: 'เลือกสี แล้วแตะที่บ้าน ทาได้ตามใจเลย' }];
+  const PAINT = { k: 'paint', by: 'kid', say: 'เลือกสี แล้วแตะที่บ้าน ทาได้ตามใจเลย' };
   const COLORS = ['#e5383b', '#ff8c1a', '#ffd23f', '#4cb944', '#17b3a6', '#2f80ed', '#8e5bd0', '#ff7eb6', '#fff8ec', '#8a5a3b'];
   const S = G.S = { view: 'title', step: 0, done: new Set(), pal: 0, painted: new Set(), busy: 0, t: 0 }, placed = {}, big = {}, store = {}, mounds = [], look = { yaw: Math.PI, pitch: .3, rest: 0, dist: 7 }, stick = { x: 0, y: 0 }, keys = new Set();
-  const small = k => ['wood', 'brick', 'glass', 'tile'].includes(k), stepOf = i => P.filter(p => p.step === i), isKid = () => !kid.car, box3 = p => p.box;
+  const small = s => s.by === 'kid' && s !== PAINT, isBig = p => STEPS[p.step].by !== 'kid', kind = p => STEPS[p.step].k, stepOf = i => P.filter(p => p.step === i), isKid = () => !kid.car, state = () => ({ done: S.done, base: slab.visible, inside: inside.visible });
   // outlines of the house to come
   const ghostFill = [0, 1].map(i => new THREE.MeshBasicMaterial({ color: i ? '#ffe14a' : '#5fd0ff', transparent: true, opacity: i ? .5 : .22, depthWrite: false, side: THREE.DoubleSide })), ghostLine = [0, 1, 2].map(i => new THREE.LineBasicMaterial({ color: ['#ffffff', '#ffffff', '#ffffff'][i], transparent: true, opacity: [.95, 1, .3][i] }));
-  for (const p of P) { const g = p.shape(), q = new THREE.Group(), f = new THREE.Mesh(g, ghostFill[0]), l = new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), ghostLine[2]); f.renderOrder = 3; l.renderOrder = 4; q.add(f, l); G.setHome(q, p); q.updateMatrixWorld(true); p.box = new THREE.Box3().setFromObject(f); p.ghost = q; p.f = f; p.l = l; scene.add(q); }
+  function outline(p) { const g = p.shape(), q = new THREE.Group(), f = new THREE.Mesh(g, ghostFill[0]), l = new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), ghostLine[2]); f.renderOrder = 3; l.renderOrder = 4; q.add(f, l); G.setHome(q, p); q.updateMatrixWorld(true); p.box = new THREE.Box3().setFromObject(f); p.ghost = q; p.f = f; p.l = l; }
+  // choose which house to build; everything of the last one is taken away
+  function useHouse(id) {
+    const h = G.HOUSES[id] || G.HOUSES.one; if (h === HS) return; if (HS) { clear(); for (const p of P) scene.remove(p.ghost); ex.removeFromParent(); scene.remove(slab, inside); }
+    HS = h; P = G.PIECES = h.pieces; if (h.steps[h.steps.length - 1] !== PAINT) h.steps.push(PAINT); STEPS = h.steps; LAST = STEPS.length - 1;
+    if (!h.made) { P.forEach(outline); h.made = { ex: G.exampleHouse(h), slab: h.base(), inside: h.inside() }; }
+    ({ ex, slab, inside } = h.made); for (const p of P) { p.flying = false; scene.add(p.ghost); } slab.visible = inside.visible = false; scene.add(slab, inside);
+  }
 
   // helpers in the world: arrows on the ground and one big arrow in the air
   const chev = new THREE.InstancedMesh((() => { const s = new THREE.Shape([[-.42, -.3], [0, .12], [.42, -.3], [.42, .02], [0, .44], [-.42, .02]].map(p => new THREE.Vector2(...p))); const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI); return g; })(), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92, side: THREE.DoubleSide, depthWrite: false }), 26); chev.frustumCulled = false; chev.renderOrder = 2; scene.add(chev);
@@ -35,23 +34,23 @@
   const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.16, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe14a', transparent: true, opacity: .9, depthWrite: false })); ring.renderOrder = 2; scene.add(ring);
 
   // ---------- setting up ----------
-  const slab = G.makeSlab(), inside = G.furniture(); slab.visible = inside.visible = false; scene.add(slab, inside);
-  const RACK = { back: 0, left: 1, right: 2, front: 3, door: 0, win1: 1, win2: 2, roof: 0 };
-  function rackPose(p, g) { const i = RACK[p.id]; if (p.step === 3) { g.scale.setScalar(.6); g.position.set(11.6 + i * .5, 1.24, .4); g.rotation.set(0, -Math.PI / 2, 0); } else if (p.step === 4) { g.scale.setScalar(.75); g.position.set(11.8 + i * .65, .34 + (i ? .62 : .8), -6); g.rotation.set(0, -Math.PI / 2, 0); } else { g.scale.setScalar(.6); g.position.set(2, .8, -12); g.rotation.set(0, 0, 0); } }
+  // small things on their pallet. own: the thing carried is that very piece, made small
+  const TURN = { glass: 1.2 };
+  function miniOf(p) { const g = new THREE.Group(), q = G.makePiece(p), k = .85 / Math.max(p.box.max.y - p.box.min.y, 1.2); q.scale.setScalar(k); q.position.set(0, (p.at[1] - p.box.min.y) * k, 0); g.add(q); g.userData.in = q; return g; }
+  function inStore(q, at) { const [x, z] = G.STORE[at].at, i = q.userData.in; q.position.set(x, .26, z); q.rotation.set(0, i ? -.5 : TURN[at] || .3, 0); q.scale.setScalar(1.35); if (i) i.position.z = -.5 + q.userData.n * .32; scene.add(q); }
   function clear() {
     for (const k in placed) { scene.remove(placed[k]); delete placed[k]; } for (const k in big) { scene.remove(big[k]); delete big[k]; } for (const k in store) { store[k].forEach(q => scene.remove(q)); delete store[k]; } mounds.splice(0).forEach(m => scene.remove(m.g)); if (kid.hold) kid.hold.items.forEach(q => kid.sock.remove(q));
     kid.hold = null; kid.car = null; kid.hop = null; Object.assign(kid, { x: -1.6, z: 10.4, y: 0, h: Math.PI, v: 0 }); for (const k in cars) { const c = cars[k]; Object.assign(c, { x: c.home[0], z: c.home[1], h: Math.PI, v: 0, w: 0, hold: null, clear: false }); }
     S.done.clear(); S.painted.clear(); S.step = 0; S.busy = 0; slab.visible = inside.visible = false; G.tweens = []; kid.roller.visible = false;
-    for (const p of P) { p.ghost.visible = false; if ([3, 4, 6].includes(p.step)) { const g = big[p.id] = G.makePiece(p); rackPose(p, g); g.userData.depth = (p.box.max.y - p.box.min.y) * g.scale.x; g.userData.tall = p.id === 'roof' ? 1.2 : 0; scene.add(g); } }
-    for (const k of ['wood', 'brick', 'glass', 'tile']) { const [x, z] = G.STORE[k].at; store[k] = [0, 1].map(n => { const m = G.makeItem(k, n); if (k === 'wood') { m.position.set(x, .26, z); m.rotation.y = .25; } else m.position.set(x, .26, z); m.scale.setScalar(1.35); m.position.y += k === 'wood' ? 0 : 0; m.rotation.y = k === 'glass' ? 1.2 : .3; scene.add(m); return m; }); }
-    [[-2.3, 1.7], [2.2, 1.5], [-2, -1.7], [2.4, -1.6]].forEach(([x, z], i) => { const g = new Geo(), r = rng(40 + i), C = ['#a8713f', '#b98048', '#96622f', '#c48c54']; g.box(1.9, .7, 1.8, 0, .3, 0, C[0], .3).box(1.2, .6, 1.2, .1, .75, -.05, C[1], .28); for (let j = 0; j < 12; j++) { const a = r() * 6.28, d = .7 + r() * .55; g.box(.3 + r() * .4, .25 + r() * .3, .3 + r() * .4, Math.cos(a) * d, .15 + r() * .2, Math.sin(a) * d, C[r() * 4 | 0], .09, 0, r() * 3); } g.box(.34, .3, .34, .3, 1.1, .2, '#9aa0a8', .1); const m = g.mesh(); m.position.set(x, 0, z); scene.add(m); mounds.push({ g: m, x, z, hp: 1, i }); });
+    for (const p of P) { p.ghost.visible = false; p.flying = false; if (isBig(p)) { const g = big[p.id] = G.makePiece(p); HS.rack(p, g); g.userData.depth = (p.box.max.y - p.box.min.y) * g.scale.x; g.userData.tall = (p.box.max.y - p.at[1]) * g.scale.x + .04; scene.add(g); } }
+    for (const s of STEPS) if (small(s)) { store[s.at] = stepOf(STEPS.indexOf(s)).map((p, n) => { const m = s.own ? miniOf(p) : G.makeItem(s.item || s.at, n); m.userData.n = n; if (s.own) m.userData.pid = p.id; inStore(m, s.at); return m; }); }
+    HS.mounds.forEach(([x, z], i) => { const g = new Geo(), r = rng(40 + i), C = ['#a8713f', '#b98048', '#96622f', '#c48c54']; g.box(1.9, .7, 1.8, 0, .3, 0, C[0], .3).box(1.2, .6, 1.2, .1, .75, -.05, C[1], .28); for (let j = 0; j < 12; j++) { const a = r() * 6.28, d = .7 + r() * .55; g.box(.3 + r() * .4, .25 + r() * .3, .3 + r() * .4, Math.cos(a) * d, .15 + r() * .2, Math.sin(a) * d, C[r() * 4 | 0], .09, 0, r() * 3); } g.box(.34, .3, .34, .3, 1.1, .2, '#9aa0a8', .1); const m = g.mesh(); m.position.set(x, 0, z); scene.add(m); mounds.push({ g: m, x, z, hp: 1, i }); });
   }
   // things that stop a walker (kid) or a vehicle (car)
-  const R = (x0, x1, z0, z1, kidToo = true, carToo = true) => ({ x0, x1, z0, z1, kidToo, carToo });
+  const R = G.rect, YARD = [R(11.3, 14.2, -1.9, 2.8), R(11.3, 14.2, -7.4, -4.7)], LEGS = [R(-.1, .5, -13.8, -10.2), R(3.5, 4.1, -13.8, -10.2)], FULL = R(-.9, 4.9, -13.9, -10.1);
   function solids(forCar, c) {
-    const a = []; if (forCar) { if (slab.visible && c.clear) a.push(R(-4.4, 4.4, -3.4, 3.4)); if (S.done.has('bed') || S.done.has('step')) if (c.clear) a.push(R(-3, 3.4, 3.2, 4.3)); }
-    else { if (S.done.has('back')) a.push(R(-4, 4, -3.02, -2.7)); if (S.done.has('front')) a.push(R(-4, -2.5, 2.7, 3.02), R(-1.1, 4, 2.7, 3.02)); if (S.done.has('left')) a.push(R(-4.02, -3.7, -2.9, 2.9)); if (S.done.has('right')) a.push(R(3.7, 4.02, -2.9, 2.9)); if (S.done.has('bed')) a.push(R(.55, 3.25, 3.3, 4.12)); if (inside.visible) a.push(R(-.5, .9, -.25, .65), R(1.3, 3.6, -2.7, -1.2)); }
-    a.push(R(11.3, 14.2, -1.9, 2.8), R(11.3, 14.2, -7.4, -4.7)); if (big.roof && cars.crane.hold !== big.roof) a.push(R(-.9, 4.9, -13.9, -10.1)); else a.push(R(-.1, .5, -13.8, -10.2), R(3.5, 4.1, -13.8, -10.2)); return a;
+    const a = forCar && !c.clear ? [] : HS.solids(forCar, c || kid, state());
+    a.push(...YARD); if (P.some(p => big[p.id] && STEPS[p.step].at === 'roof' && cars.crane.hold !== big[p.id])) a.push(HS.roofRack || FULL); else a.push(...LEGS); return a;
   }
   // pushes a circle out of everything; returns how far
   function push(x, z, r, list, rounds) {
@@ -63,86 +62,89 @@
   const rounds = (me, dozer) => { const a = []; for (const k in store) { const [x, z] = G.STORE[k].at; a.push([x, z, 1.15]); } if (!dozer) for (const m of mounds) if (m.hp > 0) a.push([m.x, m.z, .6 + .6 * m.hp]); for (const k in cars) if (cars[k] !== me) for (const [d, r] of cars[k].circles) a.push([cars[k].x + Math.sin(cars[k].h) * d, cars[k].z + Math.cos(cars[k].h) * d, r]); return a; };
 
   // ---------- step by step ----------
-  const need = () => S.step === 0 ? mounds.some(m => m.hp > 0) : S.step === 8 ? true : stepOf(S.step).some(p => !S.done.has(p.id));
+  const need = () => S.step === 0 ? mounds.some(m => m.hp > 0) : S.step === LAST ? true : stepOf(S.step).some(p => !S.done.has(p.id));
   function strip() { $('strip').innerHTML = STEPS.map((s, i) => `<i class="${i < S.step ? 'ok' : i === S.step ? 'now' : ''}"><svg viewBox="0 0 48 48"><use href="#i-${s.k}"/></svg></i>`).join(''); }
   function hint(loud = true) { const s = STEPS[S.step]; $('hint').innerHTML = `<svg viewBox="0 0 48 48"><use href="#i-${s.by}"/></svg><span></span>`; $('hint').lastChild.textContent = s.say; if (loud) G.sound.say(s.say); }
   function ghosts() { for (const p of P) { const on = S.view === 'play' && !S.done.has(p.id) && !p.flying && S.step > 0, now = p.step === S.step; p.ghost.visible = on && (now || p.step > S.step); p.f.visible = now; p.f.material = ghostFill[p === S.want ? 1 : 0]; p.l.material = ghostLine[now ? (p === S.want ? 1 : 0) : 2]; } }
   // vehicles nobody is using drive themselves back, so they never block the door
   function park() { for (const k in cars) { const c = cars[k]; if (c === kid.car || c.hold || Math.hypot(c.x - c.home[0], c.z - c.home[1]) < 1.5) continue; bits.dust(V(c.x, .2, c.z), 12, 1.6, '#ffffff'); Object.assign(c, { x: c.home[0], z: c.home[1], h: Math.PI, v: 0, w: 0, pt: null }); bits.dust(V(c.x, .2, c.z), 12, 1.6, '#ffffff'); } }
-  function setStep(i, loud) { S.step = i; park(); strip(); hint(loud); body.classList.toggle('painting', i === 8 && S.view === 'play'); kid.roller.visible = i === 8; if (i === 8) { inside.visible = true; kid.ink.color.set(COLORS[S.pal]); } save(); }
-  function check() { if (S.step < 8 && !need()) { G.sound.done(); const i = S.step; if (i === 0) floorIn(true); bits.burst(V(kid.x, 2.6, kid.z), 26, COLORS); setStep(i + 1, true); if (i === 7) party(); } save(); }
+  function setStep(i, loud) { S.step = i; park(); strip(); hint(loud); body.classList.toggle('painting', i === LAST && S.view === 'play'); kid.roller.visible = i === LAST; if (i === LAST) { inside.visible = true; kid.ink.color.set(COLORS[S.pal]); } save(); }
+  function check() { if (S.step < LAST && !need()) { G.sound.done(); const i = S.step; if (i === 0) floorIn(true); bits.burst(V(kid.x, 2.6, kid.z), 26, COLORS); setStep(i + 1, true); if (i === LAST - 1) party(); } save(); }
   function floorIn(show) { slab.visible = true; for (const k in cars) cars[k].clear = false; if (show) { slab.scale.set(1, .05, 1); G.tween(.6, t => { slab.scale.y = ease(t); }); for (const x of [-3, 0, 3]) bits.dust(V(x, .2, 0), 10, 1.8); } }
   function finish(p) { // the piece is in place
-    S.done.add(p.id); p.flying = false; const c = p.box.getCenter(V()), g = placed[p.id]; G.setHome(g, p); G.sound.put(p.step === 3 || p.step === 6); S.shake = p.step === 6 ? .22 : p.step === 3 ? .12 : .04; bits.dust(V(c.x, Math.max(.2, p.box.min.y), c.z), p.step === 6 ? 26 : 14, p.step === 6 ? 3.4 : p.step === 3 ? 2 : 1); bits.burst(c, 10, ['#ffe14a', '#ffffff', '#5fd0ff'], 5); if (p.step === 6) G.tween(.4, t => { for (const q of ['back', 'front', 'left', 'right']) placed[q].scale.y = 1 - .03 * Math.sin(t * Math.PI); }); check();
+    S.done.add(p.id); p.flying = false; const c = p.box.getCenter(V()), g = placed[p.id], roof = kind(p) === 'roof' || kind(p) === 'floor', wall = kind(p) === 'wall'; G.setHome(g, p); G.sound.put(wall || roof); S.shake = roof ? .22 : wall ? .12 : .04; bits.dust(V(c.x, Math.max(.2, p.box.min.y), c.z), roof ? 26 : 14, roof ? 3.4 : wall ? 2 : 1); bits.burst(c, 10, ['#ffe14a', '#ffffff', '#5fd0ff'], 5); if (kind(p) === 'roof') { const w = P.filter(q => kind(q) === 'wall' && placed[q.id]); G.tween(.4, t => { for (const q of w) placed[q.id].scale.y = 1 - .03 * Math.sin(t * Math.PI); }); } check();
   }
   function party() { for (let i = 0; i < 5; i++) G.tween(.3 * i + .01, () => {}, () => bits.burst(V(rand(-4, 4), 7, rand(-3, 4)), 34, COLORS, 7)); }
 
   // ---------- picking up and putting down ----------
   const dBox = (p, x, z) => Math.hypot(x - clamp(x, p.box.min.x, p.box.max.x), z - clamp(z, p.box.min.z, p.box.max.z)), dist = (x, z, q) => Math.hypot(x - q[0], z - q[1]);
   const nextBig = () => stepOf(S.step).find(p => big[p.id] && !S.done.has(p.id) && !p.flying);
-  const freeSpots = () => stepOf(S.step).filter(p => !S.done.has(p.id) && !p.flying);
+  // upstairs pieces can't be put in from the ground, and some wait for another piece
+  const reach = p => !p.up || kid.y > p.up - .8, freeSpots = () => { const h = kid.hold, own = h && h.items[0].userData.pid ? h.items.map(q => q.userData.pid) : null; return stepOf(S.step).filter(p => !S.done.has(p.id) && !p.flying && (!own || own.includes(p.id)) && (!p.after || S.done.has(p.after))); };
   const nearCar = () => { let b = null, m = 9; for (const k in cars) { const c = cars[k], d = Math.min(...c.circles.map(([o, r]) => Math.hypot(kid.x - c.x - Math.sin(c.h) * o, kid.z - c.z - Math.cos(c.h) * o) - r)); if (d < 1.5 && d < m) { m = d; b = c; } } return b; };
   const items = k => store[k].filter(q => q.visible);
-  function takeSmall(k) { const it = items(k); kid.hold = { k, items: it }; it.forEach((q, i) => { scene.remove(q); kid.sock.add(q); q.position.set(0, k === 'glass' ? -.25 : -.1, k === 'glass' ? 0 : .08); q.rotation.set(0, 0, 0); q.scale.setScalar(k === 'glass' ? .85 : .9); }); G.sound.pick(); S.pop = .2; }
-  function returnSmall() { const h = kid.hold; if (!h) return; const [x, z] = G.STORE[h.k].at; h.items.forEach(q => { kid.sock.remove(q); q.position.set(x, .26, z); q.rotation.y = h.k === 'glass' ? 1.2 : .3; q.scale.setScalar(1.35); scene.add(q); }); kid.hold = null; }
+  function takeSmall(k) { const it = items(k).slice(0, 2); kid.hold = { k, items: it }; it.forEach((q, i) => { scene.remove(q); kid.sock.add(q); q.position.set(0, k === 'glass' ? -.25 : -.1, k === 'glass' ? 0 : .08); q.rotation.set(0, 0, 0); q.scale.setScalar(k === 'glass' ? .85 : .9); if (q.userData.in) { q.userData.in.position.z = i * .2; q.position.set(0, -.25, .1); } }); G.sound.pick(); S.pop = .2; }
+  function returnSmall() { const h = kid.hold; if (!h) return; h.items.forEach(q => { kid.sock.remove(q); inStore(q, h.k); }); kid.hold = null; }
   function putSmall(p) {
-    const h = kid.hold, q = h.items.pop(), a = q.getWorldPosition(V()), b = p.box.getCenter(V()); p.flying = true; kid.sock.remove(q); scene.add(q); q.position.copy(a); q.scale.setScalar(.9); if (!h.items.length) kid.hold = null; G.sound.jump(); kid.act = .3;
+    const h = kid.hold, n = h.items.findIndex(i => i.userData.pid === p.id), q = h.items.splice(n < 0 ? h.items.length - 1 : n, 1)[0], a = q.getWorldPosition(V()), b = p.box.getCenter(V()); p.flying = true; kid.sock.remove(q); scene.add(q); q.position.copy(a); q.scale.setScalar(.9); if (!h.items.length) kid.hold = null; G.sound.jump(); kid.act = .3;
     G.tween(.5, t => { q.position.lerpVectors(a, b, t); q.position.y += Math.sin(t * Math.PI) * 1.6; q.rotation.y += .12; }, () => { q.visible = false; const g = placed[p.id] = G.makePiece(p); G.setHome(g, p); scene.add(g); G.tween(.35, t => { const k = .3 + .7 * t + Math.sin(t * Math.PI) * .18; g.scale.setScalar(k); }, () => finish(p)); });
   }
-  function takeBig(p, c) { const g = big[p.id]; g.userData.from = { p: g.position.clone(), q: g.quaternion.clone() }; c.hold = g; c.piece = p; c.grab = 0; G.sound.pick(); G.sound.put(false); }
+  function takeBig(p, c) { const g = big[p.id]; g.userData.from = { p: g.position.clone(), q: g.quaternion.clone() }; c.hold = g; c.piece = p; c.grab = 0; G.sound.pick(); G.sound.put(false); if (HS.taken) HS.taken(p, big); }
   function putBig(c) {
     const p = c.piece, g = c.hold, a = g.position.clone(), qa = g.quaternion.clone(), sa = g.scale.x, b = V(...p.at), qb = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.ry, 0)); c.hold = c.piece = null; p.flying = true; delete big[p.id]; placed[p.id] = g; G.sound.jump();
-    const roof = p.step === 6, up = roof ? 3.4 : 1.5; G.tween(roof ? 2.3 : 1, t => { const u = ease(clamp(t / .7)), w = clamp((t - .7) / .3); g.position.lerpVectors(a, b, u); g.position.y = lerp(a.y, b.y + up, u) - up * w * w + (roof ? 0 : Math.sin(u * Math.PI) * .6); g.quaternion.slerpQuaternions(qa, qb, u); g.scale.setScalar(lerp(sa, 1, u)); }, () => finish(p));
+    const roof = c.type === 'crane', up = roof ? 3.4 : 1.5; G.tween(roof ? 2.3 : 1, t => { const u = ease(clamp(t / .7)), w = clamp((t - .7) / .3); g.position.lerpVectors(a, b, u); g.position.y = lerp(a.y, b.y + up, u) - up * w * w + (roof ? 0 : Math.sin(u * Math.PI) * .6); g.quaternion.slerpQuaternions(qa, qb, u); g.scale.setScalar(lerp(sa, 1, u)); }, () => finish(p));
   }
   function enter(c) { returnSmall(); const f = kid.group.position.clone(); kid.car = c; kid.v = 0; kid.air = false; kid.vy = 0; S.busy = .45; G.sound.enter(); kid.hop = 1; G.tween(.45, t => { const p = c.body.localToWorld(V(...c.seat)); p.y -= .42; kid.group.position.lerpVectors(f, p, t); kid.group.position.y += Math.sin(t * Math.PI) * 1.1; kid.group.rotation.y = kid.h + wrap(c.h - kid.h) * t; }, () => { kid.hop = null; kid.h = c.h; }); look.rest = 0; }
   function leave() {
     const c = kid.car; if (!c || S.busy > 0) return; let best = null; for (const [a, d] of [[Math.PI / 2, 2.3], [-Math.PI / 2, 2.3], [Math.PI, 3.4], [2.4, 3], [-2.4, 3], [0, 4.2]]) { const x = c.x + Math.sin(c.h + a) * d, z = c.z + Math.cos(c.h + a) * d, [px, pz] = push(x, z, kid.r, solids(false), rounds(null)); if (Math.hypot(px, pz) < .05) { best = [x, z]; break; } if (!best) best = [x + px, z + pz]; }
-    c.v = 0; const f = kid.group.position.clone(); kid.car = null; [kid.x, kid.z] = best; kid.h = c.h; S.busy = .4; G.sound.leave(); kid.hop = 1; const y = ground(kid.x, kid.z); kid.y = y; G.tween(.4, t => { kid.group.position.lerpVectors(f, V(kid.x, y, kid.z), t); kid.group.position.y += Math.sin(t * Math.PI) * .8; }, () => { kid.hop = null; });
+    c.v = 0; const f = kid.group.position.clone(); kid.car = null; [kid.x, kid.z] = best; kid.h = c.h; S.busy = .4; G.sound.leave(); kid.hop = 1; const y = ground(kid.x, kid.z, 0); kid.y = y; G.tween(.4, t => { kid.group.position.lerpVectors(f, V(kid.x, y, kid.z), t); kid.group.position.y += Math.sin(t * Math.PI) * .8; }, () => { kid.hop = null; });
   }
-  const ground = (x, z) => slab.visible && Math.abs(x) < 4.4 && Math.abs(z) < 3.4 ? S.done.has(x < 0 ? 'wood-1' : 'wood1') ? H.FLOOR : .3 : S.done.has('step') && Math.abs(x + 1.8) < 1.3 && z > 3 && z < 4.35 ? .24 : 0;
+  const ground = (x, z, y) => HS.ground(x, z, y, state());
 
   // ---------- painting ----------
   function paint(id, at) { const m = placed[id] && placed[id].userData.main; if (!m) return; const c = COLORS[S.pal]; if (m.material.userData.hex === c) { G.sound.pick(); return; } G.paintTo(m.material, c, at); S.painted.add(id); G.sound.paint(); kid.act = .7; const f = V(kid.x, kid.y + 1.2, kid.z); for (let i = 0; i < 16; i++) bits.put(f, at.clone().sub(f).multiplyScalar(rand(1.1, 1.7)).add(V(rand(-.8, .8), rand(1, 3), rand(-.8, .8))), rand(.1, .2), rand(.4, .8), c, -6); for (let i = 0; i < 10; i++) bits.put(at, V(rand(-2, 2), rand(0, 3), rand(-2, 2)), rand(.08, .18), rand(.4, .9), c, -8); $('done').hidden = S.painted.size < 3; save(); }
-  function nearPart() { let b = null, m = 3.2; const x = kid.x + Math.sin(kid.h) * .5, z = kid.z + Math.cos(kid.h) * .5; for (const p of P) if (p.paint && placed[p.id] && p.box.min.y < 2) { const d = dBox(p, x, z) - (p.step !== 3 ? .35 : 0); if (d < m) { m = d; b = p; } } return b; }
+  function nearPart() { let b = null, m = 3.2; const x = kid.x + Math.sin(kid.h) * .5, z = kid.z + Math.cos(kid.h) * .5; for (const p of P) if (p.paint && placed[p.id] && p.box.min.y < kid.y + 2 && p.box.max.y > kid.y + .1) { const q = p.zone, d = (q ? Math.hypot(x - clamp(x, q[0], q[1]), z - clamp(z, q[2], q[3])) : dBox(p, x, z)) - (kind(p) !== 'wall' ? .35 : 0); if (d < m) { m = d; b = p; } } return b; }
   const ray = new THREE.Raycaster();
-  function tap(x, y) { if (S.view !== 'play' || S.step !== 8) return; ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const h = ray.intersectObjects(Object.values(placed), true).find(q => q.object.userData.part); if (h) { paint(h.object.userData.part, h.point); if (isKid()) kid.h = Math.atan2(h.point.x - kid.x, h.point.z - kid.z); } }
+  function tap(x, y) { if (S.view !== 'play' || S.step !== LAST) return; ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const h = ray.intersectObjects(Object.values(placed), true).find(q => q.object.userData.part && !cut.has(q.object.userData.part)); if (h) { paint(h.object.userData.part, h.point); if (isKid()) kid.h = Math.atan2(h.point.x - kid.x, h.point.z - kid.z); } }
 
   // ---------- what the big button does now ----------
   function action() {
     if (S.view !== 'play' || S.busy > 0) return null; const s = STEPS[S.step], c = kid.car; S.want = null;
     if (c) {
-      if (c.hold) { S.want = c.piece; if (dBox(c.piece, c.x, c.z) < (c.type === 'crane' ? 6.8 : 5.4)) return { i: 'put', go: () => putBig(c) }; return null; }
-      if (s.by === c.type && c.type !== 'dozer') { const p = nextBig(), q = G.STORE[s.k]; if (p && dist(c.x, c.z, q.at) < q.r) return { i: 'take', go: () => takeBig(p, c) }; }
+      if (c.hold) { S.want = c.piece; const [far, by] = (HS.put || { crane: [6.8, 0], tractor: [5.4, 0] })[c.type]; if (dBox(c.piece, c.x, c.z) < far || dist(c.x, c.z, c.piece.stand) < by) return { i: 'put', go: () => putBig(c) }; return null; }
+      if (s.by === c.type && c.type !== 'dozer') { const p = nextBig(), q = G.STORE[s.at]; if (p && dist(c.x, c.z, q.at) < q.r) return { i: 'take', go: () => takeBig(p, c) }; }
       return null;
     }
-    if (kid.hold) { const f = freeSpots().sort((a, b) => dBox(a, kid.x, kid.z) - dBox(b, kid.x, kid.z)); S.want = f[0]; if (f[0] && dBox(f[0], kid.x, kid.z) < 2.9) return { i: 'put', go: () => putSmall(f[0]) }; }
-    else if (small(s.k) && items(s.k).length && dist(kid.x, kid.z, G.STORE[s.k].at) < G.STORE[s.k].r) return { i: 'take', go: () => takeSmall(s.k) };
-    const n = nearCar(), w = S.step === 8 ? nearPart() : null; if (w && !(n && dBox(w, kid.x, kid.z) > 1.5)) return { i: 'paint', go: () => { const b = w.box, y = clamp(1.3, b.min.y, b.max.y); paint(w.id, V(clamp(kid.x, b.min.x, b.max.x), y, clamp(kid.z, b.min.z, b.max.z))); } };
+    if (kid.hold) { const f = freeSpots().sort((a, b) => dBox(a, kid.x, kid.z) - dBox(b, kid.x, kid.z)); S.want = f[0]; if (f[0] && dBox(f[0], kid.x, kid.z) < 2.9 && reach(f[0])) return { i: 'put', go: () => putSmall(f[0]) }; }
+    else if (small(s) && items(s.at).length && dist(kid.x, kid.z, G.STORE[s.at].at) < G.STORE[s.at].r) return { i: 'take', go: () => takeSmall(s.at) };
+    const n = nearCar(), w = S.step === LAST ? nearPart() : null; if (w && !(n && dBox(w, kid.x, kid.z) > 1.5)) return { i: 'paint', go: () => { const b = w.box, y = clamp(kid.y + 1.3, b.min.y, b.max.y); paint(w.id, V(clamp(kid.x, b.min.x, b.max.x), y, clamp(kid.z, b.min.z, b.max.z))); } };
     if (n) return { i: n.type, go: () => enter(n) }; return null;
   }
   // where to go now: a point on the ground, the height of the arrow, and whether to get out first
   function goal() {
-    const s = STEPS[S.step], c = kid.car; if (S.step === 8) return null; if (s.by !== 'kid' && (!c || c.type !== s.by)) { if (c) return { out: true }; const v = cars[s.by]; return { x: v.x, z: v.z, top: s.by === 'crane' ? 4 : 3.4, near: 2.6, r: 2.6 }; } if (s.by === 'kid' && c) return { out: true };
+    const s = STEPS[S.step], c = kid.car; if (S.step === LAST) return null; if (s.by !== 'kid' && (!c || c.type !== s.by)) { if (c) return { out: true }; const v = cars[s.by]; return { x: v.x, z: v.z, top: s.by === 'crane' ? 4 : 3.4, near: 2.6, r: 2.6 }; } if (s.by === 'kid' && c) return { out: true };
     if (S.step === 0) { const m = mounds.filter(q => q.hp > 0).sort((a, b) => dist(c.x, c.z, [a.x, a.z]) - dist(c.x, c.z, [b.x, b.z]))[0]; return m && { x: m.x, z: m.z, top: 1.9, near: .5, r: 1.6 }; }
-    if (c ? c.hold : kid.hold) { const p = S.want || freeSpots()[0]; if (!p) return null; const q = p.box.getCenter(V()); return { x: p.stand[0], z: p.stand[1], ax: q.x, az: q.z, top: p.box.max.y + .35, near: .6, r: 0 }; }
-    const q = G.STORE[s.k], w = { wall: [8.3, .4], door: [8.6, -6], roof: [8, -9] }[s.k]; if (c ? !nextBig() : !items(s.k).length) return null; return { x: w ? w[0] : q.at[0], z: w ? w[1] : q.at[1], ax: q.at[0], az: q.at[1], top: s.k === 'roof' ? 2.6 : s.k === 'wall' ? 2.6 : s.k === 'door' ? 2.3 : 1.9, near: w ? .6 : 1.4, r: w ? 0 : 1.7 };
+    if (c ? c.hold : kid.hold) { const p = S.want || freeSpots()[0]; if (!p) return null; const q = p.box.getCenter(V()); return { x: p.stand[0], z: p.stand[1], ax: q.x, az: q.z, top: p.box.max.y + .35, near: .6, r: 0, up: p.up }; }
+    const q = G.STORE[s.at], w = G.toStore.go[s.at]; if (c ? !nextBig() : !items(s.at).length) return null; return { x: w ? w[0] : q.at[0], z: w ? w[1] : q.at[1], ax: q.at[0], az: q.at[1], top: G.toStore.top[s.at] || 1.9, near: w ? .6 : 1.4, r: w ? 0 : 1.7 };
   }
   // shortest way round the house
-  G.way = (x, z, tx, tz, car) => {
-    const blocked = car ? slab.visible : S.done.has('back'); if (!blocked) return [[x, z], [tx, tz]]; const m = car ? 2.5 : .5, r = [-4.2 - m, 4.2 + m, -3.2 - m, (S.done.has('bed') ? 4 : 3.2) + m], e = .25;
+  // r: the rectangle to go round [x0, x1, z0, z1]
+  const round = ([x, z], [tx, tz], r) => {
+    const e = .25;
     const hit = (a, b) => { let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[a[0], b[0] - a[0], r[0] + e, r[1] - e], [a[1], b[1] - a[1], r[2] + e, r[3] - e]]) { if (Math.abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; } else { let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); } } return t1 - t0 > .02; };
     const out = q => { if (q[0] > r[0] && q[0] < r[1] && q[1] > r[2] && q[1] < r[3]) { const o = [q[0] - r[0], r[1] - q[0], q[1] - r[2], r[3] - q[1]], i = o.indexOf(Math.min(...o)); return i === 0 ? [r[0], q[1]] : i === 1 ? [r[1], q[1]] : i === 2 ? [q[0], r[2]] : [q[0], r[3]]; } return q; };
     const A = out([x, z]), B = out([tx, tz]), N = [A, B, [r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]], D = N.map((_, i) => i ? 1e9 : 0), F = [], prev = [];
     for (; ;) { let u = -1; D.forEach((d, i) => { if (!F[i] && d < 1e9 && (u < 0 || d < D[u])) u = i; }); if (u < 0 || u === 1) break; F[u] = 1; N.forEach((n, i) => { if (F[i] || hit(N[u], n)) return; const d = D[u] + Math.hypot(n[0] - N[u][0], n[1] - N[u][1]); if (d < D[i]) { D[i] = d; prev[i] = u; } }); }
     const path = []; for (let i = 1; i !== undefined; i = prev[i]) path.unshift(N[i]); return [[x, z], ...path, [tx, tz]].filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > .05);
   };
+  G.way = (x, z, tx, tz, car, up) => HS.way(round, [x, z], [tx, tz], car, { ...state(), y: kid.y, up });
   const o3 = new THREE.Object3D();
   function guide(dt) {
     const g = S.view === 'play' && S.busy <= 0 ? goal() : null, me = kid.car || kid; S.goal = g; $('out').classList.toggle('hot', !!(g && g.out)); const on = g && !g.out; arrow.visible = !!on; ring.visible = !!(on && g.r); let n = 0;
     if (on) {
       const T = S.t; arrow.position.set(g.ax ?? g.x, g.top + .35 + Math.abs(Math.sin(T * 3.4)) * .5, g.az ?? g.z); arrow.rotation.y = T * 2; if (g.r) { ring.position.set(g.x, .13, g.z); ring.scale.setScalar(g.r * (1 + .06 * Math.sin(T * 5))); }
-      const way = G.way(me.x, me.z, g.x, g.z, !!kid.car), start = kid.car ? 3 : 1.2; let total = 0; for (let i = 1; i < way.length; i++) total += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
-      let s = start + (T * 1.6 % 1.3), acc = 0, i = 1; const stop = total - (g.r || .4) - .3; while (n < 26 && s < stop) { let L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); while (s > acc + L && i < way.length - 1) { acc += L; i++; L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); } const k = (s - acc) / L, x = lerp(way[i - 1][0], way[i][0], k), z = lerp(way[i - 1][1], way[i][1], k); o3.position.set(x, .13 + ground(x, z), z); o3.rotation.set(0, Math.atan2(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]), 0); const f = clamp((s - start) * 1.5) * clamp((stop - s) * 1.5); o3.scale.setScalar(.35 + .75 * f); o3.updateMatrix(); chev.setMatrixAt(n++, o3.matrix); s += 1.3; }
+      const way = G.way(me.x, me.z, g.x, g.z, !!kid.car, g.up), start = kid.car ? 3 : 1.2; let total = 0; for (let i = 1; i < way.length; i++) total += Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]);
+      let s = start + (T * 1.6 % 1.3), acc = 0, i = 1, py = kid.car ? 0 : kid.y; const stop = total - (g.r || .4) - .3; while (n < 26 && s < stop) { let L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); while (s > acc + L && i < way.length - 1) { acc += L; i++; L = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); } const k = (s - acc) / L, x = lerp(way[i - 1][0], way[i][0], k), z = lerp(way[i - 1][1], way[i][1], k); py = ground(x, z, py + .7); o3.position.set(x, .13 + py, z); o3.rotation.set(0, Math.atan2(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]), 0); const f = clamp((s - start) * 1.5) * clamp((stop - s) * 1.5); o3.scale.setScalar(.35 + .75 * f); o3.updateMatrix(); chev.setMatrixAt(n++, o3.matrix); s += 1.3; }
     }
     chev.count = n; chev.visible = n > 0; chev.instanceMatrix.needsUpdate = true;
   }
@@ -153,33 +155,37 @@
     const free = S.view === 'play' && S.busy <= 0, q = free ? input() : { a: 0, k: 0 }, c = kid.car;
     if (c) {
       const x0 = c.x, z0 = c.z; c.drive(dt, q.a, q.k);
-      if (c.type === 'dozer') for (const m of mounds) if (m.hp > 0) { const f = c.front(2.1), d = Math.min(Math.hypot(f.x - m.x, f.z - m.z), Math.hypot(c.x - m.x, c.z - m.z) - .35); if (d < 1.6 && Math.abs(c.v) > .3) { m.hp -= Math.abs(c.v) * dt * .2; c.dig = true; const v = c.v * dt * .45; m.x = clamp(m.x + Math.sin(c.h) * v, -4.6, 4.6); m.z = clamp(m.z + Math.cos(c.h) * v, -3.8, 4.6); c.x -= Math.sin(c.h) * c.v * dt * .35; c.z -= Math.cos(c.h) * c.v * dt * .35; if ((S.dig = (S.dig || 0) - dt) < 0) { S.dig = .12; G.sound.dig(); bits.dust(V(m.x, .2, m.z), 4, 1.1, '#b98048'); } if (m.hp < .1) { m.hp = 0; m.g.visible = false; bits.dust(V(m.x, .1, m.z), 18, 1.4, '#c99a63'); G.sound.put(false); check(); } } }
+      if (c.type === 'dozer') for (const m of mounds) if (m.hp > 0) { const f = c.front(2.1), d = Math.min(Math.hypot(f.x - m.x, f.z - m.z), Math.hypot(c.x - m.x, c.z - m.z) - .35); if (d < 1.6 && Math.abs(c.v) > .3) { m.hp -= Math.abs(c.v) * dt * .2; c.dig = true; const v = c.v * dt * .45; const D = HS.dirt; m.x = clamp(m.x + Math.sin(c.h) * v, D[0], D[1]); m.z = clamp(m.z + Math.cos(c.h) * v, D[2], D[3]); c.x -= Math.sin(c.h) * c.v * dt * .35; c.z -= Math.cos(c.h) * c.v * dt * .35; if ((S.dig = (S.dig || 0) - dt) < 0) { S.dig = .12; G.sound.dig(); bits.dust(V(m.x, .2, m.z), 4, 1.1, '#b98048'); } if (m.hp < .1) { m.hp = 0; m.g.visible = false; bits.dust(V(m.x, .1, m.z), 18, 1.4, '#c99a63'); G.sound.put(false); check(); } } }
     }
-    for (const k in cars) { const v = cars[k]; if (!v.clear && (Math.abs(v.x) > 7 || Math.abs(v.z) > 6.4 || !slab.visible)) v.clear = slab.visible; else if (!v.clear && slab.visible && v !== c) v.clear = true;
+    for (const k in cars) { const v = cars[k]; if (!v.clear && (Math.abs(v.x) > HS.clear[0] || v.z < HS.clear[1] || v.z > HS.clear[2] || !slab.visible)) v.clear = slab.visible; else if (!v.clear && slab.visible && v !== c) v.clear = true;
       for (const [d, r] of v.circles) { const x = v.x + Math.sin(v.h) * d, z = v.z + Math.cos(v.h) * d, [px, pz] = push(x, z, r, solids(true, v), v === c ? rounds(v, k === 'dozer') : []), m = Math.hypot(px, pz), cap = Math.min(1, 7 * dt / (m || 1)); v.x += px * cap; v.z += pz * cap; if (m > .02 && v === c) v.v *= .92; }
       v.update(dt, v === c && !kid.hop); }
     if (!c && !kid.hop) {
       const sp = 4.6 * q.k; kid.v = damp(kid.v, sp, 10, dt); if (q.k > .08) kid.h = wrap(kid.h + wrap(q.a - kid.h) * (1 - Math.exp(-12 * dt))); kid.x += Math.sin(kid.h) * kid.v * dt; kid.z += Math.cos(kid.h) * kid.v * dt; const [px, pz] = push(kid.x, kid.z, kid.r, solids(false), rounds(null)); kid.x += px; kid.z += pz;
-      const y = ground(kid.x, kid.z); kid.vy -= 17 * dt; kid.y += kid.vy * dt; if (kid.y <= y) { if (kid.air && kid.vy < -3) { bits.dust(V(kid.x, y, kid.z), 5, .4); G.sound.step(); } kid.y = kid.air ? y : damp(kid.y, y, 18, dt); kid.vy = 0; kid.air = false; } else if (kid.y > y + .25) kid.air = true; else if (!kid.air) kid.y = damp(kid.y, y, 18, dt);
+      const y = ground(kid.x, kid.z, kid.y); kid.vy -= 17 * dt; kid.y += kid.vy * dt; if (kid.y <= y) { if (kid.air && kid.vy < -3) { bits.dust(V(kid.x, y, kid.z), 5, .4); G.sound.step(); } kid.y = kid.air ? y : damp(kid.y, y, 18, dt); kid.vy = 0; kid.air = false; } else if (kid.y > y + .25) kid.air = true; else if (!kid.air) kid.y = damp(kid.y, y, 18, dt);
       if (kid.step) { kid.step = false; G.sound.step(); }
     }
     kid.update(dt); for (const m of mounds) if (m.hp > 0) { m.g.position.set(m.x, 0, m.z); m.g.scale.set(.75 + .25 * m.hp, .15 + .85 * m.hp, .75 + .25 * m.hp); }
-    const d = placed.door, h = d && d.userData.hinge; if (h) h.rotation.y = damp(h.rotation.y, Math.hypot(kid.x + 1.8, kid.z - 2.85) < 2.1 && isKid() && S.step > 4 ? 1.75 : 0, 5, dt);
+    for (const p of P) if (p.door && S.done.has(p.id)) { const h = placed[p.id].userData.hinge; h.rotation.y = damp(h.rotation.y, dist(kid.x, kid.z, [p.at[0], p.at[2]]) < 2.1 && Math.abs(kid.y - p.box.min.y) < 1 && isKid() && S.step > p.step ? 1.75 : 0, 5, dt); }
     G.sound.engine(c && !kid.hop && S.view === 'play' ? c.type : null, c ? Math.abs(c.v) : 0); return q;
   }
 
   // ---------- camera ----------
   const eye = V(), aim = V(0, 1.2, 0); let snap = true;
+  // inside a room: the roof and the walls between the camera and the builder are not drawn, with all that sits in them
+  const cut = new Set(), BLOCK = ['wall', 'roof', 'floor'], inRoom = () => S.view === 'play' && !kid.car && (HS.rooms || []).find(r => kid.x > r[0] && kid.x < r[1] && kid.z > r[2] && kid.z < r[3] && kid.y > r[4] - .4 && kid.y < r[4] + 2.6);
+  const partsOf = p => p.with = p.with || P.filter(q => q !== p && !BLOCK.includes(kind(q)) && q.box.intersectsBox(p.box) && (kind(p) === 'roof' ? q.box.max.y > p.box.min.y + 1 : p.box.containsPoint(q.box.getCenter(V()))));
+  function cutaway(ids) { for (const id of cut) if (!ids.has(id)) { cut.delete(id); if (placed[id]) placed[id].visible = true; } for (const id of ids) if (placed[id]) { cut.add(id); placed[id].visible = false; } }
   function camera(dt, q) {
     const wide = cam.aspect > 1; cam.fov = wide ? 52 : 64;
     // a parked vehicle right in front of the turning end camera would cover the finished house
     for (const k in cars) cars[k].group.visible = S.view !== 'end' || Math.hypot(cars[k].x - eye.x, cars[k].z - eye.z) > 9;
-    if (S.view !== 'play') { const a = S.t * .12 + (S.view === 'end' ? S.endA : .55), d = (S.view === 'end' ? 15 : 16) * (wide ? 1 : 1.42); aim.set(0, wide ? 2.2 : 2.6, 0); eye.set(Math.sin(a) * d, wide ? 6 : 8.5, Math.cos(a) * d); if (S.view === 'title') { const t = Math.sin(S.t * .16) * .4 - .28; eye.set(Math.sin(t) * d, wide ? 5.6 : 8, Math.cos(t) * d); } cam.position.copy(eye); cam.lookAt(aim); snap = true; }
+    if (S.view !== 'play') { cutaway(new Set()); const a = S.t * .12 + (S.view === 'end' ? S.endA : .55), W = HS.view, d = (S.view === 'end' ? 15 : 16) * (wide ? 1 : 1.42) * W.d, ey = wide ? W.eye : W.eye * 1.42; aim.set(0, (wide ? W.y : W.y + .4) - (S.view === 'title' ? wide ? 1.5 : 1.9 : 0), W.z || 0); eye.set(Math.sin(a) * d, ey, Math.cos(a) * d); if (S.view === 'title') { const t = Math.sin(S.t * .16) * .4 - .28; eye.set(Math.sin(t) * d, ey - .4, Math.cos(t) * d); } cam.position.copy(eye); cam.lookAt(aim); snap = true; }
     else {
       const c = kid.car, me = c || kid; look.rest -= dt; if (look.rest < 0 && q.k > .1) { const d = wrap(me.h - look.yaw); if (c || Math.abs(d) < 2.5) look.yaw = wrap(look.yaw + d * (1 - Math.exp(-(c ? 2.1 : 1.3) * dt))); look.pitch = damp(look.pitch, c ? .4 : .32, 1.2, dt); }
       const far = c ? c.cam[0] : 6.2, up = c ? c.cam[1] + (c.hold && c.type === 'crane' ? 1 : 0) : 1.35 + kid.y, tx = me.x + (c ? Math.sin(c.h) * 1.2 : 0), tz = me.z + (c ? Math.cos(c.h) * 1.2 : 0); if (snap) aim.set(tx, up, tz); aim.x = damp(aim.x, tx, 12, dt); aim.z = damp(aim.z, tz, 12, dt); aim.y = damp(aim.y, up, 6, dt);
-      const dir = V(-Math.sin(look.yaw) * Math.cos(look.pitch), Math.sin(look.pitch), -Math.cos(look.yaw) * Math.cos(look.pitch)); let L = far * (wide ? 1 : 1.18), hit = L; // never look through the walls
-      for (const p of P) if ((p.step === 3 || p.step === 6) && S.done.has(p.id)) { let t0 = 0, t1 = L; for (const k of ['x', 'y', 'z']) { let u = (p.box.min[k] - .15 - aim[k]) / (dir[k] || 1e-6), v = (p.box.max[k] + .15 - aim[k]) / (dir[k] || 1e-6); if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); } if (t0 < t1 && t0 > 0) hit = Math.min(hit, t0); }
+      const dir = V(-Math.sin(look.yaw) * Math.cos(look.pitch), Math.sin(look.pitch), -Math.cos(look.yaw) * Math.cos(look.pitch)); let L = far * (wide ? 1 : 1.18), hit = L; const room = inRoom(), off = new Set(); // never look through the walls
+      for (const p of P) if (BLOCK.includes(kind(p)) && S.done.has(p.id)) { let t0 = 0, t1 = L; for (const k of ['x', 'y', 'z']) { let u = (p.box.min[k] - .15 - aim[k]) / (dir[k] || 1e-6), v = (p.box.max[k] + .15 - aim[k]) / (dir[k] || 1e-6); if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); } if (t0 < t1 && t0 > 0) { if (room && kind(p) !== 'floor') { off.add(p.id); for (const q of partsOf(p)) off.add(q.id); } else hit = Math.min(hit, t0); } else if (room && kind(p) === 'roof') { off.add(p.id); for (const q of partsOf(p)) off.add(q.id); } } cutaway(off);
       hit = Math.max(1.1, hit - .1); look.dist = snap ? hit : hit < look.dist ? damp(look.dist, hit, 16, dt) : damp(look.dist, hit, 2.6, dt); eye.copy(aim).addScaledVector(dir, look.dist); eye.y = Math.max(.35, eye.y); snap = false; cam.position.copy(eye); S.shake = Math.max(0, (S.shake || 0) - dt * .4); if (S.shake) cam.position.add(V(rand(-1, 1), rand(-1, 1), 0).multiplyScalar(S.shake * .5)); cam.lookAt(aim);
     }
     if (cam.fov !== cam._f || cam.aspect !== cam._a) { cam.updateProjectionMatrix(); cam._f = cam.fov; cam._a = cam.aspect; }
@@ -193,7 +199,7 @@
   press('act', doAct); press('jump', jump); press('out', leave); press('horn', horn);
   // keyboard use of the round buttons
   for (const [id, fn] of [['act', doAct], ['jump', jump], ['out', leave], ['horn', horn]]) $(id).addEventListener('click', e => { if (e.detail === 0) fn(); });
-  click('go', () => begin(false)); click('fresh', () => begin(true)); click('more', () => { S.view = 'play'; body.dataset.v = 'play'; setStep(8, false); shown = '-'; place('front'); }); click('again', () => begin(true)); click('done', end);
+  click('go', () => begin(false)); click('fresh', () => begin(true)); click('more', () => { S.view = 'play'; body.dataset.v = 'play'; setStep(LAST, false); shown = '-'; place('front'); }); click('again', () => begin(true)); click('done', end);
   click('ex', () => { $('ex').classList.toggle('big'); layout(); G.sound.pick(); }); click('mute', () => { S.mute = !S.mute; G.sound.mute(S.mute); $('mute').classList.toggle('off', S.mute); $('mute').setAttribute('aria-pressed', S.mute); }); click('hint', () => G.sound.say(STEPS[S.step].say));
   $('pal').innerHTML = COLORS.map((c, i) => `<button type="button" style="--c:${c}" aria-label="สี ${['แดง', 'ส้ม', 'เหลือง', 'เขียว', 'เขียวน้ำทะเล', 'น้ำเงิน', 'ม่วง', 'ชมพู', 'ขาว', 'น้ำตาล'][i]}" aria-pressed="${!i}"></button>`).join('');
   [...$('pal').children].forEach((b, i) => b.addEventListener('click', () => { S.pal = i; [...$('pal').children].forEach((q, j) => q.setAttribute('aria-pressed', i === j)); kid.ink.color.set(COLORS[i]); G.sound.start(); G.sound.pick(); }));
@@ -206,21 +212,27 @@
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); stick.x = stick.y = 0; }); addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('visibilitychange', () => G.sound.pause(document.hidden));
 
   // ---------- keeping the game for later (this device only) ----------
-  const KEY = (window.BUILD_KEY || '') + 'house-building-1', save = () => { if (S.view !== 'play') return; try { const c = {}; for (const id of S.painted) c[id] = placed[id].userData.main.material.userData.hex; localStorage.setItem(KEY, JSON.stringify({ step: S.step, done: [...S.done], c, m: mounds.map(q => +(q.hp > 0)) })); } catch (_) {} };
-  const saved = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && Array.isArray(d.done) && (d.step > 0 || d.m.includes(0)) ? d : null; } catch (_) { return null; } };
-  function restore(d) { const ids = new Set(d.done); let i = 0; mounds.forEach((m, j) => { if (d.step > 0 || !d.m[j]) { m.hp = 0; m.g.visible = false; } }); if (d.step > 0) { floorIn(false); i = 1; while (i < 8 && stepOf(i).every(p => ids.has(p.id))) i++; }
-    for (const p of P) if (ids.has(p.id) && p.step <= i) { S.done.add(p.id); const g = big[p.id] || G.makePiece(p); if (big[p.id]) delete big[p.id]; else { const k = STEPS[p.step].k, q = items(k)[0]; if (q) q.visible = false; scene.add(g); } G.setHome(g, p); placed[p.id] = g; } for (const id in d.c || {}) if (placed[id] && placed[id].userData.main && COLORS.includes(d.c[id])) { G.paintTo(placed[id].userData.main.material, d.c[id]); S.painted.add(id); } return i; }
+  const KEY = () => (window.BUILD_KEY || '') + HS.key, save = () => { if (S.view !== 'play') return; try { const c = {}; for (const id of S.painted) c[id] = placed[id].userData.main.material.userData.hex; localStorage.setItem(KEY(), JSON.stringify({ step: S.step, done: [...S.done], c, m: mounds.map(q => +(q.hp > 0)) })); } catch (_) {} };
+  const saved = (h = HS) => { try { const d = JSON.parse(localStorage.getItem((window.BUILD_KEY || '') + h.key)); return d && Array.isArray(d.done) && (d.step > 0 || d.m.includes(0)) ? d : null; } catch (_) { return null; } };
+  function restore(d) { const ids = new Set(d.done); let i = 0; mounds.forEach((m, j) => { if (d.step > 0 || !d.m[j]) { m.hp = 0; m.g.visible = false; } }); if (d.step > 0) { floorIn(false); i = 1; while (i < LAST && stepOf(i).every(p => ids.has(p.id))) i++; }
+    for (const p of P) if (ids.has(p.id) && p.step <= i) { S.done.add(p.id); const g = big[p.id] || G.makePiece(p); if (big[p.id]) delete big[p.id]; else { const l = items(STEPS[p.step].at), q = l.find(n => n.userData.pid === p.id) || l[0]; if (q) q.visible = false; scene.add(g); } G.setHome(g, p); placed[p.id] = g; } for (const id in d.c || {}) if (placed[id] && placed[id].userData.main && COLORS.includes(d.c[id])) { G.paintTo(placed[id].userData.main.material, d.c[id]); S.painted.add(id); } if (HS.taken) HS.taken(null, big); return i; }
   function place(w) { if (w === 'front') { kid.car = null; Object.assign(kid, { x: -1.2, z: 12.4, y: 0, h: 2.65, v: 0, wave: 0, act: 0 }); look.yaw = 2.65; look.pitch = .3; snap = true; } }
   function begin(fresh) { const d = fresh ? null : saved(); S.view = 'none'; clear(); exScene.add(ex); const i = d ? restore(d) : 0; S.view = 'play'; body.dataset.v = 'play'; place('front'); setStep(i, true); $('done').hidden = S.painted.size < 3; $('ex').classList.remove('big'); shown = '-'; bits.dust(V(0, .5, 0), 30, 4); G.sound.pick(); layout(); }
-  function end() { if (kid.car) { kid.car.v = 0; } kid.car = null; kid.hop = null; S.view = 'end'; park(); S.endA = .5 - S.t * .12; body.dataset.v = 'end'; body.classList.remove('painting'); Object.assign(kid, { x: -1.8, z: 6.4, y: 0, h: .2, v: 0 }); kid.wave = 999; kid.roller.visible = false; G.sound.win(); S.boom = 0; shown = '-'; }
-  function title() { S.view = 'title'; body.dataset.v = 'title'; clear(); scene.add(ex); Object.assign(kid, { x: -3.6, z: 6.6, h: .5 }); kid.wave = 1e9; mounds.forEach(m => { m.g.visible = false; m.hp = 0; }); $('fresh').hidden = !saved(); strip(); }
+  function end() { if (kid.car) { kid.car.v = 0; } kid.car = null; kid.hop = null; S.view = 'end'; park(); S.endA = .5 - S.t * .12; body.dataset.v = 'end'; body.classList.remove('painting'); Object.assign(kid, { x: HS.view.end[0], z: HS.view.end[1], y: 0, h: .2, v: 0 }); kid.wave = 999; kid.roller.visible = false; G.sound.win(); S.boom = 0; shown = '-'; }
+  function title() { S.view = 'title'; body.dataset.v = 'title'; clear(); scene.add(ex); Object.assign(kid, { x: HS.view.kid[0], z: HS.view.kid[1], h: .5 }); kid.wave = 1e9; mounds.forEach(m => { m.g.visible = false; m.hp = 0; }); $('fresh').hidden = !saved(); strip(); cards(); }
+  // which house: a row of pictures on the first page; the last choice is remembered on this device
+  const LAST_HOUSE = (window.BUILD_KEY || '') + 'little-builder-house', IDS = Object.keys(G.HOUSES), built = h => { const d = saved(h); return !!d && d.step >= h.steps.filter(s => s !== PAINT).length; };
+  $('homes').innerHTML = IDS.map(id => `<button type="button" data-h="${id}"><img src="img/${id}.webp" alt=""><b>${G.HOUSES[id].name}</b></button>`).join('');
+  function cards() { for (const b of $('homes').children) { const h = G.HOUSES[b.dataset.h]; b.setAttribute('aria-pressed', h === HS); b.classList.toggle('built', built(h)); } }
+  function pick(id) { useHouse(id); try { localStorage.setItem(LAST_HOUSE, HS.id); } catch (_) {} title(); }
+  for (const b of $('homes').children) b.addEventListener('click', () => { G.sound.start(); G.sound.pick(); pick(b.dataset.h); }); click('homesbtn', title);
 
   // ---------- picture ----------
   let W = 1, Hh = 1, ratio = Math.min(devicePixelRatio || 1, 1.75), exBox = null, slow = 0, frames = 0;
   function layout() { W = innerWidth; Hh = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, Hh, false); cam.aspect = W / Hh; const r = $('ex').getBoundingClientRect(), b = 5; exBox = r.width ? [r.left + b, r.top + b, r.width - 2 * b, r.height - 2 * b] : null; }
   function draw() {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hh); renderer.clear(); renderer.render(scene, cam);
-    if (S.view === 'play' && exBox && ex.parent === exScene) { const [x, y, w, h] = exBox, a = S.t * .45, k = 27; exCam.position.set(Math.sin(a) * k, 13, Math.cos(a) * k); exCam.lookAt(0, 2.1, 0); if (exCam.aspect !== w / h) { exCam.aspect = w / h; exCam.updateProjectionMatrix(); } renderer.setScissorTest(true); renderer.setScissor(x, Hh - y - h, w, h); renderer.setViewport(x, Hh - y - h, w, h); renderer.clear(); const s = renderer.shadowMap.enabled; renderer.render(exScene, exCam); renderer.shadowMap.enabled = s; renderer.setScissorTest(false); }
+    if (S.view === 'play' && exBox && ex.parent === exScene) { const [x, y, w, h] = exBox, a = S.t * .45, [k, ky, ly, lz] = HS.view.ex; exCam.position.set(Math.sin(a) * k, ky, Math.cos(a) * k + lz); exCam.lookAt(0, ly, lz); if (exCam.aspect !== w / h) { exCam.aspect = w / h; exCam.updateProjectionMatrix(); } renderer.setScissorTest(true); renderer.setScissor(x, Hh - y - h, w, h); renderer.setViewport(x, Hh - y - h, w, h); renderer.clear(); const s = renderer.shadowMap.enabled; renderer.render(exScene, exCam); renderer.shadowMap.enabled = s; renderer.setScissorTest(false); }
   }
   G.tick = dt => {
     S.t += dt; if (S.busy > 0) S.busy -= dt; const q = move(dt); G.runTweens(dt); buttons(); ghosts(); guide(dt); ghostFill[1].opacity = .38 + .2 * Math.sin(S.t * 6); ghostFill[0].opacity = .2 + .07 * Math.sin(S.t * 3); bits.update(dt); yard.update(dt);
@@ -228,7 +240,7 @@
     camera(dt, q);
   };
   let last = 0; const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); if (last && !document.hidden) { frames++; slow += Math.min(.2, (t - last) / 1000); if (frames === 90) { if (slow / 90 > .03 && ratio > 1) { ratio = Math.max(1, ratio - .4); layout(); } else if (slow / 90 > .045 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } frames = 0; slow = 0; } } last = t; G.tick(dt); draw(); };
-  G.draw = draw; G.layout = layout; G.renderer = renderer; G.debug = { kid, cars, stick, look, STEPS, mounds, placed, cam, tap, leave, doAct, paint, end, begin, action: () => act, COLORS };
+  G.draw = draw; G.layout = layout; G.renderer = renderer; G.debug = { get STEPS() { return STEPS; }, get house() { return HS; }, kid, cars, stick, look, mounds, pick, saved, placed, cam, tap, leave, doAct, paint, end, begin, action: () => act, COLORS };
   addEventListener('resize', layout); if (window.ResizeObserver) { const ro = new ResizeObserver(layout); ro.observe(body); }
-  title(); layout(); G.tick(.001); $('go').disabled = false; body.classList.add('ready'); requestAnimationFrame(loop);
+  { let id = 'one'; try { id = localStorage.getItem(LAST_HOUSE) || id; } catch (_) {} useHouse(id); } title(); layout(); G.tick(.001); $('go').disabled = false; body.classList.add('ready'); requestAnimationFrame(loop);
 }

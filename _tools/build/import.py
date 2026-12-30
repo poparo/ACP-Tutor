@@ -8,7 +8,7 @@ import os, re, shutil, sys
 
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'build')
-for d in ('js', 'lib', 'fonts'):
+for d in ('js', 'lib', 'fonts', 'img'):
     shutil.rmtree(os.path.join(out, d), ignore_errors=True)
     shutil.copytree(os.path.join(src, d), os.path.join(out, d), copy_function=shutil.copyfile)
 

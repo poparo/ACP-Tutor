@@ -22,12 +22,12 @@
   const X = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 12l24 24M36 12L12 36" fill="none" stroke="#2b2320" stroke-width="7" stroke-linecap="round"/></svg>', ICO = n => `<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const TALK = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 9h32a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H24l-9 8v-8H8a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" fill="#2b2320"/><path d="M13 18h22M13 25h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
   b.insertAdjacentHTML('beforeend', `<div id="halt" role="dialog" aria-modal="true" aria-label="พักก่อน" hidden><div data-pane="pause"><h1>พักก่อน</h1><button type="button" data-h="go" data-first>${ICO('play')}เล่นต่อ</button><div class="trio"><button type="button" id="hSnd"></button><button type="button" id="hHint">${TALK}ฟังคำบอก<br>อีกครั้ง</button><button type="button" data-to="house">${ICO('home')}ดูบ้าน<br>ตัวอย่าง</button></div><p id="hSay" role="status" hidden></p><div class="duo"><button type="button" data-h="home">${ICO('home')}กลับสู่เมนูหลัก</button><button type="button" data-h="quit">${X}ออกเกม</button></div></div>` +
-    `<div data-pane="sure" hidden><h1>เลิกสร้างแล้วเหรอ</h1><p>บ้านที่สร้างไว้ยังอยู่ กลับมาทำต่อได้</p><button type="button" data-h="stay" data-first>${ICO('play')}ยกเลิก</button><button type="button" data-h="out">${X}ออกเกม</button></div><div data-pane="house" hidden><button type="button" data-h="stay" data-first>กลับ</button></div></div>`);
+    `<div data-pane="sure" hidden><h1>เลิกสร้างแล้วเหรอ</h1><p>บ้านที่สร้างไว้ยังอยู่ กลับมาทำต่อได้</p><button type="button" data-h="stay" data-first>${ICO('play')}เล่นต่อ</button><button type="button" data-h="out">${X}ยืนยัน</button></div><div data-pane="house" hidden><button type="button" data-h="stay" data-first>กลับ</button></div></div>`);
   const finish = () => { // ชิ้นที่กำลังลอยเข้าที่ หรือหลุมที่กำลังขุด/เท ยังไม่ถูกจำ เร่งให้เสร็จก่อน ไม่งั้นงานชิ้นนั้นหาย
     G.sound.mute(true); // หยุดเสียงพูด และไม่ให้มีเสียงระหว่างเร่งงาน
     for (let i = 0; i < 200 && G.tweens.length; i++) G.tick(.05);
   };
-  const halt = host.halt(el('halt'), { go: () => hold(false), home() {
+  const halt = host.halt(el('halt'), { go: () => hold(false), stay: () => hold(false), home() {
     hold(false); finish(); b.classList.remove('painting', 'decor');
     el('homesbtn').click(); // ปุ่ม "เลือกบ้าน" ของเกมเอง
     G.sound.mute(el('mute').getAttribute('aria-pressed') === 'true');
@@ -45,7 +45,8 @@
     back() {
       const v = b.dataset.v;
       if (halt.on) { halt.back(); return 'step'; }
-      if (!b.classList.contains('ready') || v === 'title') return 'home';
+      if (!b.classList.contains('ready')) return 'out';
+      if (v === 'title') { hold(true); halt.ask(); return 'step'; }
       if (v === 'end') { el('homesbtn').click(); return 'step'; } // บ้านเสร็จแล้ว: กลับหน้าเลือกบ้าน
       if (el('ex').classList.contains('big')) { el('ex').click(); return 'step'; } // บ้านตัวอย่างที่ขยายอยู่
       hold(true); snd(); el('hSay').hidden = true; halt.open(); return 'step';

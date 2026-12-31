@@ -136,6 +136,6 @@
   G.GUNS = T; G.ITEMS = I; G.RIGHT = id => Object.values(T).filter(g => (g.beats || []).includes(id)).sort((a, b) => b.price - a.price); // the best one first
   // Bare hands: not in the shop, never in a save's list of weapons; the character whose skill is bare may always choose it. moves = the four blows, one after the other: how long the arm or leg takes and how hard it lands.
   G.BARE = { id: 'bare', name: 'มือเปล่า', full: 'มวยไทย มือเปล่า', bare: true, far: 1.9, wait: .34, glow: 0xffe08a, moves: [{ name: 'หมัด', power: 20 }, { name: 'เตะ', power: 28 }, { name: 'เข่า', power: 24 }, { name: 'ศอก', power: 36 }] }; const all = Object.values(T), top = f => Math.max(...all.map(f)); // bars in the shop
-  G.stats = o => [['พลัง', o.power, o.n ? `${o.power} × ${o.n}` : String(o.power), Math.sqrt(o.power * (o.n || 1) / 60)], ['ความไว', 1 / o.wait, `${+(1 / o.wait).toFixed(1)} นัด/วิ`, Math.sqrt(1 / o.wait / top(q => 1 / q.wait))], ['ระยะ', o.far, `${o.far} บล็อก`, o.far / top(q => q.far)]];
+  G.stats = o => [['พลัง', o.power, o.n ? `${o.power} × ${o.n}` : String(o.power), Math.sqrt(o.power * (o.n || 1) / 60)], ['ความไว', 1 / o.wait, `${+(1 / o.wait).toFixed(1)} นัด/วิ`, Math.sqrt(1 / o.wait / top(q => 1 / q.wait))], ['ระยะล็อก', o.far, `${o.far} บล็อก`, o.far / top(q => q.far)]];
   G.coinGeo = new Vox().soft(0, 0, 0, 6, 6, 2, '#ffc21f', 1, 1).box(1, 0, 0, 4, 1, 2, '#ffc21f').box(2, 1, 0, 2, 4, 2, '#ffe98a').geo(.055, [3, 3, 1], .03);
 }

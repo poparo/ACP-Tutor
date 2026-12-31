@@ -18,6 +18,7 @@ const PATCH = [
   ['บอกเว็บว่าอยู่หน้าไหน', 'function go(m) { mode = m;', () => 'function go(m) { SITE.mode(m); mode = m;'],
   ['หัวใจหมด ส่งคะแนน', 'function finish() {', s => s + ' SITE.over(score);'],
   ['เว้นที่ให้ปุ่มออก', 'full: { x: ins.l + 14 * q + r, y: top + r, r }', () => 'full: { x: ins.l + 72 * q + r, y: top + r, r }'],
+  ['หยุดเกมและที่วางปุ่มในหน้าหยุด', 'function setPause(v) { paused = v;', () => 'function setPause(v) { SITE.pause(v, () => ({ ...pauseBtns(), ...(canFull() ? {} : { full: null }) })); paused = v;'],
   ['สถิติที่โหลดมาทีหลัง', 'window.dbg = {', s => 'SITE.ready(v => { best = Math.max(best, v); });\n' + s],
 ];
 let game = read('game.js');

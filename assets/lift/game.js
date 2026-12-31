@@ -712,17 +712,25 @@
     function vis() { S.sleep(document.hidden || !!halt); if (document.hidden) keep(); }
     function playing() { return !!st && !/title|win|warn|board/.test(st.name); }
     function keep() { if (playing() && st.name !== 'warm' && st.name !== 'dead') save(); } // ออกกลางชั้น เวลาที่เล่นไปแล้วต้องไม่หาย
-    /* ---------- หยุดเกม: ทุกอย่างในเกมเดินด้วย step() หยุดเรียกก็ค้างอยู่ที่เดิมทั้งเวลา ผี และงานที่ตั้งเวลาไว้ กล่องถามอยู่ใน assets/back.js ---------- */
+    /* ---------- หยุดเกม: ทุกอย่างในเกมเดินด้วย step() หยุดเรียกก็ค้างอยู่ที่เดิมทั้งเวลา ผี และงานที่ตั้งเวลาไว้ การสลับหน้าหยุดกับหน้ายืนยันอยู่ที่ GameBack.halt ใน assets/back.js ---------- */
     function hold(v) { halt = v; ui.inert = hud0.inert = v; el.classList.toggle('held', v); if (!v) S.init(); S.sleep(v || document.hidden); }
+    var hp = document.createElement('div'); hp.className = 'hold'; hp.hidden = true; hp.setAttribute('role', 'dialog'); hp.setAttribute('aria-modal', 'true'); hp.setAttribute('aria-label', 'หยุดเกมอยู่');
+    hp.innerHTML = '<div class="scr mid" data-pane="pause"><h2>ลิฟต์หยุดอยู่</h2><p class="rl">เวลาหยุดแล้ว พร้อมเมื่อไรกดเล่นต่อ</p><button type="button" class="btn" data-h="go" data-first>เล่นต่อ</button><div class="duo"><button type="button" class="btn b2" data-snd></button><button type="button" class="btn b2" data-to="again">เริ่มชั้นนี้ใหม่</button><button type="button" class="btn b2" data-h="home">กลับสู่เมนูหลัก</button><button type="button" class="btn b2" data-h="quit">ออกเกม</button></div></div>' +
+      '<div class="scr mid" data-pane="sure" hidden><h2>จะออกจากลิฟต์เลยไหม</h2><p class="rl">ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="btn" data-h="stay" data-first>ยกเลิก</button><button type="button" class="btn b2" data-h="out">ออกเกม</button></div>' +
+      '<div class="scr mid" data-pane="again" hidden><h2>เริ่มชั้นนี้ใหม่ไหม</h2><p class="rl">เวลาที่เล่นไปแล้วยังนับต่อ</p><button type="button" class="btn" data-h="stay" data-first>ยกเลิก</button><button type="button" class="btn b2" data-h="again">เริ่มใหม่</button></div>';
+    hp.onpointerdown = function (e) { e.stopPropagation(); }; // ผีตาบอดฟังการแตะทั้งจอ แตะหน้าหยุดต้องไม่นับ
+    el.appendChild(hp); var page = window.GameBack.halt(hp, { go: function () { hold(false); }, home: menu, again: function () { hold(false); jobs = []; fadeV = 1; fadeTo = 0; if (st.name === 'warm') warm(); else chase(); } }), snd = hp.querySelector('[data-snd]');
+    snd.onclick = function () { S.mute(!S.muted()); muteIcon(); };
     // ปุ่ม Back ของ Android ดูความหมายของค่าที่คืนใน assets/back.js
     function back() {
+      if (page.on) { page.back(); return 'step'; }
       if (st.name === 'title') return 'home';
-      if (playing() && st.name !== 'dead') { keep(); hold(true); return 'play'; }
+      if (playing() && st.name !== 'dead') { keep(); hold(true); page.open(); return 'step'; }
       jobs = []; cut(title); return 'step'; // คำเตือน สกอร์บอร์ด แพ้ ชนะ: กลับหน้าแรกเหมือนปุ่มในหน้านั้น
     }
     function menu() { hold(false); jobs = []; fadeV = 1; fadeTo = 0; title(); }
     function quit() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); S.ambient(0); document.removeEventListener('visibilitychange', vis); window.removeEventListener('keydown', key); ro.disconnect(); el.remove(); }
-    function muteIcon() { mute.innerHTML = S.muted() ? ICON.off : ICON.on; mute.setAttribute('aria-label', S.muted() ? 'เปิดเสียง' : 'ปิดเสียง'); }
+    function muteIcon() { snd.textContent = S.muted() ? 'เปิดเสียง' : 'ปิดเสียง'; mute.innerHTML = S.muted() ? ICON.off : ICON.on; mute.setAttribute('aria-label', S.muted() ? 'เปิดเสียง' : 'ปิดเสียง'); }
     mute.onclick = function () { S.init(); S.mute(!S.muted()); muteIcon(); }; muteIcon();
     out.onclick = function () { S.ambient(0); opt.onExit(); };
     home.onclick = function () { keep(); cut(title); };
@@ -730,7 +738,7 @@
     document.addEventListener('visibilitychange', vis); window.addEventListener('keydown', key);
     var ro = new ResizeObserver(size); ro.observe(el); el.addEventListener('pointerdown', function () { if (!halt) S.init(); }, true); // เบราว์เซอร์ให้เริ่มเสียงได้หลังแตะเท่านั้น
     size(); title(); if (opt.resume && saved()) resume(saved()); raf = requestAnimationFrame(frame);
-    quit.playing = playing; quit.back = back; quit.resume = function () { hold(false); }; quit.home = menu;
+    quit.playing = playing; quit.back = back;
     quit.peek = function () { return { state: st, run: run, name: st && st.name, start: function (m, i, k) { run = { mode: m, i: i, deaths: 0, sec: 0, seen: [] }; S.mode(m); if (k) { hud(true); go(ride(k)); } else chase(); } }; }; // ไว้ทดสอบเท่านั้น
     return quit;
   };

@@ -113,7 +113,7 @@ function start(state) {
   $('zPrev').onclick = () => { G.sound.click(); show(zi - 1); }; $('zNext').onclick = () => { G.sound.click(); show(zi + 1); }; $('zBack').onclick = () => { G.sound.click(); D.light(world.n); go('title'); }; $('toZoo').onclick = () => { G.wake(); G.sound.click(); openZoo(); };
 
   // shop
-  let picked = 'storm', from = 'title', big = null; const ALL = { ...G.GUNS, ...G.ITEMS }, COL = { 'พลัง': '#f0533f', 'ความไว': '#e8a400', 'ระยะ': '#2f8df0' };
+  let picked = 'storm', from = 'title', big = null; const ALL = { ...G.GUNS, ...G.ITEMS }, COL = { 'พลัง': '#f0533f', 'ความไว': '#e8a400', 'ระยะล็อก': '#2f8df0' };
   const can = o => o.id === 'heart' ? !!sim && from === 'play' && me.hearts < G.RULES.hearts : o.id === 'shoes' ? !save.shoes : true;
   function shop() { const el = $('goods'); if (!el.childElementCount) for (const o of Object.values(ALL)) { const b = document.createElement('button'); b.dataset.id = o.id; b.innerHTML = `<img alt="" src="${icon[o.id]}"><span></span><small></small>${o.beats ? `<em aria-hidden="true">${o.beats.map(m => `<img alt="" src="${icon['m' + m]}">`).join('')}</em>` : ''}`; b.children[1].textContent = o.name; b.onclick = () => { G.wake(); G.sound.click(); picked = o.id; shop(); }; el.append(b); }
     for (const b of el.children) { const o = ALL[b.dataset.id], own = G.GUNS[o.id] ? save.own.includes(o.id) : o.id === 'shoes' && save.shoes; b.className = o.id === save.gun ? 'held' : own ? 'own' : ''; b.setAttribute('aria-pressed', o.id === picked); b.children[2].innerHTML = o.id === save.gun ? 'ถืออยู่' : own ? 'มีแล้ว' : `<i class="coin"></i>${o.price}`; }

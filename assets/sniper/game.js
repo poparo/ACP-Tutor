@@ -554,7 +554,7 @@ const ACT = { // ทำตอนปล่อยนิ้ว ยกเว้น�
 };
 for (let i = 0; i < 3; i++) ACT['poster' + i] = () => { if (!wants[i]) return; view = i; zoomed = false; z = 0; go('poster'); Snd.play('poster'); }; // แตะป้ายเพื่อดูใหญ่ เกมหยุดรอ
 PLACES.forEach((_, i) => { ACT['b' + i] = () => startAt(i); });
-function setPause(v) { paused = v; ptr.clear(); press = {}; if (v) Snd.suspend(); else Snd.unlock(); }
+function setPause(v) { SITE.pause(v, () => ({ ...pauseBtns(), ...(canFull() ? {} : { full: null }) })); paused = v; ptr.clear(); press = {}; if (v) Snd.suspend(); else Snd.unlock(); }
 function down(id, p) {
   const b = button(p); if (b) { ptr.set(id, { btn: b }); press[b] = true; if (b === 'fire') shoot(); if (b === 'zoom') toggleZoom(); return; }
   if (paused) return; if (mode === 'poster' && mt > .7) { mt = Math.max(mt, 2.1); return; }

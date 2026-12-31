@@ -11,25 +11,32 @@
   for (const t of ['pointerup', 'click', 'keydown']) addEventListener(t, e => { if (e.isTrusted) host.tap(); }, true); // ไม่นับ .click() จากโค้ด
   const el = id => document.getElementById(id), view = () => document.body.dataset.v, paused = () => document.body.classList.contains('paused');
   const CLOSE = { opts: 'oBack', zoo: 'zBack', room: 'rBack', end: 'eHome', shop: 'leave' }; // หน้าที่ซ้อนอยู่ กับปุ่มปิดของหน้านั้น
-  let held = false; // กล่องถามเปิดอยู่
+  // หน้าหยุดใช้ของเกมเอง (#rest) เติมปุ่มออกเกมกับหน้ายืนยันจากตรงนี้ เพราะ index.html และ style.css ถูก import.py เขียนทับ
+  document.head.insertAdjacentHTML('beforeend', '<style>#rest [hidden]{display:none!important}#rest .two #pGo{grid-column:1/3;order:-1}#rest .two .mid{padding-left:6px;padding-right:6px;font-size:17px}#rest .hsure{grid-template-columns:1fr}#rest .hsure>*{grid-column:auto}@media(max-height:680px) and (min-aspect-ratio:1/1){#rest .card:not(.hsure) .two{grid-template-columns:1fr 1.3fr 1fr}#rest .two #pGo{grid-column:auto;order:0}#rest .hsure{width:min(100%,460px)}}</style>');
+  const rest = el('rest'); rest.querySelector('.card').dataset.pane = 'pause'; el('pGo').dataset.first = '';
+  el('pHome').insertAdjacentHTML('beforebegin', '<button type="button" class="mid" data-h="quit">ออกเกม</button>');
+  rest.insertAdjacentHTML('beforeend', '<div class="card hsure" data-pane="sure" hidden><h2>ออกจากเกมไหม</h2><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="big" data-h="stay" data-first>ไม่ออก</button><button type="button" class="mid" data-h="out">ออกเกม</button></div>');
+  const halt = host.halt(rest, { go: () => el('pGo').click() });
+  // เกมเปิดและปิดหน้าหยุดได้หลายทาง (ปุ่มหยุดเกม สลับแอป เครื่องที่สร้างห้องพาลงลิฟต์) จึงดูจากคลาส paused
+  new MutationObserver(() => {
+    if (paused() === halt.on) return;
+    if (!paused()) return halt.close();
+    halt.open(); if (!G.test.room) el('pHome').textContent = 'กลับสู่เมนูหลัก'; // ในห้องหลายคน เกมเขียนว่า "ออกจากห้อง"
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.GameSite = {
     back() {
       const v = view();
       if (el('load') || v === 'title') return 'home';
-      if (paused()) { el('pGo').click(); return 'step'; } // หน้าหยุดของเกมเอง
+      if (paused()) { if (halt.on) halt.back(); else el('pGo').click(); return 'step'; }
       const pick = el('pick'); if (pick && !pick.hidden) { pick.click(); return 'step'; } // แผ่นเลือกอาวุธ แตะที่ว่าง = ปิด
-      if (v === 'end' && el('eHome').hidden) { el('eMore').click(); return 'step'; } // ชนะในห้องหลายคน: ปุ่มที่มีคือ "กลับห้อง"
-      if (CLOSE[v]) { el(CLOSE[v]).click(); return 'step'; }
-      if (v === 'story') { G.test.go('title'); return 'step'; } // หน้าเล่าเรื่องไม่มีปุ่มกลับ
-      if (v === 'play') G.test.pause(true); else { G.test.go('play'); G.test.pause(true); G.test.go(v); } // ลิฟต์และฉากเปิดตัว: เกมหยุดได้เฉพาะหน้า play จึงสลับไปหยุดแล้วกลับมาในจังหวะเดียว
-      held = true;
-      return G.test.room ? { play: 'เพื่อนในห้องยังเล่นอยู่ ระหว่างนี้ปีศาจทำอะไรเราไม่ได้' } : 'play';
+      if (v === 'end' && el('eHome').hidden) el('eMore').click(); // ชนะในห้องหลายคน: ปุ่มที่มีคือ "กลับห้อง"
+      else if (CLOSE[v]) el(CLOSE[v]).click();
+      else if (v === 'story') G.test.go('title'); // หน้าเล่าเรื่องไม่มีปุ่มกลับ
+      else if (v === 'play') G.test.pause(true);
+      else { G.test.go('play'); G.test.pause(true); G.test.go(v); } // ลิฟต์และฉากเปิดตัว: เกมหยุดได้เฉพาะหน้า play จึงสลับไปหยุดแล้วกลับมาในจังหวะเดียว
+      return 'step';
     },
-    resume() { held = false; if (paused()) el('pGo').click(); },
-    home() { held = false; el('pHome').click(); },
   };
-  // เล่นหลายคน: เครื่องที่สร้างห้องพาลงลิฟต์หรือปิดห้อง เกมเลิกหยุดเอง กล่องถามต้องปิดตาม
-  new MutationObserver(() => { if (held && !paused()) { held = false; host.drop(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // หยุดระหว่างฉากเปิดตัวจอมปีศาจแล้วไปที่อื่น: ข้ามฉากก่อน ไม่งั้นตัวละครในฉากค้างอยู่ (ห้องหลายคน เกมเก็บฉากเองอยู่แล้ว)
   addEventListener('click', e => { if (view() === 'scene' && !G.test.room && e.target.closest('#pHome, #cheat .lifts button')) el('cSkip').click(); }, true);
 }

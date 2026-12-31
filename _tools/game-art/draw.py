@@ -492,7 +492,7 @@ def rift():
 
 
 ART = {f.__name__: f for f in (add, sub, mul, hanyao, hansan, shop, pack, equation, weigh, detect, chef, sort, ruler, clock,
-                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt, lift, sniper, chase, rift)}
+                                fraction, fracadd, decimal, percent, solid, area, plot, matra, words, match, pattern, hunt)}  # lift sniper chase rift ใช้ภาพจริงจากเกมแล้ว (homemade-covers.js)
 
 
 # วางตำแหน่งเองเฉพาะรูปที่ค่าปกติไม่พอดี: x, y, ขนาด

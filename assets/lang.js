@@ -78,6 +78,8 @@ LANG.add('en', {
   'ลบ': 'Delete',
   'ย่อ': 'Show less',
   'ยกเลิก': 'Cancel',
+  'เล่นต่อ': 'Keep playing',
+  'ยืนยัน': 'Confirm',
   'บันทึก': 'Save',
   'บันทึกแล้ว': 'Saved',
   'กำลังบันทึก…': 'Saving…',

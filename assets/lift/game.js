@@ -716,15 +716,15 @@
     function hold(v) { halt = v; ui.inert = hud0.inert = v; el.classList.toggle('held', v); if (!v) S.init(); S.sleep(v || document.hidden); }
     var hp = document.createElement('div'); hp.className = 'hold'; hp.hidden = true; hp.setAttribute('role', 'dialog'); hp.setAttribute('aria-modal', 'true'); hp.setAttribute('aria-label', 'หยุดเกมอยู่');
     hp.innerHTML = '<div class="scr mid" data-pane="pause"><h2>ลิฟต์หยุดอยู่</h2><p class="rl">เวลาหยุดแล้ว พร้อมเมื่อไรกดเล่นต่อ</p><button type="button" class="btn" data-h="go" data-first>เล่นต่อ</button><div class="duo"><button type="button" class="btn b2" data-snd></button><button type="button" class="btn b2" data-to="again">เริ่มชั้นนี้ใหม่</button><button type="button" class="btn b2" data-h="home">กลับสู่เมนูหลัก</button><button type="button" class="btn b2" data-h="quit">ออกเกม</button></div></div>' +
-      '<div class="scr mid" data-pane="sure" hidden><h2>จะออกจากลิฟต์เลยไหม</h2><p class="rl">ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="btn" data-h="stay" data-first>ยกเลิก</button><button type="button" class="btn b2" data-h="out">ออกเกม</button></div>' +
+      '<div class="scr mid" data-pane="sure" hidden><h2>จะออกจากลิฟต์เลยไหม</h2><p class="rl">ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="btn" data-h="stay" data-first>เล่นต่อ</button><button type="button" class="btn b2" data-h="out">ยืนยัน</button></div>' +
       '<div class="scr mid" data-pane="again" hidden><h2>เริ่มชั้นนี้ใหม่ไหม</h2><p class="rl">เวลาที่เล่นไปแล้วยังนับต่อ</p><button type="button" class="btn" data-h="stay" data-first>ยกเลิก</button><button type="button" class="btn b2" data-h="again">เริ่มใหม่</button></div>';
     hp.onpointerdown = function (e) { e.stopPropagation(); }; // ผีตาบอดฟังการแตะทั้งจอ แตะหน้าหยุดต้องไม่นับ
-    el.appendChild(hp); var page = window.GameBack.halt(hp, { go: function () { hold(false); }, home: menu, again: function () { hold(false); jobs = []; fadeV = 1; fadeTo = 0; if (st.name === 'warm') warm(); else chase(); } }), snd = hp.querySelector('[data-snd]');
+    el.appendChild(hp); var page = window.GameBack.halt(hp, { go: function () { hold(false); }, stay: function () { hold(false); }, home: menu, again: function () { hold(false); jobs = []; fadeV = 1; fadeTo = 0; if (st.name === 'warm') warm(); else chase(); } }), snd = hp.querySelector('[data-snd]');
     snd.onclick = function () { S.mute(!S.muted()); muteIcon(); };
     // ปุ่ม Back ของ Android ดูความหมายของค่าที่คืนใน assets/back.js
     function back() {
       if (page.on) { page.back(); return 'step'; }
-      if (st.name === 'title') return 'home';
+      if (st.name === 'title') { hold(true); page.ask(); return 'step'; }
       if (playing() && st.name !== 'dead') { keep(); hold(true); page.open(); return 'step'; }
       jobs = []; cut(title); return 'step'; // คำเตือน สกอร์บอร์ด แพ้ ชนะ: กลับหน้าแรกเหมือนปุ่มในหน้านั้น
     }

@@ -47,7 +47,7 @@
       sync: function () { return e.sync().then(mine); },
       save: function (n) { return e.best(SIZE, flip(n)); },
       top: function () { return e.top(SIZE).then(function (t) { return { name: t.name, rows: t.rows.map(function (x) { return { rank: x.rank, nick: x.nick, n: flip(x.v), me: x.me }; }) }; }); },
-      exit: window.GameBack.leave, tap: window.GameBack.tap, unfull: window.GameBack.unfull
+      exit: window.GameBack.leave, tap: window.GameBack.tap, halt: window.GameBack.halt
     };
     function bad() {
       stop(); if (!box.isConnected) return;

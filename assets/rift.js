@@ -17,7 +17,7 @@
     stop();
     env.render('<div class="u-lift u-snip u-rift" id="riftbox"><p class="u-liftm" role="status">กำลังต่อบล็อก…</p></div>');
     var box = document.getElementById('riftbox'), f = document.createElement('iframe');
-    window.RiftHost = { who: String(env.who || '').toLowerCase(), exit: window.GameBack.leave, tap: window.GameBack.tap, drop: window.GameBack.drop };
+    window.RiftHost = { who: String(env.who || '').toLowerCase(), exit: window.GameBack.leave, tap: window.GameBack.tap, halt: window.GameBack.halt };
     function bad() {
       stop(); if (!box.isConnected) return;
       box.innerHTML = '<div class="u-liftm"><p>เปิดเกมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><p><button type="button" class="u-btn u-p" id="riftre">ลองใหม่</button> <a class="u-btn" href="#/games">กลับหน้าเกม</a></p></div>';

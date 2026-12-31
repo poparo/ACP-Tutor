@@ -27,23 +27,38 @@ const { CFG, PLACES, SITE } = (() => {
   // ปุ่ม Back ของ Android (คู่กับ assets/back.js ดูความหมายของค่าที่คืนที่นั่น)
   for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, e => { if (e.isTrusted) host.tap(); }, true); // ไม่นับ .click() จากโค้ด
   const playing = () => !['', 'home', 'over'].includes(mode) && !dbg.s.paused; // dbg setPause home มาจาก game.js
+  // หน้าหยุด: game.js วาดปุ่มเล่นต่อ หน้าแรก และเต็มจอบน canvas ตรงนี้เติมชื่อปุ่ม ปุ่มออกเกม และหน้ายืนยัน (การวาดมาจากต้นฉบับ ไม่แก้)
+  document.head.insertAdjacentHTML('beforeend', '<style>#halt,#halt [data-pane]{position:absolute;inset:0}#halt span{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:calc(15px*var(--q));line-height:1.2;text-shadow:0 2px 3px #0f1a33}#halt .rb{top:auto;transform:translateX(-50%)}#halt .rb:active{transform:translate(-50%,4px)}#halt [data-pane=sure]{display:grid;place-items:center;padding:12px;background:#101b33b8;pointer-events:auto}#halt .bx{text-align:center}#halt .bx p{margin:6px 0 14px}#halt .bx button+button{margin-top:10px;background:#eef3fb;color:#17263f!important}</style>');
+  $('site').insertAdjacentHTML('beforeend', '<div id="halt" hidden><div data-pane="pause"><span data-at="play">เล่นต่อ</span><span data-at="home">กลับสู่เมนูหลัก</span><span data-at="full">เต็มจอ</span><button type="button" class="rb" id="hSnd"></button><button type="button" class="rb" data-h="quit">ออกเกม</button></div>' +
+    '<div data-pane="sure" hidden><div class="bx" role="dialog" aria-modal="true" aria-labelledby="hth"><h1 id="hth">เลิกปฏิบัติการไหม</h1><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" data-h="stay" data-first>ยกเลิก</button><button type="button" data-h="out">ออกเกม</button></div></div></div>');
+  const halt = host.halt($('halt'), { go: () => setPause(false) });
+  let spots = null; // ที่วางปุ่มบน canvas ได้จาก game.js
+  function place() { // วางชื่อใต้ปุ่มที่ game.js วาด จอเตี้ยไม่มีที่ใต้ปุ่ม ปุ่มเสียงกับออกเกมไปอยู่ทางขวา
+    if (!halt.on) return;
+    const b = spots(), full = b.full, s = b.home.r / 36, out = $('halt').querySelector('.rb[data-h]'), snd = $('hSnd'), y = b.home.y + b.home.r;
+    for (const n of $('halt').querySelectorAll('span')) { const c = b[n.dataset.at]; n.hidden = !c; if (!c) continue; n.style.left = c.x + 'px'; n.style.top = c.y + c.r + 7 * s + 'px'; }
+    const low = y + 92 * s > innerHeight; snd.textContent = Snd.muted ? 'เปิดเสียง' : 'ปิดเสียง'; const side = (full ? b.full.x : b.home.x) + 112 * s;
+    snd.style.left = (low ? side : innerWidth / 2 - 58 * s) + 'px'; out.style.left = (low ? side : innerWidth / 2 + 58 * s) + 'px'; snd.style.top = (low ? b.home.y - 58 * s : y + 36 * s) + 'px'; out.style.top = (low ? b.home.y + 4 * s : y + 36 * s) + 'px';
+  }
+  $('hSnd').onclick = () => { Snd.toggle(); place(); };
+  addEventListener('resize', () => requestAnimationFrame(place));
   window.GameSite = {
     back() {
-      if (!$('bd').hidden) { shut(); return 'step'; }
-      if (mode === 'over') { home(); return 'step'; }
-      if (mode === 'home' || !mode) return 'home';
-      if (dbg.s.paused) { setPause(false); return 'step'; } // หน้าหยุดของเกมเอง
-      setPause(true); return 'play';
+      if (!$('bd').hidden) shut();
+      else if (mode === 'home' || !mode) return 'home';
+      else if (mode === 'over') home();
+      else if (!dbg.s.paused) setPause(true);
+      else { halt.back(); $('cv').focus(); }
+      return 'step';
     },
-    resume() { setPause(false); $('cv').focus(); },
-    home() { setPause(false); home(); },
   };
-  // ตอนเต็มจอ Android ใช้ Back ครั้งแรกเพื่อออกจากเต็มจอ เว็บไม่ได้รับ Back ครั้งนั้น จึงถามหรือปิด Score Board ตอนหลุดจากเต็มจอแทน (ไม่นับตอนกดปุ่มเต็มจอในเกมเอง)
+  // ตอนเต็มจอ Android ใช้ Back ครั้งแรกเพื่อออกจากเต็มจอ เว็บไม่ได้รับ Back ครั้งนั้น จึงหยุดเกมหรือปิด Score Board ตอนหลุดจากเต็มจอแทน (ไม่นับตอนกดปุ่มเต็มจอในเกมเอง)
   let own = 0; for (const n of ['exitFullscreen', 'webkitExitFullscreen']) { const f = document[n]; if (f) document[n] = function () { own = Date.now(); return f.apply(document, arguments); }; }
-  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && Date.now() - own > 1500 && (playing() || !$('bd').hidden)) host.unfull(); });
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && Date.now() - own > 1500 && (playing() || !$('bd').hidden)) window.GameSite.back(); });
   return { CFG: host.cfg, PLACES: host.places, SITE: {
     store,
-    mode(m) { mode = m; clearTimeout(timer); round++; $('bd').hidden = true; $('out').hidden = $('cup').hidden = true; if (m === 'over') timer = setTimeout(show, 1600); else show(); }, // หน้าจบเกมรอให้ตัวเลขขึ้นก่อน
+    mode(m) { mode = m; halt.close(); clearTimeout(timer); round++; $('bd').hidden = true; $('out').hidden = $('cup').hidden = true; if (m === 'over') timer = setTimeout(show, 1600); else show(); }, // หน้าจบเกมรอให้ตัวเลขขึ้นก่อน
+    pause(v, at) { spots = at; if (!v) halt.close(); else if (!halt.on) { halt.open(); place(); } }, // game.js เรียกทุกครั้งที่หยุดหรือเล่นต่อ
     over(n) { // หัวใจหมด: จับไม่ได้เลยไม่บันทึก
       note = ''; $('rank').textContent = ''; if (!n) { saved = Promise.resolve(''); return; } const me = round;
       saved = host.save(n).catch(() => 'บันทึกสถิติไม่สำเร็จ').then(t => { note = t; });

@@ -91,6 +91,8 @@
      o = { v, inn, home, nav: [[route, ชื่อ, ไอคอน html]], levels: [{ label, items: [[ค่า, ชื่อ]] }], lv, speeds: [[ตัวคูณ, คำ]], speed, dark, fonts: [[family, ชื่อ]], font }
      UI.on = { level(ค่า), speed(i), theme(), lang(), font(family) } */
   var top = $('#top'), pop = '', cur = null, on = {};
+  // เลขเวอร์ชันข้างชื่อเว็บ: อ่านจาก ?v= ที่ pages.yml เติมท้ายไฟล์นี้ตอน deploy เปิดในเครื่องไม่มี ?v= = ไม่แสดง
+  var ver = (/[?&]v=(v\d+\.\d+\.\d+)$/.exec((document.currentScript || {}).src || '') || [])[1] || '';
   function popBtn(id, tip, face, head, items) {
     return '<span class="u-fw"><button type="button" class="u-hb" id="' + id + '" data-pop="' + id + '" aria-label="' + esc(tip) + '" title="' + esc(tip) + '" aria-haspopup="true" aria-expanded="' + (pop === id) + '">' + face + '</button>' +
       (pop === id ? '<span class="u-menu"><b>' + head + '</b>' + items.join('') + '</span>' : '') + '</span>';
@@ -110,7 +112,7 @@
     cur = o;
     var nv = top.querySelector('.u-nav'), sx = nv ? nv.scrollLeft : 0, was = nv && nv.getAttribute('data-at'),
       at = [location.hash, o.v, o.nav.length, o.font, LANG.get()].join(' '); // เปิดหน้าใหม่ หรือแท็บเปลี่ยนจำนวน/ขนาด (เช่น เพิ่งรู้ว่าเป็น VIP) = ต้องเลื่อนไปหาแท็บที่เปิดอยู่
-    top.innerHTML = '<div class="u-bar"><a class="u-brand" href="' + (o.inn ? '#/' : '#/login') + '" aria-label="' + tl('หน้าแรก') + '"><img src="assets/logo/logo-96.png" alt="" width="36" height="36"><span>ACP-Tutor</span></a>' +
+    top.innerHTML = '<div class="u-bar"><a class="u-brand" href="' + (o.inn ? '#/' : '#/login') + '" aria-label="' + tl('หน้าแรก') + '"><img src="assets/logo/logo-96.png" alt="" width="36" height="36"><span>ACP-Tutor</span>' + (ver ? '<small class="u-ver">' + ver + '</small>' : '') + '</a>' +
       (o.inn && o.levels.length ? '<label class="u-lv"><select id="lv" aria-label="' + tl('เปลี่ยนระดับ') + '">' + (o.lv ? '' : '<option value="" selected>' + tl('เลือกระดับ') + '</option>') + o.levels.map(function (g) {
         return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === o.lv ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</optgroup>';
       }).join('') + '</select>' + svg('down') + '</label>' : '<span style="flex:1"></span>') +

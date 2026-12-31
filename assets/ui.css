@@ -51,6 +51,8 @@ h1 .u-rbx{width:calc(2*var(--u));height:calc(2*var(--u))}
 .u-bar{height:calc(3.5*var(--u))}
 .u-brand{flex:none;display:flex;align-items:center;gap:calc(.5*var(--u));font-weight:700;font-size:calc(1.1*var(--u));margin-right:auto;white-space:nowrap}
 .u-brand img{width:calc(2.25*var(--u));height:calc(2.25*var(--u));display:block}
+.u-brand .u-ver{font-size:calc(.72*var(--u));line-height:1}
+body:is([data-ng],[data-v=game]) .u-ver{display:none} /* ไม่แสดงระหว่างเล่นเกม */
 .u-hb{flex:none;height:calc(2.5*var(--u));min-width:calc(2.5*var(--u));border:1px solid var(--line);border-radius:calc(.55*var(--u));background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:calc(.4*var(--u));font-size:calc(.92*var(--u));font-weight:500;white-space:nowrap}
 .u-hb:hover{background:var(--soft)}
 .u-lng{gap:calc(.15*var(--u));padding:0 calc(.5*var(--u));color:var(--muted)}.u-lng .on{color:var(--pri);font-weight:700}
@@ -290,6 +292,9 @@ body[data-free] .wg-best,body[data-free] .wg-stars{display:none} /* เล่น
 .u-top{top:calc(-1*var(--bar,calc(6.2*var(--u))))} /* --bar = ความสูงจริงของแถบปุ่ม (ui.js วัดให้) เลื่อนลงแล้วเหลือแต่เมนูค้างบนจอ */
 .u-bar{height:auto;flex-wrap:wrap;gap:calc(.4*var(--u)) calc(.25*var(--u));padding-block:calc(.4*var(--u))}
 .u-brand{margin-right:auto}
+/* จอแคบ: เลขเวอร์ชันอยู่ใต้โลโก้ กว้างเท่าโลโก้เดิม ไม่ดันปุ่มอื่น */
+.u-brand:has(.u-ver){flex-direction:column;justify-content:center;gap:calc(.1*var(--u));width:calc(2.25*var(--u));height:calc(2.5*var(--u))}
+body:not([data-ng],[data-v=game]) .u-brand:has(.u-ver) img{width:calc(1.7*var(--u));height:calc(1.7*var(--u))}.u-brand .u-ver{font-size:calc(.62*var(--u))}
 .u-lv{order:9;flex:0 0 100%}
 /* ปุ่มทุกปุ่มต้องอยู่แถวเดียวตั้งแต่จอกว้าง 320px */
 #snd{padding:0 calc(.35*var(--u));gap:calc(.2*var(--u))}.u-lng{padding:0 calc(.3*var(--u));gap:calc(.05*var(--u))}

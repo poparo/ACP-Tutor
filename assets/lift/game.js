@@ -50,13 +50,13 @@
     var modes = (opt.modes || CFG.showModes).filter(function (m) { return CFG.modes[m]; });
     var el = document.createElement('div'); el.className = 'lg'; host.appendChild(el);
     el.innerHTML = '<canvas aria-hidden="true"></canvas><div class="hud"><span class="led" hidden></span><button type="button" class="out" data-out hidden>ออกจากเกม</button><button type="button" class="ib" data-home aria-label="กลับหน้าแรก" hidden>' + ICON.home + '</button><button type="button" class="ib" data-mute></button></div><div class="ui"></div><div class="fade"></div>';
-    var cv = el.querySelector('canvas'), c = cv.getContext('2d'), ui = el.querySelector('.ui'), led = el.querySelector('.led'), fade = el.querySelector('.fade'), home = el.querySelector('[data-home]'), mute = el.querySelector('[data-mute]'), out = el.querySelector('[data-out]');
-    var W = 0, H = 0, raf = 0, last = 0, time = 0, st = null, jobs = [], shake = 0, fadeV = 1, fadeTo = 0, dead = false;
+    var cv = el.querySelector('canvas'), c = cv.getContext('2d'), ui = el.querySelector('.ui'), led = el.querySelector('.led'), fade = el.querySelector('.fade'), home = el.querySelector('[data-home]'), mute = el.querySelector('[data-mute]'), out = el.querySelector('[data-out]'), hud0 = el.querySelector('.hud');
+    var W = 0, H = 0, raf = 0, last = 0, time = 0, st = null, jobs = [], shake = 0, fadeV = 1, fadeTo = 0, dead = false, halt = null; // halt = หน้าหยุดที่เปิดอยู่
     var run = { mode: modes[0], i: 0, deaths: 0, sec: 0, seen: [] }, sought = [];
     function M() { return CFG.modes[run.mode]; }
     function lv(a) { return a[Math.min(run.i, a.length - 1)]; }
 
-    function size() { var r = el.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0); if (st && st.size) st.size(); }
+    function size() { var r = el.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2); W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * d); cv.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0); if (st && st.size) st.size(); if (halt) paint(0); }
     function after(s, f) { jobs.push({ t: s, f: f }); }
     function go(next) { jobs = []; ui.innerHTML = ''; el.onpointerdown = null; st = next; if (st.enter) st.enter(); if (st.size) st.size(); }
     function cut(f) { fadeTo = 1; after(.4, function () { fadeV = 1; fadeTo = 0; f(); }); }
@@ -604,7 +604,7 @@
           g.addEventListener('touchmove', stop, { passive: false }); g.addEventListener('contextmenu', stop);
           g.addEventListener('pointerdown', function (e) { e.preventDefault(); if (act !== 0 || (pid != null && !e.isPrimary)) return; pid = e.pointerId; try { g.setPointerCapture(pid); } catch (x) { /* บางเครื่องจับนิ้วไม่ได้ */ } from = cell(where(e)); if (arm < 0) show([from]); });
           g.addEventListener('pointermove', function (e) { if (from < 0 || e.pointerId !== pid || act !== 0) return; var a = snap(where(e)); if (a.length > 1 || arm < 0) { if (a.length !== sel.length || a[a.length - 1] !== sel[sel.length - 1]) S.play('tap'); show(a); } });
-          g.addEventListener('pointerup', function (e) { if (from < 0 || e.pointerId !== pid) return; var a = snap(where(e)), f = from; from = -1; pid = null; if (act !== 0) return; if (a.length > 1) judge(a); else tap(f); });
+          g.addEventListener('pointerup', function (e) { if (from < 0 || e.pointerId !== pid) return; var a = snap(where(e)), f = from; from = -1; pid = null; if (halt) { arm = -1; return show(); } if (act !== 0) return; if (a.length > 1) judge(a); else tap(f); });
           g.addEventListener('pointercancel', function (e) { if (e.pointerId !== pid) return; from = -1; pid = null; arm = -1; show(); });
           [].forEach.call(cells(), function (b, i) { b.addEventListener('click', function (e) { if (e.detail === 0 && act === 0) tap(i); }); });
         }
@@ -701,14 +701,32 @@
       list.forEach(function (j) { j.t -= dt; if (j.t <= 0) now.push(j); });
       now.forEach(function (j) { var i = jobs.indexOf(j); if (i >= 0) { jobs.splice(i, 1); j.f(); } });
       if (st && st.update) st.update(dt);
+      paint(dt);
+    }
+    function paint(dt) {
       shake = Math.max(0, shake - dt * 2.6); fadeV += clamp(fadeTo - fadeV, -dt * 3.2, dt * 3.2); fade.style.opacity = fadeV;
       c.save(); if (shake && !calm) c.translate(Math.sin(time * 70) * shake * 9, Math.cos(time * 57) * shake * 7); if (st) st.draw(dt); c.restore(); if (run.mode === 'full' && st && !/title|win|warn|warm|board/.test(st.name)) LG.film(c, W, H, time, st.name === 'scare' ? .25 : 1);
     }
-    function frame(ts) { if (dead) return; if (!el.isConnected) return quit(); raf = requestAnimationFrame(frame); var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; step(dt); }
-    function key(e) { if (e.repeat) return; var at = e.composedPath ? e.composedPath()[0] : e.target; if (at.closest && at.closest('button') && (e.key === ' ' || e.key === 'Enter')) { if (st.name !== 'ride') return; if (st.ghost === 'climb') { return; } } if (st && st.key) st.key(e.key); }
-    function vis() { S.sleep(document.hidden); if (document.hidden) keep(); }
+    function frame(ts) { if (dead) return; if (!el.isConnected) return quit(); raf = requestAnimationFrame(frame); var dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; if (!halt) step(dt); }
+    function key(e) { if (e.repeat || halt) return; var at = e.composedPath ? e.composedPath()[0] : e.target; if (at.closest && at.closest('button') && (e.key === ' ' || e.key === 'Enter')) { if (st.name !== 'ride') return; if (st.ghost === 'climb') { return; } } if (st && st.key) st.key(e.key); }
+    function vis() { S.sleep(document.hidden || !!halt); if (document.hidden) keep(); }
     function playing() { return !!st && !/title|win|warn|board/.test(st.name); }
     function keep() { if (playing() && st.name !== 'warm' && st.name !== 'dead') save(); } // ออกกลางชั้น เวลาที่เล่นไปแล้วต้องไม่หาย
+    /* ---------- หน้าหยุด: ทุกอย่างในเกมเดินด้วย step() หยุดเรียกก็ค้างอยู่ที่เดิมทั้งเวลา ผี และงานที่ตั้งเวลาไว้ ---------- */
+    function pause() {
+      if (halt) return; keep(); S.sleep(true); halt = document.createElement('div'); halt.className = 'scr mid hold'; halt.setAttribute('role', 'dialog'); halt.setAttribute('aria-modal', 'true'); halt.setAttribute('aria-label', 'หยุดเกมอยู่');
+      halt.innerHTML = '<h2>หยุดเกมอยู่</h2><p class="rl">เวลาหยุดแล้ว พร้อมเมื่อไรกดเล่นต่อ</p><button type="button" class="btn" data-go>เล่นต่อ</button><button type="button" class="btn b2" data-leave>ออก</button>';
+      halt.onpointerdown = function (e) { e.stopPropagation(); }; // ผีตาบอดฟังการแตะทั้งจอ แตะหน้าหยุดต้องไม่นับ
+      halt.querySelector('[data-go]').onclick = play; halt.querySelector('[data-leave]').onclick = opt.onExit;
+      ui.inert = hud0.inert = true; el.classList.add('held'); el.appendChild(halt); halt.querySelector('[data-go]').focus();
+    }
+    function play() { if (!halt) return; halt.remove(); halt = null; ui.inert = hud0.inert = false; el.classList.remove('held'); S.init(); S.sleep(false); }
+    // ปุ่ม Back ของ Android (เรียกจาก lift.js) คืนค่า true = เกมรับไว้แล้ว, false = อยู่หน้าหยุดหรือหน้าแรก ให้ออกไปหน้ารวมเกม
+    function back() {
+      if (halt || st.name === 'title') return false;
+      if (playing() && st.name !== 'dead') pause(); else { jobs = []; cut(title); } // คำเตือน สกอร์บอร์ด แพ้ ชนะ: กลับหน้าแรกเหมือนปุ่มในหน้านั้น
+      return true;
+    }
     function quit() { if (dead) return; keep(); dead = true; cancelAnimationFrame(raf); S.ambient(0); document.removeEventListener('visibilitychange', vis); window.removeEventListener('keydown', key); ro.disconnect(); el.remove(); }
     function muteIcon() { mute.innerHTML = S.muted() ? ICON.off : ICON.on; mute.setAttribute('aria-label', S.muted() ? 'เปิดเสียง' : 'ปิดเสียง'); }
     mute.onclick = function () { S.init(); S.mute(!S.muted()); muteIcon(); }; muteIcon();
@@ -716,9 +734,9 @@
     home.onclick = function () { keep(); cut(title); };
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('visibilitychange', vis); window.addEventListener('keydown', key);
-    var ro = new ResizeObserver(size); ro.observe(el); el.addEventListener('pointerdown', function () { S.init(); }, true); // เบราว์เซอร์ให้เริ่มเสียงได้หลังแตะเท่านั้น
+    var ro = new ResizeObserver(size); ro.observe(el); el.addEventListener('pointerdown', function () { if (!halt) S.init(); }, true); // เบราว์เซอร์ให้เริ่มเสียงได้หลังแตะเท่านั้น
     size(); title(); if (opt.resume && saved()) resume(saved()); raf = requestAnimationFrame(frame);
-    quit.playing = playing;
+    quit.playing = playing; quit.back = back;
     quit.peek = function () { return { state: st, run: run, name: st && st.name, start: function (m, i, k) { run = { mode: m, i: i, deaths: 0, sec: 0, seen: [] }; S.mode(m); if (k) { hud(true); go(ride(k)); } else chase(); } }; }; // ไว้ทดสอบเท่านั้น
     return quit;
   };

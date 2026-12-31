@@ -7,7 +7,7 @@
   var UI = window.UI, DIR = 'assets/lift/', FILES = ['sound', 'horror', 'art', 'glass', 'words', 'game'], SIZE = { kid: 1, full: 2 }, TOP = 5;
   var VER = ((document.currentScript && document.currentScript.src || '').match(/\?.*$/) || [''])[0]; // เลขเวอร์ชันที่ติดท้ายไฟล์นี้ตอนขึ้นเว็บ ใช้กับไฟล์ข้างในด้วย
   var FONT = 'https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=Chakra+Petch:wght@600;700&family=Srisakdi&display=swap';
-  var env = null, quit = null, ready = null;
+  var env = null, quit = null, ready = null, leaving = false;
 
   function clock(s) { return UI.clock(Math.round(s)); } // เก็บเป็นวินาทีเต็ม ให้ตรงกับที่บันทึกใน Score Board
   function add(tag, a, into) { // ใส่ไฟล์แล้วรอจนโหลดเสร็จ
@@ -52,8 +52,34 @@
     }
   };
 
+  // ปุ่ม Back ของ Android วิธีเดียวกับ rift.js: ประวัติเรียงเป็น #/games > ตัวเกม (lift 1) > ชั้นกันหลุด (lift 2)
+  // กด Back = หลุดจากชั้นกันหลุดมาที่ตัวเกม แล้วถามเกมว่ารับไว้ (หยุดเกม หรือกลับหน้าแรก) หรือออก ถ้าไม่มีชั้นกันหลุด Back จะไปที่ #/games เอง
+  // Chrome ข้ามรายการที่เพิ่มโดยไม่มีการแตะจอ จึงเพิ่มตอนแตะเท่านั้น
+  function level() { return (history.state && history.state.lift) || 0; }
+  function afterGames() { // รายการก่อนหน้าคือหน้ารวมเกมอยู่แล้วหรือไม่ เบราว์เซอร์ที่บอกไม่ได้ถือว่าไม่ใช่
+    try { return /#\/games$/.test(navigation.entries()[navigation.currentEntry.index - 1].url); } catch (e) { return false; }
+  }
+  function tap(e) {
+    var ua = navigator.userActivation;
+    if (!e.isTrusted || !quit || leaving || !env.alive() || level() === 2 || ua && !ua.isActive) return;
+    if (!level()) {
+      if (afterGames()) history.replaceState({ lift: 1 }, '');
+      else { history.replaceState(null, '', '#/games'); history.pushState({ lift: 1 }, '', '#/game/lift'); } // เปิดเกมจากลิงก์ตรงหรือหน้าอื่น: แทรกหน้ารวมเกมไว้ข้างหลัง
+    }
+    history.pushState({ lift: 2 }, '');
+  }
+  function leave() {
+    if (leaving) return;
+    var n = level();
+    if (n) { leaving = true; history.go(-n); } else location.hash = '#/games';
+  }
+  if (window.addEventListener) {
+    ['pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, tap, true); });
+    window.addEventListener('popstate', function () { if (quit && !leaving && env.alive() && level() === 1 && !quit.back()) leave(); });
+  }
+
   function open() {
-    if (quit) { quit(); quit = null; }
+    if (quit) { quit(); quit = null; } leaving = false;
     env.render('<div class="u-lift" id="liftbox"><p class="u-liftm" role="status">กำลังเรียกลิฟต์…</p></div>');
     var box = document.getElementById('liftbox'), host = document.createElement('div'), sh = host.attachShadow({ mode: 'open' }), e = env;
     host.className = 'u-lifth'; box.appendChild(host);
@@ -61,7 +87,7 @@
       if (!e.alive() || !box.isConnected) return;
       box.querySelector('.u-liftm').remove();
       if (e.free) { var x = document.createElement('style'); x.textContent = '[data-sc],.bb{display:none!important}'; sh.appendChild(x); } // เล่นฟรีไม่มี Score Board
-      quit = window.LiftGame.mount(sh, { score: SC, who: String(e.who || '').toLowerCase(), onExit: function () { location.hash = '#/games'; } });
+      quit = window.LiftGame.mount(sh, { score: SC, who: String(e.who || '').toLowerCase(), onExit: leave });
     }).catch(function () {
       if (!box.isConnected) return;
       box.innerHTML = '<div class="u-liftm"><p>เปิดเกมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><p><button type="button" class="u-btn u-p" id="liftre">ลองใหม่</button> <a class="u-btn" href="#/games">กลับหน้าเกม</a></p></div>';

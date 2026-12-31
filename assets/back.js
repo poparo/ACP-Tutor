@@ -1,5 +1,6 @@
 /* ปุ่มย้อนกลับ (Back) ของโทรศัพท์ในเกม: ตัวกลางตัวเดียว ทุกเกมใช้ร่วมกันและทำงานเหมือนกัน
    กำลังเล่น → หยุดเกมแล้วถาม "เล่นต่อ / กลับสู่เมนูหลัก / ออกเกม" (ออกเกมต้องยืนยันอีกครั้ง) · หน้าแรกของเกม → ถามก่อนว่าจะออกไหม
+   เกมเล็กถามในกล่องขาวของไฟล์นี้ เกมใหญ่ทุกเกมมีหน้าหยุดกับหน้ายืนยันเป็นของตัวเอง (กล่องขาวใช้แค่ตอนถามที่หน้าแรก)
    หน้าย่อย (ตัวเลือก ร้านค้า Score Board ผลจบเกม) หรือกล่องที่เปิดอยู่ → ปิด ย้อนกลับ 1 ขั้น · ออกเกม = กลับหน้ารวมเกม #/games เสมอ
 
    ประวัติเรียงเป็น #/games > เกม (gb 1) > ชั้นกันหลุด (gb 2 ถึง TOP) ทุกชั้นคือที่อยู่เดียวกัน กด Back จึงแค่ลงมา 1 ชั้น หน้าเกมไม่ถูกวาดใหม่
@@ -7,8 +8,8 @@
    พอเหลือน้อยใช้ history.go เดินหน้ากลับไปชั้นบนสุด (รายการเดิม ไม่ใช่เพิ่มใหม่) กด Back ซ้ำโดยไม่แตะจอจึงไม่หลุดออกจากเกม
 
    เกมเล็ก: หน้าเล่นต้องตรงกับ PLAY และมีปุ่มกลับหน้าเลือกด่านใน MENU (ไม่มีปุ่ม = ตั้ง GameBack.menu = ฟังก์ชันกลับหน้าเลือกด่าน ตอนเปิดเกม)
-   เกมใหญ่ (BIG): เรียก GameBack.big(ฟังก์ชันที่คืน { back, resume, home }) ตอนเปิดเกม
-     back() = 'play' (กำลังเล่น และหยุดเกมให้แล้ว) | { play: คำอธิบาย } | 'step' (ย้อนให้แล้ว 1 ขั้น) | 'home' (อยู่หน้าแรก)  resume() = เล่นต่อ  home() = เลิกเล่นแล้วกลับหน้าแรก
+   เกมใหญ่ (BIG): เรียก GameBack.big(ฟังก์ชันที่คืน { back }) ตอนเปิดเกม
+     back() = 'step' (เกมจัดการแล้ว: เปิดหน้าหยุด หรือย้อน 1 ขั้น) | 'home' (อยู่หน้าแรก ให้ถามก่อนออก)  หน้าหยุดใช้ GameBack.halt คุมการสลับหน้า
    เกมที่จับเวลา: ใช้ GameBack.now() แทน Date.now() เวลาหยุดเองระหว่างถาม · เกมที่ขยับเองทุกเฟรม: ดู GameBack.asking() */
 (function () {
   'use strict';
@@ -20,8 +21,8 @@
     ',[data-mx],[data-mg="menu"],[data-w="quit"],[data-w="back"],.em-play [data-em="go:level"],.sv-end [data-em="go:level"],[data-menu]';
   var MISSION = '.missionarea .lvl.on', STEP = '.em-top [data-em^="go:"],[data-w="pick"],' + MENU; // STEP = ปุ่มกลับของหน้าย่อย
   var asked = 0, lost = 0; // asked = เวลาที่เริ่มถาม, lost = เวลาที่หยุดไปแล้วรวมกัน
-  var mode = '', over = false, note = ''; // กล่องที่เปิดอยู่ '' | pause | quit, over = กล่องยืนยันเปิดทับหน้าหยุด
-  var api = null, last = 0, touched = false, leaving = false, rising = 0, unfull = 0;
+  var mode = '', over = false; // กล่องที่เปิดอยู่ '' | pause | quit, over = กล่องยืนยันเปิดทับหน้าหยุด
+  var api = null, last = 0, touched = false, leaving = false, rising = 0;
 
   var GB = window.GameBack = {
     menu: null,
@@ -30,12 +31,11 @@
     big: function (f) { api = f; },
     tap: function () { touched = true; fill(); }, // เกมใน iframe เรียกทุกครั้งที่มีการแตะจริง
     leave: leave,
-    drop: function () { if (mode) shut(); }, // เกมเล่นต่อเอง (ห้องหลายคนลงลิฟต์) ปิดกล่องให้
-    unfull: function () { if (Date.now() - unfull > 1500 && !mode) back(); } // หลุดจากเต็มจอ: Android ใช้ Back ครั้งแรกออกจากเต็มจอ เว็บไม่ได้รับ
+    halt: halt
   };
-  if (!window.history || !history.pushState || !window.addEventListener) { GB.tap = GB.unfull = function () {}; GB.leave = function () { location.hash = '#/games'; }; return; }
+  if (!window.history || !history.pushState || !window.addEventListener) { GB.tap = function () {}; GB.leave = function () { location.hash = '#/games'; }; return; }
   LANG.add('en', { 'หยุดเกมไว้ก่อน': 'Game paused', 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม': 'Keep playing, go to the main menu, or leave the game?', 'เล่นต่อ': 'Keep playing', 'กลับสู่เมนูหลัก': 'Main menu', 'ออกเกม': 'Leave game',
-    'ต้องการออกจากเกมหรือไม่': 'Leave the game?', 'ออกแล้วจะกลับไปหน้ารวมเกม': 'You will go back to the list of games.', 'ไม่ออก': 'Stay' });
+    'ต้องการออกจากเกมหรือไม่': 'Leave the game?', 'ออกแล้วจะกลับไปหน้ารวมเกม': 'You will go back to the list of games.', 'ยกเลิก': 'Cancel' });
 
   function game() { var m = /^#\/game\/([a-z]+)$/.exec(location.hash); return m ? m[1] : ''; }
   function app() { return document.getElementById('app'); }
@@ -72,21 +72,40 @@
   }
   function ask(m) {
     mode = m; if (!asked) asked = Date.now();
-    if (document.fullscreenElement && document.exitFullscreen) { unfull = Date.now(); document.exitFullscreen().catch(function () {}); } // กล่องอยู่นอกกรอบเกม เต็มจออยู่จะมองไม่เห็น
+    if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); } // กล่องอยู่นอกกรอบเกม เต็มจออยู่จะมองไม่เห็น
     if (window.GameSay) window.GameSay.hush();
-    if (m === 'pause') box('หยุดเกมไว้ก่อน', note || 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม', [['go', 'เล่นต่อ'], ['home', 'กลับสู่เมนูหลัก'], ['quit', 'ออกเกม']]);
-    else box('ต้องการออกจากเกมหรือไม่', 'ออกแล้วจะกลับไปหน้ารวมเกม', [['stay', 'ไม่ออก'], ['out', 'ออกเกม']]);
+    if (m === 'pause') box('หยุดเกมไว้ก่อน', 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม', [['go', 'เล่นต่อ'], ['home', 'กลับสู่เมนูหลัก'], ['quit', 'ออกเกม']]);
+    else box('ต้องการออกจากเกมหรือไม่', 'ออกแล้วจะกลับไปหน้ารวมเกม', [['stay', 'ยกเลิก'], ['out', 'ออกเกม']]);
   }
   function run() { if (asked) { lost += Date.now() - asked; asked = 0; } mode = ''; over = false; }
   function shut() { UI.close(); run(); }
-  function big(f) { var g = api && api(); return g ? g[f]() : null; }
-  function resume() { shut(); if (BIG[game()]) big('resume'); }
+  function big() { var g = api && api(); return g ? g.back() : 'home'; }
   function stay() { if (over) { over = false; ask('pause'); } else shut(); }
   function home() {
     shut();
-    if (BIG[game()]) return big('home');
     if (GB.menu) return GB.menu();
     var b = seen(app(), MENU) || seen(app(), MISSION); if (b) b.click();
+  }
+
+  /* ---------- หน้าหยุดของเกมใหญ่ ----------
+     หน้าตาเป็นของแต่ละเกม ตรงนี้คุมแค่การสลับหน้า: root มี [data-pane=pause] กับ [data-pane=sure] ปุ่มข้างในใช้ data-h = go เล่นต่อ, home เมนูหลัก, quit ออกเกม, stay ยกเลิก (กลับหน้าหยุด), out ยืนยันออก
+     data-to = เปิด pane ชื่อนั้น (เช่น ถามก่อนเริ่มชั้นใหม่) กด Back ใน pane ไหนก็กลับหน้าหยุด  ปุ่ม option ที่ไม่ปิดหน้าหยุด (เสียง) เกมดูแลเอง
+     data-first = ปุ่มที่เลือกไว้ให้เมื่อเปิดหน้านั้น  o = { go, home, … } ชื่อตรงกับ data-h เรียกหลังปิดหน้าแล้ว */
+  function halt(root, o) {
+    function pane(n) {
+      [].forEach.call(root.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== n; });
+      var b = root.querySelector('[data-pane="' + n + '"] [data-first]'); if (b) b.focus({ preventScroll: true });
+    }
+    var H = { on: false,
+      open: function () { H.on = true; root.hidden = false; pane('pause'); },
+      close: function () { H.on = false; root.hidden = true; },
+      back: function () { if (root.querySelector('[data-pane="pause"]').hidden) pane('pause'); else act('go'); } };
+    function act(a) {
+      if (a === 'quit') pane('sure'); else if (a === 'stay') pane('pause'); else if (a === 'out') leave();
+      else if (o[a]) { H.close(); o[a](); }
+    }
+    root.addEventListener('click', function (e) { var b = e.target.closest('[data-h],[data-to]'); if (!b || !H.on) return; if (b.hasAttribute('data-to')) pane(b.getAttribute('data-to')); else act(b.getAttribute('data-h')); });
+    return H;
   }
 
   /* ---------- กด Back 1 ครั้ง ---------- */
@@ -103,10 +122,10 @@
   }
   function back() {
     if (mode === 'quit') return stay();
-    if (mode === 'pause') return resume();
-    var r; try { r = BIG[game()] ? big('back') : small(); } catch (e) { r = 'home'; }
+    if (mode === 'pause') return shut();
+    var r; try { r = BIG[game()] ? big() : small(); } catch (e) { r = 'home'; }
     if (r === 'step') return;
-    note = r && r.play || ''; over = false; ask(note || r === 'play' ? 'pause' : 'quit');
+    over = false; ask(r === 'play' ? 'pause' : 'quit');
   }
 
   last = level(); // โหลดหน้าใหม่ตอนยืนอยู่บนชั้นกันหลุด
@@ -115,7 +134,7 @@
     var c = e.target.closest, b = mode && c && e.target.closest('[data-gb]'), a = c && e.target.closest('a[href="#/games"]');
     if (b) {
       e.preventDefault(); e.stopPropagation(); b = b.getAttribute('data-gb');
-      if (b === 'go') resume(); else if (b === 'home') home(); else if (b === 'quit') { over = true; ask('quit'); } else if (b === 'stay') stay(); else leave();
+      if (b === 'go') shut(); else if (b === 'home') home(); else if (b === 'quit') { over = true; ask('quit'); } else if (b === 'stay') stay(); else leave();
     } else if (a && game() && level() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); leave(); } // ถอยออกแทนการเดินหน้า ไม่งั้นกด Back ที่หน้ารวมเกมแล้วเด้งกลับเข้าเกม
   }, true);
   // ระหว่างถาม แป้นพิมพ์ต้องไม่ไปถึงเกมข้างหลัง (Tab ให้ ui.js ดูแล)

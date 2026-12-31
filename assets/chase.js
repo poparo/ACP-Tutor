@@ -18,7 +18,7 @@
     stop();
     env.render('<div class="u-lift u-snip u-chase" id="chasebox"><p class="u-liftm" role="status">กำลังเปิดประตูตึก…</p></div>');
     var box = document.getElementById('chasebox'), f = document.createElement('iframe');
-    window.ChaseHost = { who: String(env.who || '').toLowerCase(), exit: window.GameBack.leave, tap: window.GameBack.tap };
+    window.ChaseHost = { who: String(env.who || '').toLowerCase(), exit: window.GameBack.leave, tap: window.GameBack.tap, halt: window.GameBack.halt };
     function bad() {
       stop(); if (!box.isConnected) return;
       box.innerHTML = '<div class="u-liftm"><p>เปิดเกมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><p><button type="button" class="u-btn u-p" id="chasere">ลองใหม่</button> <a class="u-btn" href="#/games">กลับหน้าเกม</a></p></div>';

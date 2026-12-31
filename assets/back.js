@@ -35,7 +35,7 @@
   };
   if (!window.history || !history.pushState || !window.addEventListener) { GB.tap = function () {}; GB.leave = function () { location.hash = '#/games'; }; return; }
   LANG.add('en', { 'หยุดเกมไว้ก่อน': 'Game paused', 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม': 'Keep playing, go to the main menu, or leave the game?', 'เล่นต่อ': 'Keep playing', 'กลับสู่เมนูหลัก': 'Main menu', 'ออกเกม': 'Leave game',
-    'ต้องการออกจากเกมหรือไม่': 'Leave the game?', 'ออกแล้วจะกลับไปหน้ารวมเกม': 'You will go back to the list of games.', 'ไม่ออก': 'Stay' });
+    'ต้องการออกจากเกมหรือไม่': 'Leave the game?', 'ออกแล้วจะกลับไปหน้ารวมเกม': 'You will go back to the list of games.', 'ยกเลิก': 'Cancel' });
 
   function game() { var m = /^#\/game\/([a-z]+)$/.exec(location.hash); return m ? m[1] : ''; }
   function app() { return document.getElementById('app'); }
@@ -75,7 +75,7 @@
     if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); } // กล่องอยู่นอกกรอบเกม เต็มจออยู่จะมองไม่เห็น
     if (window.GameSay) window.GameSay.hush();
     if (m === 'pause') box('หยุดเกมไว้ก่อน', 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม', [['go', 'เล่นต่อ'], ['home', 'กลับสู่เมนูหลัก'], ['quit', 'ออกเกม']]);
-    else box('ต้องการออกจากเกมหรือไม่', 'ออกแล้วจะกลับไปหน้ารวมเกม', [['stay', 'ไม่ออก'], ['out', 'ออกเกม']]);
+    else box('ต้องการออกจากเกมหรือไม่', 'ออกแล้วจะกลับไปหน้ารวมเกม', [['stay', 'ยกเลิก'], ['out', 'ออกเกม']]);
   }
   function run() { if (asked) { lost += Date.now() - asked; asked = 0; } mode = ''; over = false; }
   function shut() { UI.close(); run(); }
@@ -88,8 +88,9 @@
   }
 
   /* ---------- หน้าหยุดของเกมใหญ่ ----------
-     หน้าตาเป็นของแต่ละเกม ตรงนี้คุมแค่การสลับหน้า: root มี [data-pane=pause] กับ [data-pane=sure] ปุ่มข้างในใช้ data-h = go เล่นต่อ, home เมนูหลัก, quit ออกเกม, stay ไม่ออก, out ยืนยันออก
-     data-first = ปุ่มที่เลือกไว้ให้เมื่อเปิดหน้านั้น  o = { go, home } เรียกหลังปิดหน้าแล้ว */
+     หน้าตาเป็นของแต่ละเกม ตรงนี้คุมแค่การสลับหน้า: root มี [data-pane=pause] กับ [data-pane=sure] ปุ่มข้างในใช้ data-h = go เล่นต่อ, home เมนูหลัก, quit ออกเกม, stay ยกเลิก (กลับหน้าหยุด), out ยืนยันออก
+     data-to = เปิด pane ชื่อนั้น (เช่น ถามก่อนเริ่มชั้นใหม่) กด Back ใน pane ไหนก็กลับหน้าหยุด  ปุ่ม option ที่ไม่ปิดหน้าหยุด (เสียง) เกมดูแลเอง
+     data-first = ปุ่มที่เลือกไว้ให้เมื่อเปิดหน้านั้น  o = { go, home, … } ชื่อตรงกับ data-h เรียกหลังปิดหน้าแล้ว */
   function halt(root, o) {
     function pane(n) {
       [].forEach.call(root.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== n; });
@@ -98,12 +99,12 @@
     var H = { on: false,
       open: function () { H.on = true; root.hidden = false; pane('pause'); },
       close: function () { H.on = false; root.hidden = true; },
-      back: function () { if (root.querySelector('[data-pane="sure"]').hidden) act('go'); else pane('pause'); } };
+      back: function () { if (root.querySelector('[data-pane="pause"]').hidden) pane('pause'); else act('go'); } };
     function act(a) {
       if (a === 'quit') pane('sure'); else if (a === 'stay') pane('pause'); else if (a === 'out') leave();
       else if (o[a]) { H.close(); o[a](); }
     }
-    root.addEventListener('click', function (e) { var b = e.target.closest('[data-h]'); if (b && H.on) act(b.getAttribute('data-h')); });
+    root.addEventListener('click', function (e) { var b = e.target.closest('[data-h],[data-to]'); if (!b || !H.on) return; if (b.hasAttribute('data-to')) pane(b.getAttribute('data-to')); else act(b.getAttribute('data-h')); });
     return H;
   }
 

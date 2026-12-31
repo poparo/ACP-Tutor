@@ -15,7 +15,7 @@
   document.head.insertAdjacentHTML('beforeend', '<style>#rest [hidden]{display:none!important}#rest .two #pGo{grid-column:1/3;order:-1}#rest .two .mid{padding-left:6px;padding-right:6px;font-size:17px}#rest .hsure{grid-template-columns:1fr}#rest .hsure>*{grid-column:auto}@media(max-height:680px) and (min-aspect-ratio:1/1){#rest .card:not(.hsure) .two{grid-template-columns:1fr 1.3fr 1fr}#rest .two #pGo{grid-column:auto;order:0}#rest .hsure{width:min(100%,460px)}}</style>');
   const rest = el('rest'); rest.querySelector('.card').dataset.pane = 'pause'; el('pGo').dataset.first = '';
   el('pHome').insertAdjacentHTML('beforebegin', '<button type="button" class="mid" data-h="quit">ออกเกม</button>');
-  rest.insertAdjacentHTML('beforeend', '<div class="card hsure" data-pane="sure" hidden><h2>ออกจากเกมไหม</h2><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="big" data-h="stay" data-first>ไม่ออก</button><button type="button" class="mid" data-h="out">ออกเกม</button></div>');
+  rest.insertAdjacentHTML('beforeend', '<div class="card hsure" data-pane="sure" hidden><h2>ออกจากเกมไหม</h2><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" class="big" data-h="stay" data-first>ยกเลิก</button><button type="button" class="mid" data-h="out">ออกเกม</button></div>');
   const halt = host.halt(rest, { go: () => el('pGo').click() });
   // เกมเปิดและปิดหน้าหยุดได้หลายทาง (ปุ่มหยุดเกม สลับแอป เครื่องที่สร้างห้องพาลงลิฟต์) จึงดูจากคลาส paused
   new MutationObserver(() => {

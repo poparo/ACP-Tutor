@@ -292,6 +292,6 @@
       });
     }
 
-    menu();
+    window.GameBack.menu = menu; menu();
   };
 })();

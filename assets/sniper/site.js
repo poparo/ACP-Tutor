@@ -24,6 +24,23 @@ const { CFG, PLACES, SITE } = (() => {
   addEventListener('resize', size); size();
   const quiet = () => { try { Snd.suspend(); } catch {} try { speechSynthesis.cancel(); } catch {} };
   window.SniperStop = quiet; addEventListener('pagehide', quiet);
+  // ปุ่ม Back ของ Android (คู่กับ assets/back.js ดูความหมายของค่าที่คืนที่นั่น)
+  for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, e => { if (e.isTrusted) host.tap(); }, true); // ไม่นับ .click() จากโค้ด
+  const playing = () => !['', 'home', 'over'].includes(mode) && !dbg.s.paused; // dbg setPause home มาจาก game.js
+  window.GameSite = {
+    back() {
+      if (!$('bd').hidden) { shut(); return 'step'; }
+      if (mode === 'over') { home(); return 'step'; }
+      if (mode === 'home' || !mode) return 'home';
+      if (dbg.s.paused) { setPause(false); return 'step'; } // หน้าหยุดของเกมเอง
+      setPause(true); return 'play';
+    },
+    resume() { setPause(false); $('cv').focus(); },
+    home() { setPause(false); home(); },
+  };
+  // ตอนเต็มจอ Android ใช้ Back ครั้งแรกเพื่อออกจากเต็มจอ เว็บไม่ได้รับ Back ครั้งนั้น จึงถามหรือปิด Score Board ตอนหลุดจากเต็มจอแทน (ไม่นับตอนกดปุ่มเต็มจอในเกมเอง)
+  let own = 0; for (const n of ['exitFullscreen', 'webkitExitFullscreen']) { const f = document[n]; if (f) document[n] = function () { own = Date.now(); return f.apply(document, arguments); }; }
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement && Date.now() - own > 1500 && (playing() || !$('bd').hidden)) host.unfull(); });
   return { CFG: host.cfg, PLACES: host.places, SITE: {
     store,
     mode(m) { mode = m; clearTimeout(timer); round++; $('bd').hidden = true; $('out').hidden = $('cup').hidden = true; if (m === 'over') timer = setTimeout(show, 1600); else show(); }, // หน้าจบเกมรอให้ตัวเลขขึ้นก่อน

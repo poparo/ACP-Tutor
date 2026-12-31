@@ -101,13 +101,13 @@
     function tune() { window.GameSay.bind(app(), function () { kit.voice(S.scr === 'play' ? words() : kit.said); }); }
     var words = function () { return [$('.em-tale p').innerHTML, S.q.msg]; };
     /* ---------- เล่น ---------- */
-    var secs = function () { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }, clock = function () { return window.UI.clock(secs()); }, took = function () { return Math.max(1, Math.round(S.sum / 1000)); };
+    var secs = function () { return (S.sum + (S.at ? window.GameBack.now() - S.at : 0)) / 1000; }, clock = function () { return window.UI.clock(secs()); }, took = function () { return Math.max(1, Math.round(S.sum / 1000)); };
     function stop() { clearInterval(S.iv); S.iv = 0; }
     function next() {
         var q = make(levels()[S.lv], S.seen);
         S.seen.push(q.key);
         S.q = { st: q.st, x: q.x, ops: q.ops, first: q.ops, c: q.c, c0: q.c, mv: null, num: '', bad: 0, no: 0, done: null, mood: 'idle', msg: q.ops.length > 1 ? 'เลือกตัวที่ต้องไปก่อน แล้วลากข้าม = ไปอีกฝั่ง' : 'ลากตัวเลขที่อยู่กับ x ข้าม = ไปอีกฝั่ง' };
-        S.at = Date.now();
+        S.at = window.GameBack.now();
         html("<div class=\"em-play\"><div class=\"sv-hud\"><span class=\"u-pl\">ข้อ <b>".concat(S.i + 1, "/").concat(C.round, "</b></span><span class=\"u-pl\" role=\"timer\">เวลา <b id=\"em-tm\">").concat(clock(), "</b></span><span class=\"u-pl\">ผิด <b id=\"em-ms\">").concat(S.miss, "</b></span>").concat(btn('เลือก Level', 'go:level'), "</div>\n<div class=\"em-tale\"><button type=\"button\" class=\"u-hb\" ").concat(AT, "=\"say\" aria-label=\"อ่านให้ฟัง\">").concat(window.UI.svg('sound'), "</button><p>").concat(tale(S.q), "</p></div>\n<div class=\"em-pc\"><svg id=\"em-sc\" class=\"em-pic em-sc\" viewBox=\"0 0 ").concat(T().W, " ").concat(T().H, "\" role=\"img\" aria-label=\"ภาพประกอบเรื่อง\"></svg></div><div class=\"em-eb\"><div class=\"em-eq\" id=\"em-eq\"></div><div class=\"em-eq em-an\" id=\"em-an\"></div></div><div id=\"em-om\"></div><div id=\"em-pd\"></div><div id=\"em-ft\"></div></div>"));
         pic = new (T().Scene)($('#em-sc'));
         draw(true);
@@ -226,7 +226,7 @@
             draw();
             return kit.voice(q.msg);
         }
-        S.sum += Date.now() - S.at;
+        S.sum += window.GameBack.now() - S.at;
         S.at = 0;
         q.done = { n: n };
         q.msg = "".concat(T().X, " = ").concat(v, " ").concat(q.st.end, " ").concat(v, " ").concat(q.st.u, "<br><small>ลองใส่กลับ ").concat(text(q.first).replace(/^(\d+)x/, '$1 × x').replace(/^(\d+)\(/, '$1 × (').replace('x', v), " = ").concat(q.c0, " ถูกต้อง</small>");

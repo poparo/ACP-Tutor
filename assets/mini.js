@@ -68,7 +68,7 @@
     root.addEventListener('click', e => { const b = e.target.closest('[data-mg]'); if (b) act(b.getAttribute('data-mg')); });
     sound(); if (window.ResizeObserver) new ResizeObserver(() => M.size()).observe($('mgC'));
     let t0 = 0; // ออกจากหน้าเกม = หยุดวาดและหยุดเสียง
-    requestAnimationFrame(function loop(t) { if (!root.isConnected || !env.alive()) { M.close(); G.sound.rest(); return; } const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (S.scr === 'play' && !document.hidden) M.tick(dt); requestAnimationFrame(loop); });
+    requestAnimationFrame(function loop(t) { if (!root.isConnected || !env.alive()) { M.close(); G.sound.rest(); return; } const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (S.scr === 'play' && !document.hidden && !window.GameBack.asking()) M.tick(dt); requestAnimationFrame(loop); });
   }
 
   function start(env) {

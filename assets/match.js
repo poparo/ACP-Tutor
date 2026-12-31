@@ -41,7 +41,7 @@
   }
   function flip(i) {
     if (!G.on || G.t || G.up.indexOf(i) >= 0 || !G.c[i] || G.c[i].by >= 0) return;
-    if (G.p === 1 && !G.at) { G.at = Date.now(); G.iv = setInterval(function () { var t = document.getElementById('mt'); if (!t || !env.alive()) return clearInterval(G.iv); t.textContent = UI.clock(secs()); }, 250); }
+    if (G.p === 1 && !G.at) { G.at = window.GameBack.now(); G.iv = setInterval(function () { var t = document.getElementById('mt'); if (!t || !env.alive()) return clearInterval(G.iv); t.textContent = UI.clock(secs()); }, 250); }
     G.up.push(i);
     if (G.up.length === 2) {
       var a = G.c[G.up[0]], b = G.c[G.up[1]]; G.tries++;
@@ -49,11 +49,11 @@
       else G.t = setTimeout(function () { G.t = 0; G.up = []; G.now = (G.now + 1) % G.p; if (G.on && env.alive()) draw(); }, 1100);
     }
     var all = G.c.every(function (c) { return c.by >= 0; });
-    if (all && G.p === 1) { G.sec = Math.max(1, Math.round((Date.now() - G.at) / 1000)); clearInterval(G.iv); }
+    if (all && G.p === 1) { G.sec = Math.max(1, Math.round((window.GameBack.now() - G.at) / 1000)); clearInterval(G.iv); }
     draw();
     if (all) end();
   }
-  function secs() { return G.sec || (G.at ? Math.floor((Date.now() - G.at) / 1000) : 0); }
+  function secs() { return G.sec || (G.at ? Math.floor((window.GameBack.now() - G.at) / 1000) : 0); }
   function end() {
     var r = G.got.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return b.g - a.g; }), w = r.filter(function (x) { return x.g === r[0].g; });
     UI.dlg('<h1 id="dlgt">' + (G.p === 1 ? 'เก่งมาก จับคู่ครบแล้ว' : w.length > 1 ? 'เสมอกัน ' + w.map(function (x) { return 'Player ' + (x.i + 1); }).join(' กับ ') : 'Player ' + (w[0].i + 1) + ' ชนะ') + '</h1>' +

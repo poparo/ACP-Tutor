@@ -48,9 +48,17 @@ G.stat = (i, save, k) => G.STATS[k] * ((G.WHO[i].stats || {})[k] || 1) * ((save.
     constructor(i) {
       this.i = i; this.group = new THREE.Group(); this.inner = new THREE.Group(); this.group.add(this.inner); this.mat = G.solid(); this.t = rand(9); this.w = 0; this.swing = 0; this.kick = 0; this.happy = 0;
       const p = PLAN[i](); for (const k in p) { const [v, o, at] = p[k], m = G.mesh(v.geo(S, o, .05), this.mat); m.position.set(at[0] * S, at[1] * S, at[2] * S); this[k] = m; this.inner.add(m); m.y0 = m.position.y; }
-      [this.armL, this.armR] = [this.armR, this.armL]; this.hand = new THREE.Group(); this.hand.position.y = -(p.armR[1][1] - .5) * S; this.hand.rotation.x = Math.PI / 2; this.armR.add(this.hand); this.tall = p.head[2][1] * S + .6;
+      [this.armL, this.armR] = [this.armR, this.armL]; this.hand = new THREE.Group(); this.hand.position.y = -(p.armR[1][1] - .5) * S; this.hand.rotation.x = Math.PI / 2; this.armR.add(this.hand); this.hand2 = new THREE.Group(); this.hand2.position.copy(this.hand.position); this.hand2.rotation.x = Math.PI / 2; this.armL.add(this.hand2); this.plan = p; this.tall = p.head[2][1] * S + .6;
     }
-    hold(w) { this.gun = w; this.hand.clear(); this.blowT = 0; if (w && !w.bare) { const m = w.model(); m.scale.setScalar(1.3); this.hand.add(m); } }
+    hold(w) { this.gun = w; this.hand.clear(); this.hand2.clear(); this.blowT = 0; if (w && !w.bare) for (const h of w.twin ? [this.hand, this.hand2] : [this.hand]) { const m = w.model(); m.scale.setScalar(1.3); h.add(m); } }
+    // the armour from the shop: plates over the chest and the back and caps on the shoulders, cut to each one's own shape the first time it is worn
+    wear(on) {
+      if (!on && !this.suit || !!on === !!(this.suit && this.suit.on)) return; if (!this.suit) { const C = ['#36a9f5', '#1b5f9e', '#d6f4ff'], has = (v, x, y, z) => v.m.has(Vox.k(x, y, z)), S0 = { on: false, l: [] }, put = (v, o, to) => { const m = G.mesh(v.geo(S, o, .05), this.mat); to.add(m); S0.l.push(m); };
+        { const [b, o] = this.plan.body, v = new Vox(), all = [...b.m.values()], hi = Math.max(...all.map(q => q[1])), lo = Math.round(hi * .28), mid = o[0] - .5; for (const [x, y, z] of all) { if (y < lo || Math.abs(x - mid) > 5.5) continue; for (const s of [-1, 1]) if (!has(b, x, y, z + s)) { const e = y === lo || y > hi - 1 || Math.abs(x - mid) > 3.5; v.set(x, y, z + s, e ? C[1] : C[0]); } }
+          const w = Math.round(mid) - 2, t = Math.round(lo + (hi - lo) * .75); for (const s of [1, -1]) v.paint(w, t, s, ['ww.ww', 'wwwww', '.www.', '..w..'], { w: C[2] }); put(v, o, this.body); }
+        for (const [k, to] of [['armL', this.armR], ['armR', this.armL]]) { const [a, o] = this.plan[k], v = new Vox(), hi = Math.max(...[...a.m.values()].map(q => q[1])); for (const [x, y, z] of a.m.values()) { if (y < hi - 2) continue; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (!has(a, x + i, y, z + j)) v.set(x + i, y, z + j, y === hi - 2 ? C[1] : C[0]); if (y === hi) v.set(x, y + 1, z, C[0]); } put(v, o, to); }
+        this.suit = S0; } this.suit.on = !!on; for (const m of this.suit.l) m.visible = !!on;
+    }
     // Muay Thai: 0 punch, 1 kick, 2 knee, 3 elbow
     blow(k) { this.blowK = k; this.blowT = 1; }
     // speed 0..1; aim = busy with a weapon
@@ -59,12 +67,13 @@ G.stat = (i, save, k) => G.STATS[k] * ((G.WHO[i].stats || {})[k] || 1) * ((save.
       const a = this.t * 11, s = Math.sin(a) * .85 * this.w, b = Math.sin(this.t * 2.2) * .03;
       this.legL.rotation.x = s; this.legR.rotation.x = -s; this.armL.rotation.x = -s * .9; this.armL.rotation.z = .08 + b; this.inner.position.y = Math.abs(Math.cos(a)) * .05 * this.w;
       this.head.rotation.x = b; this.head.rotation.z = Math.sin(a) * .03 * this.w; this.body.rotation.y = s * .08;
-      const g = this.fists && this.gun ? G.BARE : this.gun; this.hand.visible = g === this.gun; let r = s * .9;
+      const g = this.fists && this.gun ? G.BARE : this.gun; this.hand.visible = this.hand2.visible = g === this.gun; let r = s * .9;
       if (g && !(this.happy > 0)) { if (g.melee) { const q = 1 - this.swing; r = this.swing > 0 ? (q < .3 ? lerp(-1.5, -3, q / .3) : lerp(-3, -.5, (q - .3) / .7)) : -.95 + s * .15; this.hand.rotation.x = this.swing > 0 ? 1.5 : .5; } else { r = -1.5 + b - this.kick * .35 + s * .04; this.hand.rotation.x = Math.PI / 2; } }
       this.legR.rotation.z = this.inner.rotation.y = this.armL.rotation.y = this.armR.rotation.y = 0; this.lean = lerp(this.lean || 0, this.rush ? .75 : 0, Math.min(1, dt * 18)); this.inner.rotation.x = this.lean; let fight = false;
       if (g && g.bare && !(this.happy > 0)) { fight = true; this.blowT = Math.max(0, this.blowT - dt / .3); const q = this.blowT, k = this.blowK, h = q > 0 ? Math.sin(Math.min(1, (1 - q) * 1.5) * Math.PI) : 0, guard = -2.05 + b * 2; this.armL.rotation.x = guard + s * .1; this.armL.rotation.z = -.35; r = guard + .15 - s * .1;
         if (h > 0) { if (k === 0) { r = lerp(guard, -1.5, h); this.armR.scale.y = 1 + h * .35; this.inner.rotation.y = h * .5; } else if (k === 1) { this.legR.rotation.x = -1.75 * h; this.legR.rotation.z = .45 * h; this.inner.rotation.y = h * .7; this.inner.rotation.x = -.35 * h; r = lerp(guard, -.4, h); } else if (k === 2) { this.legR.rotation.x = -1.35 * h; this.inner.position.y += .24 * h; this.inner.rotation.x = -.15 * h; this.armL.rotation.x = r = lerp(guard, -1.1, h); } else { r = lerp(guard, -1.75, h); this.armR.rotation.y = -1.1 * h; this.inner.rotation.y = h * 1.05; this.inner.position.y += .1 * h; } } if (!(h > 0 && k === 0)) this.armR.scale.y = 1; } else this.armR.scale.y = 1;
       if (this.happy > 0) { this.happy -= dt; r = -2.9 + Math.sin(this.t * 14) * .2; this.armL.rotation.x = r; this.inner.position.y = Math.abs(Math.sin(this.t * 7)) * .22; }
+      if (g && g.twin && !(this.happy > 0)) { this.armL.rotation.x = r; this.armL.rotation.z = .08 + b; }
       this.armR.rotation.x = r; this.armR.rotation.z = fight ? .35 : -.08 - b;
     }
   };

@@ -38,6 +38,7 @@ h1{font-size:clamp(40px,8.4vw,84px);line-height:1.08;text-wrap:balance;color:#ff
 .coin{display:block;width:18px;height:18px;background:#ffe98a;box-shadow:inset 0 0 0 4px #ffc21f;clip-path:polygon(4px 0,14px 0,14px 4px,18px 4px,18px 14px,14px 14px,14px 18px,4px 18px,4px 14px,0 14px,0 4px,4px 4px)}
 #pause{min-height:44px;padding:0 14px;background:rgba(255,248,231,.86);font-size:15px}
 #goal{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);text-align:center;color:#fff;font-size:19px;white-space:nowrap}
+#hearts [hidden]{display:none}@media(max-width:560px){#hearts.six{gap:2px}#hearts.six svg{width:23px;height:20px}}
 /* words about waves: never a box behind them, it covers the screen (Pyte) */
 #goal b,#say.bare{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;stroke-linejoin:round}
 #pips{display:flex;width:min(56vw,calc(var(--n,1)*18px));margin:4px auto 0}#pips i{flex:1;height:9px;background:#fff;box-shadow:0 0 0 2px var(--ink)}#pips{gap:4px}#pips i.on{background:#7be08a}
@@ -67,7 +68,7 @@ h1{font-size:clamp(40px,8.4vw,84px);line-height:1.08;text-wrap:balance;color:#ff
 .aim{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;pointer-events:auto}.aim span{font-weight:700;padding:0 4px}.aim button{min-height:48px;padding:0 10px;background:#e9dfc8;color:var(--ink);font-size:17px}.aim button[aria-pressed=true]{background:var(--ink);color:#fff}
 #title .aim{background:var(--paper);clip-path:var(--notch);padding:6px 8px}
 /* manual aim: the cross in the middle of the screen, red over a monster */
-#cross{position:absolute;left:50%;top:50%;width:0;height:0;display:none;color:#fff}[data-aim=manual] #cross{display:block}#cross.on{color:#ff3b4e}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;display:none;color:#fff}[data-aim=manual] #cross,#cross.free{display:block}#cross.on{color:#ff3b4e}
 #cross i{position:absolute;background:currentColor;box-shadow:0 0 0 2px var(--ink)}#cross i:nth-child(1){left:-2px;top:-20px;width:4px;height:12px}#cross i:nth-child(2){left:-2px;top:8px;width:4px;height:12px}#cross i:nth-child(3){left:-20px;top:-2px;width:12px;height:4px}#cross i:nth-child(4){left:8px;top:-2px;width:12px;height:4px}#cross.on i{box-shadow:0 0 0 2px #fff}
 #rest .card,#end .card{width:min(100%,440px);text-align:center;display:grid;gap:12px;padding:24px 18px}
 @media(min-aspect-ratio:1/1){

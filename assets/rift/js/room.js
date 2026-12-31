@@ -1,22 +1,22 @@
 // SEVERAL PLAYERS, each on their own device, up to four (Pyte, Dec 30). The device that opens the room runs the one real Sim; the others send what their player does and draw a Mirror of it.
 // The devices talk straight to each other (WebRTC, through lib/peerjs.min.js, loaded only when somebody opens this page of the game). PeerJS's free server is used once, to let them find each other:
-// it sees a room number and nothing else. No names, no coins, no save ever leaves a device: players are known by which of the four characters they are, and only the weapon in hand and the shoes are told.
+// it sees a room number and nothing else. No names, no coins, no save ever leaves a device: players are known by which of the four characters they are, and only the weapon in hand, the shoes and the armour are told.
 // Coins: each device keeps its own. It is told only what its own player earned, never what the others did (Pyte 17:15, 17:16).
 {
-  const PRE = 'rift-monster-shooter-room-', VER = 4, MAX = 4, r2 = x => Math.round(x * 100) / 100, num = (x, d = 0) => Number.isFinite(x) ? x : d;
+  const PRE = 'rift-monster-shooter-room-', VER = 5, MAX = 4, r2 = x => Math.round(x * 100) / 100, num = (x, d = 0) => Number.isFinite(x) ? x : d;
   let lib = null; const load = () => lib = lib || (window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { lib = null; no(new Error('lib')); }; document.head.append(s); }));
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, ...(window.HUNT_PEER || {}) }); // HUNT_PEER: another matching server, for the tests
 
   // ---- what happens, told in short: one letter per argument. n plain, m monster, p player, g weapon, s shot, z spot, r rift; a capital letter = the whole thing, because it is new ----
-  const SIG = { spawn: 'M', rift: 'R', unrift: 'r', wave: 'n', waveDone: 'n', clear: '', again: '', orb: 'np', dead: 'mnpn', armor: 'mnn', blast: 'nnng', hurt: 'pm', refill: 'p', out: 'p', back: 'p', cold: 'p', safe: 'p', skill: 'pn', blow: 'pn', trick: 'mn', rush: 'm', fire: 'pgnnn', shot: 'S', beam: 'pgnnnnn', end: 'sn', hit: 'mnngp', zone: 'Z', bang: 'z' };
+  const SIG = { spawn: 'M', rift: 'R', unrift: 'r', wave: 'n', waveDone: 'n', clear: '', again: '', orb: 'np', dead: 'mnpn', armor: 'mnn', blast: 'nnng', hurt: 'pmn', refill: 'p', out: 'p', back: 'p', cold: 'p', safe: 'p', skill: 'pn', blow: 'pn', trick: 'mn', rush: 'm', fire: 'pgnnn', shot: 'S', beam: 'pgnnnnnn', end: 'sn', hit: 'mnngp', zone: 'Z', bang: 'z' };
   const put = { n: x => typeof x === 'number' ? r2(x) : x === undefined ? 0 : x, m: m => m ? m.uid : 0, p: p => p ? p.id : -1, r: r => r.uid, z: z => z.uid, s: s => [s.uid, r2(s.x), r2(s.y), r2(s.z)], g: g => G.GUNS[g.id] === g ? g.id : [g.glow || 0, g.bare ? 1 : 0, g.skill ? 1 : 0],
-    M: m => ({ uid: m.uid, id: m.id, x: r2(m.x), z: r2(m.z), hp: r2(m.hp), full: r2(m.full), big: m.big ? 1 : 0 }), R: r => ({ uid: r.uid, x: r2(r.x), z: r2(r.z), big: r.big ? 1 : 0 }), S: s => [s.uid, s.g.id, s.p.id, s.i, r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vz), r2(s.vy), r2(s.gy), r2(s.l), s.t ? s.t.uid : 0, s.turn, r2(s.dir)],
+    M: m => ({ uid: m.uid, id: m.id, x: r2(m.x), z: r2(m.z), hp: r2(m.hp), full: r2(m.full), big: m.big ? 1 : 0 }), R: r => ({ uid: r.uid, x: r2(r.x), z: r2(r.z), big: r.big ? 1 : 0 }), S: s => [s.uid, s.g.id, s.p.id, s.i, r2(s.x), r2(s.y), r2(s.z), r2(s.vx), r2(s.vz), r2(s.vy), r2(s.gy), r2(s.l), s.t ? s.t.uid : 0, s.turn, r2(s.dir), s.free ? 1 : 0, r2(s.hx || 0), r2(s.hz || 0)],
     Z: z => ({ uid: z.uid, kind: z.kind, x: r2(z.x), z: r2(z.z), r: z.r, l: z.l, a: z.a, t: r2(z.t), T: z.T, color: z.color, lob: z.lob ? 1 : 0, slow: z.slow || 0, by: z.by ? z.by.uid : 0 }) };
   const pack = (name, a) => { const s = SIG[name]; if (s === undefined) return null; const o = [name]; for (let i = 0; i < s.length; i++) o.push(put[s[i]](a[i])); return o; };
   // where everything is, about 25 times a second
   const state = s => ({ n: s.n, w: s.wave, s: s.state, r: r2(s.rest), c: s.count, k: s.killed, y: s.tries, o: s.orb && [s.orb.is, r2(s.orb.x), r2(s.orb.z), r2(s.orb.t)], h: s.thief ? s.thief.uid : 0,
     m: s.mobs.map(m => [m.uid, r2(m.x), r2(m.z), r2(m.dir), Math.round(m.hp), Math.round(m.full), r2(Math.max(0, m.stun)), r2(Math.max(0, m.reel)), r2(Math.max(0, m.slow)), Math.round(m.armor), m.go, m.bitten ? 1 : 0, m.orb ? r2(m.flee) + 100 : 0]),
-    p: s.players.map(p => [p.id, p.who, r2(p.x), r2(p.z), r2(p.dir), p.hearts, p.out ? 1 : 0, r2(p.back), r2(p.ready), r2(p.safe), r2(p.slow), r2(p.dash), r2(p.sure), r2(p.moving), p.orb ? 1 : 0, r2(p.fight), p.warp, p.save.gun, p.save.shoes ? 1 : 0]) });
+    p: s.players.map(p => [p.id, p.who, r2(p.x), r2(p.z), r2(p.dir), p.hearts, p.out ? 1 : 0, r2(p.back), r2(p.ready), r2(p.safe), r2(p.slow), r2(p.dash), r2(p.sure), r2(p.moving), p.orb ? 1 : 0, r2(p.fight), p.warp, p.save.gun, p.save.shoes ? 1 : 0, r2(p.save.armor || 0)]) });
 
   // ---- the other devices' copy: same shape as the Sim, so draw.js and the page need not know the difference. It decides nothing. ----
   G.Mirror = class extends G.Sim {
@@ -32,7 +32,7 @@
           case 'M': { const k = G.KIND[v.id]; if (!k) { ok = false; break; } const m = { ...v, big: false, grown: false, k, r: k.r, tall: G.tall(v.id), dir: 0, stun: 0, reel: 0, slow: 0, armor: 0, go: 0, bit: 0, orb: false, at: [v.x, v.z, 0] }; this.mobs.push(m); b.push(m); break; }
           case 'R': { const r = { ...v, big: !!v.big, t: 0 }; if (r.big) this.exit = r; else this.rifts.push(r); b.push(r); break; }
           case 'r': { const r = this.exit && this.exit.uid === v ? this.exit : this.rifts.find(q => q.uid === v); if (!r) { ok = false; break; } if (r === this.exit) this.exit = null; else this.rifts.splice(this.rifts.indexOf(r), 1); b.push(r); break; }
-          case 'S': { const [uid, g, p, n, x, y, z, vx, vz, vy, gy, l, t, turn, dir] = v, q = P(p); if (!q || !G.GUNS[g]) { ok = false; break; } const o = { uid, g: G.GUNS[g], p: q, i: n, age: 0, x, y, z, vx, vz, vy, gy, l, t: t ? this.find(t) : null, turn, dir }; this.shots.push(o); b.push(o); break; }
+          case 'S': { const [uid, g, p, n, x, y, z, vx, vz, vy, gy, l, t, turn, dir, free, hx, hz] = v, q = P(p); if (!q || !G.GUNS[g]) { ok = false; break; } const o = { uid, g: G.GUNS[g], p: q, i: n, age: 0, x, y, z, vx, vz, vy, gy, l, t: t ? this.find(t) : null, turn, dir, free: !!free, hx, hz }; this.shots.push(o); b.push(o); break; }
           case 's': { const i2 = this.shots.findIndex(q => q.uid === v[0]); if (i2 < 0) { ok = false; break; } const o = this.shots.splice(i2, 1)[0]; [, o.x, o.y, o.z] = v; b.push(o); break; }
           case 'Z': { const z = { ...v, by: v.by ? this.find(v.by) : null }; this.zones.push(z); b.push(z); break; }
           case 'z': { const j = this.zones.findIndex(q => q.uid === v); if (j < 0) { ok = false; break; } b.push(this.zones.splice(j, 1)[0]); break; } } }
@@ -49,14 +49,14 @@
       this.live = true; Object.assign(this, { wave: s.w, state: s.s, rest: s.r, count: s.c, killed: s.k, tries: s.y }); if (s.o && this.orb) { [this.orb.is, this.orb.x, this.orb.z, this.orb.t] = s.o; }
       const seen = new Set(); for (const [u, x, z, dir, hp, full, stun, reel, slow, armor, go, bit, orb] of s.m) { const m = this.mobs.find(q => q.uid === u); if (!m) continue; seen.add(m); m.at = [x, z, dir]; if (Math.hypot(x - m.x, z - m.z) > 3) { m.x = x; m.z = z; } Object.assign(m, { hp, full, stun, reel, slow, armor, go }); if (bit) m.bit = 1; m.orb = !!orb; if (orb) { m.flee = orb - 100; if (!m.grown) { m.grown = m.big = true; m.r *= 1.2; m.tall *= 1.25; } } }
       this.mobs = this.mobs.filter(m => seen.has(m)); this.thief = s.h ? this.mobs.find(m => m.uid === s.h) || null : null;
-      const here = new Set(); for (const [id, who, x, z, dir, hearts, out, back, ready, safe, slow, dash, sure, moving, orb, fight, warp, gun, shoes] of s.p) {
+      const here = new Set(); for (const [id, who, x, z, dir, hearts, out, back, ready, safe, slow, dash, sure, moving, orb, fight, warp, gun, shoes, armor] of s.p) {
         let p = this.players.find(q => q.id === id); if (p && p.who !== who && p !== this.me) { this.players.splice(this.players.indexOf(p), 1); p = null; } if (!p) { p = Object.assign(this.player({ id, who, save: { gun, shoes: !!shoes, own: [], orbs: {}, stats: {} } }, 0), { hearts, out: false, back: 0, orb: false }); this.place(p); p.at = [x, z, dir]; p.x = x; p.z = z; this.players.push(p); }
         here.add(p); const my = p === this.me; Object.assign(p, { hearts, out: !!out, back, safe, slow, sure, orb: !!orb, fight }); if (!my || this.mine <= 0) p.ready = ready; p.at = [x, z, dir];
-        if (my) { if (warp !== p.warp) { p.warp = warp; p.x = x; p.z = z; p.dir = dir; p.dash = 0; } } else { p.dash = dash; p.moving = moving; p.save.gun = gun; p.save.shoes = !!shoes; if (warp !== p.warp) { p.warp = warp; p.x = x; p.z = z; } } }
+        if (!my || !(this.bought > 0)) p.save.armor = armor; /* just bought: the first device has not heard of it yet */ if (my) { if (warp !== p.warp) { p.warp = warp; p.x = x; p.z = z; p.dir = dir; p.dash = 0; } } else { p.dash = dash; p.moving = moving; p.save.gun = gun; p.save.shoes = !!shoes; if (warp !== p.warp) { p.warp = warp; p.x = x; p.z = z; } } }
       this.players = this.players.filter(p => here.has(p) || p === this.me);
     }
     step(dt) {
-      this.time += dt; this.mine -= dt; const me = this.me, e = 1 - Math.exp(-dt * 15), down = (o, l) => { for (const q of l) o[q] = Math.max(0, (o[q] || 0) - dt); };
+      this.time += dt; this.mine -= dt; this.bought = Math.max(0, (this.bought || 0) - dt); const me = this.me, e = 1 - Math.exp(-dt * 15), down = (o, l) => { for (const q of l) o[q] = Math.max(0, (o[q] || 0) - dt); };
       if (this.live && this.state === 'rest') this.rest = Math.max(.01, this.rest - dt);
       for (const m of this.mobs) { m.x += (m.at[0] - m.x) * e; m.z += (m.at[1] - m.z) * e; m.dir = turn(m.dir, m.at[2], e); down(m, ['stun', 'reel', 'slow']); if (m.orb) m.flee -= dt; }
       for (const z of this.zones) z.t -= dt; for (let i = this.shots.length - 1; i >= 0; i--) { const s = this.shots[i]; this.steer(s, dt); s.x += s.vx * dt; s.z += s.vz * dt; s.y = Math.max(.15, s.y + s.vy * dt); if (s.l < -.6) this.shots.splice(i, 1); }
@@ -107,7 +107,7 @@
     knock(c) {
       let g = null; const no = why => { this.tell({ k: 'no', why }, c); setTimeout(() => c.close(), 400); };
       c.on('data', d => { const m = this.read(d); if (!m || this.over) return;
-        if (!g) { if (m.k !== 'hi') return; if (m.v !== VER) return no('version'); if (this.full) return no('full'); const used = this.list.map(q => q.id), id = [1, 2, 3].find(i => !used.includes(i)), who = this.free(m.who) ? m.who : G.WHO.findIndex((_, i) => this.free(i)); g = { id, who, c, heard: Date.now(), live: false, want: '', q: [], gear: { gun: 'spark', shoes: false, stats: {}, own: [] }, net: null }; this.links.set(id, g); this.list.push({ id, who, ok: 0, in: 0 }); this.tell({ k: 'hi', id, list: this.list, at: this.at }, c); this.said(); this.on.list(); return; }
+        if (!g) { if (m.k !== 'hi') return; if (m.v !== VER) return no('version'); if (this.full) return no('full'); const used = this.list.map(q => q.id), id = [1, 2, 3].find(i => !used.includes(i)), who = this.free(m.who) ? m.who : G.WHO.findIndex((_, i) => this.free(i)); g = { id, who, c, heard: Date.now(), live: false, want: '', q: [], gear: { gun: 'spark', shoes: false, armor: 0, stats: {}, own: [] }, net: null }; this.links.set(id, g); this.list.push({ id, who, ok: 0, in: 0 }); this.tell({ k: 'hi', id, list: this.list, at: this.at }, c); this.said(); this.on.list(); return; }
         g.heard = Date.now(); this.listen(g, m); });
       c.on('close', () => { if (g) this.drop(g); });
     }
@@ -116,13 +116,14 @@
     listen(g, m) { switch (m.k) {
       case 'pick': if ((this.at === null || !this.entry(g).in) && this.free(m.who)) { g.who = this.entry(g).who = m.who; this.said(); this.on.list(); } break;
       case 'set': this.set(g, !!m.on); break;
-      case 'ready': g.want = m.trip + ':' + m.n; if (this.sim) this.wake(g); break;
-      case 'i': { const n = g.net, p = this.sim && this.sim.players.find(q => q.id === g.id); if (!n || !p) break; const I = p.input; n.age = 0; n.away = !!m.a; n.warp = m.w; n.x = num(m.x, p.x); n.z = num(m.z, p.z); n.dir = num(m.d); n.mv = clamp(num(m.m)); I.x = num(m.ix); I.z = num(m.iz); I.fire = !!m.f && !m.a; if (m.s) I.skill = true; p.keep = m.c === 1; p.fill = m.c === 2; const L = m.l; I.look = Array.isArray(L) && L.length === 6 && L.every(Number.isFinite) ? { x: L[0], y: L[1], z: L[2], fx: L[3], fy: L[4], fz: L[5] } : null; if (G.GUNS[m.g] || m.g === 'bare') g.gear.gun = m.g; g.gear.shoes = !!m.o; break; }
+      case 'ready': g.gear.armor = clamp(num(m.armor), 0, G.RULES.armor); g.want = m.trip + ':' + m.n; if (this.sim) this.wake(g); break;
+      case 'i': { const n = g.net, p = this.sim && this.sim.players.find(q => q.id === g.id); if (!n || !p) break; const I = p.input; n.age = 0; n.away = !!m.a; n.warp = m.w; n.x = num(m.x, p.x); n.z = num(m.z, p.z); n.dir = num(m.d); n.mv = clamp(num(m.m)); I.x = num(m.ix); I.z = num(m.iz); I.fire = !!m.f && !m.a; if (m.s) I.skill = true; p.keep = m.c === 1; p.fill = m.c === 2; const L = m.l; I.look = Array.isArray(L) && L.length === 6 && L.every(Number.isFinite) ? { x: L[0], y: L[1], z: L[2], fx: L[3], fy: L[4], fz: L[5] } : null; const C = m.v; I.cam = Array.isArray(C) && C.length === 8 && C.every(Number.isFinite) ? { x: C[0], y: C[1], z: C[2], fx: C[3], fy: C[4], fz: C[5], w: clamp(C[6], 0, 5), eye: !!C[7] } : null; if (G.GUNS[m.g] || m.g === 'bare') g.gear.gun = m.g; g.gear.shoes = !!m.o; break; }
       case 'heart': { const p = this.sim && this.sim.players.find(q => q.id === g.id); if (p && !p.out) p.hearts = Math.min(G.RULES.hearts, p.hearts + 1); break; }
+      case 'armor': g.gear.armor = G.RULES.armor; break;
       case 'ask': this.on.asked(m.what); break; case 'bye': this.drop(g); break; } }
     // the first device's game. gear stands in for the save of a player elsewhere: no coins in it
     team(save) { return this.inside.map(q => { if (q.id === 0) return { id: 0, who: q.who, save }; const g = this.links.get(q.id); return { id: q.id, who: q.who, save: this.gear(g), net: g.net }; }); }
-    gear(g) { const run = this.orbs, row = this.row; g.net = { x: 0, z: 0, dir: 0, mv: 0, warp: -1, age: 0, away: true }; const o = g.gear; return { get gun() { return o.gun; }, get shoes() { return o.shoes; }, stats: {}, own: [], get orbs() { return run(); }, get row() { return row(); }, get coins() { return 0; }, set coins(_) {} }; }
+    gear(g) { const run = this.orbs, row = this.row; g.net = { x: 0, z: 0, dir: 0, mv: 0, warp: -1, age: 0, away: true }; const o = g.gear; return { get gun() { return o.gun; }, get shoes() { return o.shoes; }, get armor() { return o.armor; }, set armor(v) { o.armor = v; }, stats: {}, own: [], get orbs() { return run(); }, get row() { return row(); }, get coins() { return 0; }, set coins(_) {} }; }
     seat(g) { this.sim.join({ id: g.id, who: g.who, save: this.gear(g), net: g.net }); }
     ride(n) { if (this.at === null) for (const q of this.list) q.in = q.ok; this.trip++; this.at = n; this.sim = null; this.said(); for (const g of this.links.values()) { g.live = false; g.q = []; if (this.entry(g).in) this.tell(this.lift(false), g.c); } }
     begin(sim) { this.sim = sim; for (const g of this.links.values()) { g.live = false; this.wake(g); if (this.entry(g).in) this.tell({ k: 'go', n: sim.n, trip: this.trip }, g.c); } }
@@ -136,9 +137,9 @@
     // the other devices
     guest(m) { switch (m.k) { case 'list': this.list = m.list; this.at = m.at; this.on.list(); break; case 'ride': this.trip = m.trip; this.at = m.n; this.going = !!m.live; this.sim = null; this.on.ride(m.n, m.orbs || {}, m.row); break; case 'rest': this.on.rest(); break; case 'go': if (m.trip === this.trip) { this.going = true; this.on.go(m.n); } break; case 'bye': this.end('host'); break;
       case 's': if (this.sim && m.trip === this.trip && m.s.n === this.sim.n) { this.fed = Date.now(); this.sim.happen(m.e); if (this.sim) this.sim.take(m.s); } break; } }
-    ready(mirror) { this.sim = mirror; this.fed = Date.now(); this.tell({ k: 'ready', n: mirror.n, trip: this.trip }); }
+    ready(mirror) { this.sim = mirror; this.fed = Date.now(); this.tell({ k: 'ready', n: mirror.n, trip: this.trip, armor: mirror.me.save.armor || 0 }); }
     ask(what) { this.tell({ k: 'ask', what }); }
-    send(dt, away, keep) { const s = this.sim, p = s.me, i = p.input, L = i.look; this.sent += dt; if (this.sent < 1 / 32 && !s.pressed) return; this.sent = 0; this.tell({ k: 'i', x: r2(p.x), z: r2(p.z), d: r2(p.dir), m: r2(p.moving), ix: r2(i.x), iz: r2(i.z), f: i.fire ? 1 : 0, s: s.pressed ? 1 : 0, w: p.warp, a: away ? 1 : 0, c: keep, g: p.save.gun, o: p.save.shoes ? 1 : 0, l: L ? [L.x, L.y, L.z, L.fx, L.fy, L.fz].map(v => Math.round(v * 1000) / 1000) : 0 }); s.pressed = false; }
+    send(dt, away, keep) { const s = this.sim, p = s.me, i = p.input, L = i.look, C = i.cam, r3 = v => Math.round(v * 1000) / 1000; this.sent += dt; if (this.sent < 1 / 32 && !s.pressed) return; this.sent = 0; this.tell({ k: 'i', x: r2(p.x), z: r2(p.z), d: r2(p.dir), m: r2(p.moving), ix: r2(i.x), iz: r2(i.z), f: i.fire ? 1 : 0, s: s.pressed ? 1 : 0, w: p.warp, a: away ? 1 : 0, c: keep, g: p.save.gun, o: p.save.shoes ? 1 : 0, l: L ? [L.x, L.y, L.z, L.fx, L.fy, L.fz].map(r3) : 0, v: C ? [C.x, C.y, C.z, C.fx, C.fy, C.fz, C.w, C.eye ? 1 : 0].map(r3) : 0 }); s.pressed = false; }
   };
   // how many of a monster's coins are for player id: all to the one who shot it down, the king's in equal parts
   G.share = (sim, m, pay, p, id) => !pay ? 0 : m.id === 'king' ? Math.round(pay / sim.players.length) : (p && p.save ? p : sim.players[0]).id === id ? pay : 0;

@@ -7,7 +7,7 @@
   'use strict';
   var DIR = 'assets/sniper/index.html', SIZE = 1, FULL = 9999; // Score Board ของเว็บเรียงค่าน้อยขึ้นก่อนทุกเกม เกมนี้จับมากดีกว่า จึงเก็บ 9999 − จำนวนที่จับได้
   var VER = ((document.currentScript && document.currentScript.src || '').match(/\?.*$/) || [''])[0]; // เลขเวอร์ชันที่ติดท้ายไฟล์นี้ตอนขึ้นเว็บ ใช้กับไฟล์ข้างในด้วย
-  var env = null, frame = null;
+  var env = null, frame = null, leaving = false;
 
   function flip(n) { return FULL - Math.round(n); }
 
@@ -31,6 +31,35 @@
     return { cfg: o, places: c.places };
   }
 
+  /* ---------- ปุ่ม Back ของ Android (แบบเดียวกับ rift.js) ---------- */
+  // ตอนอยู่ในเกม ประวัติเรียงเป็น #/games > ตัวเกม (sniper 1) > ชั้นกันหลุด (sniper 2)
+  // กด Back = หลุดจากชั้นกันหลุดมาที่ตัวเกม แล้วถามเกมว่าจะหยุด/ปิดหน้าที่ซ้อนอยู่ หรือออก ถ้าไม่มีชั้นกันหลุด Back จะไปที่ #/games เอง
+  // Chrome ข้ามรายการที่เพิ่มโดยไม่มีการแตะจอ จึงเพิ่มตอนแตะเท่านั้น (site.js เรียก tap ทุกครั้งที่แตะในเกม)
+  function level() { return (history.state && history.state.sniper) || 0; }
+  function afterGames() { // รายการก่อนหน้าคือหน้ารวมเกมอยู่แล้วหรือไม่ เบราว์เซอร์ที่บอกไม่ได้ถือว่าไม่ใช่
+    try { return /#\/games$/.test(navigation.entries()[navigation.currentEntry.index - 1].url); } catch (e) { return false; }
+  }
+  function tap() {
+    var ua = navigator.userActivation;
+    if (!frame || leaving || !env.alive() || level() === 2 || ua && !ua.isActive) return;
+    if (!level()) {
+      if (afterGames()) history.replaceState({ sniper: 1 }, '');
+      else { history.replaceState(null, '', '#/games'); history.pushState({ sniper: 1 }, '', '#/game/sniper'); } // เปิดเกมจากลิงก์ตรงหรือหน้าอื่น: แทรกหน้ารวมเกมไว้ข้างหลัง
+    }
+    history.pushState({ sniper: 2 }, '');
+  }
+  function leave() {
+    if (leaving) return;
+    var n = level();
+    if (n) { leaving = true; history.go(-n); } else location.hash = '#/games';
+  }
+  if (window.addEventListener) window.addEventListener('popstate', function () {
+    if (!frame || leaving || !env.alive() || level() !== 1) return;
+    var stay = false;
+    try { stay = frame.contentWindow.SniperBack(); } catch (e) { /* ยังโหลดไม่เสร็จ */ }
+    if (!stay) leave();
+  });
+
   /* ---------- เปิดและปิดเกม ---------- */
   function stop() {
     if (!frame) return;
@@ -38,7 +67,7 @@
     frame.remove(); frame = null; delete window.SniperHost;
   }
   function open() {
-    stop();
+    stop(); leaving = false;
     env.render('<div class="u-lift u-snip" id="snipbox"><p class="u-liftm" role="status">กำลังเตรียมด่าน…</p></div>');
     var box = document.getElementById('snipbox'), e = env, r = rules(e.cfg), f = document.createElement('iframe');
     function mine() { var x = e.mine(SIZE); return x ? flip(x.v) : 0; }
@@ -47,7 +76,7 @@
       sync: function () { return e.sync().then(mine); },
       save: function (n) { return e.best(SIZE, flip(n)); },
       top: function () { return e.top(SIZE).then(function (t) { return { name: t.name, rows: t.rows.map(function (x) { return { rank: x.rank, nick: x.nick, n: flip(x.v), me: x.me }; }) }; }); },
-      exit: function () { location.hash = '#/games'; }
+      exit: leave, tap: tap
     };
     function bad() {
       stop(); if (!box.isConnected) return;

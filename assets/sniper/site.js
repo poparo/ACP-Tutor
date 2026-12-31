@@ -30,8 +30,8 @@ const { CFG, PLACES, SITE } = (() => {
   // หน้าหยุด: game.js วาดปุ่มเล่นต่อ หน้าแรก และเต็มจอบน canvas ตรงนี้เติมชื่อปุ่ม ปุ่มออกเกม และหน้ายืนยัน (การวาดมาจากต้นฉบับ ไม่แก้)
   document.head.insertAdjacentHTML('beforeend', '<style>#halt,#halt [data-pane]{position:absolute;inset:0}#halt span{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:calc(15px*var(--q));line-height:1.2;text-shadow:0 2px 3px #0f1a33}#halt .rb{top:auto;transform:translateX(-50%)}#halt .rb:active{transform:translate(-50%,4px)}#halt [data-pane=sure]{display:grid;place-items:center;padding:12px;background:#101b33b8;pointer-events:auto}#halt .bx{text-align:center}#halt .bx p{margin:6px 0 14px}#halt .bx button+button{margin-top:10px;background:#eef3fb;color:#17263f!important}</style>');
   $('site').insertAdjacentHTML('beforeend', '<div id="halt" hidden><div data-pane="pause"><span data-at="play">เล่นต่อ</span><span data-at="home">กลับสู่เมนูหลัก</span><span data-at="full">เต็มจอ</span><button type="button" class="rb" id="hSnd"></button><button type="button" class="rb" data-h="quit">ออกเกม</button></div>' +
-    '<div data-pane="sure" hidden><div class="bx" role="dialog" aria-modal="true" aria-labelledby="hth"><h1 id="hth">เลิกปฏิบัติการไหม</h1><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" data-h="stay" data-first>ยกเลิก</button><button type="button" data-h="out">ออกเกม</button></div></div></div>');
-  const halt = host.halt($('halt'), { go: () => setPause(false) });
+    '<div data-pane="sure" hidden><div class="bx" role="dialog" aria-modal="true" aria-labelledby="hth"><h1 id="hth">เลิกปฏิบัติการไหม</h1><p>ออกแล้วจะกลับไปหน้ารวมเกม</p><button type="button" data-h="stay" data-first>เล่นต่อ</button><button type="button" data-h="out">ยืนยัน</button></div></div></div>');
+  const halt = host.halt($('halt'), { go: () => setPause(false), stay: () => $('cv').focus() });
   let spots = null; // ที่วางปุ่มบน canvas ได้จาก game.js
   function place() { // วางชื่อใต้ปุ่มที่ game.js วาด จอเตี้ยไม่มีที่ใต้ปุ่ม ปุ่มเสียงกับออกเกมไปอยู่ทางขวา
     if (!halt.on) return;
@@ -44,8 +44,10 @@ const { CFG, PLACES, SITE } = (() => {
   addEventListener('resize', () => requestAnimationFrame(place));
   window.GameSite = {
     back() {
+      if (!mode) return 'out';
       if (!$('bd').hidden) shut();
-      else if (mode === 'home' || !mode) return 'home';
+      else if (halt.asking) halt.back();
+      else if (mode === 'home') halt.ask();
       else if (mode === 'over') home();
       else if (!dbg.s.paused) setPause(true);
       else { halt.back(); $('cv').focus(); }

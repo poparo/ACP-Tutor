@@ -13,7 +13,7 @@
 ## Branch และการ deploy (ธ.ค. 2569)
 - `dev` = ทำงานทุกวัน push ได้ไม่จำกัด ไม่ deploy (เป็น default branch)
 - `uat` = รับ Pull Request จาก `dev` เมื่ออยากเช็กก่อนปล่อยจริง ไม่ deploy
-- `main` = prod: รับ Pull Request จาก `uat` เท่านั้น แล้ว GitHub Actions deploy ขึ้น https://poparo.github.io/acp-tutor/
+- `main` = prod: รับ Pull Request จาก `uat` เท่านั้น แล้ว GitHub Actions deploy ขึ้น https://poparo.github.io/ACP-Tutor/
 - ลำดับ: `dev` → Pull Request → `uat` → Pull Request → `main`
 - `review-site` = branch เดิมที่ผูกกับ Netlify (acp-tutor.netlify.app) push เข้าไปจะ deploy Netlify และใช้เครดิต
 
@@ -23,5 +23,5 @@
   - `branch-flow`: PR เข้า `main` ต้องมาจาก `uat` หรือ `hotfix/*` (เปลี่ยนปลายทาง PR แล้วเช็กรันใหม่เอง)
 - **CD** (`.github/workflows/pages.yml`): merge เข้า `main` → build → **รอกด Approve** (environment `github-pages`) → deploy → ติด tag + สร้าง Release เช่น `v1.0.3`
 - เลขเวอร์ชันขยับเลขท้ายเอง อยากขึ้นเลขใหญ่ให้แก้ไฟล์ `VERSION` (เช่น `1.1.0`)
-- ดูว่าเว็บเป็นเวอร์ชันไหน: https://poparo.github.io/acp-tutor/version.txt
+- ดูว่าเว็บเป็นเวอร์ชันไหน: https://poparo.github.io/ACP-Tutor/version.txt
 - **ย้อนเวอร์ชัน (rollback)**: Actions > Deploy to GitHub Pages > Run workflow > branch `main` > ใส่ tag เก่า เช่น `v1.0.1` > Run แล้วกด Approve

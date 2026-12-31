@@ -62,6 +62,13 @@
  ],
  "gameCats": [
   {
+   "id": "homemade",
+   "name": "Homemade Games", "en": "Homemade Games",
+   "icon": "home",
+   "color": "#c2410c",
+   "lead": ["rift", "chase", "build", "lift", "sniper"]
+  },
+  {
    "id": "calc",
    "name": "คิดเลข", "en": "Arithmetic",
    "icon": "math-ep",
@@ -449,30 +456,30 @@
    "name": "ลิฟต์หลอน",
    "en": "Haunted Elevator",
    "icon": "lift",
-   "pic": "assets/games/lift.svg",
+   "pic": "assets/games/lift.webp",
    "href": "#/game/lift",
    "benefit": "ฝึกสังเกต จำภาพ คิดเลขไว มีโหมดเด็กกับโหมดหลอน", "benefitEn": "Practise observing, remembering and quick maths. Has a kids mode and a scary mode",
-   "cat": "mind"
+   "cat": "homemade"
   },
   {
    "id": "sniper",
    "name": "ตำรวจสไนเปอร์",
    "en": "Police Sniper",
    "icon": "sniper",
-   "pic": "assets/games/sniper.svg",
+   "pic": "assets/games/sniper.webp",
    "href": "#/game/sniper",
    "benefit": "ฝึกสังเกตหน้าตาและการแต่งตัว หาคนร้ายในฝูงชนให้ทัน", "benefitEn": "Observe faces and clothes to find the crooks in the crowd in time",
-   "cat": "mind"
+   "cat": "homemade"
   },
   {
    "id": "chase",
    "name": "เกมหนีผี",
    "en": "Ghost Chase",
    "icon": "chase",
-   "pic": "assets/games/chase.svg",
+   "pic": "assets/games/chase.webp",
    "href": "#/game/chase",
    "benefit": "ฝึกอ่านแผนที่ วางแผนหนี และแก้มินิเกม 20 แบบ มีเสียงดังและผีพุ่งใส่จอ", "benefitEn": "Practise reading a map, planning an escape and solving 20 mini-games. Has loud sounds and jump scares",
-   "cat": "mind"
+   "cat": "homemade"
   },
   {
    "id": "mini",
@@ -488,19 +495,19 @@
    "id": "build",
    "name": "Little Builder",
    "icon": "build",
-   "pic": "assets/games/build.svg",
+   "pic": "assets/games/build.webp",
    "href": "#/game/build",
    "benefit": "ขับรถก่อสร้าง ขนของ ต่อบ้าน 3 มิติให้เหมือนแบบ แล้วทาสีเอง", "benefitEn": "Drive building machines, carry the parts, match a 3D house to its plan, then paint it",
-   "cat": "shape"
+   "cat": "homemade"
   },
   {
    "id": "rift",
    "name": "Rift Monster Shooter",
    "icon": "rift",
-   "pic": "assets/games/rift.svg",
+   "pic": "assets/games/rift.webp",
    "href": "#/game/rift",
    "benefit": "ปราบปีศาจ 5 ชั้น ฝึกสังเกตว่าตัวไหนแพ้ปืนอะไร และวางแผนใช้เหรียญซื้ออาวุธ ภาพสว่าง ไม่มีเลือด", "benefitEn": "Beat monsters on five floors, spot which blaster each one is weak to, and plan how to spend coins. Bright, with no blood",
-   "cat": "mind"
+   "cat": "homemade"
   }
  ]
 }

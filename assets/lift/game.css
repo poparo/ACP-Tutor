@@ -119,7 +119,6 @@
 .lg .modes{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 @media(orientation:landscape) and (max-height:540px){.lg .modes{flex-direction:row;justify-content:center;max-width:640px}}
 /* หน้าหยุด: ทับทั้งจอรวมแถบบน พื้นเกือบทึบ จะได้ไม่หยุดเกมไว้แอบดูโจทย์ */
-.lg .hold{z-index:8;background:rgba(5,14,14,.96)}
 .lg.held .ui *{animation-play-state:paused}
 /* สกอร์บอร์ด */
 .lg .bdw{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(rgba(7,20,20,.25),rgba(7,20,20,.88) 34%)}

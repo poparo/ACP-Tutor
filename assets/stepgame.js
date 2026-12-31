@@ -193,7 +193,7 @@
         else return;
         e.preventDefault();
       };
-      menu();
+      window.GameBack.menu = menu; menu();
     };
     game.label = def.title;
     game.def = def; // ให้ทดสอบได้

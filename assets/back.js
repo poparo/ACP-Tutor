@@ -1,63 +1,137 @@
-/* ปุ่มย้อนกลับ (Back) ของโทรศัพท์ในเกม: ตัวกลางตัวเดียว ทุกเกมใช้ร่วมกัน
-   กำลังเล่นอยู่ → กด Back = ถามว่า "เล่นต่อ" หรือ "ออก" เกมค้างไว้ที่เดิม · หน้าเลือกด่าน หน้าสรุปผล หรือหน้าถาม → กด Back = ออกจากเกม
-   วิธีทำงาน: พอเริ่มเล่น ใส่ "หน้ากั้น" (pushState ที่อยู่เดิม) ไว้ 1 ชั้น กด Back ครั้งแรกจึงแค่ถอยออกจากหน้ากั้น หน้าเกมไม่ถูกวาดใหม่
-   ต้องใส่ตอนมีการแตะเท่านั้น เพราะ Chrome ข้ามหน้าที่ใส่เองโดยผู้ใช้ไม่ได้แตะ
-   เกมที่จับเวลา: ใช้ GameBack.now() แทน Date.now() เวลาหยุดเองระหว่างถาม · เกมที่ขยับเองทุกเฟรม: ดู GameBack.asking()
-   เกมใหม่: ถ้าหน้าเล่นไม่มีคลาสใน PLAY ให้เพิ่มตรงนั้น (ไม่เพิ่ม = Back ออกจากเกมเลยแบบเดิม) */
+/* ปุ่มย้อนกลับ (Back) ของโทรศัพท์ในเกม: ตัวกลางตัวเดียว ทุกเกมใช้ร่วมกันและทำงานเหมือนกัน
+   กำลังเล่น → หยุดเกมแล้วถาม "เล่นต่อ / กลับสู่เมนูหลัก / ออกเกม" (ออกเกมต้องยืนยันอีกครั้ง) · หน้าแรกของเกม → ถามก่อนว่าจะออกไหม
+   หน้าย่อย (ตัวเลือก ร้านค้า Score Board ผลจบเกม) หรือกล่องที่เปิดอยู่ → ปิด ย้อนกลับ 1 ขั้น · ออกเกม = กลับหน้ารวมเกม #/games เสมอ
+
+   ประวัติเรียงเป็น #/games > เกม (gb 1) > ชั้นกันหลุด (gb 2 ถึง TOP) ทุกชั้นคือที่อยู่เดียวกัน กด Back จึงแค่ลงมา 1 ชั้น หน้าเกมไม่ถูกวาดใหม่
+   Chrome ข้ามรายการที่เพิ่มโดยผู้ใช้ไม่ได้แตะจอ และหลังกด Back จะถือว่ายังไม่ได้แตะจนกว่าจะแตะใหม่ จึงเพิ่มหลายชั้นตอนแตะครั้งเดียว
+   พอเหลือน้อยใช้ history.go เดินหน้ากลับไปชั้นบนสุด (รายการเดิม ไม่ใช่เพิ่มใหม่) กด Back ซ้ำโดยไม่แตะจอจึงไม่หลุดออกจากเกม
+
+   เกมเล็ก: หน้าเล่นต้องตรงกับ PLAY และมีปุ่มกลับหน้าเลือกด่านใน MENU (ไม่มีปุ่ม = ตั้ง GameBack.menu = ฟังก์ชันกลับหน้าเลือกด่าน ตอนเปิดเกม)
+   เกมใหญ่ (BIG): เรียก GameBack.big(ฟังก์ชันที่คืน { back, resume, home }) ตอนเปิดเกม
+     back() = 'play' (กำลังเล่น และหยุดเกมให้แล้ว) | { play: คำอธิบาย } | 'step' (ย้อนให้แล้ว 1 ขั้น) | 'home' (อยู่หน้าแรก)  resume() = เล่นต่อ  home() = เลิกเล่นแล้วกลับหน้าแรก
+   เกมที่จับเวลา: ใช้ GameBack.now() แทน Date.now() เวลาหยุดเองระหว่างถาม · เกมที่ขยับเองทุกเฟรม: ดู GameBack.asking() */
 (function () {
   'use strict';
-  var OFF = { rift: 1, chase: 1, sniper: 1, build: 1, lift: 1 }; // เกมที่ดูแล Back เอง ตัวกลางไม่แตะ
-  // สิ่งที่มีเฉพาะตอนเล่น: โครง round/match/hunt/sort, อะไรมาต่อไป, โครง stepgame/arith/hanyao, เกมสมการและจำนวน, บทเรียนกับเล่นใน equation, words, mini, ภารกิจของ clock/fraction
-  var PLAY = '.u-play,[data-pt="set"],.ar-top,.sv-play,.cs-play,.pb-play,.em-play,.em-les,.wg-play,#mgPlay:not([hidden]),#mBox:not([hidden])';
-  var asked = 0, lost = 0, up = false, from = null; // asked = เวลาที่เริ่มถาม, lost = เวลาที่หยุดไปแล้วรวมกัน, up = ยืนอยู่บนหน้ากั้น, from = หน้าก่อนเข้าเกม
+  var BIG = { rift: 1, chase: 1, sniper: 1, build: 1, lift: 1 }, TOP = 8, LOW = 3;
+  // สิ่งที่มีเฉพาะตอนเล่น: โครง round/match/hunt/sort, อะไรมาต่อไป, โครง stepgame/arith/hanyao, เกมสมการและจำนวน, words, mini, ภารกิจของ clock/fraction
+  var PLAY = '.u-play,[data-pt="set"],.ar-top,.sv-play,.cs-play,.pb-play,.em-play,.wg-play,#mgPlay:not([hidden]),#mBox:not([hidden])';
+  // ปุ่ม "เลือก Level" ของแต่ละเกม (ในหน้าเล่น หน้าผล และหน้าต่างจบรอบ) สองเกมสุดท้ายกดระดับที่เลือกอยู่ = ปิดภารกิจ
+  var MENU = ['rg', 'nh', 'pt', 'so', 'sv', 'cs', 'pb', 'fx', 'nb'].map(function (k) { return '[data-' + k + '="set"]'; }).join() +
+    ',[data-mx],[data-mg="menu"],[data-w="quit"],[data-w="back"],.em-play [data-em="go:level"],.sv-end [data-em="go:level"],[data-menu]';
+  var MISSION = '.missionarea .lvl.on', STEP = '.em-top [data-em^="go:"],[data-w="pick"],' + MENU; // STEP = ปุ่มกลับของหน้าย่อย
+  var asked = 0, lost = 0; // asked = เวลาที่เริ่มถาม, lost = เวลาที่หยุดไปแล้วรวมกัน
+  var mode = '', over = false, note = ''; // กล่องที่เปิดอยู่ '' | pause | quit, over = กล่องยืนยันเปิดทับหน้าหยุด
+  var api = null, last = 0, touched = false, leaving = false, rising = 0, unfull = 0;
 
-  window.GameBack = {
+  var GB = window.GameBack = {
+    menu: null,
     now: function () { return (asked || Date.now()) - lost; },
-    asking: function () { return !!asked; }
+    asking: function () { return !!asked; },
+    big: function (f) { api = f; },
+    tap: function () { touched = true; fill(); }, // เกมใน iframe เรียกทุกครั้งที่มีการแตะจริง
+    leave: leave,
+    drop: function () { if (mode) shut(); }, // เกมเล่นต่อเอง (ห้องหลายคนลงลิฟต์) ปิดกล่องให้
+    unfull: function () { if (Date.now() - unfull > 1500 && !mode) back(); } // หลุดจากเต็มจอ: Android ใช้ Back ครั้งแรกออกจากเต็มจอ เว็บไม่ได้รับ
   };
-  if (!window.history || !history.pushState || !window.addEventListener) return;
-  LANG.add('en', { 'หยุดเกมไว้ก่อน': 'Game paused', 'จะเล่นต่อ หรือออกจากเกม': 'Keep playing, or leave the game?', 'ออก': 'Leave', 'เล่นต่อ': 'Keep playing' });
+  if (!window.history || !history.pushState || !window.addEventListener) { GB.tap = GB.unfull = function () {}; GB.leave = function () { location.hash = '#/games'; }; return; }
+  LANG.add('en', { 'หยุดเกมไว้ก่อน': 'Game paused', 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม': 'Keep playing, go to the main menu, or leave the game?', 'เล่นต่อ': 'Keep playing', 'กลับสู่เมนูหลัก': 'Main menu', 'ออกเกม': 'Leave game',
+    'ต้องการออกจากเกมหรือไม่': 'Leave the game?', 'ออกแล้วจะกลับไปหน้ารวมเกม': 'You will go back to the list of games.', 'ไม่ออก': 'Stay' });
 
-  function game(h) { var m = /^#\/game\/([a-z]+)$/.exec(h); return m && !OFF[m[1]] ? m[1] : ''; }
-  function guard() { return !!(history.state && history.state.gameBack); }
-  function playing() { // มีหน้าต่างลอยอยู่ (ผลตอนจบรอบ) = ไม่ได้เล่นค้าง
-    var a = document.getElementById('app'), o = document.getElementById('ov');
-    return !!(game(location.hash) && a && a.querySelector(PLAY) && o.hidden);
-  }
-  function push() { // manual = ถอยจากหน้ากั้นแล้วจอไม่เลื่อน
-    history.scrollRestoration = 'manual'; history.pushState({ gameBack: 1 }, '', location.href); up = true;
-  }
-  function run() { if (asked) { lost += Date.now() - asked; asked = 0; } }
-  function ask() {
-    asked = Date.now();
-    if (window.GameSay) window.GameSay.hush();
-    UI.dlg('<h1 id="dlgt">' + LANG.t('หยุดเกมไว้ก่อน') + '</h1><p>' + LANG.t('จะเล่นต่อ หรือออกจากเกม') + '</p>' +
-      '<div class="u-bs"><button type="button" class="u-btn" data-gb="out">' + LANG.t('ออก') + '</button><button type="button" class="u-btn u-p" data-gb="stay">' + LANG.t('เล่นต่อ') + '</button></div>', true);
-  }
-  function leave() { // กลับหน้าก่อนเข้าเกม ถ้าไม่มี (เปิดลิงก์เกมตรงๆ) หรือมาจากอีกเกม ไปหน้ารวมเกม
-    if (from != null && !/^#\/game\//.test(from)) history.back(); else location.replace('#/games');
-  }
+  function game() { var m = /^#\/game\/([a-z]+)$/.exec(location.hash); return m ? m[1] : ''; }
+  function app() { return document.getElementById('app'); }
+  function seen(root, s) { return [].filter.call(root.querySelectorAll(s), function (x) { return x.getClientRects().length; })[0]; }
 
-  up = guard(); // โหลดหน้าใหม่ตอนยืนอยู่บนหน้ากั้น
-  window.addEventListener('click', function (e) {
-    var b = asked && e.target.closest && e.target.closest('[data-gb]');
-    if (b) {
-      if (b.getAttribute('data-gb') === 'out') return leave();
-      push(); UI.close(); return run();
+  /* ---------- ชั้นกันหลุด ---------- */
+  function level() { return (history.state && history.state.gb) || 0; }
+  function afterGames() { // รายการก่อนหน้าคือหน้ารวมเกมอยู่แล้วหรือไม่ เบราว์เซอร์ที่บอกไม่ได้ถือว่าไม่ใช่
+    try { return /#\/games$/.test(navigation.entries()[navigation.currentEntry.index - 1].url); } catch (e) { return false; }
+  }
+  function fill() {
+    var id = game(), n = level(), ua = navigator.userActivation;
+    if (!id || !touched || leaving || n >= TOP || Date.now() < rising || ua && !ua.hasBeenActive) return;
+    history.scrollRestoration = 'manual'; // ลงมาจากชั้นกันหลุดแล้วจอไม่เลื่อน
+    if (!n) {
+      if (afterGames()) history.replaceState({ gb: 1 }, '');
+      else { history.replaceState(null, '', '#/games'); history.pushState({ gb: 1 }, '', '#/game/' + id); } // เปิดเกมจากลิงก์ตรงหรือหน้าอื่น: แทรกหน้ารวมเกมไว้ข้างหลัง
+      n = 1;
     }
-    setTimeout(function () { if (!up && !asked && playing()) push(); }, 0); // หลังเกมรับการแตะแล้ว
+    while (n < TOP) history.pushState({ gb: ++n }, '');
+    last = n;
+  }
+  function leave() {
+    if (leaving) return;
+    var n = level();
+    if (!n) { location.hash = '#/games'; return; }
+    leaving = true; if (Date.now() >= rising) history.go(-n); // กำลังเดินหน้าอยู่: รอให้ถึงก่อน (ดู popstate)
+  }
+
+  /* ---------- กล่องถาม ---------- */
+  function box(h, p, l) {
+    UI.dlg('<h1 id="dlgt">' + LANG.t(h) + '</h1><p>' + LANG.t(p) + '</p>' + l.map(function (b, i) {
+      return '<button type="button" class="u-btn u-wide' + (i ? '' : ' u-p') + '" data-gb="' + b[0] + '">' + LANG.t(b[1]) + '</button>'; }).join(''), true);
+  }
+  function ask(m) {
+    mode = m; if (!asked) asked = Date.now();
+    if (document.fullscreenElement && document.exitFullscreen) { unfull = Date.now(); document.exitFullscreen().catch(function () {}); } // กล่องอยู่นอกกรอบเกม เต็มจออยู่จะมองไม่เห็น
+    if (window.GameSay) window.GameSay.hush();
+    if (m === 'pause') box('หยุดเกมไว้ก่อน', note || 'จะเล่นต่อ กลับสู่เมนูหลัก หรือออกเกม', [['go', 'เล่นต่อ'], ['home', 'กลับสู่เมนูหลัก'], ['quit', 'ออกเกม']]);
+    else box('ต้องการออกจากเกมหรือไม่', 'ออกแล้วจะกลับไปหน้ารวมเกม', [['stay', 'ไม่ออก'], ['out', 'ออกเกม']]);
+  }
+  function run() { if (asked) { lost += Date.now() - asked; asked = 0; } mode = ''; over = false; }
+  function shut() { UI.close(); run(); }
+  function big(f) { var g = api && api(); return g ? g[f]() : null; }
+  function resume() { shut(); if (BIG[game()]) big('resume'); }
+  function stay() { if (over) { over = false; ask('pause'); } else shut(); }
+  function home() {
+    shut();
+    if (BIG[game()]) return big('home');
+    if (GB.menu) return GB.menu();
+    var b = seen(app(), MENU) || seen(app(), MISSION); if (b) b.click();
+  }
+
+  /* ---------- กด Back 1 ครั้ง ---------- */
+  function small() {
+    var o = document.getElementById('ov'), b;
+    if (!o.hidden) { // หน้าต่างจบรอบ = กลับหน้าเลือกด่าน
+      if (o.querySelector('[data-disc]')) { leave(); return 'step'; } // ข้อความก่อนใช้งาน ปิดเองไม่ได้
+      b = o.querySelector(MENU); if (b) b.click(); else UI.close(); return 'step';
+    }
+    if ((b = seen(app(), '#sClose'))) { b.click(); return 'step'; } // วิธีแบ่งทีละขั้นของเกมเศษส่วน
+    if (app().querySelector(PLAY)) return 'play';
+    if ((b = seen(app(), STEP))) { b.click(); return 'step'; }
+    return 'home';
+  }
+  function back() {
+    if (mode === 'quit') return stay();
+    if (mode === 'pause') return resume();
+    var r; try { r = BIG[game()] ? big('back') : small(); } catch (e) { r = 'home'; }
+    if (r === 'step') return;
+    note = r && r.play || ''; over = false; ask(note || r === 'play' ? 'pause' : 'quit');
+  }
+
+  last = level(); // โหลดหน้าใหม่ตอนยืนอยู่บนชั้นกันหลุด
+  ['pointerup', 'click', 'keydown'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.isTrusted) GB.tap(); }, true); });
+  window.addEventListener('click', function (e) {
+    var c = e.target.closest, b = mode && c && e.target.closest('[data-gb]'), a = c && e.target.closest('a[href="#/games"]');
+    if (b) {
+      e.preventDefault(); e.stopPropagation(); b = b.getAttribute('data-gb');
+      if (b === 'go') resume(); else if (b === 'home') home(); else if (b === 'quit') { over = true; ask('quit'); } else if (b === 'stay') stay(); else leave();
+    } else if (a && game() && level() && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); leave(); } // ถอยออกแทนการเดินหน้า ไม่งั้นกด Back ที่หน้ารวมเกมแล้วเด้งกลับเข้าเกม
   }, true);
   // ระหว่างถาม แป้นพิมพ์ต้องไม่ไปถึงเกมข้างหลัง (Tab ให้ ui.js ดูแล)
-  window.addEventListener('keydown', function (e) { if (asked && e.key !== 'Tab') e.stopPropagation(); }, true);
+  window.addEventListener('keydown', function (e) { if (mode && e.key !== 'Tab') e.stopPropagation(); }, true);
+  // เดินในประวัติแล้ว Chrome นับว่ายังไม่ได้แตะ ต้องรอแตะใหม่ก่อนเพิ่มชั้น
+  if (window.navigation && navigation.addEventListener) navigation.addEventListener('navigate', function (e) { if (e.navigationType === 'traverse') touched = false; });
   window.addEventListener('popstate', function () {
-    var was = up; up = guard();
-    if (!game(location.hash)) return;
-    if (up) { if (asked) { UI.close(); run(); } return; } // กดไปข้างหน้า = เล่นต่อ
-    if (!was || asked) return;
-    if (playing()) ask(); else history.back(); // ไม่ได้เล่นค้าง: ถอยต่ออีกชั้น กดครั้งเดียวออกเลย
+    var was = last; last = level();
+    if (!game() || !last) return;
+    if (last >= was) { rising = 0; if (leaving) history.go(-last); return; } // เดินหน้ากลับขึ้นมาแล้ว
+    if (leaving) return;
+    back();
+    if (!leaving && last <= LOW) { rising = Date.now() + 600; history.go(TOP - last); } // เฉพาะตอนใกล้หมด เพราะกด Back ซ้อนตอนกำลังเดินหน้า การกดนั้นอาจหาย
   });
-  window.addEventListener('hashchange', function (e) { // ออกจากเกม หรือเปลี่ยนเกม (app.js ปิดหน้าต่างให้)
-    run(); up = guard(); from = e.oldURL.indexOf('#') < 0 ? '' : e.oldURL.slice(e.oldURL.indexOf('#'));
-    if (!game(location.hash)) history.scrollRestoration = 'auto';
+  window.addEventListener('hashchange', function () { // ออกจากเกม หรือเปลี่ยนเกม (app.js ปิดหน้าต่างให้)
+    run(); last = level(); leaving = false; rising = 0; GB.menu = null;
+    if (game()) fill(); else history.scrollRestoration = 'auto';
   });
 })();

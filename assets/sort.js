@@ -56,7 +56,7 @@
 
   /* ---------- หน้าเลือก ---------- */
   function stop() { clearInterval(S.iv); S.iv = 0; S.at = S.sum = 0; S.lock = false; }
-  function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
+  function secs() { return (S.sum + (S.at ? window.GameBack.now() - S.at : 0)) / 1000; }
   function setup() {
     stop(); S.q = null;
     env.render('<div class="u-pg u-narrow"><h1>เรียงลำดับ <span>Line Up</span></h1><section class="u-card"><div class="u-form">' +
@@ -73,7 +73,7 @@
     stop(); S.i = 0; S.tries = 0; S.up0 = Math.random() < .5; next();
     S.iv = setInterval(function () { var t = document.getElementById('sot'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
   }
-  function next() { S.q = make(); S.sel = -1; S.wrong = 0; S.msg = ''; S.bad = []; S.lock = false; S.at = Date.now(); draw(); if (window.GameSay.on()) say(ask()); }
+  function next() { S.q = make(); S.sel = -1; S.wrong = 0; S.msg = ''; S.bad = []; S.lock = false; S.at = window.GameBack.now(); draw(); if (window.GameSay.on()) say(ask()); }
   function ends() { var K = KIND[S.k]; return S.q.up ? [K.lo, K.hi] : [K.hi, K.lo]; }
   function ask() { var e = ends(); return 'เรียงจาก ' + e[0] + ' ไป ' + e[1]; }
   function say(l) { env.speak(window.GameSay.list([].concat(l))); }
@@ -133,7 +133,7 @@
     if (S.lock || !S.q) return;
     var q = S.q, l = q.list, K = KIND[S.k], j = -1; S.tries++; S.sel = -1;
     if (sorted(l, q.up)) {
-      S.sum += Date.now() - S.at; S.at = 0; S.lock = true; S.bad = []; S.msg = 'ถูกต้อง!'; if (S.i + 1 === N) S.res = env.best(size(), S.tries, took()); UI.calm(); draw(); UI.reach(document.querySelector('[data-so="next"]')); // หยุดเวลา แล้วรอกด "ข้อถัดไป"
+      S.sum += window.GameBack.now() - S.at; S.at = 0; S.lock = true; S.bad = []; S.msg = 'ถูกต้อง!'; if (S.i + 1 === N) S.res = env.best(size(), S.tries, took()); UI.calm(); draw(); UI.reach(document.querySelector('[data-so="next"]')); // หยุดเวลา แล้วรอกด "ข้อถัดไป"
       if (window.GameSay.on()) say('ถูกต้อง');
       return;
     }

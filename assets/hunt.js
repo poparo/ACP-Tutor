@@ -17,13 +17,13 @@
     var l = []; for (var i = 1; i <= N; i++) l.push(i);
     env.render('<div class="u-pg u-play"><div class="u-hd u-mh"><div class="u-pls"><span class="u-pl" role="status" style="--c:var(--pri)">หาเลข <b id="nx">1</b></span><span class="u-pl" role="timer" style="--c:var(--ink)">เวลา <b id="nt">0:00</b></span></div>' +
       '<button type="button" class="u-btn" data-nh="set">เลือก Level</button></div><div class="u-nh">' + mix(l).map(function (n) { return '<button type="button" data-nh="' + n + '"><span>' + n + '</span></button>'; }).join('') + '</div></div>', true);
-    S.at = Date.now();
-    S.iv = setInterval(function () { var t = document.getElementById('nt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock((Date.now() - S.at) / 1000); }, 200);
+    S.at = window.GameBack.now();
+    S.iv = setInterval(function () { var t = document.getElementById('nt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock((window.GameBack.now() - S.at) / 1000); }, 200);
   }
   function hit(b, n) {
     if (!S.at || n < S.n) return;
     if (n !== S.n) { S.miss++; b.classList.remove('u-no'); void b.offsetWidth; b.classList.add('u-no'); return; }
-    var sec = Math.max(0.1, Math.round((Date.now() - S.at) / 100) / 10);
+    var sec = Math.max(0.1, Math.round((window.GameBack.now() - S.at) / 100) / 10);
     b.classList.remove('u-no'); b.classList.add('u-ok'); S.n++;
     if (S.n <= N) { document.getElementById('nx').textContent = S.n; return; }
     stop(); document.getElementById('nt').textContent = UI.clock(sec);

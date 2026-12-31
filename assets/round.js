@@ -51,7 +51,7 @@
       clear: function () { R.f = {}; R.at = ''; },
       draw: draw, say: function (l) { env.speak(window.GameSay.list([].concat(l))); }, pad: pad,
       right: function (m) {
-        S.sum += Date.now() - S.at; S.at = 0; R.lock = S.wait = true; R.msg = m; R.yes = true; if (S.i + 1 === N) S.res = env.best(size(), N + S.miss, took()); UI.calm(); draw(); auto(m); // บันทึกทันที ไม่ต้องรอกด "ดูผล"
+        S.sum += window.GameBack.now() - S.at; S.at = 0; R.lock = S.wait = true; R.msg = m; R.yes = true; if (S.i + 1 === N) S.res = env.best(size(), N + S.miss, took()); UI.calm(); draw(); auto(m); // บันทึกทันที ไม่ต้องรอกด "ดูผล"
         UI.reach(document.querySelector('[data-rg="next"]'));
       },
       step: function (m) { R.tries = 0; R.num = ''; R.clear(); R.msg = m || ''; R.yes = !!m; draw(); auto([m].concat(tell())); },
@@ -60,7 +60,7 @@
     function set() { R.mode = modes[S.m].id; R.cfg = CFG[R.mode] || CFG; R.L = R.cfg.levels[LV[S.lv][0]]; }
     function size() { return S.m * 3 + S.lv + 1; }
     function stop() { clearInterval(S.iv); S.iv = 0; S.at = S.sum = 0; R.lock = S.wait = false; }
-    function secs() { return (S.sum + (S.at ? Date.now() - S.at : 0)) / 1000; }
+    function secs() { return (S.sum + (S.at ? window.GameBack.now() - S.at : 0)) / 1000; }
     function setup() {
       stop(); R.q = null; set();
       env.render('<div class="u-pg u-narrow"><h1>' + def.title + ' <span>' + def.en + '</span></h1><section class="u-card"><div class="u-form">' +
@@ -77,7 +77,7 @@
       S.iv = setInterval(function () { var t = document.getElementById('rgt'); if (!t || !env.alive()) return stop(); t.textContent = UI.clock(secs()); }, 250);
     }
     function make() { for (var n = 0, q; n < 30; n++) { q = def.make(R); if (S.seen.indexOf(q.key) < 0) break; } S.seen.push(q.key); return q; } // รอบเดียวกันไม่ถามซ้ำ
-    function next() { R.q = make(); R.tries = 0; R.num = ''; R.clear(); R.msg = ''; R.yes = false; R.lock = false; S.at = Date.now(); draw(); top(); auto(tell()); }
+    function next() { R.q = make(); R.tries = 0; R.num = ''; R.clear(); R.msg = ''; R.yes = false; R.lock = false; S.at = window.GameBack.now(); draw(); top(); auto(tell()); }
     function go() { if (!S.wait) return; UI.calm(); if (S.i + 1 === N) return end(); S.wait = false; S.i++; next(); } // กด "ข้อถัดไป" หรือ "ดูผล"
     function top() { // ข้อใหม่ต้องเห็นโจทย์ก่อนเสมอ: จออยู่ที่เดิม เลื่อนขึ้นเฉพาะเมื่อโจทย์หลบอยู่ใต้เมนู และเลื่อนแค่พอเห็น
       var p = document.querySelector('.u-play .u-sa'), t = document.getElementById('top'); if (!p) return;

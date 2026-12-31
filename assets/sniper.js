@@ -35,7 +35,7 @@
   function stop() {
     if (!frame) return;
     try { frame.contentWindow.SniperStop(); } catch (e) { /* ยังโหลดไม่เสร็จ */ }
-    frame.remove(); frame = null; delete window.SniperHost;
+    frame.remove(); frame = null; delete window.SniperHost; window.GameBack.big(null);
   }
   function open() {
     stop();
@@ -47,7 +47,7 @@
       sync: function () { return e.sync().then(mine); },
       save: function (n) { return e.best(SIZE, flip(n)); },
       top: function () { return e.top(SIZE).then(function (t) { return { name: t.name, rows: t.rows.map(function (x) { return { rank: x.rank, nick: x.nick, n: flip(x.v), me: x.me }; }) }; }); },
-      exit: function () { location.hash = '#/games'; }
+      exit: window.GameBack.leave, tap: window.GameBack.tap, unfull: window.GameBack.unfull
     };
     function bad() {
       stop(); if (!box.isConnected) return;
@@ -61,6 +61,7 @@
       box.classList.add('u-on'); f.contentWindow.focus();
     };
     f.onerror = bad; f.src = DIR + VER; frame = f; box.appendChild(f);
+    window.GameBack.big(function () { return frame && frame.contentWindow.GameSite; }); // ปุ่ม Back ของ Android ดู back.js กับ sniper/site.js
   }
   // ออกจากหน้าเกมด้วยปุ่มย้อนกลับ: หยุดเกมทันที เสียงจะได้ไม่ค้าง
   if (window.addEventListener) window.addEventListener('hashchange', function () { if (frame && env && !env.alive()) stop(); });

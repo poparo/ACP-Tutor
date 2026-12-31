@@ -347,7 +347,7 @@
         else if (e.key === 'Backspace' && st.typed) { back(); e.preventDefault(); }
         else if (e.key === 'Enter' && s.t === 'ask' && st.typed) { submit(); e.preventDefault(); }
       };
-      menu();
+      window.GameBack.menu = menu; menu();
     };
     game.label = O.label;
     return game;

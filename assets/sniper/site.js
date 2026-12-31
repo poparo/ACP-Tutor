@@ -24,6 +24,16 @@ const { CFG, PLACES, SITE } = (() => {
   addEventListener('resize', size); size();
   const quiet = () => { try { Snd.suspend(); } catch {} try { speechSynthesis.cancel(); } catch {} };
   window.SniperStop = quiet; addEventListener('pagehide', quiet);
+  // ปุ่ม Back ของ Android (คู่กับ sniper.js) คืนค่า true = เกมรับไว้แล้ว ยังอยู่ในเกม, false = ออกไปหน้ารวมเกม
+  for (const n of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, e => { if (e.isTrusted) host.tap(); }, true); // ไม่นับ .click() จากโค้ด
+  const playing = () => !['', 'home', 'over'].includes(mode) && !dbg.s.paused; // dbg กับ setPause มาจาก game.js
+  window.SniperBack = () => {
+    if (!$('bd').hidden) { shut(); return true; }
+    if (!playing()) return false;
+    setPause(true); return true;
+  };
+  // ตอนเต็มจอ Android ใช้ Back ครั้งแรกเพื่อออกจากเต็มจอ เว็บไม่ได้รับ Back ครั้งนั้น จึงหยุดเกมหรือปิด Score Board ตอนหลุดจากเต็มจอแทน
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) window.SniperBack(); });
   return { CFG: host.cfg, PLACES: host.places, SITE: {
     store,
     mode(m) { mode = m; clearTimeout(timer); round++; $('bd').hidden = true; $('out').hidden = $('cup').hidden = true; if (m === 'over') timer = setTimeout(show, 1600); else show(); }, // หน้าจบเกมรอให้ตัวเลขขึ้นก่อน

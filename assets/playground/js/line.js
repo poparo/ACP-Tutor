@@ -2,7 +2,7 @@
 // PeerJS's free server is used once, to let them find each other: it sees a room number and nothing else. No names leave a device, only which character, where it stands and what it touched.
 // Same four things as the other G.Line (me, all, tell, close), plus web, open() → the room's number, enter(number) and why(error). The device that opened the room is 'h'; the others talk only to it.
 {
-  const PRE = 'monster-playground-room-', VER = 2, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh'], room = G.Line, err = type => Object.assign(new Error(type), { type });
+  const PRE = 'monster-playground-room-', VER = 3, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh'], room = G.Line, err = type => Object.assign(new Error(type), { type });
   let lib = null; const load = () => lib = lib || (window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js' + location.search; s.onload = ok; s.onerror = () => { lib = null; s.remove(); no(err('lib')); }; document.head.append(s); }));
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, ...(window.PLAY_PEER || {}) }); // PLAY_PEER: another matching server, for the tests
   const read = d => { if (typeof d !== 'string' || d.length > 20000) return null; try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch (_) { return null; } };
@@ -28,6 +28,8 @@
     const L = {
       web: true, me: null, code: '', lost: null, all: () => [...links.values()].filter(g => g.in).map(g => ({ id: g.id, p: g.p, at: g.at })),
       tell(o) { Object.assign(mine, o); for (const g of links.values()) g.q = { ...(g.q || {}), ...o }; if (links.size) soon(); },
+      // the same, for one device only: nobody else is sent it
+      to(id, o) { const g = links.get(id); if (g) { g.q = { ...(g.q || {}), ...o }; soon(); } },
       async open() { L.close(); const t = ++nth; await load(); for (let i = 0; ; i++) { const code = String(10000 + Math.floor(Math.random() * 90000)); try { await start(PRE + code, t); if (t !== nth) throw err('left'); L.code = code; break; } catch (e) { if (t !== nth) throw err('left'); if (e.type !== 'unavailable-id' || i > 4) { L.close(); throw e; } } } L.me = 'h'; peer.on('connection', knock); beat = setInterval(pulse, 1000); return L.code; },
       async enter(code) {
         L.close(); const t = ++nth; await load();

@@ -1,9 +1,10 @@
 # Monster Playground
 
-Freeze tag and zombie tag in 3D for a phone. Plain scripts, no build step. One stage so far. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
+Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, no build step. One stage so far. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
 
 ## Files
 - `js/modes.js` the rules of each way to play. `freeze` and `zombie`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), which is how zombie works; hide-and-seek can be added here. All numbers of the zombie game are in `G.ZOMBIE`.
+- `js/who.js` Who's the Monster?: its rules, its computer players, and the view each device gets. All its numbers are in `G.WTM` at the top. `js/who-play.js` draws it. They extend `G.Sim` and `G.Play`; the two older games do not use them. Its jobs and the door are in `st.who` in the stage file.
 - `js/draw.js` โอน้อยออก, one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
 - `js/sim.js` a round: touching, items, clock, computer players. All numbers are in `G.RULES` and `G.LEVELS`. No drawing, so it runs in Node.
 - `js/physics.js`, `js/nav.js` moving, jumping, crawling; ways for the computer players.
@@ -25,8 +26,20 @@ Freeze tag and zombie tag in 3D for a phone. Plain scripts, no build step. One s
 - Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 4 seconds of rest; both can be chosen on the page. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
 - Zombies pick up nothing: shoes would make them faster than people.
 - The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: it is always 3 seconds from the last hit. One balloon at a time.
-- On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` is 2, so a device with the older game is told to reload.
+- On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` went up, so a device with the older game is told to reload.
 - Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
+
+## Who's the Monster?
+- Always 6 players, at most 4 people; 2 of the 6 are drawn by luck, each with the same chance.
+- Nobody is told who is infected until the end, not even the other infected one. Every screen, also the host's, is drawn from `sim.view(id)`, which leaves out whatever that player may not know. A guest's view goes to that guest only (`to` in `js/line.js`), so it cannot be read on another guest's device. The host's device does hold the whole round in its memory, but never shows it.
+- All demons look the same (a big purple imp) and are sent without the player's id. In the dark a device hears only of those within `sight`. A demon turns back 1.5 seconds before the light and is not shown until then. What is secret makes no sound.
+- One drink is one blackout. A demon passes through the other infected one. Only players who have got away win; the infected win together, and only if nobody got away.
+- Blackouts are counted from the start of one to the start of the next. Each lasts 12 seconds.
+- Zones are parts of the same field, one after the other, without walls. Anybody standing in a circle works, infected or not, or a bar that stands still would give them away. A job for two can be done by one when 3 or fewer are left inside: the last person could never finish it otherwise.
+- A vote needs 2 voices from within 5 metres (1 when only two players are left). It is not said whether the one voted out was infected.
+- `js/nav.js` has a flaw: computer players on top of the tower aim for the ground straight below the deck and stand there. This game uses a corrected copy (`ways`); the older games were left as they are.
+- Rounds of computer players only: the people win about 7 of 10, in 2 to 3 minutes. 72 of 72 rounds came to an end.
+- `VER` in `js/line.js` is 3.
 
 ## Several devices
 One device holds the round; the others send their own position and what they touched. In the draw the host collects the hands and sends them out only when all are turned.
@@ -36,4 +49,4 @@ One device holds the round; the others send their own position and what they tou
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 
 ## Tested
-In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.
+In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Who's the Monster?: each rule in Node; on one device and with 4 pages in one room over WebRTC, reading what was really sent to each; freeze tag and zombie once more on one and on two pages. Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.

@@ -1,0 +1,42 @@
+// Ways for the computer players: one spot in each square metre on every floor they can stand on, joined where a body can walk, drop or slide.
+{
+  const B = G.BODY, FAR = 1e6;
+  G.Nav = class {
+    constructor(st) {
+      this.st = st; const n = st.half * 2, N = this.nodes = [], at = this.at = {}; this.n = n;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const x = i - st.half + .5, z = j - st.half + .5, ys = new Set([0]); for (const s of st.solids) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) ys.add(s.y1);
+        const m = st.spin; if (m && Math.hypot(x - m.x, z - m.z) < m.r) { ys.delete(0); ys.add(m.h); } const p = st.ramp; let q = null; if (p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) ys.add(q = p.y0 + (p.y1 - p.y0) * (z - p.z0) / (p.z1 - p.z0));
+        for (const y of ys) { if (st.solids.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.y0 <= y && s.y1 > y)) continue; const c = (h, s) => !G.blocked(st, x, y, z, h, s, .38), walk = c(B.stand, B.step); if (walk || c(B.crawl, B.step)) { const o = { id: N.length, x, y, z, i, j, crawl: !walk, ramp: y === q, out: [], in: [], ok: false }; N.push(o); (at[i * n + j] = at[i * n + j] || []).push(o); } }
+      }
+      for (const a of N) for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) {
+        if (!di && !dj) continue; for (const b of at[(a.i + di) * n + a.j + dj] || []) {
+          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5)) continue;
+          const h = a.crawl || b.crawl ? B.crawl : B.stand, top = Math.max(a.y, b.y); let bad = false; for (const t of [.3, .5, .7]) if (G.blocked(st, lerp(a.x, b.x, t), top, lerp(a.z, b.z, t), h, B.step, .36)) bad = true;
+          if (bad) continue; const c = Math.round((di && dj ? 14 : 10) * (b.crawl ? 1.9 : 1) + (dy < -.6 ? 6 : 0)); a.out.push([b.id, c]); b.in.push([a.id, c]);
+        }
+      }
+      // keep only the spots that can be reached from the open ground
+      const s = this.near(st.start.x, 0, st.start.z, true), f = this.flood([[s.id, 0]], 'out'), g = this.flood([[s.id, 0]], 'in'); for (const o of N) o.ok = f[o.id] < FAR && g[o.id] < FAR; this.good = N.filter(o => o.ok && !o.ramp && !o.crawl);
+    }
+    near(x, y, z, any) {
+      const i = Math.floor(x + this.st.half), j = Math.floor(z + this.st.half); let best = null, d = 1e9;
+      for (let r = 0; r < 4; r++) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && i + a >= 0 && j + b >= 0 && i + a < this.n && j + b < this.n) for (const o of this.at[(i + a) * this.n + j + b] || []) if (any || o.ok) { const dy = y - o.y, q = Math.hypot(o.x - x, o.z - z) + (dy < -.5 ? -dy * 3 : dy * .8); if (q < d) { d = q; best = o; } } if (best && d < r + .5) break; }
+      return best || this.nodes[0];
+    }
+    // cheapest cost from the given spots to everywhere ('out') or from everywhere to them ('in'), in tenths of a metre. The starting costs may differ.
+    flood(from, dir) {
+      const N = this.nodes, D = new Int32Array(N.length).fill(FAR), Q = []; let lo = 1e9, hi = -1e9; for (const [, c] of from) { lo = Math.min(lo, c); } const put = (id, c) => { const k = c - lo; (Q[k] || (Q[k] = [])).push(id); if (k > hi) hi = k; };
+      for (const [id, c] of from) if (c < D[id]) { D[id] = c; put(id, c); }
+      for (let k = 0; k <= hi; k++) { const q = Q[k]; if (!q) continue; for (let t = 0; t < q.length; t++) { const id = q[t]; if (D[id] !== k + lo) continue; for (const [b, c] of N[id][dir]) if (k + lo + c < D[b]) { D[b] = k + lo + c; put(b, D[b]); } } Q[k] = null; }
+      return D;
+    }
+    // a place to run to: far from danger, but not into a dead end (Dijkstra maps, after the roguelike trick)
+    flee(danger) { const f = []; for (const o of this.nodes) if (o.ok && danger[o.id] < FAR) f.push([o.id, Math.round(-1.25 * Math.min(danger[o.id], 260))]); return f.length ? this.flood(f, 'in') : danger; }
+    next(o, D) { let b = o, v = D[o.id]; for (const [id] of o.out) if (D[id] < v) { v = D[id]; b = this.nodes[id]; } return b; }
+    // where to head now: follow the map a few steps and cut the corner when the straight line is free
+    aim(x, y, z, D, far = 4) { const o = this.near(x, y, z); let n = this.next(o, D), best = n, c = n.crawl || o.crawl; if (n !== o) for (let i = 1; i < far; i++) { const m = this.next(n, D); if (m === n || m.ramp || Math.abs(m.y - y) > .1 || m.crawl || !this.clear(x, y, z, m.x, m.z)) break; n = best = m; } return { x: best.x, z: best.z, y: best.y, crawl: c, end: best === o }; }
+    clear(x, y, z, X, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / .35); for (let i = 1; i <= n; i++) if (G.blocked(this.st, lerp(x, X, i / n), y, lerp(z, Z, i / n), B.stand, .3, .38) || G.floor(this.st, lerp(x, X, i / n), lerp(z, Z, i / n), y + .3)[0] < y - .3) return false; return true; }
+  };
+  G.FAR = FAR;
+}

@@ -66,7 +66,7 @@
    "name": "Homemade Games", "en": "Homemade Games",
    "icon": "home",
    "color": "#c2410c",
-   "lead": ["rift", "chase", "build", "lift", "sniper"]
+   "lead": ["playground", "rift", "chase", "build", "lift", "sniper"]
   },
   {
    "id": "calc",
@@ -507,6 +507,15 @@
    "pic": "assets/games/rift.webp",
    "href": "#/game/rift",
    "benefit": "ปราบปีศาจ 5 ชั้น ฝึกสังเกตว่าตัวไหนแพ้ปืนอะไร และวางแผนใช้เหรียญซื้ออาวุธ ภาพสว่าง ไม่มีเลือด", "benefitEn": "Beat monsters on five floors, spot which blaster each one is weak to, and plan how to spend coins. Bright, with no blood",
+   "cat": "homemade"
+  },
+  {
+   "id": "playground",
+   "name": "Monster Playground",
+   "icon": "playground",
+   "pic": "assets/games/playground.webp",
+   "href": "#/game/playground",
+   "benefit": "แปะแข็งในสนามเด็กเล่น ฝึกวางแผนหนี ช่วยเพื่อนที่แข็ง และเล่นเป็นทีม เล่นคนเดียวหรือหลายเครื่อง มีโอน้อยออก", "benefitEn": "Freeze tag in a playground: plan your escape, thaw frozen friends and play as a team, alone or on several devices",
    "cat": "homemade"
   }
  ]

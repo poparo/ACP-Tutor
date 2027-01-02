@@ -2,6 +2,7 @@
 // A mode: start(sim) once; go(sim) when the count ends; catch(sim, c, r) a chaser touches a runner; meet(sim, a, b) a runner touches a runner; over(sim) says who has won, or null; late = who wins when the time is up; won(a, all, win) did this player win.
 // Also: count = seconds before it begins; free = everybody runs and picks things up during the count; secret = nobody chooses the chasers beforehand; drops = { most, every, more, kind(sim) } the things to pick up, at most so many at once, a new one every so many seconds, and both so many times better when the clock runs out (more, left out: never changes) (0 shoes, 1 shield, 2 water balloon); may(a, k) may this player take it; pace(a, set) how fast anyone goes, mates(sim) the level of the computer runners: both only when they differ from freeze tag.
 // A player's side ('c' chaser, 'r' runner) is read fresh everywhere, so a mode may change it in the middle of a round with sim.turn(a, side).
+// For the page that chooses a mode: name = in English, th = one short Thai line that explains it (also on the page How to play), pic = its picture (800 x 500, webp; how they are made is in NOTES.md).
 // Later: hide-and-seek (catch on sight).
 
 // Zombie: every number to try out. walk = a person who is a zombie; cpu = computer zombies by level: walking, dashing, and from how far they dash. Every walk must stay below the slowest runner (4.2, G.LEVELS).
@@ -11,7 +12,7 @@ G.ZOMBIE = { count: 10, walk: 4.05, rush: 8.2, cpu: [{ walk: 3.2, rush: 6.8, fro
   pick: { dash: [.5, 1, 1.5, 2, 2.5, 3], rest: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 0] }, good: { dash: [1, 1.5], rest: [4.5, 5] } };
 G.MODES = {
   freeze: {
-    name: 'แปะแข็ง', late: 'r', drops: { most: 3, every: 9, kind: sim => sim.drops.some(d => d.k) ? 0 : Math.random() < .5 ? 1 : 0 },
+    name: 'Freeze Tag', th: 'วิ่งหนี อย่าให้โดนแตะ แตะเพื่อนที่แข็งแล้วละลาย', pic: 'img/mode-freeze.webp', late: 'r', drops: { most: 3, every: 9, kind: sim => sim.drops.some(d => d.k) ? 0 : Math.random() < .5 ? 1 : 0 },
     start() {}, go() {}, may: (a, k) => !(a.side === 'c' && k), won: (a, all, win) => a.side === win,
     catch(sim, c, r) { sim.freeze(r); c.tags++; sim.say('tag', c.id, r.id); },
     // the ice holds for a second first, or two friends side by side could never be caught
@@ -20,7 +21,7 @@ G.MODES = {
   },
   // Everybody starts as a runner. The first zombies are drawn only when the count ends, so no device can know before. a.inf = the order of catching it (0 = never; the first ones share 1).
   zombie: {
-    name: 'ซอมบี้', late: 'r', count: G.ZOMBIE.count, free: true, secret: true, drops: { most: G.ZOMBIE.most, every: G.ZOMBIE.every, more: G.ZOMBIE.more, kind: sim => { const q = Math.random(); return q < .6 ? 2 : q < .8 || sim.drops.some(d => d.k === 1) ? 0 : 1; } },
+    name: 'Zombie', th: 'มีคนกลายเป็นซอมบี้ หนีให้รอดจนหมดเวลา', pic: 'img/mode-zombie.webp', late: 'r', count: G.ZOMBIE.count, free: true, secret: true, drops: { most: G.ZOMBIE.most, every: G.ZOMBIE.every, more: G.ZOMBIE.more, kind: sim => { const q = Math.random(); return q < .6 ? 2 : q < .8 || sim.drops.some(d => d.k === 1) ? 0 : 1; } },
     start() {}, meet() {},
     go(sim) { const l = [...sim.a], n = Math.min(sim.set.first || G.firstZombies(l.length), l.length - 1); for (let i = 0; i < n; i++) { const a = l.splice(Math.floor(Math.random() * l.length), 1)[0]; sim.infect(a, 1, G.ZOMBIE.wake); sim.say('rise', a.id); } },
     catch(sim, c, r) { sim.infect(r, 1 + Math.max(...sim.a.map(q => q.inf)), G.ZOMBIE.turned); c.tags++; sim.say('bite', c.id, r.id); },

@@ -2,10 +2,10 @@
 // To add a player: one entry here with a new id (never rename or reuse an id, saves go by it) and its shape in PLAN, same order.
 // skill: do = what it does (sim.js), wait = seconds before it works again. auto = works by itself, bare = a choice in the weapon button instead of a button of its own; close = with a weapon in hand he still punches and kicks by himself at whatever comes within far blocks, every wait seconds, with this share of the full power (boss = the share on the demon lord and the cockroach, who stay close for long; stall = each blow also puts off their next bite by so many seconds). hand = how high the weapon is held, in blocks.
 G.WHO = [
-  { id: 'prin', name: 'ปรินทร์', hand: .86, skill: { do: 'dash', name: 'พุ่งจรวด', wait: 6, time: .34, speed: 21, power: 20, push: 13, text: 'พุ่งเร็วมาก ชนปีศาจกระเด็น' } },
-  { id: 'pun', name: 'ปุญญ์', hand: .86, skill: { do: 'sure', name: 'แม่นสุดๆ', wait: 22, time: 5, boss: 3, text: 'ยิงโดนทีเดียวแตกอยู่พักหนึ่ง' } },
-  { id: 'dad', name: 'พ่อ', hand: 1.25, skill: { do: 'bare', name: 'มวยไทย', bare: true, close: { far: 1.45, wait: .5, power: .6, boss: 2.6, stall: .25 }, text: 'ปีศาจเข้าใกล้เมื่อไหร่ ต่อยเตะเองทันที' } },
-  { id: 'mom', name: 'แม่', hand: 1.14, keeper: true, skill: { do: 'scream', name: 'กรี๊ด', wait: 26, near: 1.5, auto: true, text: 'ปีศาจเข้าใกล้ แม่กรี๊ดเอง แตกทุกตัว' } }];
+  { id: 'prin', name: 'Pryn', hand: .86, skill: { do: 'dash', name: 'พุ่งจรวด', wait: 6, time: .34, speed: 21, power: 20, push: 13, text: 'พุ่งเร็วมาก ชนปีศาจกระเด็น' } },
+  { id: 'pun', name: 'Pune', hand: .86, skill: { do: 'sure', name: 'แม่นสุดๆ', wait: 22, time: 5, boss: 3, text: 'ยิงโดนทีเดียวแตกอยู่พักหนึ่ง' } },
+  { id: 'dad', name: 'Dad', hand: 1.25, skill: { do: 'bare', name: 'มวยไทย', bare: true, close: { far: 1.45, wait: .5, power: .6, boss: 2.6, stall: .25 }, text: 'ปีศาจเข้าใกล้เมื่อไหร่ ต่อยเตะเองทันที' } },
+  { id: 'mom', name: 'Mom', hand: 1.14, keeper: true, skill: { do: 'scream', name: 'กรี๊ด', wait: 26, near: 1.5, auto: true, text: 'ปีศาจเข้าใกล้ แม่กรี๊ดเอง แตกทุกตัว' } }];
 // Stats: 1 is normal and the same for everyone. An entry in G.WHO may carry its own stats:{...}; what a player upgrades later goes in the save's stats. Add a stat here first.
 G.STATS = { attack: 1, defence: 1, aim: 1, speed: 1 };
 G.stat = (i, save, k) => G.STATS[k] * ((G.WHO[i].stats || {})[k] || 1) * ((save.stats || {})[k] || 1);

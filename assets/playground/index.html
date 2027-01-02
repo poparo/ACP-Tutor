@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Monster Playground</title>
@@ -16,103 +16,103 @@
 <div id="play" hidden>
   <div id="touch"></div>
   <div id="stick" hidden><i></i></div>
-  <div id="top"><button id="bPause" class="sq" aria-label="พัก"><b></b><b></b></button><div id="clock">2:00</div><div id="left"></div></div>
+  <div id="top"><button id="bPause" class="sq" aria-label="Pause"><b></b><b></b></button><div id="clock">2:00</div><div id="left"></div></div>
   <div id="cast"></div>
   <div id="arrows"></div>
   <div id="goal" hidden></div>
   <div id="say"></div>
   <div id="big"></div>
-  <div id="keys"><button id="bUse" hidden></button><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
+  <div id="keys"><button id="bUse" hidden></button><button id="bAct" hidden></button><button id="bDuck">Crawl</button><button id="bJump">Jump</button></div>
 </div>
 
 <section id="title" class="page" hidden>
-  <button id="exit" type="button" aria-label="ออกจากเกม"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+  <button id="exit" type="button" aria-label="Leave the game"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
   <h1><span>Monster</span><span>Playground</span></h1>
   <div class="foot">
     <p id="whoName"></p>
     <div id="pick"></div>
-    <div class="row"><button class="go" data-do="solo">เล่น</button><button class="two" data-do="many">เล่นหลายคน</button></div>
-    <div class="row small"><button data-do="how">วิธีเล่น</button><button data-do="sound" id="bSound">เสียง: เปิด</button><button data-do="music">เพลง: เปิด</button></div>
+    <div class="row"><button class="go" data-do="solo">Play</button><button class="two" data-do="many">Play together</button></div>
+    <div class="row small"><button data-do="how">How to play</button><button data-do="sound" id="bSound">Sound: On</button><button data-do="music">Music: On</button></div>
   </div>
 </section>
 
 <section id="how" class="page sheet" hidden><div class="card">
-  <h2>วิธีเล่น</h2>
-  <p class="lab">แปะแข็ง</p>
+  <h2>How to play</h2>
+  <p class="lab">Freeze Tag</p><p class="th" lang="th" data-m="freeze"></p>
   <ul>
-    <li><b class="red">คนไล่</b> เรืองแสงสีแดง แตะใคร คนนั้นกลายเป็นน้ำแข็ง</li>
-    <li><b class="blue">คนหนี</b> วิ่งไปแตะเพื่อนที่แข็ง เพื่อนจะละลายทันที</li>
-    <li>โอน้อยออก: ทุกคนออกมือหงายหรือคว่ำ ฝั่งที่น้อยกว่ารอด เหลือ 2 คนเป่ายิ้งฉุบ คนแพ้เป็นคนไล่</li>
-    <li>แข็งหมดทุกคนก่อนหมดเวลา คนไล่ชนะ ยังเหลือคนวิ่งอยู่ คนหนีชนะ</li>
+    <li>The <b class="red">chaser</b> glows red. One touch and you turn to ice</li>
+    <li><b class="blue">Runners</b> tag a frozen friend to set them free</li>
+    <li>Everyone frozen? The chasers win. Someone still free when time is up? The runners win</li>
+    <li>Up or Down <span lang="th">(โอน้อยออก)</span>: show your palm or the back of your hand. The smaller side is safe. The last two play rock, paper, scissors, and the loser is the chaser</li>
   </ul>
-  <p class="lab">ซอมบี้</p>
+  <p class="lab">Zombie</p><p class="th" lang="th" data-m="zombie"></p>
   <ul>
-    <li>วิ่งเล่นก่อน 10 วินาที แล้วจะมีคน<b class="green">กลายเป็นซอมบี้</b> ไม่มีใครรู้ว่าใคร</li>
-    <li>โดนซอมบี้แตะ เราก็เป็นซอมบี้ ไปไล่แตะต่อได้เลย</li>
-    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก ยิ่งจับได้มาก<b class="green">ยิ่งพุ่งได้นาน</b></li>
-    <li>ซอมบี้<b>มองไม่เห็นคนที่อยู่ไกลหรือซ่อนในพุ่มไม้</b> ต้องเข้าใกล้ก่อน ยิ่งใกล้หมดเวลายิ่งมองได้ไกล</li>
-    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุดแป๊บนึง ยิ่งใกล้หมดเวลาของยิ่งตกเยอะ</li>
-    <li>หมดเวลาแล้วยังรอด ชนะทุกคน ถ้าติดเชื้อหมด คนสุดท้ายที่โดนเป็นที่ 1</li>
+    <li>Run around for 10 seconds. Then someone <b class="green">turns into a zombie</b>. Nobody knows who</li>
+    <li>If a zombie tags you, you are a zombie too. Go tag the others</li>
+    <li>Zombies are slow, but they can dash and then rest. Each catch makes the <b class="green">dash longer</b></li>
+    <li>Zombies <b>cannot see you far away or in a bush</b>. They see farther as time runs out</li>
+    <li>Pick up a <b class="blue">water ball</b> and throw it. It stops a zombie for a moment</li>
+    <li>Still a person when time is up? You win. If everyone is caught, the last one is 1st</li>
   </ul>
-  <p class="lab">Who's the Monster?</p>
+  <p class="lab">Who's the Monster?</p><p class="th" lang="th" data-m="who"></p>
   <ul>
-    <li>เล่น 6 คน มี<b class="purple">คนติดเชื้อ</b>ซ่อนอยู่ 2 คน แต่ละคนรู้แค่ของตัวเอง</li>
-    <li>คนปกติยืนในวงกลมทำภารกิจให้ครบ 3 โซน แล้วหนีออกประตู ใครออกได้ได้ 3 คะแนน</li>
-    <li>คนติดเชื้อแอบดื่ม<b class="purple">น้ำยาสีม่วง</b> ปากจะม่วงแป๊บหนึ่ง พอไฟดับจะกลายเป็นปีศาจ 1 รอบ คนปกติหนีไม่ได้ 1 คน คนติดเชื้อได้คนละ 1 คะแนน</li>
-    <li>ลูกโป่งน้ำโดนใครครบ 3 ลูก คนนั้นล้มนั่ง เข้าไปใกล้แล้วโหวต ครบ 2 เสียงต้องออก</li>
-    <li>ชุดตรวจมีชิ้นเดียว ตรวจได้ 1 คน เห็นผลคนเดียว</li>
-    <li>ออกแล้วเป็นผีป่วน ลอยดูได้ทั่ว แกล้งทำของหล่นหรือไฟกะพริบได้</li>
+    <li>6 players. 2 of them are secretly <b class="purple">infected</b>. You only know about yourself</li>
+    <li>Normal players stand in the circles to do the jobs in 3 zones, then get out of the door. Getting out gives 3 points</li>
+    <li>Infected players sneak a <b class="purple">purple drink</b>. It makes their mouth purple for a moment. In the next blackout they are a demon. They get 1 point for each normal player who does not get out</li>
+    <li>3 water balloons make a player fall down. Go close and vote. 2 votes and that player is out</li>
+    <li>There is only 1 test kit. It tests 1 player, and only you see the answer</li>
+    <li>If you are out, you are a ghost. Fly around, drop things and make the lights flicker</li>
   </ul>
-  <p class="lab">เล่นหลายคน</p>
+  <p class="lab">Play together</p><p class="th" lang="th">เล่นหลายเครื่อง ต่อไวไฟเดียวกัน</p>
   <ul>
-    <li>เครื่องหนึ่งกดสร้างห้อง เครื่องอื่นกดเล่นหลายคนแล้วใส่เลขห้อง</li>
-    <li>เลือกตัวในห้องพัก ตัวที่เพื่อนเลือกแล้วจะกดไม่ได้</li>
-    <li>กดพร้อมครบทุกคน หัวห้องจึงกดเริ่มได้</li>
-    <li>จอยไม่ติด กดดูวิธีแก้ที่ขึ้นมาใต้ข้อความ</li>
+    <li>One device opens a room. The others tap Play together and type the room number</li>
+    <li>Choose your character in the waiting room. You cannot take a friend's</li>
+    <li>When everyone is ready, the host taps Start</li>
+    <li lang="th">จอยไม่ติด กดปุ่มวิธีแก้ที่ขึ้นมาใต้ข้อความ</li>
   </ul>
-  <p class="lab">วิธีบังคับ</p>
+  <p class="lab">Controls</p>
   <ul>
-    <li>นิ้วซ้ายลากเพื่อวิ่ง นิ้วขวาลากเพื่อหันมอง</li>
-    <li>คลานลอดอุโมงค์หรือใต้โต๊ะ หมอบในพุ่มไม้เพื่อซ่อน</li>
-    <li>แมลงสาบคลานตลอด มีปุ่มบินแทนปุ่มคลาน บินได้ครั้งละ 2 วินาที พัก 5 วินาที และบินสะเปะสะปะ</li>
-    <li>แปะแข็งกับซอมบี้: เก็บรองเท้าวิ่งเร็วขึ้น เก็บโล่กันแตะได้ 1 ครั้ง</li>
+    <li>Left thumb: run. Right thumb: look around</li>
+    <li>Crawl under tables and through tunnels. Crouch in a bush to hide</li>
+    <li>The roach always crawls. It can fly for 2 seconds, then it rests for 5. It is hard to steer</li>
+    <li>In Freeze Tag and Zombie, shoes make you fast and a shield blocks 1 tag</li>
   </ul>
-  <button class="go" data-do="back">เข้าใจแล้ว</button>
+  <button class="go" data-do="back">Got it</button>
 </div></section>
 
 <section id="stage" class="page sheet" hidden><div class="card">
-  <h2>เลือกด่าน</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="stages"></div><button class="plain" data-do="back">กลับ</button>
+  <h2>Choose a stage</h2><p class="code" hidden>Room <b></b></p><div id="stages"></div><button class="plain" data-do="back">Back</button>
 </div></section>
 
 <section id="setup" class="page sheet" hidden><div class="card">
-  <h2>ตั้งค่าก่อนเล่น</h2><p class="code" hidden>รหัสห้อง <b></b></p>
-  <p class="lab">เล่นแบบไหน</p><div class="seg" id="nM"></div>
-  <p class="lab" id="lD">หาคนไล่ยังไง</p><div class="seg" id="nD"></div>
+  <h2>Choose a mode</h2><p class="code" hidden>Room <b></b></p>
+  <div id="modes"><div id="mRow" role="group" aria-label="Choose a mode"></div><div id="mNav"><button id="mPrev" aria-label="Previous mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3L6 10l7 7"/></svg></button><div id="mDots"></div><button id="mNext" aria-label="Next mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3l7 7-7 7"/></svg></button></div></div>
+  <p class="lab" id="lD">Who is the chaser?</p><div class="seg" id="nD"></div>
   <p class="lab" id="sWho"></p><div id="sides"></div>
-  <p class="hint" id="wOnly" hidden>เล่น 6 คนเสมอ คอมพิวเตอร์เติมให้ครบ ไม่จับเวลา แต่ไฟดับถี่ขึ้นเรื่อยๆ คะแนนรวมทุกรอบจนกว่าจะออกจากห้อง</p>
-  <div id="xWho"><p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
+  <p class="hint" id="wOnly" hidden>Always 6 players. The computer fills the empty places. No clock, but the lights go out more and more often. Points add up every round until you leave</p>
+  <div id="xWho"><p class="lab">Computer players</p><div class="step"><button data-cpu="-1" aria-label="Fewer">−</button><output id="cpu"></output><button data-cpu="1" aria-label="More">+</button><span id="sum"></span></div>
   <p class="lab" id="lC"></p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
-  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg six" id="nZ"></div><p class="hint"></p><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg six" id="nR"></div><p class="hint"></p></div>
-  <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div></div>
-  <p class="lab">ความเก่งของคอมพิวเตอร์</p><div class="seg" id="nL"></div>
-  <button class="go" data-do="start" id="bStart">เริ่มเล่น</button><button class="plain" data-do="back">กลับ</button>
+  <div id="zOnly" hidden><p class="lab">Zombie dash (seconds)</p><div class="seg six" id="nZ"></div><p class="hint"></p><p class="lab">Rest after a dash (seconds)</p><div class="seg six" id="nR"></div><p class="hint"></p></div>
+  <p class="lab">Time (minutes)</p><div class="seg" id="nT"></div></div>
+  <p class="lab">How good is the computer?</p><div class="seg" id="nL"></div>
+  <button class="go" data-do="start" id="bStart">Start</button><button class="plain" data-do="back">Back</button>
 </div></section>
 
 <section id="draw" class="page sheet" hidden><div class="card">
   <h2 id="dHead"></h2><p id="dNote" class="hint"></p><div id="dList"></div>
-  <div id="dPick"></div><div id="dBar"><i></i></div><button class="plain" data-do="back">กลับ</button>
+  <div id="dPick"></div><div id="dBar"><i></i></div><button class="plain" data-do="back">Back</button>
 </div></section>
 
 <section id="rooms" class="page sheet" hidden><div class="card">
-  <div class="wL"><h2>เล่นหลายคน</h2><p id="rNote" class="hint"></p><div id="rList"></div>
-  <button class="go" data-do="open" id="bOpen">สร้างห้อง</button><button class="go" data-do="fix" id="bFix" hidden>ดูวิธีแก้</button><button class="two" data-do="retry" id="bRetry" hidden></button></div>
-  <div id="rCode" hidden><p class="lab">หรือใส่รหัสห้องของเพื่อน</p><div id="rDigits" aria-live="polite"><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="rPad"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="0">0</button><button data-n="x">ลบ</button></div></div>
-  <button class="plain" data-do="back">กลับ</button><p class="ver"></p>
+  <div class="wL"><h2>Play together</h2><p id="rNote" class="hint"></p><div id="rList"></div>
+  <button class="go" data-do="open" id="bOpen">Open a room</button><button class="go" data-do="fix" id="bFix" hidden>How to fix (วิธีแก้)</button><button class="two" data-do="retry" id="bRetry" hidden></button></div>
+  <div id="rCode" hidden><p class="lab">Or type a friend's room number</p><div id="rDigits" aria-live="polite"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="rPad"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="0">0</button><button data-n="x">Del</button></div></div>
+  <button class="plain" data-do="back">Back</button><p class="ver"></p>
 </div></section>
 
-<section id="fix" class="page sheet" hidden><div class="card">
-  <h2>จอยไม่ได้ แก้แบบนี้</h2>
+<section id="fix" lang="th" class="page sheet" hidden><div class="card">
+  <h2>Cannot join?</h2><p class="lab" style="text-align:center">จอยไม่ได้ แก้แบบนี้</p>
   <p class="hint">ทำทั้งเครื่องที่สร้างห้องและเครื่องที่จอย เลือกแบบของเครื่อง</p>
   <div class="seg" id="fKind"><button data-k="droid">Android</button><button data-k="ios">iPhone, iPad</button></div>
   <ol id="fDroid">
@@ -131,38 +131,38 @@
     <li>ต่อไวไฟชื่อเดียวกันทุกเครื่อง แล้วปิด VPN</li>
     <li>ให้มือถือเครื่องหนึ่งเปิดฮอตสปอต แล้วเครื่องอื่นมาต่อ</li>
   </ul>
-  <button class="go" data-do="again2" id="fGo"></button><button class="plain" data-do="back">กลับ</button>
+  <button class="go" data-do="again2" id="fGo"></button><button class="plain" data-do="back">กลับ (Back)</button>
 </div></section>
 <section id="wait" class="page sheet" hidden><div class="card">
-  <div class="wL"><h2>ห้องพัก</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p><button class="two" data-do="fix" id="wFix" hidden>ดูวิธีแก้</button></div>
+  <div class="wL"><h2>Waiting room</h2><p class="code" hidden>Room <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p><button class="two" data-do="fix" id="wFix" hidden>How to fix (วิธีแก้)</button></div>
   <div class="wR">  <div id="wPick"></div>
-  <div id="wGo"><button class="go" data-do="ready" id="bReady">พร้อม</button><button class="go" data-do="start" id="bGo">เริ่มเล่น</button></div>
-  <p id="wWhat" class="hint"></p><button class="two" data-do="choose" id="bWhat">เลือกด่านและแบบการเล่น</button>
+  <div id="wGo"><button class="go" data-do="ready" id="bReady">Ready</button><button class="go" data-do="start" id="bGo">Start</button></div>
+  <p id="wWhat" class="hint"></p><button class="two" data-do="choose" id="bWhat">Choose stage and mode</button>
   
-  <button class="plain" data-do="back">ออกจากห้อง</button><p class="ver"></p></div>
+  <button class="plain" data-do="back">Leave the room</button><p class="ver"></p></div>
 </div></section>
 
 <section id="shut" class="page sheet dim" hidden><div class="card">
-  <h2>ปิดห้องไหม</h2><p class="hint">เราเป็นหัวห้อง ถ้าออก เพื่อนทุกคนจะหลุดด้วย</p><button class="go" data-do="keep">อยู่ในห้องต่อ</button><button class="stop" data-do="shut">ปิดห้อง</button>
+  <h2>Close the room?</h2><p class="hint">You are the host. If you leave, everyone goes out too</p><button class="go" data-do="keep">Stay in the room</button><button class="stop" data-do="shut">Close the room</button>
 </div></section>
 
 <section id="pause" class="page sheet dim" hidden><div class="card">
-  <h2>พักเกม</h2><p id="pNote" class="hint"></p>
-  <button class="go" data-do="resume">เล่นต่อ</button><button class="two" data-do="menu">กลับสู่เมนูหลัก</button><div class="row"><button class="plain" data-do="sound">เสียง: เปิด</button><button class="plain" data-do="music">เพลง: เปิด</button></div><button class="plain" data-do="quit">ออกเกม</button>
+  <h2>Paused</h2><p id="pNote" class="hint"></p>
+  <button class="go" data-do="resume">Keep playing</button><button class="two" data-do="menu">Main menu</button><div class="row"><button class="plain" data-do="sound">Sound: On</button><button class="plain" data-do="music">Music: On</button></div><button class="plain" data-do="quit">Leave the game</button>
 </div></section>
 
 <section id="leave" class="page sheet dim" hidden><div class="card">
-  <h2>ออกจากเกมไหม</h2><p class="hint">ออกแล้วจะกลับไปหน้ารวมเกม</p><button class="go" data-do="stay">เล่นต่อ</button><button class="stop" data-do="yes">ยืนยัน</button>
+  <h2>Leave the game?</h2><p class="hint">You will go back to all the games</p><button class="go" data-do="stay">Keep playing</button><button class="stop" data-do="yes">Yes, leave</button>
 </div></section>
 
 <section id="end" class="page sheet" hidden><div class="card">
   <h2 id="eWho"></h2><p id="eWhy" class="hint"></p><div id="eList"></div>
-  <button class="go" data-do="again" id="bAgain">เล่นอีกรอบ</button><button class="two" data-do="reset" id="bReset">ตั้งค่าใหม่</button><button class="plain" data-do="menu">เมนูหลัก</button>
+  <button class="go" data-do="again" id="bAgain">Play again</button><button class="two" data-do="reset" id="bReset">Change settings</button><button class="plain" data-do="menu">Main menu</button>
 </div></section>
 
 <section id="closed" hidden></section>
 
-<div id="load">กำลังเตรียมสนาม</div>
+<div id="load">Getting ready...</div>
 <script>
 if (parent === window || !parent.PlayHost) location.replace('../../#/game/playground');
 else ['site', 'lib/three.min', 'js/util', 'js/music', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด

@@ -1,7 +1,7 @@
 // A round: who is where, touching, things to pick up, the clock, and how the computer players think. No drawing here.
 G.RULES = { reach: 1.1, high: 1.4, safe: 2, count: 5, run: 5.2, chase: 5.5, shoes: [6, 1.4], shoesC: [4, 1.22], near: 8 };
 // computer players by level: chaser's speed, how often it thinks, how far ahead it aims; runner's speed and how far off it starts to flee, how daring it is with a frozen friend
-G.LEVELS = [{ name: 'ง่าย', chase: 4.25, think: .6, lead: 0, rest: 7, run: 4.2, flee: 4, dare: .6 }, { name: 'กลาง', chase: 5, think: .35, lead: .35, rest: 14, run: 4.7, flee: 5.5, dare: .8 }, { name: 'ยาก', chase: 5.5, think: .2, lead: .8, rest: 0, run: 5.1, flee: 7, dare: 1 }];
+G.LEVELS = [{ name: 'Easy', chase: 4.25, think: .6, lead: 0, rest: 7, run: 4.2, flee: 4, dare: .6 }, { name: 'Medium', chase: 5, think: .35, lead: .35, rest: 14, run: 4.7, flee: 5.5, dare: .8 }, { name: 'Hard', chase: 5.5, think: .2, lead: .8, rest: 0, run: 5.1, flee: 7, dare: 1 }];
 // how fast anyone goes now (the guests' own machines use this too: paceOf)
 G.speedOf = (a, level, cpuLevel) => { const R = G.RULES, c = a.side === 'c', L = G.LEVELS[cpuLevel ?? level]; return (a.kind === 'cpu' ? (c ? L.chase : L.run) : c ? R.chase : R.run) * (a.shoes > 0 ? (c ? R.shoesC[1] : R.shoes[1]) : 1); };
 G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; return a.side === 'c' && m.pace ? m.pace(a, set) : G.speedOf(a, set.level, cpuLevel); };

@@ -5,17 +5,26 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 ## Files
 - `js/modes.js` the rules of each way to play. `freeze` and `zombie`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), which is how zombie works; hide-and-seek can be added here. All numbers of the zombie game are in `G.ZOMBIE`.
 - `js/who.js` Who's the Monster?: its rules, its computer players, and the view each device gets. All its numbers are in `G.WTM` at the top. `js/who-play.js` draws it. They extend `G.Sim` and `G.Play`; the two older games do not use them. Jobs and door are in `st.who` of every stage.
-- `js/draw.js` โอน้อยออก, one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
+- `js/draw.js` Up or Down (โอน้อยออก), one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
 - `js/sim.js` a round: touching, items, clock, computer players. All numbers are in `G.RULES` and `G.LEVELS`. No drawing, so it runs in Node.
 - `js/physics.js`, `js/nav.js` moving, jumping, crawling; ways for the computer players.
 - `js/stage-playground.js` the stage as plain boxes. See "Stages" below.
 - `js/world.js` draws a stage. `js/body.js` one character (glow, ice, shield). `js/play.js` a round on the screen. `js/main.js` pages, buttons, Back. `js/net.js` several devices, `js/line.js` how their messages travel. `site.js` the ties to the site: exit, Back, save key.
 - `js/people.js`, `js/monsters.js`, `js/roach.js`, `js/util.js`, `lib/three.min.js` (three.js r160, MIT) copied from Rift in ACP-Tutor v2.56.0. Font: Mali (OFL).
 
+## Modes on the page
+- Each mode in `G.MODES` carries what the page shows of it: `name` (English), `th` (one short Thai line that explains the game) and `pic` (`img/mode-<id>.webp`, 800 x 500, about 30 KB). A new mode needs these three fields and nothing else: the picker, its dots and How to play read them (`modes` in `js/main.js`; How to play also needs its own paragraph in `index.html`, with `data-m="<id>"` for the Thai line).
+- The picker is a row that scrolls by itself and snaps (`#mRow`). Swiping, tapping a picture, the two arrows and the arrow keys all choose. The mode is taken when the row comes to rest, and once more when Start is pressed.
+- The pictures are the game's own characters and stages, drawn once in Blender from the game's boxes. Nothing in them comes from elsewhere.
+
+## Words
+- The owner wants simple English with a little Thai. Thai is kept for the line under each mode, for the whole page that helps when joining fails (`#fix`, and the reasons in `js/line.js`) because a parent reads it, for "same Wi-Fi", and for the player's own secret in Who's the Monster?. Everything else a player sees is English.
+- Buttons hold one or two short words. The narrowest places are the four seats of the waiting room, the tiles of the draw and the two columns of the result: check a new word there at 360 pixels.
+
 ## Stages
 - One file each, `js/stage-*.js`. It adds its card to `G.STAGES` and its boxes to the stages by id; the picture of the card is `img/<id>.webp` (252 x 186). A stage needs `who: { zones, door: { x, z, r }, time? }` for Who's the Monster?, `time` being the seconds of a job (9 in the two houses, because the ways are longer).
 - `paint(c, P, s)` draws on the ground picture, `balls` are loose balls that are only drawn. A stage with a drawing of its own has `G.WORLDS[id]`, with `enter()` and `leave()` for its sky, fog and lights. `G.sky` in `js/main.js` darkens whatever light the stage has and puts the same light back.
-- `useStage` in `js/main.js` builds a stage the first time it is chosen and keeps it. Meanwhile the page says "กำลังเตรียมฉาก" (`prepare`). The host sends the stage's name with the settings, and a guest builds the same one as soon as the round starts.
+- `useStage` in `js/main.js` builds a stage the first time it is chosen and keeps it. Meanwhile the page says that it is getting the stage ready (`prepare`). The host sends the stage's name with the settings, and a guest builds the same one as soon as the round starts.
 - `new G.Nav(st, strict)`: strict never leads a computer player down through a floor. All stages use it except the old playground, where freeze tag and zombie were left as they were; Who's the Monster? makes itself a strict one there.
 
 ## School field (`js/stage-school.js`, id `school`)

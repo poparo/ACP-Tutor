@@ -1,13 +1,13 @@
 // The big park, 80 x 80 metres, for Who's the Monster? Same fields as stage-playground.js. Zone 1 in the south, zone 2 in the west, zone 3 in the east, the last door in the north; everybody starts in the middle.
 // The same on every device: what is scattered comes from hash(), never from Math.random().
-G.STAGES.push({ id: 'park', name: 'สวนสนุกใหญ่', text: 'กว้าง 80 เมตร อุโมงค์ ม้าหมุน' });
+G.STAGES.push({ id: 'park', name: 'Fun Park', text: 'Big park, tunnels and a spinner' });
 G.STAGE.park = () => {
-  const st = { id: 'park', name: 'สวนสนุกใหญ่', half: 40, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -2.5, x1: 2.5, z0: 20, z1: 25 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', WOOD = '#b9763f', DK = '#8d5629';
+  const st = { id: 'park', name: 'Fun Park', half: 40, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -2.5, x1: 2.5, z0: 20, z1: 25 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', WOOD = '#b9763f', DK = '#8d5629';
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), solid = (x0, y0, z0, x1, y1, z1, c) => { st.solids.push({ x0, y0, z0, x1, y1, z1 }); if (c) see(x0, y0, z0, x1, y1, z1, c); };
   st.who = { zones: [
-    { name: 'สวนดอกไม้ ทางใต้', jobs: [{ x: 0, z: 22.5, name: 'ก่อปราสาททราย' }, { x: 23, z: 26, name: 'รดน้ำในเขาวงกต' }, { x: -21, z: 24.5, name: 'ยกโต๊ะปิกนิก', two: true }] },
-    { name: 'ลานสไลเดอร์ ตะวันตก', jobs: [{ x: -19, z: -28, name: 'เก็บของเล่นในป้อม' }, { x: -28.5, z: 11, name: 'ซ่อมชิงช้า' }, { x: -28.5, z: -8.5, name: 'ยกที่กั้นสไลเดอร์', two: true }] },
-    { name: 'ลานม้าหมุน ตะวันออก', jobs: [{ x: 26, z: -30.5, name: 'ทาสีอุโมงค์' }, { x: 29, z: 12.5, name: 'ต่อบล็อกสี' }, { x: 26, z: .4, name: 'เข็นม้าหมุน', two: true }] }
+    { name: 'Flower garden, south', jobs: [{ x: 0, z: 22.5, name: 'Build a sandcastle' }, { x: 23, z: 26, name: 'Water the maze' }, { x: -21, z: 24.5, name: 'Lift the picnic table', two: true }] },
+    { name: 'Slides, west', jobs: [{ x: -19, z: -28, name: 'Tidy toys in the fort' }, { x: -28.5, z: 11, name: 'Fix the swings' }, { x: -28.5, z: -8.5, name: 'Lift the slide gate', two: true }] },
+    { name: 'Spinners, east', jobs: [{ x: 26, z: -30.5, name: 'Paint the tunnel' }, { x: 29, z: 12.5, name: 'Stack the blocks' }, { x: 26, z: .4, name: 'Push the spinner', two: true }] }
   ], door: { x: 2, z: -39 } };
   // the tower and its slide
   { const X = -30, Z = -19; solid(X, 1.82, Z, X + 3, 2, Z + 3, WOOD); for (const [x, z] of [[X, Z], [X + 2.76, Z], [X, Z + 2.76], [X + 2.76, Z + 2.76]]) { solid(x, 0, z, x + .24, 1.82, z + .24, R); see(x, 2, z, x + .24, 4.1, z + .24, R); } see(X - .3, 4.1, Z - .3, X + 3.3, 4.3, Z + 3.3, B); see(X + .2, 4.3, Z + .2, X + 2.8, 4.55, Z + 2.8, '#4aa6f0');

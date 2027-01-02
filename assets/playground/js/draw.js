@@ -1,5 +1,5 @@
 // Choosing the chasers by hand, before a round: o-noi-ok (palm up or palm down, the smaller side is safe), then rock-paper-scissors when two are left for one place. No pages here, only the rules and the pictures of the hands.
-G.DRAW = { pick: 7, soon: .7, alone: 1, show: 2.2, again: 1.6, done: 2.8, palm: ['หงาย', 'คว่ำ'], duel: ['ค้อน', 'กระดาษ', 'กรรไกร'] };
+G.DRAW = { pick: 7, soon: .7, alone: 1, show: 2.2, again: 1.6, done: 2.8, palm: ['Up', 'Down'], duel: ['Rock', 'Paper', 'Scissors'] };
 // who leaves the draw: hands = [[id, hand], ...]
 G.drawOut = (hands, duel) => {
   if (duel) { const [[a, x], [b, y]] = hands, d = (x - y + 3) % 3; return d === 0 ? { res: 'tie', out: [] } : { res: 'win', out: [d === 1 ? a : b] }; }

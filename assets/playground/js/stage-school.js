@@ -1,14 +1,14 @@
-// "สนามโรงเรียน": a school field on a sunny day, 80 x 80 metres, one floor. Same fields as stage-playground.js, drawn by G.World; "paint" adds the lines on the ground, "balls" the balls. An invented school: no name, no badge.
+// "School Field": a school field on a sunny day, 80 x 80 metres, one floor. Same fields as stage-playground.js, drawn by G.World; "paint" adds the lines on the ground, "balls" the balls. An invented school: no name, no badge.
 // North is -z. In the middle the football field, where everybody starts; the stands in the west, the basketball court in the east, the school building and its roofed walkway in the north; the long jump and a garden in the south-west, a playground in the south-east, the gate in the south.
 // What is scattered comes from hash(), never from Math.random(), so it is the same on every device.
-G.STAGES.push({ id: 'school', name: 'สนามโรงเรียน', text: 'สนามบอล สนามบาส อัฒจันทร์' });
+G.STAGES.push({ id: 'school', name: 'School Field', text: 'Football, basketball and stands' });
 G.STAGE.school = () => {
   const st = { id: 'school', half: 40, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -36, x1: -31, z0: 18.5, z1: 23.5 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', W = '#ffffff', CREAM = '#fff3dc', WOOD = '#b9763f', DK = '#8d5629', STEEL = '#8b95a8', WALL = '#ffe3b3', TRIM = '#d9734a';
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), solid = (x0, y0, z0, x1, y1, z1, c) => { st.solids.push({ x0, y0, z0, x1, y1, z1 }); if (c) see(x0, y0, z0, x1, y1, z1, c); };
   st.who = { zones: [
-    { name: 'สนามบอล', jobs: [{ x: .5, z: -10.5, name: 'ตีเส้นสนาม' }, { x: -18.5, z: .5, name: 'ซ่อมตาข่ายประตู' }, { x: 18.5, z: .5, name: 'ยกประตูบอล', two: true }] },
-    { name: 'อัฒจันทร์กับตึกเรียน', jobs: [{ x: -25.5, z: 7.5, name: 'เช็ดอัฒจันทร์' }, { x: -14.5, z: -35.5, name: 'กวาดใต้ถุน' }, { x: 9.5, z: -34.5, name: 'ยกโต๊ะปิงปอง', two: true }] },
-    { name: 'สนามบาสกับสนามเด็กเล่น', jobs: [{ x: 31.5, z: -2.5, name: 'เก็บลูกบาส' }, { x: -28.5, z: 21.5, name: 'เกลี่ยบ่อทราย' }, { x: 26.5, z: 27.9, name: 'เข็นม้าหมุน', two: true }] }
+    { name: 'Football field', jobs: [{ x: .5, z: -10.5, name: 'Paint the lines' }, { x: -18.5, z: .5, name: 'Fix the goal net' }, { x: 18.5, z: .5, name: 'Lift the goal', two: true }] },
+    { name: 'Stands and school', jobs: [{ x: -25.5, z: 7.5, name: 'Wipe the stands' }, { x: -14.5, z: -35.5, name: 'Sweep the floor' }, { x: 9.5, z: -34.5, name: 'Lift the ping-pong table', two: true }] },
+    { name: 'Basketball and slides', jobs: [{ x: 31.5, z: -2.5, name: 'Pick up the balls' }, { x: -28.5, z: 21.5, name: 'Rake the sand' }, { x: 26.5, z: 27.9, name: 'Push the spinner', two: true }] }
   ], door: { x: .5, z: 39, r: Math.PI } };
 
   // ---- the football field: two goals, and things to jump over or crawl under, away from the middle

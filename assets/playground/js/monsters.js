@@ -4,14 +4,14 @@
   const S = .07, K = '#2b2030', W = '#ffffff';
   const nub = (c, w = 3, h = 5, d = 3) => [new Vox().soft(0, 0, 0, w, h, d, c, 0, 0), [w / 2, h - .5, d / 2]];
   const KIND = {
-    imp: { name: 'ปีศาจจิ๋ว', from: 5, hp: 10, speed: 3.1, pay: 5, fly: .35, r: .4, text: 'ตัวเล็ก บินเร็ว นัดเดียวแตก', make() {
+    imp: { name: 'Imp', from: 5, hp: 10, speed: 3.1, pay: 5, fly: .35, r: .4, text: 'ตัวเล็ก บินเร็ว นัดเดียวแตก', make() {
       const b = new Vox().soft(0, 0, 0, 9, 9, 7, '#e8569a', 1, 1).box(2, 0, 6, 5, 4, 1, '#ffc0d8').paint(0, 7, 1, ['.kk...kk.', '.kwk.kwk.', '.kkk.kkk.', '.........', '.kwkwkwk.', '..kkkkk..'], { k: K, w: W }).box(1, 9, 3, 2, 2, 2, '#ffd23f').box(0, 10, 3, 1, 2, 2, '#ffd23f').box(6, 9, 3, 2, 2, 2, '#ffd23f').box(8, 10, 3, 1, 2, 2, '#ffd23f');
       const wing = m => { const v = new Vox(); ['###....', '######.', '#######', '#.###.#', '...#...'].forEach((r, j) => [...r].forEach((c, i) => c === '#' && v.set(m > 0 ? i : -i - 1, 4 - j, 0, '#8e2f73'))); return v; };
       const tail = new Vox().box(0, 0, -4, 1, 1, 4, '#b93a7b').box(-1, 0, -6, 3, 1, 2, '#ffd23f').box(0, 1, -5, 1, 1, 1, '#ffd23f');
       return { body: [b, [4.5, 0, 3.5], [0, 2, 0]], wL: [wing(-1), [0, 2, .5], [-4, 7, -3]], wR: [wing(1), [0, 2, .5], [4, 7, -3]], tail: [tail, [.5, 0, 0], [0, 4, -3]], fL: [nub('#b93a7b', 2, 3, 3), 0, [-2, 2, 0]], fR: [nub('#b93a7b', 2, 3, 3), 0, [2, 2, 0]] };
     }, move(p, t) { const f = Math.sin(t * 22) * .7; p.wL.rotation.y = f; p.wR.rotation.y = -f; p.tail.rotation.y = Math.sin(t * 6) * .5; } },
 
-    cloth: { name: 'ผีผ้าห่ม', from: 5, hp: 20, speed: 1.9, pay: 8, fly: .3, r: .5, text: 'ผ้าห่มลายปะ ลอยช้าๆ ชอบเข้ามากอด', make() {
+    cloth: { name: 'Patchy', from: 5, hp: 20, speed: 1.9, pay: 8, fly: .3, r: .5, text: 'ผ้าห่มลายปะ ลอยช้าๆ ชอบเข้ามากอด', make() {
       const C = ['#c3aef7', '#a98cf0', '#ffb8d2', '#ffe08a', '#9fe3d6'];
       const patch = (x, y, z, i, j, k) => { const a = Math.floor((x + z + 20) / 4), b = Math.floor(y / 4); return (x + z + 20) % 4 === 0 || y % 4 === 0 ? '#8d73d8' : C[Math.floor(hash(a, b, 3) * 5)]; };
       const b = new Vox().soft(0, 0, 0, 12, 14, 10, patch, 2, 2);
@@ -20,35 +20,35 @@
       return { body: [b, [6, 0, 5], [0, 0, 0]], aL: [[new Vox().soft(0, 0, 0, 3, 6, 4, patch, 0, 1), [3, 4, 2]], 0, [-5.5, 7, 1]], aR: [[new Vox().soft(0, 0, 0, 3, 6, 4, patch, 0, 1), [0, 4, 2]], 0, [5.5, 7, 1]] };
     }, move(p, t, w) { p.aL.rotation.x = p.aR.rotation.x = -1.2 * w - .2; p.aL.rotation.z = -.5 + Math.sin(t * 5) * .25; p.aR.rotation.z = .5 - Math.sin(t * 5) * .25; p.body.rotation.z = Math.sin(t * 3) * .07; } },
 
-    bin: { name: 'ถังขยะจอมเขมือบ', from: 5, hp: 30, speed: 2.2, pay: 10, r: .5, hop: 1, text: 'กระโดดดึ๋งๆ อ้าฝาจะงับ', make() {
+    bin: { name: 'Chompy', from: 5, hp: 30, speed: 2.2, pay: 10, r: .5, hop: 1, text: 'กระโดดดึ๋งๆ อ้าฝาจะงับ', make() {
       const T = '#1fa79a', T2 = '#17867c';
       const b = new Vox().soft(0, 1, 0, 11, 11, 10, (x, y, z, i) => i % 3 === 1 ? T2 : T, 1, 0).box(1, 11, 1, 9, 1, 8, '#5a1f35').box(0, 10, 0, 11, 1, 10, (x, y, z, i, j, k) => i > 0 && i < 10 && k > 0 && k < 9 ? undefined : '#2dc7b8').box(1, 12, 8, 9, 1, 1, (x, y, z, i) => i % 2 ? undefined : W).box(3, 11, 6, 5, 1, 5, '#ff6f7d').box(3, 9, 10, 5, 2, 1, '#ff6f7d').box(1, 0, 1, 3, 1, 3, K).box(7, 0, 1, 3, 1, 3, K).box(1, 0, 7, 3, 1, 2, K).box(7, 0, 7, 3, 1, 2, K).paint(3, 6, 1, ['yyyyy', 'y.y.y', 'yyyyy'], { y: '#ffd23f' });
       const lid = new Vox().soft(0, 0, 0, 13, 3, 12, '#2dc7b8', 1, 1).box(1, -1, 10, 11, 1, 1, (x, y, z, i) => i % 2 ? W : undefined).box(5, 3, 4, 3, 1, 3, T2).box(1, 3, 7, 4, 4, 3, W).box(8, 3, 7, 4, 4, 3, W).box(2, 4, 10, 2, 2, 1, K).box(9, 4, 10, 2, 2, 1, K);
       return { body: [b, [5.5, 0, 5], [0, 0, 0]], lid: [lid, [6.5, 0, 0], [0, 12.5, -6]] };
     }, move(p, t, w, bite) { p.lid.rotation.x = -.28 - Math.abs(Math.sin(t * 5)) * .35 * w - bite * .7; } },
 
-    lamp: { name: 'โคมแลบลิ้น', from: 4, hp: 20, speed: 2.7, pay: 12, fly: .75, r: .45, text: 'โคมกระดาษตาเดียว ลอยสูง ลิ้นยาว', make() {
+    lamp: { name: 'Licky', from: 4, hp: 20, speed: 2.7, pay: 12, fly: .75, r: .45, text: 'โคมกระดาษตาเดียว ลอยสูง ลิ้นยาว', make() {
       const b = new Vox().soft(0, 2, 0, 11, 11, 11, (x, y) => y % 3 === 0 ? '#c22f2f' : '#ff5a43', 2, 1).box(2, 0, 2, 7, 2, 7, '#3b2a2a').box(2, 13, 2, 7, 1, 7, '#3b2a2a').box(5, 14, 5, 1, 3, 1, '#3b2a2a').box(1, 5, 10, 9, 2, 1, (x, y, z, i, j) => K).paint(2, 11, 1, ['.wwwww.', 'wwwwwww', 'wwbbbww', 'wwbkbww', '.wwwww.'], { w: '#fff6d8', b: '#ffb42e', k: K });
       return { body: [b, [5.5, 0, 5.5], [0, 0, 0]], tongue: [new Vox().box(0, 0, 0, 4, 2, 5, '#ff8fae').box(0, -4, 3, 4, 5, 2, '#ff8fae').box(1, -4, 5, 2, 4, 1, '#ff6f95'), [2, 1, 0], [0, 6, 4]] };
     }, move(p, t, w, bite) { p.tongue.rotation.x = Math.sin(t * 7) * .22 - bite * .6; p.tongue.scale.z = 1 + bite * .8; p.body.rotation.z = Math.sin(t * 2.6) * .12; } },
 
-    tv: { name: 'ทีวีซ่า', from: 4, hp: 40, speed: 2.3, pay: 15, r: .55, text: 'จอหน้าบึ้ง เดินขาก้านไม้ขีด', make() {
+    tv: { name: 'Grumpy', from: 4, hp: 40, speed: 2.3, pay: 15, r: .55, text: 'จอหน้าบึ้ง เดินขาก้านไม้ขีด', make() {
       const b = new Vox().soft(0, 0, 0, 15, 12, 9, '#ff9a3c', 0, 1).box(1, 1, 8, 10, 9, 1, '#3a2b3f').box(2, 2, 8, 8, 7, 1, (x, y) => y % 2 ? '#58d6f2' : '#46c3e4').box(12, 7, 9, 2, 2, 1, '#fff2c9').box(12, 4, 9, 2, 2, 1, '#fff2c9').box(12, 1, 8, 2, 2, 1, (x, y) => y % 2 ? '#a85a18' : '#ff9a3c').paint(2, 8, 1, ['k......k', '.kk..kk.', '.kk..kk.', '........', '..kkkk..', '.k....k.'], { k: '#17324a' });
       const an = m => { const v = new Vox(); for (let i = 0; i < 6; i++) v.set(m * i, i, 0, '#5b5166'); v.box(m * 6 - (m > 0 ? 0 : 1), 6, 0, 2, 2, 1, '#ff5a6e'); return v; };
       const leg = new Vox().box(0, 0, 0, 2, 8, 2, '#5b3a2a').box(-1, 0, 0, 4, 2, 4, '#e2483d');
       return { body: [b, [7.5, 0, 4.5], [0, 8, 0]], a1: [an(-1), [.5, 0, .5], [-1, 20, -1]], a2: [an(1), [.5, 0, .5], [1, 20, -1]], fL: [leg, [1, 8, 1], [-4, 8.5, 0]], fR: [leg, [1, 8, 1], [4, 8.5, 0]], aL: [nub('#ff9a3c', 2, 6, 2), 0, [-8.5, 14, 1]], aR: [nub('#ff9a3c', 2, 6, 2), 0, [8.5, 14, 1]] };
     }, move(p, t, w) { const s = Math.sin(t * 11) * .7 * w; p.fL.rotation.x = s; p.fR.rotation.x = -s; p.aL.rotation.x = p.aR.rotation.x = -1.3 * w; p.aL.rotation.z = -.3; p.aR.rotation.z = .3; p.body.rotation.z = Math.sin(t * 11) * .05 * w; p.a1.rotation.z = Math.sin(t * 9) * .1; p.a2.rotation.z = -Math.sin(t * 9) * .1; } },
 
-    fridge: { name: 'ตู้เย็นขี้หนาว', from: 3, hp: 80, speed: 1.4, pay: 25, r: .7, text: 'ตัวใหญ่ เดินช้า ทนมาก', make() {
+    fridge: { name: 'Chilly', from: 3, hp: 80, speed: 1.4, pay: 25, r: .7, text: 'ตัวใหญ่ เดินช้า ทนมาก', make() {
       const I = '#e6f6ff', I2 = '#b5dcf2';
       const b = new Vox().soft(0, 0, 0, 14, 25, 11, I, 0, 1).box(0, 14, 10, 14, 1, 1, '#7fb4d6').box(11, 16, 11, 1, 5, 1, '#7f93a8').box(11, 7, 11, 1, 5, 1, '#7f93a8').box(1, 1, 10, 12, 1, 1, I2).paint(1, 22, 1, ['kk......kk', '.kkk..kkk.', '.kwk..kwk.', '.kkk..kkk.', '..........', '.bkbkbkbk.', '.kbkbkbkb.'], { k: '#29406b', w: W, b: '#8fd0f5' }).box(3, 9, 11, 2, 2, 1, '#ffd23f').box(6, 5, 11, 3, 2, 1, '#ff8fb4').box(3, 4, 11, 2, 2, 1, '#7fdc8b');
       for (let x = 0; x < 14; x++) { const n = Math.floor(hash(x, 5) * 4); for (let j = 0; j < n; j++) b.set(x, 13 - j, 11, '#9be4ff'); const m = Math.floor(hash(x, 8) * 3); for (let j = 0; j < m; j++) b.set(x, 25, 2 + (x * 3) % 8, W); }
       return { body: [b, [7, 0, 5.5], [0, 3, 0]], fL: [nub('#6f8ea8', 4, 4, 5), 0, [-4, 3.5, 0]], fR: [nub('#6f8ea8', 4, 4, 5), 0, [4, 3.5, 0]], aL: [nub('#9be4ff', 3, 10, 3), 0, [-8.5, 17, 1]], aR: [nub('#9be4ff', 3, 10, 3), 0, [8.5, 17, 1]] };
     }, move(p, t, w) { const s = Math.sin(t * 7) * .5 * w; p.fL.rotation.x = s; p.fR.rotation.x = -s; p.body.rotation.z = Math.sin(t * 7) * .06 * w; const c = Math.sin(t * 30) * .05; p.aL.rotation.set(-.9 * w - .2, 0, -.2 + c); p.aR.rotation.set(-.9 * w - .2, 0, .2 - c); } },
 
-    bug: { name: 'แมลงสาบยักษ์', boss: true, from: 1, hp: 380, speed: 2.4, pay: 300, r: .9, text: 'วิ่งเร็ว อึดมาก แม่กรี๊ดใส่ก็ไม่แตก' },
+    bug: { name: 'Roach', boss: true, from: 1, hp: 380, speed: 2.4, pay: 300, r: .9, text: 'วิ่งเร็ว อึดมาก แม่กรี๊ดใส่ก็ไม่แตก' },
 
-    yak: { name: 'ยักษ์เฝ้าลิฟต์', boss: true, from: 2, hp: 450, speed: 1.5, pay: 150, r: 1.2, big: 1.75, text: 'ตัวใหญ่ชั้นล่าง ถือกระบอง เดินช้าแต่อึด', make() {
+    yak: { name: 'Yak', boss: true, from: 2, hp: 450, speed: 1.5, pay: 150, r: 1.2, big: 1.75, text: 'ตัวใหญ่ชั้นล่าง ถือกระบอง เดินช้าแต่อึด', make() {
       const G1 = '#2f9e62', G2 = '#247c4c', Y = '#ffc933', Y2 = '#d9932a', R = '#d9363e';
       const head = new Vox().soft(0, 0, 0, 13, 11, 11, G1, 1, 0).box(-2, 3, 4, 2, 5, 3, Y).box(13, 3, 4, 2, 5, 3, Y).paint(1, 9, 1, ['yyy.....yyy', '.yyy...yyy.', '.www...www.', '.wkw...wkw.', '.www...www.', '....ggg....', 'rrrrrrrrrrr', 'wrwrrrrrwrw', '.rrrrrrrrr.'], { y: Y, w: W, k: '#7a1620', g: G2, r: R }).box(2, 2, 11, 1, 3, 1, W).box(10, 2, 11, 1, 3, 1, W).box(4, 5, 11, 5, 2, 1, G2);
       head.box(-1, 10, -1, 15, 2, 13, (x, y, z, i) => i % 3 === 1 ? R : Y).soft(1, 12, 1, 11, 3, 9, Y, 1, 0).soft(3, 15, 3, 7, 3, 5, (x, y) => y === 15 ? R : Y, 1, 0).box(5, 18, 4, 3, 4, 3, Y).box(6, 22, 5, 1, 4, 1, Y2);
@@ -58,7 +58,7 @@
       const club = new Vox().box(0, 0, 0, 2, 26, 2, (x, y) => y % 5 === 0 ? R : Y).box(-1, 19, -1, 4, 6, 4, (x, y) => y % 2 ? Y : Y2);
       return { legL: [leg, [2.5, 11, 3], [-4, 11, 0]], legR: [leg, [2.5, 11, 3], [4, 11, 0]], body: [body, [7.5, 0, 4.5], [0, 10, 0]], aL: [arm(), [2, 12, 2.5], [-10, 22, 0]], aR: [arm(), [2, 12, 2.5], [10, 22, 0]], club: [club, [1, 8, 1], [10, 11, 5]], head: [head, [6.5, 0, 5.5], [0, 23, .5]] };
     }, move(p, t, w) { const s = Math.sin(t * 5) * .5 * w; p.legL.rotation.x = s; p.legR.rotation.x = -s; p.aL.rotation.x = -s * .7; p.aR.rotation.x = -.25; p.head.rotation.y = Math.sin(t * 1.3) * .15; } },
-    king: { name: 'จอมปีศาจ', boss: true, from: 0, hp: 4200, speed: 2.5, pay: 500, r: 1.25, big: 1.75, fly: .25, text: 'หัวหน้าใหญ่ ได้พลังจากลูกแก้วที่ถูกขโมย', make() {
+    king: { name: 'Demon King', boss: true, from: 0, hp: 4200, speed: 2.5, pay: 500, r: 1.25, big: 1.75, fly: .25, text: 'หัวหน้าใหญ่ ได้พลังจากลูกแก้วที่ถูกขโมย', make() {
       const D = '#4b2a86', D2 = '#38206a', L = '#7b4fd0', Y = '#ffc933', Y2 = '#d9932a', M = '#ff5fb8';
       const head = new Vox().soft(0, 0, 0, 15, 11, 12, D, 1, 0).paint(1, 9, 1, ['kk.........kk', 'kykk.....kkyk', 'kyyyk...kyyyk', '.kyykk.kkyyk.', '..kkk...kkk..', '.............', '.wk.wk.wk.wk.', '.kkkkkkkkkkk.', '..kwk.k.kwk..'], { k: '#1b0f38', y: '#ffe23b', w: W });
       // two bent horns and a broken crown: nothing taken from another game's boss

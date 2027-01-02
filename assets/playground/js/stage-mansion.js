@@ -1,7 +1,7 @@
-// "คฤหาสน์เที่ยงคืน": a house of two floors at night with a small garden around it. Everything of this stage is in this file: the plan first (plain numbers, runs without a screen), then its own drawing (G.WORLDS.mansion).
+// "Midnight Mansion": a house of two floors at night with a small garden around it. Everything of this stage is in this file: the plan first (plain numbers, runs without a screen), then its own drawing (G.WORLDS.mansion).
 // The plan: a hall in the middle with a big staircase that splits, a gallery around the hall upstairs, three rooms in each wing on each floor, and a room before and behind the hall. Every room has at least two ways out. Small stairs at both ends, and a slide from the terrace.
 // +z is the front (south). Upstairs is 4 metres up. Spots for the computer players are in the middle of each square metre (.5), so doors begin at whole metres, walls are thin, and a step of a stair has to lie across a .5.
-G.STAGES.push({ id: 'mansion', name: 'คฤหาสน์เที่ยงคืน', text: '2 ชั้น บันไดใหญ่ ผีน่ารัก' });
+G.STAGES.push({ id: 'mansion', name: 'Midnight Mansion', text: '2 floors, big stairs, cute ghosts' });
 G.STAGE.mansion = () => {
   const F = 4, st = { id: 'mansion', half: 40, up: true, solids: [], see: [], glow: [], lamps: [], walls: [], rugs: [], bushes: [], trees: [], hedges: [], start: { x: .5, z: 4.5 }, house: { x: 30, z: 24, f: F, low: 3.8, top: 7.6 } };
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), glow = (x0, y0, z0, x1, y1, z1, c) => st.glow.push([x0, y0, z0, x1, y1, z1, c]), hit = (x0, y0, z0, x1, y1, z1) => st.solids.push({ x0, y0, z0, x1, y1, z1 }), solid = (x0, y0, z0, x1, y1, z1, c) => { hit(x0, y0, z0, x1, y1, z1); see(x0, y0, z0, x1, y1, z1, c); };
@@ -120,9 +120,9 @@ G.STAGE.mansion = () => {
   st.drops = [[0, 8, 0], [-8.3, 2.5, 0], [0, -12.5, 0], [-7, 20, 0], [7, -16, 0], [-20.5, 10, 0], [-27, 14.5, 0], [-20, -4.5, 0], [-26, -8, 0], [-18.5, -13, 0], [-12, -20, 0], [20, 8, 0], [25.5, 17.5, 0], [24, -2, 0], [15.5, -12, 0], [24, -19, 0], [-15, 31, 0], [0, 33, 0], [18, 27, 0], [-5, -28, 0], [20, -31.5, 0], [-33, -4, 0], [33, -1.5, 0], [0, -12.6, 2.4], [-8.3, -4, F], [8.3, 6, F], [0, 14, F], [5, 22.3, F], [-7, -16, F], [7, -22, F], [-17, 10, F], [-26.5, 17, F], [-15.5, -4, F], [-25, -7.5, F], [-16, -12, F], [-26.8, -17, F], [15, 7, F], [25, 15, F], [16.5, -2, F], [22.8, 2.5, F], [15, -11.5, F], [23, -21, F], [0, 26.5, F]];
   // Who's the Monster?: the jobs of three zones, one zone after the other, and the last door
   st.who = { time: 9, zones: [
-    { name: 'ชั้นล่าง ปีกซ้าย', jobs: [{ x: -20, z: 10, name: 'จัดโต๊ะอาหาร' }, { x: -12.5, z: -4.5, name: 'เก็บหนังสือขึ้นชั้น' }, { x: -18, z: -19.5, name: 'ยกหม้อใบใหญ่', two: true }] },
-    { name: 'ชั้นบน', jobs: [{ x: -20, z: 13, y: 4, name: 'พับผ้าห่ม' }, { x: -15.5, z: -3, y: 4, name: 'เก็บของเล่น' }, { x: 20, z: 15, y: 4, name: 'ต่อรางรถไฟ', two: true }] },
-    { name: 'ชั้นล่าง ปีกขวา', jobs: [{ x: 20, z: 11, name: 'เช็ดเปียโน' }, { x: 17, z: -1.5, name: 'รดน้ำต้นไม้' }, { x: 20, z: -13, name: 'ยกโต๊ะเกม', two: true }] }
+    { name: 'Downstairs, left', jobs: [{ x: -20, z: 10, name: 'Set the table' }, { x: -12.5, z: -4.5, name: 'Put the books away' }, { x: -18, z: -19.5, name: 'Lift the big pot', two: true }] },
+    { name: 'Upstairs', jobs: [{ x: -20, z: 13, y: 4, name: 'Fold the blankets' }, { x: -15.5, z: -3, y: 4, name: 'Tidy the toys' }, { x: 20, z: 15, y: 4, name: 'Build the train track', two: true }] },
+    { name: 'Downstairs, right', jobs: [{ x: 20, z: 11, name: 'Dust the piano' }, { x: 17, z: -1.5, name: 'Water the plants' }, { x: 20, z: -13, name: 'Lift the game table', two: true }] }
   ], door: { x: .5, z: 39, r: Math.PI } };
   return st;
 };

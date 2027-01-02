@@ -1,8 +1,8 @@
-// "โรงเรียนกลางคืน": a school at night, 80 x 80 metres, two floors to run on. First the plain boxes (no drawing, runs in Node), then G.WORLDS['school-night'], which draws them.
+// "Night School": a school at night, 80 x 80 metres, two floors to run on. First the plain boxes (no drawing, runs in Node), then G.WORLDS['school-night'], which draws them.
 // North is -z, east is +x. In the middle the football field; west, east and north of it three long buildings, each drawn once by "block" and joined on the 2nd floor by two bridges.
 // Every wall, door, step and table sits on the metre grid of js/nav.js: a spot of the grid is the middle of a square metre, so a door is from one whole metre to another and a wall is thin and stands on a whole metre.
 // More than the first stage: y in drops ([x, z, y]), up (computer players use the 2nd floor), floors (the camera stays under a ceiling), lamps/glow/flick/fins/posts only for the drawing.
-G.STAGES.push({ id: 'school-night', name: 'โรงเรียนกลางคืน', text: 'ตึก 2 ชั้น สนามบอล ใต้ถุน' });
+G.STAGES.push({ id: 'school-night', name: 'Night School', text: '2 floors, football and dark halls' });
 G.STAGE['school-night'] = () => {
   const H = 40, F = 3.6, UP = F * 2, T = .25, W = .08; // F = height of the 2nd floor, T = how thick a floor is, W = half a wall
   const st = { id: 'school-night', half: H, up: true, floors: true, solids: [], see: [], glow: [], lamps: [], flick: [], fins: [], posts: [], glass: [], start: { x: .5, z: 4.5 }, drops: [], rooms: [] };
@@ -144,9 +144,9 @@ G.STAGE['school-night'] = () => {
   // which solids are near a place: each step looks at about ten instead of all of them
   // Who's the Monster?: the jobs of three zones, one zone after the other, and the last door
   st.who = { time: 9, zones: [
-    { name: 'สนามกลาง', jobs: [{ x: 0, z: -12.5, name: 'เก็บลูกบาส' }, { x: -14, z: 18.5, name: 'ตีเส้นสนามบอล' }, { x: 17.5, z: 10.5, name: 'ยกประตูบอล', two: true }] },
-    { name: 'ตึกฝั่งตะวันตก', jobs: [{ x: -33.5, z: 8.5, name: 'กวาดใต้ถุน' }, { x: -31.5, z: -5.5, name: 'ติดบอร์ดความรู้' }, { x: -37.5, z: 6.5, y: 3.6, name: 'ยกโต๊ะเรียน ชั้น 2', two: true }] },
-    { name: 'ฝั่งสนามเด็กเล่น', jobs: [{ x: 33.5, z: 25.5, name: 'ปิดไฟหน้าสไลเดอร์' }, { x: 12.5, z: 24.5, name: 'เก็บกรวยจราจร' }, { x: 32.5, z: 38.5, name: 'เข็นม้าหมุน', two: true }] }
+    { name: 'Middle field', jobs: [{ x: 0, z: -12.5, name: 'Pick up the balls' }, { x: -14, z: 18.5, name: 'Paint the lines' }, { x: 17.5, z: 10.5, name: 'Lift the goal', two: true }] },
+    { name: 'West building', jobs: [{ x: -33.5, z: 8.5, name: 'Sweep the floor' }, { x: -31.5, z: -5.5, name: 'Pin up the posters' }, { x: -37.5, z: 6.5, y: 3.6, name: 'Lift the desk, floor 2', two: true }] },
+    { name: 'Slide side', jobs: [{ x: 33.5, z: 25.5, name: 'Lamp by the slide' }, { x: 12.5, z: 24.5, name: 'Pick up the cones' }, { x: 32.5, z: 38.5, name: 'Push the spinner', two: true }] }
   ], door: { x: -38.5, z: 30, r: Math.PI / 2 } };
   return st;
 };

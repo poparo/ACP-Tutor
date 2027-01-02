@@ -14,7 +14,7 @@
   }
   function open() {
     stop();
-    env.render('<div class="u-lift u-snip u-playg" id="playbox"><p class="u-liftm" role="status">กำลังเตรียมสนาม…</p></div>');
+    env.render('<div class="u-lift u-snip u-playg" id="playbox"><p class="u-liftm" role="status">Getting ready…</p></div>');
     var box = document.getElementById('playbox'), f = document.createElement('iframe');
     window.PlayHost = { who: String(env.who || '').toLowerCase(), exit: window.GameBack.leave, tap: window.GameBack.tap };
     function bad() {

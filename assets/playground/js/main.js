@@ -23,7 +23,7 @@
   G.hud = {
     say(t) { $('say').textContent = t; $('say').classList.add('on'); sayT = 2.2; },
     put: (k, v, f) => put(k, v, f),
-    begin(p) { old = {}; $('play').classList.toggle('zom', !!p.mode.free); $('play').classList.toggle('who', !!p.mode.private); clock.classList.remove('hot'); big.textContent = ''; $('bAct').hidden = true; cast.replaceChildren(...p.a.map(a => face(el('i'), a.who))); arrows.replaceChildren(...[...p.a, ...(p.mode.private ? [0, 0, 0] : [])].map(a => { const d = el('div'); if (a) face(d, a.who); d.append(el('b')); d.hidden = true; return d; })); $('say').classList.remove('on'); },
+    begin(p) { old = {}; $('play').classList.toggle('zom', !!p.mode.free); $('play').classList.toggle('who', !!p.mode.private); clock.classList.remove('hot'); big.textContent = ''; $('bAct').hidden = true; cast.replaceChildren(...p.a.map(a => face(el('i'), a.who))); arrows.replaceChildren(...[...p.a, ...(p.mode.private ? [0, 0, 0, 0] : [])].map(a => { const d = el('div'); if (a) face(d, a.who); d.append(el('b')); d.hidden = true; return d; })); $('say').classList.remove('on'); },
     draw(p, to) {
       const t = Math.ceil(p.left), m = p.me, run = p.a.filter(a => a.side === 'r' && !a.frozen).length; put('t', (t / 60 | 0) + ':' + String(t % 60).padStart(2, '0'), v => clock.textContent = v); put('h', p.phase === 'go' && t <= 10, v => clock.classList.toggle('hot', v)); put('n', (p.mode.free ? 'คน ' : 'เหลือ ') + run, v => $('left').textContent = v);
       p.a.forEach((a, i) => put('c' + i, (a.side === 'c' ? 'c ' : '') + (a.frozen ? 'f ' : '') + (a === m ? 'me' : ''), v => cast.children[i].className = v));
@@ -85,8 +85,10 @@
   const digit = d => { if (busy) return; G.sound.click(); msg = ''; if (d === 'x') digits = digits.slice(0, -1); else if (digits.length < 5) digits += d; if (digits.length < 5) return fill.rooms(); const code = digits; link('enter', () => net.line.enter(code), () => { wKey = ''; net.join('h', me.who); show('wait'); }); };
   const joinRound = h => { if (h.st === 'play' && h.rn !== net.rn && h.s) { net.rn = h.rn; begin(h.set, h.pl, h.rn); } };
   const roster = () => { const p = plan(), used = new Set(p.H.map(q => q.who)), free = G.CAST.map((_, i) => i).filter(i => !used.has(i)).sort(() => Math.random() - .5), r = p.H.map(q => ({ who: q.who, side: secret() ? 'r' : q.side, kind: q.me ? 'me' : 'peer', peer: q.id })); let c = secret() ? 0 : p.c - p.hc; for (let i = 0; i < p.cpu; i++) r.push({ who: free[i % free.length], side: c-- > 0 ? 'c' : 'r', kind: 'cpu' }); return { r, hc: p.hc }; };
-  const stop = () => { if (play) { play.end(); play = null; } };
-  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; play = new (G.MODES[s.mode].play || G.Play)({ st: stage, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
+  const stop = () => { if (play) { play.end(); play = null; place('playground'); } };
+  // the stage of the round: built when it is first needed, then kept. The pages stand in the playground
+  const places = {}, place = id => { const p = places[id] || (id === 'playground' ? places[id] = { st: stage, world: G.world } : (() => { const st = G.STAGE[id](); return places[id] = { st, world: new G.World(st) }; })()); if (p.world !== G.world) { G.scene.remove(G.world.g); G.world = p.world; G.scene.add(G.world.g); } return p.st; };
+  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; place('playground'); const st = place(G.MODES[s.mode].stage || 'playground'); play = new (G.MODES[s.mode].play || G.Play)({ st, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
   const tellSet = () => ({ mine: set.mine, draw: drawing(), mode: me.mode }), now = () => { if (dr) return dr.view(); const h = net.role === 'guest' && net.hear(); return h && h.dr || null; };
   // with the draw, the hands decide the sides first
   const start = () => { const { r, hc } = roster(); if (!drawing()) return go(r, hc); stop(); r.forEach(q => q.side = 'r'); dr = new G.Draw(r, plan().c); drT = 0; dKey = ''; if (hero) hero.root.visible = false; show('draw'); };

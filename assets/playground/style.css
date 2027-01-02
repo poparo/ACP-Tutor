@@ -90,3 +90,4 @@ div.side { border: 3px solid var(--ink); border-radius: 18px; font-weight: 700; 
 #cast .x { filter: grayscale(1); opacity: .45; } #cast .e { border-color: #2b7d22; } #cast .e::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; border-radius: 50%; background: #55d43a; border: 2px solid #fff; }
 #arrows .job { width: 26px; height: 26px; margin: -13px; background: var(--sun); border-color: var(--ink); } #arrows .two { background: #c48bff; } #arrows .door { background: #55d43a; } #eList .w { background: #c9f0cf; }
 @media (orientation: landscape) and (max-height: 560px) { #goal { top: calc(58px + var(--t)); left: calc(80px + var(--l)); transform: none; } .who #say { top: calc(98px + var(--t)); } .who #big { font-size: 22px; } }
+#arrows .drop { width: 30px; height: 30px; margin: -15px; border-radius: 9px; background: #8a2be2; }

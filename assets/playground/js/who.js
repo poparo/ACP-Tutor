@@ -5,13 +5,13 @@ G.WTM = {
   players: 6, infected: 2, count: 6, // count = everybody reads his own part before it begins
   dark: { first: 60, less: 10, least: 20, lasts: 12, sight: 8 }, // from the start of one blackout to the start of the next: 60, 50, 40, 30, 20, 20...; sight = how far a person sees in the dark
   demon: { me: 6.4, cpu: [5.2, 5.9, 6.5], wake: .8, back: 1.5, rest: 1.2, sight: 14 }, // speed of a person's and a computer's demon (by level); stands still when it turns; turns back so long before the light; rests after a catch
-  potion: { lips: 4, most: 3, every: 6, reach: 1.8 }, // lips = how long the mouth stays purple
-  ball: { most: 4, every: 3, hold: 3, hits: 3, speed: 14, fall: 9, far: 11, hit: .85 }, // most = on the field at once; hold = in one pocket; hits = how many make a player sit down
+  potion: { lips: 4, most: 7, every: 3, reach: 1.8 }, // lips = how long the mouth stays purple
+  ball: { most: 12, every: 1.5, hold: 3, hits: 3, speed: 14, fall: 9, far: 11, hit: .85 }, // most = on the field at once; hold = in one pocket; hits = how many make a player sit down
   sit: 8, safe: 3, // sitting after the third balloon; then nobody can hit him for so long
   vote: { near: 5, need: 2 }, // how close a voter must be, how many votes
   kit: { reach: 2.6, cpu: 45 }, // computer players leave the test kit alone for so long
-  ghost: { wait: 20, speed: 7, high: 7 }, // a ghost's trick, every so many seconds
-  job: { time: 18, reach: 1.5, alone: 3 }, // alone = with so few players left inside, one is enough for a job for two
+  ghost: { wait: 20, speed: 11, high: 9 }, // a ghost's trick, every so many seconds
+  job: { time: 15, reach: 1.5, alone: 3 }, // alone = with so few players left inside, one is enough for a job for two
   cpu: { see: [.3, .55, .85], idle: [[5, 10], [3, 7], [1, 4]], miss: [1.1, .7, .3], arm: [1.3, .9, .6], unsure: .4 } // by level: chance to notice purple lips nearby, rest between jobs, how far off it throws, how long it takes to throw; chance to vote without knowing
 };
 {
@@ -28,7 +28,7 @@ G.WTM = {
   // Extra fields of a player: bad (infected), full (has drunk), demon, key (the demon's id this time), out, gone (got away), sit, hits, votes, ball (how many), kit, lips, hush (turned back, not yet seen), cd (the ghost's rest), pe (news for his own screen only)
   G.WhoSim = class extends G.Sim {
     constructor(st, nav, set, roster) {
-      super(st, ways(st), set, roster); Object.assign(this, { zone: 0, door: false, next: W.dark.first, every: W.dark.first, dark: 0, falls: [], ballT: 1, potT: 4, goals: {}, seq2: 0 });
+      super(st, ways(st), set, roster); Object.assign(this, { zone: 0, door: false, next: W.dark.first, every: W.dark.first, dark: 0, falls: [], ballT: 1, potT: 2, goals: new Map(), seq2: 0 });
       for (const a of this.a) { Object.assign(a, { side: 'r', bad: false, full: false, demon: false, key: 0, out: false, gone: false, sit: 0, hits: 0, votes: [], ball: 0, kit: false, lips: 0, hush: 0, cd: 0, pe: [] }); a.ai = { t: rand(.3), moved: 0, sus: {}, idle: rand(1, 4) }; }
       const l = this.a.map(a => a.id); for (let n = 0; n < W.infected; n++) this.a[l.splice(Math.floor(Math.random() * l.length), 1)[0]].bad = true;
       this.jobs = st.who.zones.map(z => z.jobs.map(j => ({ x: j.x, z: j.z, y: 0, two: !!j.two, p: 0, n: 0 }))); const k = pick(st.drops); this.put(4, k);
@@ -113,7 +113,7 @@ G.WTM = {
 
     // ---- the computer players: they go only by what they have seen ----
     sees(a, b, d) { return far(a, b) < d && (!b.hid || far(a, b) < 2) && this.sight(a, b); }
-    go(q, p) { const n = this.nav.near(p.x, p.y || 0, p.z); q.map = this.goals[n.id] || (this.goals[n.id] = this.nav.flood([[n.id, 0]], 'in')); }
+    go(q, p) { const n = this.nav.near(p.x, p.y || 0, p.z), g = this.goals; if (!g.has(n.id)) { if (g.size > 40) g.clear(); g.set(n.id, this.nav.flood([[n.id, 0]], 'in')); } q.map = g.get(n.id); }
     chase(a, b) { const q = a.ai; if (far(a, b) < 3 && Math.abs(a.y - b.y) < .5 && this.nav.clear(a.x, a.y, a.z, b.x, b.z)) q.to = { x: b.x, z: b.z }; else this.go(q, b); }
     roam(a, near) { const q = a.ai; if (!q.goal || far(a, q.goal) < 1) { q.goal = null; for (let i = 0; i < 20 && !q.goal; i++) { const n = pick(this.nav.good); if (!near || (far(n, near) < 6 && far(n, near) > 2.3)) q.goal = n; } q.still = rand(.3, 2); if (!q.goal) return; } this.go(q, q.goal); }
     think(a, dt) { const i = super.think(a, dt); if (this.phase === 'go') this.hands(a, dt); return i; }
@@ -144,11 +144,11 @@ G.WTM = {
     }
   };
   // a view after its journey, checked: the same on every device, the one that holds the round too
-  const at = (r, i) => ({ x: num(r[i], -2000, 2000) / 100, y: num(r[i + 1], 0, 900) / 100, z: num(r[i + 2], -2000, 2000) / 100 }), body = (r, i) => ({ ...at(r, i), yaw: num(r[i + 3], -700, 700) / 100, run: num(r[i + 4], 0, 15) / 10 }), rows = (x, n) => arr(x, n).filter(Array.isArray);
+  const at = (r, i) => ({ x: num(r[i], -4100, 4100) / 100, y: num(r[i + 1], 0, 900) / 100, z: num(r[i + 2], -4100, 4100) / 100 }), body = (r, i) => ({ ...at(r, i), yaw: num(r[i + 3], -700, 700) / 100, run: num(r[i + 4], 0, 15) / 10 }), rows = (x, n) => arr(x, n).filter(Array.isArray);
   const read = s => { const m = arr(s.me, 10); return { phase: ['count', 'go', 'over'][int(s.ph, 0, 2)], count: num(s.c, 0, 999) / 10, next: num(s.n, 0, 9999) / 10, dark: !!s.k, zone: int(s.z, 0, 9), door: !!s.o, win: s.w === 'c' ? 'c' : s.w === 'r' ? 'r' : null, jobs: rows(s.j, 9).map(j => ({ p: num(j[0], 0, 100) / 100, n: int(j[1], 0, 9), need: int(j[2], 1, 2) })),
     a: rows(s.a, D1).map(r => { const f = int(r[0], 0, 2047), o = { out: !!(f & 1), gone: !!(f & 2), unseen: !!(f & 4), bad: !!(f & 8) }; return o.unseen ? o : { ...o, ...body(r, 1), crouch: !!(f & 16), ground: !!(f & 32), sit: f & 64 ? 1 : 0, lips: !!(f & 128), held: !!(f & 256), wet: f & 512 ? 1 : 0, safe: f & 1024 ? 1 : 0, votes: int(r[6], 0, 9) }; }),
-    demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 12).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
+    demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 24).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
     ev: rows(s.e, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8)]), mine: rows(s.p, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8), int(e[3], 0, 9)]),
     me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)) } }; };
-  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, sim: G.WhoSim, read, mates: s => s.set.level, start() {}, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
+  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, stage: 'park', sim: G.WhoSim, read, mates: s => s.set.level, start() {}, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
 }

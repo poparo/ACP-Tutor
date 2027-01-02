@@ -4,15 +4,17 @@ G.BODY = { r: .4, foot: .26, stand: 1.5, crawl: .7, step: .45, jump: 6.7, gravit
 {
   const B = G.BODY, near = (s, x, z, r) => { const dx = x - Math.min(s.x1, Math.max(s.x0, x)), dz = z - Math.min(s.z1, Math.max(s.z0, z)); return dx * dx + dz * dz < r * r; };
   const rampY = (p, x, z) => p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 ? p.y0 + (p.y1 - p.y0) * (z - p.z0) / (p.z1 - p.z0) : null;
+  // a big stage may give grid(x, z): only the solids close to a place, in the same order
+  const solids = (st, x, z) => st.grid ? st.grid(x, z) : st.solids;
   // would a body of height h standing at y be inside something? step = how high an edge it may walk onto
   G.blocked = (st, x, y, z, h, step, r = B.r) => {
     if (Math.abs(x) > st.half - r || Math.abs(z) > st.half - r) return true;
-    for (const s of st.solids) if (s.y1 > y + step && s.y0 < y + h && near(s, x, z, r)) return true;
+    for (const s of solids(st, x, z)) if (s.y1 > y + step && s.y0 < y + h && near(s, x, z, r)) return true;
     const q = rampY(st.ramp, x, z); return q !== null && q > y + step + .1 && q - .2 < y + h;
   };
   // the highest thing under the feet that is not above "top"; out: on = the slide or the merry-go-round
   G.floor = (st, x, z, top, r = B.foot) => {
-    let y = 0, on = null; for (const s of st.solids) if (s.y1 <= top && s.y1 > y && near(s, x, z, r)) y = s.y1;
+    let y = 0, on = null; for (const s of solids(st, x, z)) if (s.y1 <= top && s.y1 > y && near(s, x, z, r)) y = s.y1;
     const q = rampY(st.ramp, x, z); if (q !== null && q <= top + .1 && q > y) { y = q; on = 'slide'; }
     const m = st.spin; if (m && m.h <= top && m.h > y && Math.hypot(x - m.x, z - m.z) < m.r + .1) { y = m.h; on = 'spin'; }
     return [y, on];

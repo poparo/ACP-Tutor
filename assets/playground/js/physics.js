@@ -36,7 +36,7 @@ G.BODY = { r: .4, foot: .26, stand: 1.5, crawl: .7, step: .45, jump: 6.7, gravit
     const bug = G.bug(b), fly = bug && b.air > 0; if (fly) { const w = veer(b, i, dt); i = { mx: Math.sin(w), mz: Math.cos(w) }; b.ground = false; b.on = null; }
     let want = bug || !!i.crouch; if (!want && b.crouch && G.blocked(st, b.x, b.y, b.z, B.stand, B.step, .3)) want = true; b.crouch = want;
     const h = b.crouch ? B.crawl : B.stand; let m = Math.hypot(i.mx, i.mz), mx = i.mx, mz = i.mz; if (m > 1) { mx /= m; mz /= m; m = 1; } if (m < .12) m = mx = mz = 0;
-    const v = speed * (fly ? G.FLY.speed : b.crouch && !bug ? .5 : 1), k = Math.min(1, dt * (b.ground ? 14 : 5)); b.vx = (b.vx || 0) + (mx * v - (b.vx || 0)) * k; b.vz = (b.vz || 0) + (mz * v - (b.vz || 0)) * k;
+    const v = speed * (fly ? G.FLY.speed : b.crouch && !bug ? .5 : 1), k = Math.min(1, dt * (b.ground ? b.slip || 14 : 5)); /* slip: on ice (skills.js) */ b.vx = (b.vx || 0) + (mx * v - (b.vx || 0)) * k; b.vz = (b.vz || 0) + (mz * v - (b.vz || 0)) * k;
     let vx = b.vx, vz = b.vz; if (b.on === 'slide') { vx *= .4; vz = 7 + b.vz * .15; }
     if (b.on === 'spin' && st.spin) { const s = st.spin, a = s.v * dt, dx = b.x - s.x, dz = b.z - s.z, c = Math.cos(a), n = Math.sin(a); const X = s.x + dx * c + dz * n, Z = s.z - dx * n + dz * c; if (!G.blocked(st, X, b.y, Z, h, B.step)) { b.x = X; b.z = Z; } b.yaw += a; }
     const step = b.ground ? B.step : .25, stuck = G.blocked(st, b.x, b.y, b.z, h, step), free = (x, z) => { if (G.blocked(st, x, b.y, z, h, step)) return stuck && Math.abs(x) < st.half - B.r && Math.abs(z) < st.half - B.r; const f = G.floor(st, x, z, b.y + step)[0]; return f <= b.y || !G.blocked(st, x, f, z, h, .02, .3); };

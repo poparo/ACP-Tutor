@@ -19,19 +19,19 @@
     get jobs() { const z = this.st.who.zones[this.v.zone]; return z ? z.jobs : []; }
     // the device that holds the round
     take(s) { this.v = this.mode.read(s.view((this.me || s.a.find(a => a.kind === 'me') || s.a[0]).id)); this.heed(); }
-    heed() { const v = this.v; this.phase = v.phase; this.count = v.count; this.left = v.next; this.win = v.win; this.evs = v.ev; }
+    heed() { const v = this.v; this.phase = v.phase; this.count = v.count; this.left = v.next; this.win = v.win; this.evs = v.ev; this.ice = v.ice; }
     press(k, id = -1) { if (this.phase !== 'go' || this.paused) return; if (this.sim) this.sim.claim(this.me.id, k, id); else G.net.claim(k, id); }
     step(dt) { const I = G.inp; if (I.act) this.press(this.me.out ? 'drop' : 'throw'); if (I.use && this.can) this.press(...this.can); I.act = I.use = false; super.step(dt); }
     follow(dt, mine) {
       const h = G.net.hear(); if (!h || (h.rn && h.rn !== this.guest)) { this.lost = true; return; } if (Date.now() - h.at > 2500) G.hud.say('รอเครื่องที่สร้างห้อง'); if (!h.s || !h.s.a.length) return; this.v = h.s; this.vt = h.t; this.heed(); const me = this.me, q = h.s.a[me.id]; if (!q) return;
       if (me.fresh) { Object.assign(me, { x: q.x, y: q.y, z: q.z, yaw: q.yaw, vx: 0, vy: 0, vz: 0 }); this.yaw = q.yaw; this.at.set(q.x, q.y + 1.2, q.z); return; }
-      const M = h.s.me, still = M.sit > 0 || M.stun || this.phase === 'over', i = still ? { mx: 0, mz: 0 } : mine; Object.assign(me, { demon: M.demon, stun: M.stun ? 1 : 0 }); if (mine.fly && !still) G.fly(me); G.flyTick(me, dt); if (q.out || q.gone) me.run = G.float(this.st, me, mine, dt); else { let left = Math.min(dt, .2); while (left > .0005) { const d = Math.min(1 / 30, left); me.run = G.drive(this.st, me, i, d, M.demon ? W.demon.me : G.RULES.run); if (me.leapt) me.hop = (me.hop || 0) + 1; i.jump = false; left -= d; } }
+      const K = G.skill, on = this.set.skills; if (on) { const was = K.keep(me); Object.assign(me, h.s.me.skill); K.sync(me, was, this.t); K.tick(me, dt, this.ice); } const M = h.s.me, still = M.sit > 0 || M.stun || this.phase === 'over', i = still ? { mx: 0, mz: 0 } : mine; Object.assign(me, { demon: M.demon, stun: M.stun ? 1 : 0 }); if (mine.fly && !still) G.fly(me); G.flyTick(me, dt); if (q.out || q.gone) me.run = G.float(this.st, me, mine, dt); else { let left = Math.min(dt, .2); while (left > .0005) { const d = Math.min(1 / 30, left); const v = M.demon ? W.demon.me : G.RULES.run; me.run = G.drive(this.st, me, on ? K.way(me, i) : i, d, on ? K.pace(me, v) : v); if (me.leapt) me.hop = (me.hop || 0) + 1; i.jump = false; left -= d; } }
       this.late -= dt; if (this.late <= 0) { this.late = .045; G.net.guestSay(me, this.guest, false); }
     }
     // the view moves what is shown
     absorb(dt) {
       const v = this.v, k = Math.min(1, dt * 13), glide = (a, q, peer) => { if (a.fresh) a.trail = null; if (a.fresh || far(a, q) > 4) { a.x = q.x; a.y = q.y; a.z = q.z; a.yaw = q.yaw; a.fresh = false; } else if (peer && peer.trail) peer.trail.show(a, Date.now(), dt); else if (!this.sim) { (a.trail = a.trail || new G.Trail()).add(this.vt, q.x, q.y, q.z, q.yaw); a.trail.show(a, Date.now(), dt); } else { a.x = lerp(a.x, q.x, k); a.y = lerp(a.y, q.y, Math.min(1, dt * 18)); a.z = lerp(a.z, q.z, k); a.yaw = turn(a.yaw, q.yaw, k); } a.run = q.run; };
-      v.a.forEach((q, i) => { const a = this.a[i]; if (!a) return; const { x, y, z, yaw, run, crouch, ground, air, ...rest } = q; Object.assign(a, { sit: 0, lips: false, held: false, wet: 0, safe: 0, votes: 0 }, rest); if (a === this.me) { a.fresh = false; const s = this.sim && this.sim.a[i]; if (s) for (const f of ['x', 'y', 'z', 'yaw', 'run', 'crouch', 'ground', 'hop', 'air', 'tired']) a[f] = s[f]; } else if (q.unseen) a.fresh = true; else { const s = this.sim && this.sim.a[i]; glide(a, q, s && s.kind === 'peer' ? s : null); a.crouch = crouch; a.ground = ground; a.air = air; } });
+      v.a.forEach((q, i) => { const a = this.a[i]; if (!a) return; const { x, y, z, yaw, run, crouch, ground, air, ...rest } = q; Object.assign(a, { sit: 0, lips: false, held: false, wet: 0, safe: 0, votes: 0, dz: false, skOn: false }, rest); if (a === this.me) { a.fresh = false; const s = this.sim && this.sim.a[i]; if (s) for (const f of ['x', 'y', 'z', 'yaw', 'run', 'crouch', 'ground', 'hop', 'air', 'tired']) a[f] = s[f]; } else if (q.unseen) a.fresh = true; else { const s = this.sim && this.sim.a[i]; glide(a, q, s && s.kind === 'peer' ? s : null); a.crouch = crouch; a.ground = ground; a.air = air; } });
       const now = {}; for (const q of v.demons) { const a = now[q.id] = this.demons[q.id] || { fresh: true, ground: true, side: 'r', crouch: false }; glide(a, q); a.id = q.id; a.sit = q.sit; a.votes = q.votes; } this.demons = now; this.my = v.me;
     }
     get bug() { return !this.my.demon && !this.me.out && !this.me.gone && G.bug(this.me); }
@@ -44,6 +44,7 @@
         else if (k === 'job') { S.shoes(); say('ภารกิจเสร็จ 1 อย่าง'); } else if (k === 'zone') { S.won(); say('ไปโซน ' + (i + 1) + ': ' + (this.st.who.zones[i] || {}).name); } else if (k === 'door') { S.won(); say('ประตูเปิดแล้ว รีบหนีออกไป!'); }
         else if (k === 'sit') { S.block(); if (a && (a === me || !a.unseen) && (a === me || far(a, me) < 12)) say(this.name(a) + 'ล้มนั่งแล้ว' + (a === me ? '' : ' เข้าไปใกล้แล้วโหวตได้')); } else if (k === 'vote') S.tick();
         else if ((k === 'caught' || k === 'voted') && a) { if (!a.fresh || a === me) this.burst(a, ['#ffffff', '#d9c2ff', '#ffe14a'], 22); S.poof(); say(a === me ? (k === 'voted' ? 'เราโดนโหวตออก' : 'โดนปีศาจจับได้') + ' กลายเป็นผีป่วนแล้ว' : this.name(a) + (k === 'voted' ? ' โดนโหวตออก' : ' โดนปีศาจจับ')); if (a === me) { G.inp.duck = false; if (navigator.vibrate) try { navigator.vibrate(120); } catch (_) {} } }
+        else if (k === 'sk' && a) G.skill.show(this, a);
         else if (k === 'gone' && a) { S.won(); say(this.name(a) + (a === me ? 'หนีออกได้แล้ว!' : ' หนีออกไปแล้ว')); if (a === me) G.inp.duck = false; } else if (k === 'over') { const P = v.a.map(q => this.mode.score(q, v.a)); P[me.id] === Math.max(...P) ? S.won() : S.lost(); this.endT = 2.4; } }
       // news for this screen only. What is secret makes no sound: brothers and sisters sit side by side
       for (const [n, k, i, x] of v.mine) { if (n <= this.seen2) continue; this.seen2 = n; const a = this.a[i];
@@ -63,7 +64,7 @@
       this.gate.glow.visible = v.door; this.gate.door.position.x = lerp(this.gate.door.position.x, v.door ? 2.3 : 0, Math.min(1, dt * 2));
       // the lights; a ghost's flicker is two short dips
       this.flickT = Math.max(0, this.flickT - dt); const dip = this.flickT > 0 && Math.sin((1.2 - this.flickT) / 1.2 * Math.PI * 4) > 0 ? .75 : 0, to = v.dark && !over ? 1 - dip * .6 : dip; this.k = lerp(this.k, to, Math.min(1, dt * 7)); G.sky(this.k, my.demon ? W.demon.sight : W.dark.sight);
-      this.bits_(dt); this.look(dt); if (my.demon) vis(this.bodies[me.id], false); this.signs(dt);
+      this.bits_(dt); this.look(dt); if (my.demon) vis(this.bodies[me.id], false); G.skill.draw(this, dt); this.signs(dt);
     }
     // sitting: legs out in front for the family, leaning back for the monsters
     pose(b, a, dt, mark) { const sit = a.sit > 0; b.update(dt, { crouch: a.crouch && !sit, run: sit ? 0 : a.run, side: 'r', ground: a.ground !== false, safe: a.safe, stun: a.wet || sit ? 1 : 0, wet: a.wet, ball: a.held, air: a.air }, mark); b.tilt.rotation.x = 0; b.tilt.position.y = 0; if (!sit) return; const m = b.m; if (b.C.person) { m.legL.rotation.x = m.legR.rotation.x = -1.45; m.inner.position.y -= m.legL.position.y * .8; m.head.rotation.x = .25; } else { b.tilt.rotation.x = -.45; b.tilt.position.y = .05; b.tilt.scale.set(1.06, .86, 1.06); } }

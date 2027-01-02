@@ -12,6 +12,7 @@
     tick() { tone('triangle', 620, 620, .08, .15); }, go() { tone('triangle', 784, 784, .1, .16); tone('triangle', 1175, 1175, .3, .16, .1); }, hurry() { tone('square', 990, 990, .06, .05); },
     won() { [392, 523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .4, .15, i * .1)); }, lost() { [440, 370, 294, 220].forEach((f, i) => tone('triangle', f, f * .97, .3, .15, i * .15)); },
     zombie() { tone('sawtooth', 150, 62, .55, .16); tone('sawtooth', 113, 52, .6, .12, .05); tone('triangle', 420, 190, .3, .1); }, dash() { hiss(900, .3, .2, .7); tone('sawtooth', 110, 210, .22, .08); }, throw() { tone('sine', 300, 720, .14, .12); hiss(1500, .12, .08); }, splash() { hiss(1300, .28, .24, .6); hiss(3000, .18, .12, .7, .03); tone('sine', 520, 150, .16, .12); },
+    scream() { tone('sawtooth', 900, 1500, .28, .08); tone('triangle', 1300, 1900, .3, .1, .05); tone('sawtooth', 1500, 800, .35, .07, .28); }, slurp() { tone('sine', 300, 900, .12, .16); tone('sine', 900, 240, .16, .14, .13); }, fuzz() { hiss(1800, .7, .1, .4); hiss(4200, .5, .05, .5, .1); },
     lights() { tone('square', 120, 40, .5, .1); tone('triangle', 700, 90, .6, .12); hiss(600, .3, .12); }, poof() { hiss(900, .4, .22, .6); tone('sine', 600, 180, .35, .14); }, thud() { tone('sine', 150, 45, .22, .32); hiss(500, .18, .2, .8); tone('triangle', 900, 500, .1, .07, .05); },
     click() { tone('triangle', 520, 690, .06, .12); }, no() { tone('triangle', 220, 160, .18, .16); }
   };

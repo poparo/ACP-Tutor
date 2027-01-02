@@ -1,7 +1,7 @@
 // A round on the screen: runs the rules (or follows the host), draws everybody, the camera, the signs and the sounds.
 {
   const R = G.RULES, MARK = [0xffffff, 0x38b6ff, 0xb072ff, 0x51d06a], far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-  G.inp = { x: 0, y: 0, jump: false, duck: false, call: false, act: false, use: false, lookX: 0, lookY: 0 };
+  G.inp = { x: 0, y: 0, jump: false, duck: false, call: false, act: false, use: false, skill: false, lookX: 0, lookY: 0 };
   G.Play = class {
     // o: { stage, nav, set, roster, guest (the round's number, when another device holds it) }
     constructor(o) {
@@ -12,10 +12,10 @@
       const n = this.pn = 90; this.bits = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), n); this.bits.frustumCulled = false; this.b = Array.from({ length: n }, () => ({ l: 0 })); this.bi = 0; this.o = new THREE.Object3D(); this.o.scale.setScalar(0); this.o.updateMatrix(); const c = new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) { this.bits.setMatrixAt(i, this.o.matrix); this.bits.setColorAt(i, c); } this.g.add(this.bits);
     }
     get bug() { return G.bug(this.me); }
-    take(s) { this.phase = s.phase; this.left = s.left; this.count = s.count; this.drops = s.drops; this.balls = s.balls; this.win = s.win; this.evs = s.ev; }
+    take(s) { this.phase = s.phase; this.left = s.left; this.count = s.count; this.drops = s.drops; this.balls = s.balls; this.ice = s.ice; this.win = s.win; this.evs = s.ev; }
     burst(a, cols, n = 16) { const c = new THREE.Color(); for (let i = 0; i < n; i++) { const k = this.bi = (this.bi + 1) % this.pn, b = this.b[k]; Object.assign(b, { x: a.x + rand(-.5, .5), y: a.y + rand(.2, 1.4), z: a.z + rand(-.5, .5), u: rand(-3, 3), v: rand(1.5, 5), w: rand(-3, 3), l: 1, s: rand(.08, .18) }); this.bits.setColorAt(k, c.set(pick(cols))); } this.bits.instanceColor.needsUpdate = true; }
     step(dt) {
-      const I = G.inp, me = this.me; this.t += dt; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), mine = { mx: s * I.y - c * I.x, mz: c * I.y + s * I.x, jump: I.jump && !me.frozen, crouch: I.duck, call: I.call, act: I.act && !this.paused, fly: I.fly && !this.paused }; I.jump = I.call = I.act = I.fly = false;
+      const I = G.inp, me = this.me; this.t += dt; const s = Math.sin(this.yaw), c = Math.cos(this.yaw), mine = { mx: s * I.y - c * I.x, mz: c * I.y + s * I.x, jump: I.jump && !me.frozen, crouch: I.duck, call: I.call, act: I.act && !this.paused, fly: I.fly && !this.paused }; I.jump = I.call = I.act = I.fly = false; if (I.skill && !this.paused) G.skill.press(this); I.skill = false;
       if (!this.paused || G.net.role) { this.yaw -= I.x * Math.min(1, Math.hypot(I.x, I.y)) * 1.5 * dt; }
       this.yaw -= I.lookX * .0062; this.pitch = clamp(this.pitch + I.lookY * .004, .1, .95); I.lookX = I.lookY = 0; if (this.paused) { mine.mx = mine.mz = 0; mine.jump = false; }
       if (this.sim) { if (!this.paused || G.net.role) { if (G.net.role === 'host') G.net.hostHear(this.sim); let left = Math.min(dt, .2); while (left > .0005) { const d = Math.min(1 / 30, left); this.sim.step(d, mine); mine.jump = mine.call = mine.act = mine.fly = false; left -= d; } this.take(this.sim); if (G.net.role === 'host') { this.late -= dt; if (this.late <= 0) { this.late = .045; G.net.hostSay(this.sim); } } } }
@@ -25,10 +25,10 @@
     // on a guest's device
     follow(dt, mine) {
       const h = G.net.hear(); if (!h || (h.rn && h.rn !== this.guest)) { this.lost = true; return; } if (G.net.line.web && Date.now() - h.at > 2500) G.hud.say('รอเครื่องที่สร้างห้อง'); const s = h.s, me = this.me; if (!s) return; this.take(s);
-      s.a.forEach((q, i) => { const a = this.a[i]; if (!a) return; const { x, y, z, yaw, run, crouch, ground, air, ...rest } = q; const was = a.frozen, side = a.side, { dash, cool } = a; Object.assign(a, rest); if (a === me) { a.dash = side === a.side ? dash : 0; a.cool = side === a.side ? cool : 1; } // his own dash runs on his own machine 
+      s.a.forEach((q, i) => { const a = this.a[i]; if (!a) return; const { x, y, z, yaw, run, crouch, ground, air, ...rest } = q; const was = a.frozen, side = a.side, { dash, cool } = a, sk = G.skill.keep(a); Object.assign(a, rest); if (a === me) { if (this.set.skills) G.skill.sync(a, sk, this.t); a.dash = side === a.side ? dash : 0; a.cool = side === a.side ? cool : 1; } // his own dash runs on his own machine 
         if (a.fresh) { a.fresh = false; Object.assign(a, { x, y, z, yaw, vx: 0, vy: 0, vz: 0 }); if (a === me) { this.yaw = yaw; this.at.set(x, y + 1.2, z); } return; } if (a === me) { if (a.frozen) { a.x = x; a.y = y; a.z = z; a.crouch = crouch; a.run = 0; if (!was) a.vx = a.vz = a.vy = 0; } return; } (a.trail = a.trail || new G.Trail()).add(h.t, x, y, z, yaw); a.trail.show(a, Date.now(), dt); a.run = run; a.crouch = crouch; a.ground = ground; a.air = air; });
-      if (mine.call) this.callT = .8; this.callT = Math.max(0, (this.callT || 0) - dt); if (mine.act && this.phase === 'go' && this.mode.free) { if (me.side === 'c') { if (G.dash(me, this.set)) G.sound.dash(); } else if (me.ball) G.net.claim('throw', me.id); } G.dashTick(me, this.set, dt, this.left); mine = G.dashWay(me, mine); const still = me.frozen || me.stun > 0 || this.phase === 'over' || (me.side === 'c' && this.phase === 'count'); if (mine.fly && !still) G.fly(me); G.flyTick(me, dt); let left = Math.min(dt, .2); while (left > .0005) { const d = Math.min(1 / 30, left); if (!me.frozen) me.run = G.drive(this.st, me, still ? { mx: 0, mz: 0 } : mine, d, G.paceOf({ ...me, kind: 'me' }, this.set)); if (me.leapt) me.hop = (me.hop || 0) + 1; mine.jump = false; left -= d; } me.hid = me.crouch && G.bushAt(this.st, me.x, me.z, me.y) >= 0;
-      if (this.phase === 'go' && !me.frozen) for (const b of this.a) { if (b === me || Math.abs(b.y - me.y) > R.high || far(me, b) > R.reach || (this.touchT[b.id] || 0) > this.t) continue; const k = me.side === 'c' ? (b.side === 'r' && !b.frozen && !b.safe ? 'tag' : null) : b.side === 'r' && b.frozen ? 'thaw' : null; if (k) { G.net.claim(k, b.id); this.touchT[b.id] = this.t + .4; } }
+      if (mine.call) this.callT = .8; this.callT = Math.max(0, (this.callT || 0) - dt); if (mine.act && this.phase === 'go' && this.mode.free) { if (me.side === 'c') { if (G.dash(me, this.set)) G.sound.dash(); } else if (me.ball) G.net.claim('throw', me.id); } G.dashTick(me, this.set, dt, this.left); const K = G.skill, on = this.set.skills; if (on) K.tick(me, dt, this.ice); mine = G.dashWay(me, mine); const still = me.frozen || me.stun > 0 || this.phase === 'over' || (me.side === 'c' && this.phase === 'count'); if (mine.fly && !still) G.fly(me); G.flyTick(me, dt); let left = Math.min(dt, .2); while (left > .0005) { const d = Math.min(1 / 30, left); if (!me.frozen) { const i = still ? { mx: 0, mz: 0 } : mine, v = G.paceOf({ ...me, kind: 'me' }, this.set); me.run = G.drive(this.st, me, on ? K.way(me, i) : i, d, on ? K.pace(me, v) : v); } if (me.leapt) me.hop = (me.hop || 0) + 1; mine.jump = false; left -= d; } me.hid = me.crouch && G.bushAt(this.st, me.x, me.z, me.y) >= 0;
+      if (this.phase === 'go' && !me.frozen) for (const b of this.a) { if (b === me || Math.abs(b.y - me.y) > R.high || far(me, b) > R.reach * (on && me.side !== b.side ? K.size(b) : 1) || (this.touchT[b.id] || 0) > this.t) continue; const k = me.side === 'c' ? (b.side === 'r' && !b.frozen && !b.safe ? 'tag' : null) : b.side === 'r' && b.frozen ? 'thaw' : null; if (k) { G.net.claim(k, b.id); this.touchT[b.id] = this.t + .4; } }
       this.late -= dt; if (this.late <= 0) { this.late = .045; G.net.guestSay(me, this.guest, this.callT > 0); }
     }
     events() { for (const [n, k, i, j] of this.evs || []) { if (n <= this.seen) continue; this.seen = n; const a = this.a[i], b = this.a[j], me = this.me, N = q => q ? G.CAST[q.who].name : '';
@@ -42,6 +42,7 @@
       else if (k === 'ball' && a) { if (!a.dim) this.burst(a, ['#38b6ff', '#ffffff'], 8); if (a === me) { G.sound.shield(); G.hud.say('ได้ลูกบอลน้ำ กดขว้างใส่ซอมบี้'); } }
       else if (k === 'shoes' && a) { if (!a.dim) this.burst(a, ['#ff4d3d', '#ffe14a'], 10); if (a === me) { G.sound.shoes(); G.hud.say('รองเท้าเร็ว!'); } }
       else if (k === 'shield' && a) { if (!a.dim) this.burst(a, ['#2f8fe0', '#ffcf3a'], 10); if (a === me) { G.sound.shield(); G.hud.say('ได้โล่ ' + R.shield + ' วินาที กันแตะได้ 1 ครั้ง'); } }
+      else if (k === 'sk' && a) G.skill.show(this, a, b);
       else if (k === 'over') { const w = this.mode.won(me, this.a, this.win); w ? G.sound.won() : G.sound.lost(); this.endT = 2.4; } } }
     // A zombie does not see everybody (modes.js, sight): whoever is too far off or hidden is not drawn on his screen, has no arrow and makes no sound or sparks that would give him away. Everyone else sees all.
     eyes(dt) {
@@ -55,7 +56,7 @@
       for (const d of this.drops) if (!this.items[d.id]) { const m = this.items[d.id] = G.dropMesh(d.k); m.position.set(d.x, d.y, d.z); P.add(m); } for (const id in this.items) { const m = this.items[id]; if (!this.drops.some(d => d.id == id)) { P.remove(m); delete this.items[id]; } else { m.it.rotation.y += dt * 2; m.it.position.y = .35 + Math.sin(this.t * 3) * .12; } }
       // the balloons in the air; one that is gone has burst
       for (const b of this.balls) { let m = this.flying[b.id]; if (!m) { m = this.flying[b.id] = G.balloon(.24); m.position.copy(b); P.add(m); } m.position.lerp(b, this.sim ? 1 : Math.min(1, dt * 16)); m.rotation.x += dt * 9; } for (const id in this.flying) if (!this.balls.some(b => b.id == id)) { const m = this.flying[id], p = m.position; P.remove(m); delete this.flying[id]; this.burst({ x: p.x, y: Math.max(0, p.y - .7), z: p.z }, ['#38b6ff', '#bfeaff', '#ffffff'], 18); if (Math.hypot(p.x - me.x, p.z - me.z) < 9) G.sound.splash(); }
-      this.bits_(dt); this.look(dt);
+      this.bits_(dt); this.look(dt); G.skill.draw(this, dt);
       this.signs(dt);
     }
     bits_(dt) { for (let i = 0; i < this.pn; i++) { const b = this.b[i]; if (b.l <= 0) continue; b.l -= dt * 1.5; b.v -= 12 * dt; b.x += b.u * dt; b.y = Math.max(.05, b.y + b.v * dt); b.z += b.w * dt; this.o.position.set(b.x, b.y, b.z); this.o.scale.setScalar(b.l > 0 ? b.s * Math.min(1, b.l * 2) : 0); this.o.updateMatrix(); this.bits.setMatrixAt(i, this.o.matrix); } this.bits.instanceMatrix.needsUpdate = true; }
@@ -68,7 +69,7 @@
       this.beat -= dt; if (warn > 0 && this.beat <= 0) { G.sound.beat(); this.beat = lerp(1, .36, warn); }
       const n = Math.ceil(this.phase === 'count' ? this.count : this.left); if (n !== this.tick) { if (this.phase === 'count' && n > 0) G.sound.tick(); else if (run && n <= 10) G.sound.hurry(); this.tick = n; }
       if (this.callT0 > 0) this.callT0 -= dt; for (const a of this.a) if (a.call > 0 && a.frozen && !a.calling) { a.calling = true; G.sound.call(); } else if (!(a.call > 0)) a.calling = false;
-      const to = []; if (run) { if (me.side === 'r' && !me.frozen) { for (const a of this.a) if (a.side === 'r' && a.frozen) to.push({ a, k: 'ice' }); } else if (me.side === 'c') { let b = null, s = 99; for (const a of this.a) if (a.side === 'r' && !a.frozen && !a.hid && far(a, me) < s && (!this.zone || (!a.dim && this.t - (a.spotT ?? -9) < 1))) { s = far(a, me); b = a; } if (b && s > 3) to.push({ a: b, k: 'go' }); } } G.hud.draw(this, to);
+      const to = []; if (run) { if (me.side === 'r' && !me.frozen) { for (const a of this.a) if (a.side === 'r' && a.frozen) to.push({ a, k: 'ice' }); } else if (me.side === 'c') { let b = null, s = 99; for (const a of this.a) if (a.side === 'r' && !a.frozen && !a.hid && !G.skill.hard(a) && far(a, me) < s && (!this.zone || (!a.dim && this.t - (a.spotT ?? -9) < 1))) { s = far(a, me); b = a; } if (b && s > 3) to.push({ a: b, k: 'go' }); } } G.hud.draw(this, to);
     }
     end() { G.scene.remove(this.g); this.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); }
   };

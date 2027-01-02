@@ -14,6 +14,7 @@
 <div id="cold"></div><div id="hot"></div>
 
 <div id="play" hidden>
+  <div id="fuzz"></div>
   <div id="touch"></div>
   <div id="stick" hidden><i></i></div>
   <div id="top"><button id="bPause" class="sq" aria-label="พัก"><b></b><b></b></button><div id="clock">2:00</div><div id="left"></div></div>
@@ -22,7 +23,7 @@
   <div id="goal" hidden></div>
   <div id="say"></div>
   <div id="big"></div>
-  <div id="keys"><button id="bUse" hidden></button><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
+  <div id="keys"><button id="bSkill" hidden></button><button id="bUse" hidden></button><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
 </div>
 
 <section id="title" class="page" hidden>
@@ -38,6 +39,11 @@
 
 <section id="how" class="page sheet" hidden><div class="card">
   <h2>วิธีเล่น</h2>
+  <p class="lab">Skills</p>
+  <ul>
+    <li>ทุกตัวมีสกิลของตัวเอง กดปุ่มสีชมพูเพื่อใช้ ใช้แล้วต้องพัก ตัวเลขบนปุ่มคือวินาทีที่เหลือ</li>
+    <li>เลือก On หรือ Off ในหน้าเลือกด่าน ใช้เหมือนกันทุกเครื่องในห้อง</li>
+  </ul>
   <p class="lab">แปะแข็ง</p>
   <ul>
     <li><b class="red">คนไล่</b> เรืองแสงสีแดง แตะใคร คนนั้นกลายเป็นน้ำแข็ง</li>
@@ -81,7 +87,7 @@
 </div></section>
 
 <section id="stage" class="page sheet" hidden><div class="card">
-  <h2>เลือกด่าน</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="stages"></div><button class="plain" data-do="back">กลับ</button>
+  <h2>เลือกด่าน</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="skills"><b>Skills</b><div class="seg" id="nS"></div><p class="hint" id="sNote"></p></div><div id="stages"></div><button class="plain" data-do="back">กลับ</button>
 </div></section>
 
 <section id="setup" class="page sheet" hidden><div class="card">
@@ -165,7 +171,7 @@
 <div id="load">กำลังเตรียมสนาม</div>
 <script>
 if (parent === window || !parent.PlayHost) location.replace('../../#/game/playground');
-else ['site', 'lib/three.min', 'js/util', 'js/music', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+else ['site', 'lib/three.min', 'js/util', 'js/music', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/skills', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
 </script>
 </body>
 </html>

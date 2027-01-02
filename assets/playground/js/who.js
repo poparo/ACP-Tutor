@@ -48,10 +48,11 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
     step(dt, mine) {
       if (this.phase === 'over') return; this.t += dt; mine = mine || { mx: 0, mz: 0 }; this.mapT -= dt; if (this.mapT <= 0) { this.mapT = .25; this.maps(); }
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); } } else this.power(dt);
+      const K = G.skill, on = this.set.skills; if (on) K.melt(this, dt);
       for (const a of this.a) {
-        for (const k of ['safe', 'stun', 'wet', 'lips', 'hush', 'cd']) a[k] = Math.max(0, a[k] - dt); if (a.sit > 0 && (a.sit -= dt) <= 0) { a.sit = 0; a.votes = []; a.safe = W.safe; }
+        if (on) K.tick(a, dt, this.ice); for (const k of ['safe', 'stun', 'wet', 'lips', 'hush', 'cd']) a[k] = Math.max(0, a[k] - dt); if (a.sit > 0 && (a.sit -= dt) <= 0) { a.sit = 0; a.votes = []; a.safe = W.safe; }
         if (!inside(a)) { if (a.kind === 'me') a.run = G.float(this.st, a, mine, dt); else if (a.kind === 'cpu' && a.out && a.cd <= 0 && Math.random() < dt * .08) { const s = pick(this.nav.good); a.x = s.x; a.y = s.y + 1; a.z = s.z; this.trick(a, Math.random() < .5 ? 'drop' : 'flick'); } continue; }
-        if (a.kind !== 'peer') { G.flyTick(a, dt); const still = a.sit > 0 || a.stun > 0; if (!still && (a.kind === 'me' ? mine.fly : G.bug(a) && this.flit(a, dt))) G.fly(a); const i = still ? { mx: 0, mz: 0 } : a.kind === 'me' ? mine : this.think(a, dt); a.run = G.drive(this.st, a, i, dt, this.speed(a)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
+        if (a.kind !== 'peer') { G.flyTick(a, dt); const still = a.sit > 0 || a.stun > 0; if (!still && (a.kind === 'me' ? mine.fly : G.bug(a) && this.flit(a, dt))) G.fly(a); const i = still ? { mx: 0, mz: 0 } : a.kind === 'me' ? mine : this.think(a, dt); if (on && a.kind === 'cpu' && !still) K.cpu(this, a, dt); a.run = G.drive(this.st, a, on ? K.way(a, i) : i, dt, on ? K.pace(a, this.speed(a)) : this.speed(a)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
         a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase !== 'go') return; this.fly(dt); this.pick(dt); this.work(dt); this.grab(); this.falls = this.falls.filter(f => (f.t -= dt) > 0);
@@ -67,7 +68,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
     // he leaves the field: the kit falls down for somebody else
     lose(a) { if (a.kit) { a.kit = false; this.put(4, [a.x, a.z, a.y]); } Object.assign(a, { ball: 0, full: false, demon: false, sit: 0, lips: 0, stun: 0, votes: [], run: 0, vx: 0, vz: 0, alt: 1.5 }); }
     out(a, how) { this.lose(a); a.out = true; a.cd = 3; this.say(how, a.id); }
-    grab() { for (const a of this.a) if (a.demon && !a.stun && !a.sit) for (const b of this.a) if (b !== a && inside(b) && !b.bad && !b.safe && Math.abs(a.y - b.y) < 1.4 && far(a, b) < (a.kind === 'cpu' && b.kind === 'peer' ? .85 : G.RULES.reach)) { a.stun = W.demon.rest; this.out(b, 'caught'); break; } }
+    grab() { for (const a of this.a) if (a.demon && !a.stun && !a.sit) for (const b of this.a) if (b !== a && inside(b) && !b.bad && !b.safe && Math.abs(a.y - b.y) < 1.4 && far(a, b) < (a.kind === 'cpu' && b.kind === 'peer' ? .85 : G.RULES.reach) * G.skill.size(b)) { a.stun = W.demon.rest; this.out(b, 'caught'); break; } }
     // jobs: whoever stands in the circle works, infected or not, so that nothing shows who is who
     work(dt) {
       if (this.door) return; for (const j of this.now) { if (j.p >= 1) continue; j.n = this.a.filter(a => inside(a) && !a.demon && !a.sit && Math.abs(a.y - j.y) < 1 && far(a, j) < W.job.reach).length; if (j.n >= this.need(j)) { j.p += dt / (this.st.who.time || W.job.time); if (j.p >= 1) { j.p = 1; this.say('job', this.now.indexOf(j)); } } }
@@ -81,7 +82,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
     // ---- what a player can do. claim: a press on a button, from this screen or another device ----
     claim(from, k, id) {
       const a = this.a[from]; if (!a || this.phase !== 'go' || a.gone) return; if (a.out) { if (k === 'drop' || k === 'flick') this.trick(a, k); return; } if (a.demon || a.sit > 0) return;
-      if (k === 'throw') this.throwAt(a, G.whoAim(this.st, a, this.a.filter(inside))); else if (k === 'vote') this.vote(a, this.byId(id)); else if (k === 'drink') this.drink(a); else if (k === 'check') this.check(a, this.byId(id));
+      if (k === 'skill') G.skill.use(this, a); else if (k === 'throw') this.throwAt(a, G.whoAim(this.st, a, this.a.filter(b => inside(b) && !G.skill.gone(a, b)))); else if (k === 'vote') this.vote(a, this.byId(id)); else if (k === 'drink') this.drink(a); else if (k === 'check') this.check(a, this.byId(id));
     }
     trick(a, k) { if (a.cd > 0) return; a.cd = W.ghost.wait; if (k === 'flick') this.say('flick'); else this.falls.push({ id: ++this.seq, x: a.x, z: a.z, y: G.floor(this.st, a.x, a.z, a.y + .3)[0], t: 5 }); }
     bottle(a) { return this.drops.find(d => d.k === 3 && Math.abs(a.y - d.y) < 1.4 && far(a, d) < W.potion.reach); }
@@ -96,26 +97,26 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
       const T = Math.max(.05, Math.hypot(x, z) / B.speed); this.balls.push({ id: ++this.seq, by: a.id, x: a.x, y: a.y + 1.2, z: a.z, vx: x / T, vy: y / T + B.fall * T / 2, vz: z / T, t: 0 }); a.ball--;
     }
     fly(dt) {
-      const B = W.ball, H = this.st.half; this.balls = this.balls.filter(b => { b.t += dt; b.vy -= B.fall * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      const B = W.ball, H = this.st.half; this.balls = this.balls.filter(b => { b.t += dt; b.vy -= B.fall * dt; G.skill.steer(this, b); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
         for (const a of this.a) if (a.id !== b.by && inside(a) && !a.sit && !a.safe && Math.hypot(a.x - b.x, a.z - b.z) < B.hit && b.y > a.y - .1 && b.y < a.y + 1.9) { a.hits++; a.wet = .7; this.tell(a, 'wet', -1, a.hits); this.tell(this.a[b.by], 'hit', -1, a.hits); if (a.hits >= B.hits) { a.hits = 0; a.sit = W.sit; a.votes = []; a.ai.fell = (a.ai.fell || 0) + 1; this.say('sit', this.pub(a)); } return false; }
         return b.y > 0 && b.t < 3 && Math.abs(b.x) < H && Math.abs(b.z) < H && !this.st.solids.some(s => b.x > s.x0 && b.x < s.x1 && b.z > s.z0 && b.z < s.z1 && b.y > s.y0 && b.y < s.y1); });
     }
 
     // ---- what one player's device may know ----
     // Nobody is told who is infected, not even the other infected one. In the dark a device hears only of those close by; a demon comes without a name, and its player is just one of those who cannot be seen.
-    hidden(v, a) { return a !== v && (!inside(a) || (this.dark > 0 && (a.demon || a.hush > 0 || far(a, v) > (v.demon ? W.demon.sight : W.dark.sight)))); }
+    hidden(v, a) { return a !== v && (!inside(a) || G.skill.gone(v, a) || (this.dark > 0 && (a.demon || a.hush > 0 || far(a, v) > (v.demon ? W.demon.sight : W.dark.sight)))); }
     view(id) {
-      const v = this.a[id], over = this.phase === 'over', R = v.demon ? W.demon.sight : W.dark.sight, place = a => [c(a.x), c(a.y), c(a.z), c(turn(0, a.yaw, 1)), Math.round(a.run * 10)];
+      const v = this.a[id], over = this.phase === 'over', R = v.demon ? W.demon.sight : W.dark.sight, K = G.skill, on = this.set.skills, place = a => [c(a.x), c(a.y), c(a.z), c(turn(0, a.yaw, 1)), Math.round(a.run * 10)];
       return { ph: ['count', 'go', 'over'].indexOf(this.phase), c: Math.round(Math.max(0, this.count) * 10), n: Math.round(this.next * 10), k: this.dark > 0 ? 1 : 0, z: this.zone, o: this.door ? 1 : 0, w: this.win,
         j: this.now.map(j => [Math.round(j.p * 100), j.n, this.need(j)]),
-        a: this.a.map(a => { const h = this.hidden(v, a), f = (a.out ? 1 : 0) | (a.gone ? 2 : 0) | (h ? 4 : 0) | (over && a.bad ? 8 : 0); return h ? [f] : [f | (a.crouch ? 16 : 0) | (a.ground ? 32 : 0) | (a.sit > 0 ? 64 : 0) | (a.lips > 0 ? 128 : 0) | (a.ball ? 256 : 0) | (a.wet > 0 ? 512 : 0) | (a.safe > 0 ? 1024 : 0) | (a.air > 0 ? 2048 : 0), ...place(a), a.votes.length]; }),
+        a: this.a.map(a => { const h = this.hidden(v, a), f = (a.out ? 1 : 0) | (a.gone ? 2 : 0) | (h ? 4 : 0) | (over && a.bad ? 8 : 0); return h ? [f] : [f | (a.crouch ? 16 : 0) | (a.ground ? 32 : 0) | (a.sit > 0 ? 64 : 0) | (a.lips > 0 ? 128 : 0) | (a.ball ? 256 : 0) | (a.wet > 0 ? 512 : 0) | (a.safe > 0 ? 1024 : 0) | (a.air > 0 ? 2048 : 0) | (on && a.stun > 0 ? 4096 : 0) | (on && a.sk > 0 ? 8192 : 0), ...place(a), a.votes.length]; }),
         m: this.a.filter(a => a.demon && a !== v && far(a, v) <= R).map(a => [a.key, ...place(a), a.sit > 0 ? 1 : 0, a.votes.length]),
-        d: this.drops.map(d => [d.id, d.k, c(d.x), c(d.y), c(d.z)]), b: this.balls.map(b => [b.id, c(b.x), c(b.y), c(b.z)]), f: this.falls.map(f => [f.id, c(f.x), c(f.y), c(f.z)]), e: this.ev, p: v.pe,
-        me: [v.bad ? 1 : 0, v.full ? 1 : 0, v.demon ? 1 : 0, v.kit ? 1 : 0, v.ball, v.hits, Math.round(v.sit * 10), Math.round(v.cd * 10), v.stun > 0 ? 1 : 0, this.a.filter(a => a.sit > 0 && a.votes.includes(id)).map(a => this.pub(a))] };
+        d: this.drops.map(d => [d.id, d.k, c(d.x), c(d.y), c(d.z)]), b: this.balls.map(b => [b.id, c(b.x), c(b.y), c(b.z)]), f: this.falls.map(f => [f.id, c(f.x), c(f.y), c(f.z)]), e: this.ev.filter(e => !e.no || !e.no.includes(id)), p: v.pe, ...(this.ice.length ? { i: K.packIce(this.ice.filter(z => !this.dark || far(z, v) < R)) } : {}),
+        me: [v.bad ? 1 : 0, v.full ? 1 : 0, v.demon ? 1 : 0, v.kit ? 1 : 0, v.ball, v.hits, Math.round(v.sit * 10), Math.round(v.cd * 10), v.stun > 0 ? 1 : 0, this.a.filter(a => a.sit > 0 && a.votes.includes(id)).map(a => this.pub(a)), ...(on ? [K.pack(v)] : [])] };
     }
 
     // ---- the computer players: they go only by what they have seen ----
-    sees(a, b, d) { return far(a, b) < d && (!b.hid || far(a, b) < 2) && this.sight(a, b); }
+    sees(a, b, d) { return far(a, b) < d && !G.skill.lost(a, b) && (!b.hid || far(a, b) < 2) && this.sight(a, b); }
     go(q, p) { const n = this.nav.near(p.x, p.y || 0, p.z), g = this.goals; if (!g.has(n.id)) { if (g.size > 40) g.clear(); g.set(n.id, this.nav.flood([[n.id, 0]], 'in')); } q.map = g.get(n.id); }
     chase(a, b) { const q = a.ai; if (far(a, b) < 3 && Math.abs(a.y - b.y) < .5 && this.nav.clear(a.x, a.y, a.z, b.x, b.z)) q.to = { x: b.x, z: b.z }; else this.go(q, b); }
     roam(a, near) { const q = a.ai; if (!q.goal || far(a, q.goal) < 1) { q.goal = null; for (let i = 0; i < 20 && !q.goal; i++) { const n = pick(this.nav.good); if (!near || (far(n, near) < 6 && far(n, near) > 2.3)) q.goal = n; } q.still = rand(.3, 2); if (!q.goal) return; } this.go(q, q.goal); }
@@ -148,10 +149,10 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
   };
   // a view after its journey, checked: the same on every device, the one that holds the round too
   const at = (r, i) => ({ x: num(r[i], -4100, 4100) / 100, y: num(r[i + 1], 0, 900) / 100, z: num(r[i + 2], -4100, 4100) / 100 }), body = (r, i) => ({ ...at(r, i), yaw: num(r[i + 3], -700, 700) / 100, run: num(r[i + 4], 0, 15) / 10 }), rows = (x, n) => arr(x, n).filter(Array.isArray);
-  const read = s => { const m = arr(s.me, 10); return { phase: ['count', 'go', 'over'][int(s.ph, 0, 2)], count: num(s.c, 0, 999) / 10, next: num(s.n, 0, 9999) / 10, dark: !!s.k, zone: int(s.z, 0, 9), door: !!s.o, win: s.w === 'c' ? 'c' : s.w === 'r' ? 'r' : null, jobs: rows(s.j, 9).map(j => ({ p: num(j[0], 0, 100) / 100, n: int(j[1], 0, 9), need: int(j[2], 1, 2) })),
-    a: rows(s.a, D1).map(r => { const f = int(r[0], 0, 4095), o = { out: !!(f & 1), gone: !!(f & 2), unseen: !!(f & 4), bad: !!(f & 8) }; return o.unseen ? o : { ...o, ...body(r, 1), crouch: !!(f & 16), ground: !!(f & 32), sit: f & 64 ? 1 : 0, lips: !!(f & 128), held: !!(f & 256), wet: f & 512 ? 1 : 0, safe: f & 1024 ? 1 : 0, air: f & 2048 ? 1 : 0, votes: int(r[6], 0, 9) }; }),
+  const read = s => { const m = arr(s.me, 11); return { phase: ['count', 'go', 'over'][int(s.ph, 0, 2)], count: num(s.c, 0, 999) / 10, next: num(s.n, 0, 9999) / 10, dark: !!s.k, zone: int(s.z, 0, 9), door: !!s.o, win: s.w === 'c' ? 'c' : s.w === 'r' ? 'r' : null, jobs: rows(s.j, 9).map(j => ({ p: num(j[0], 0, 100) / 100, n: int(j[1], 0, 9), need: int(j[2], 1, 2) })),
+    a: rows(s.a, D1).map(r => { const f = int(r[0], 0, 16383), o = { out: !!(f & 1), gone: !!(f & 2), unseen: !!(f & 4), bad: !!(f & 8) }; return o.unseen ? o : { ...o, ...body(r, 1), crouch: !!(f & 16), ground: !!(f & 32), sit: f & 64 ? 1 : 0, lips: !!(f & 128), held: !!(f & 256), wet: f & 512 ? 1 : 0, safe: f & 1024 ? 1 : 0, air: f & 2048 ? 1 : 0, dz: !!(f & 4096), skOn: !!(f & 8192), votes: int(r[6], 0, 9) }; }), ice: G.skill.readIce(s.i),
     demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 24).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
     ev: rows(s.e, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8)]), mine: rows(s.p, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8), int(e[3], 0, 9)]),
-    me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)) } }; };
+    me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)), skill: m[10] ? G.skill.read(m[10]) : {} } }; };
   G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, sim: G.WhoSim, read, mates: s => s.set.level, start() {}, score: (a, all) => a.bad ? W.score.left * all.filter(b => !b.bad && !b.gone).length : a.gone ? W.score.away : 0, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
 }

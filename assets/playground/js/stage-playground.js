@@ -1,10 +1,16 @@
 // The first stage: a playground in the sun. Everything solid is a plain box that is also drawn; "see" boxes are only drawn.
-// To add a stage: one more file like this with a new id, and its card in G.STAGES shows by itself.
-G.STAGES = [{ id: 'playground', name: 'สนามเด็กเล่น', text: 'สไลเดอร์ ชิงช้า อุโมงค์' }, { id: 'school', name: 'สนามโรงเรียน', soon: true }, { id: 'indoor', name: 'ในบ้าน', soon: true }];
+// To add a stage: one more file like this with a new id that pushes its own card to G.STAGES (the cards stand in the order of the files in index.html).
+G.STAGES = [{ id: 'playground', name: 'สนามเด็กเล่น', text: 'สไลเดอร์ ชิงช้า อุโมงค์' }];
 G.STAGE = {};
 G.STAGE.playground = () => {
   const st = { id: 'playground', half: 20, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -2, x1: 3, z0: -2, z1: 3 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', W = '#fff7e6', WOOD = '#b9763f', DK = '#8d5629';
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), solid = (x0, y0, z0, x1, y1, z1, c) => { st.solids.push({ x0, y0, z0, x1, y1, z1 }); if (c) see(x0, y0, z0, x1, y1, z1, c); };
+  // Who's the Monster?: the jobs of three zones, one zone after the other, and the last door
+  st.who = { zones: [
+    { name: 'กลางสนาม', jobs: [{ x: 0.5, z: 0.5, name: 'ก่อปราสาททราย' }, { x: 6, z: -9, name: 'ทาสีอุโมงค์' }, { x: 4, z: 16, name: 'ยกโต๊ะปิกนิก', two: true }] },
+    { name: 'ฝั่งหอคอย', jobs: [{ x: -10.5, z: 11.6, name: 'ซ่อมชิงช้า' }, { x: -12.5, z: -6.4, name: 'ขัดบันไดหอคอย' }, { x: -5.5, z: -5, name: 'ยกที่กั้นสไลเดอร์', two: true }] },
+    { name: 'ฝั่งม้าหมุน', jobs: [{ x: 15.5, z: -9.5, name: 'รดน้ำต้นไม้' }, { x: 9.4, z: 13.2, name: 'ต่อบล็อกสี' }, { x: 8.5, z: 9.8, name: 'เข็นม้าหมุน', two: true }] }
+  ], door: { x: .5, z: -19 } };
   // the tower: a deck to stand under, steps up on the west, the slide down to the south
   solid(-10, 1.82, -11, -7, 2, -8, WOOD); for (const [x, z] of [[-10, -11], [-7.24, -11], [-10, -8.24], [-7.24, -8.24]]) { solid(x, 0, z, x + .24, 1.82, z + .24, R); see(x, 2, z, x + .24, 4.1, z + .24, R); }
   see(-10.3, 4.1, -11.3, -6.7, 4.3, -7.7, B); see(-9.8, 4.3, -10.8, -7.2, 4.55, -8.2, '#4aa6f0'); see(-9.2, 4.55, -10.2, -7.8, 4.8, -8.8, B);

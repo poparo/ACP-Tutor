@@ -19,9 +19,10 @@
   <div id="top"><button id="bPause" class="sq" aria-label="พัก"><b></b><b></b></button><div id="clock">2:00</div><div id="left"></div></div>
   <div id="cast"></div>
   <div id="arrows"></div>
+  <div id="goal" hidden></div>
   <div id="say"></div>
   <div id="big"></div>
-  <div id="keys"><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
+  <div id="keys"><button id="bUse" hidden></button><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
 </div>
 
 <section id="title" class="page" hidden>
@@ -52,11 +53,20 @@
     <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุด 3 วินาที</li>
     <li>หมดเวลาแล้วยังรอด ชนะทุกคน ถ้าติดเชื้อหมด คนสุดท้ายที่โดนเป็นที่ 1</li>
   </ul>
-  <p class="lab">เล่นเหมือนกันทั้งสองแบบ</p>
+  <p class="lab">Who's the Monster?</p>
+  <ul>
+    <li>เล่น 6 คน มี<b class="purple">คนติดเชื้อ</b>ซ่อนอยู่ 2 คน แต่ละคนรู้แค่ของตัวเอง</li>
+    <li>คนปกติยืนในวงกลมทำภารกิจให้ครบ 3 โซน แล้วหนีออกประตู ใครออกได้ได้ 3 คะแนน</li>
+    <li>คนติดเชื้อแอบดื่ม<b class="purple">น้ำยาสีม่วง</b> ปากจะม่วงแป๊บหนึ่ง พอไฟดับจะกลายเป็นปีศาจ 1 รอบ คนปกติหนีไม่ได้ 1 คน คนติดเชื้อได้คนละ 1 คะแนน</li>
+    <li>ลูกโป่งน้ำโดนใครครบ 3 ลูก คนนั้นล้มนั่ง เข้าไปใกล้แล้วโหวต ครบ 2 เสียงต้องออก</li>
+    <li>ชุดตรวจมีชิ้นเดียว ตรวจได้ 1 คน เห็นผลคนเดียว</li>
+    <li>ออกแล้วเป็นผีป่วน ลอยดูได้ทั่ว แกล้งทำของหล่นหรือไฟกะพริบได้</li>
+  </ul>
+  <p class="lab">วิธีบังคับ</p>
   <ul>
     <li>นิ้วซ้ายลากเพื่อวิ่ง นิ้วขวาลากเพื่อหันมอง</li>
     <li>คลานลอดอุโมงค์หรือใต้โต๊ะ หมอบในพุ่มไม้เพื่อซ่อน</li>
-    <li>เก็บรองเท้าวิ่งเร็วขึ้น เก็บโล่กันแตะได้ 1 ครั้ง</li>
+    <li>แปะแข็งกับซอมบี้: เก็บรองเท้าวิ่งเร็วขึ้น เก็บโล่กันแตะได้ 1 ครั้ง</li>
   </ul>
   <button class="go" data-do="back">เข้าใจแล้ว</button>
 </div></section>
@@ -70,10 +80,11 @@
   <p class="lab">เล่นแบบไหน</p><div class="seg" id="nM"></div>
   <p class="lab" id="lD">หาคนไล่ยังไง</p><div class="seg" id="nD"></div>
   <p class="lab" id="sWho"></p><div id="sides"></div>
-  <p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
+  <p class="hint" id="wOnly" hidden>เล่น 6 คนเสมอ คอมพิวเตอร์เติมให้ครบ ไม่จับเวลา แต่ไฟดับถี่ขึ้นเรื่อยๆ คะแนนรวมทุกรอบจนกว่าจะออกจากห้อง</p>
+  <div id="xWho"><p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
   <p class="lab" id="lC"></p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
   <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg" id="nZ"></div><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg" id="nR"></div></div>
-  <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div>
+  <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div></div>
   <p class="lab">ความเก่งของคอมพิวเตอร์</p><div class="seg" id="nL"></div>
   <button class="go" data-do="start" id="bStart">เริ่มเล่น</button><button class="plain" data-do="back">กลับ</button>
 </div></section>
@@ -114,7 +125,7 @@
 <div id="load">กำลังเตรียมสนาม</div>
 <script>
 if (parent === window || !parent.PlayHost) location.replace('../../#/game/playground');
-else ['site', 'lib/three.min', 'js/util', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/net', 'js/line', 'js/play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+else ['site', 'lib/three.min', 'js/util', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
 </script>
 </body>
 </html>

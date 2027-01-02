@@ -77,3 +77,8 @@ div.side { border: 3px solid var(--ink); border-radius: 18px; font-weight: 700; 
 #rList:empty { display: none; } #rCode { display: grid; gap: 10px; } #rDigits { display: flex; gap: 8px; justify-content: center; } #rDigits i { flex: 1; max-width: 58px; height: 54px; display: grid; place-items: center; font: 700 30px/1 Mali; border: 3px solid var(--ink); border-radius: 13px; background: #fff; } #rDigits .on { background: #fff1bf; }
 #rPad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 8px; } #rPad button { padding: 4px; min-height: 50px; font-size: 25px; box-shadow: 0 3px 0 var(--ink); } #rPad [data-n='0'] { grid-column: 2; } #rPad [data-n=x] { font-size: 19px; } #rPad[inert] { opacity: .45; }
 @media (min-aspect-ratio: 1/1) { #rPad { grid-template-columns: repeat(6, 1fr); } #rPad [data-n='0'] { grid-column: auto; } }
+
+/* zombie */
+.green { color: #2b7d22; } #zOnly { display: grid; gap: 9px; }
+#keys #bAct { position: absolute; right: 6px; bottom: calc(100% + 16px); width: 100px; height: 100px; font-size: 23px; } #keys .dash { background: #7be04b; } #keys .ball { background: #7fd0ff; } #keys #bAct.off { opacity: .6; } #keys .dash.off { background: #dfe6d8; font-size: 34px; }
+.zom #cast .c { border-color: #2b7d22; background-color: #6fe04a; background-blend-mode: multiply; } #eList.zom .c { background: #d9f5c8; } #eList.zom .c .mini { background-color: #6fe04a; background-blend-mode: multiply; }

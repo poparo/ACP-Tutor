@@ -36,7 +36,7 @@ G.firstZombies = n => n < 7 ? 1 : 2;
 G.chasersFor = (n, mode) => mode === 'zombie' ? G.firstZombies(n) : n < 5 ? 1 : n < 8 ? 2 : 3;
 G.maxChasers = n => Math.max(1, Math.min(3, n - 2));
 // a zombie's dash, the same on the host and on a guest's own machine: so many seconds fast, then a rest
-G.dash = (a, set) => { if (a.side !== 'c' || a.stun > 0 || a.dash > 0 || a.cool > 0) return false; a.dash = set.dash || G.ZOMBIE.dash; return true; };
+G.dash = (a, set) => { if (a.side !== 'c' || a.stun > 0 || a.dash > 0 || a.cool > 0 || a.air > 0) return false; a.dash = set.dash || G.ZOMBIE.dash; return true; };
 G.dashTick = (a, set, dt) => { if (a.dash > 0) { a.dash -= dt; if (a.dash <= 0 || a.stun > 0) { a.dash = 0; a.cool = set.rest || G.ZOMBIE.rest; } } else a.cool = Math.max(0, a.cool - dt); };
 // without a direction it dashes straight ahead
 G.dashWay = (a, i) => a.dash > 0 && Math.hypot(i.mx, i.mz) < .12 ? { ...i, mx: Math.sin(a.yaw), mz: Math.cos(a.yaw) } : i;

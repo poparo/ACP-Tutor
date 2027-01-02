@@ -29,6 +29,13 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - A shield is no use to a chaser, so chasers leave it.
 - The picture gets simpler by itself when the phone is slow (sharpness, then shadows).
 
+## The cockroach
+- It always crawls, with a low body everywhere (`G.bug` in `js/physics.js`): it goes through tunnels and under tables and hides in bushes without a button. It is as fast as the others are on their feet. The crawl button is its button to fly.
+- `G.FLY`: 2 seconds in the air, then 5 of rest. It flies about 1.1 m over the floor, lower than a jump, so a hand still reaches it. The thumb only turns it slowly, and it is thrown to one side and the other (`veer`, every 0.2 to 0.4 seconds), 22 to 36 degrees off its way on average. It cannot be stopped or dropped early.
+- A flight ends when it is frozen, wet, sits down or is a demon. A zombie cockroach cannot dash while it flies. Computer cockroaches fly too, mostly when somebody is close.
+- The flight runs on the player's own device like walking does; one bit says that it is in the air. The camera follows slowly then and does not turn.
+- Checked in Node: 400 flights on each stage, 2.00 seconds each, 5 to 8 m, every one landed, none stuck or outside. Rounds of computer players with and without a cockroach end alike in the three modes.
+
 ## Zombie
 - Everybody runs for 10 seconds, then the clock starts and 1 player (2 from 7 players) turns. The first zombies are drawn by luck at that moment, not before, so no device can know. The page lets you choose 1 to 3.
 - Whoever is still a person when the time is up wins. If everybody is caught, the last one caught is first and the first zombies are last.
@@ -83,13 +90,15 @@ There is no relay: PeerJS's free one was shut down at the end of 2023, and anoth
 
 Joining never waits without an end: every try has a time limit, a second try with a new connection follows by itself, the page counts the seconds, and a failure gives a reason and a button to try again. The reason comes from the two connection descriptions (`G.lineLook`): the host's device did not answer, two different internet connections, two different local networks, or one network that does not let the two reach each other. The letters after it tell what each side offered: H a local address, M a local address hidden by the browser, S an internet address, 6 IPv6. No address is shown, sent or kept. When the host's page comes back after a sleep it registers at the introducing server again, because the old line can be dead without a sign. The waiting room shows the version and tells when somebody tried to get in and could not.
 
-Android 17 keeps Chrome away from the other devices on the Wi-Fi till it is allowed to ("Nearby devices" in the app's permissions), and nothing asks for it while two pages try to connect: both offer good addresses and no packet arrives. The page cannot read that setting, so on Android 17 and up (`G.droid`, from the browser's client hints) a failed join offers a button that fetches something from the house (`ask`: the other device's address, else 192.168.1.1; the answer is thrown away). That is meant to make Chrome and then Android ask; the path in the settings is on the page for when they do not. The host's waiting room offers the same, because one device that is not allowed stops both. `A17` after the reason's letters is the Android version. Not yet seen on a real Android 17 device.
+Android 17 keeps Chrome away from the other devices on the Wi-Fi till it is allowed to ("Nearby devices" in the app's permissions), and nothing asks for it while two pages try to connect: both offer good addresses and no packet arrives. The page cannot read that setting, so on Android 17 and up (`G.droid`, from the browser's client hints) the page of fixes (`fix` in `js/main.js`) has, below the steps, a button that fetches something from the house (`ask`: the other device's address, else 192.168.1.1; the answer is thrown away). That is meant to make Chrome and then Android ask; the path in the settings comes first, since that is what made real devices join. The host's waiting room offers the same page for 5 minutes after somebody failed to come in, because one device that is not allowed stops both. `A17` after the reason's letters is the Android version. The button has not been seen at work on a real device; the settings path has (Android version not noted).
+
+The page of fixes shows the steps for the kind of device it is opened on, the other kind one tap away. iPhone and iPad: Apple's technical note TN3179 says Safari needs no permission for the local network, and its support page 102229 gives the path for any other app (Settings, Privacy & Security, Local Network; the Thai names are from the Thai page). Not tried on a real one.
 
 Public message servers without an account (MQTT brokers of EMQX and HiveMQ) were looked at as a way round: their owners offer them for short tests, not for a game that is in use.
 
 The waiting room (page `wait`) is the same page for everybody: the number, who is in, the characters, a ready button. Nobody brings a character along; it is chosen there. The host alone decides who gets one (`seat`, `want`, `ask`, `pick` in `js/net.js`): a guest asks with a numbered wish (`lq`), the host sends the whole list (`lo`) with the number of the last wish it answered, so two who press the same one at the same moment get one yes and one no. Whoever leaves frees the character and holds nobody up. Only the host starts, and only with 2 devices or more that are all ready; ready is cleared after every round. Computer friends take what is left. The host's Back asks first, since it closes the room.
 
-Others are drawn 100 ms late between two known places (`G.Trail` in `js/util.js`), by the sender's own clock, so they glide when messages come unevenly. The rules still use the last place known. `VER` in `js/line.js` is 5.
+Others are drawn 100 ms late between two known places (`G.Trail` in `js/util.js`), by the sender's own clock, so they glide when messages come unevenly. The rules still use the last place known. `VER` in `js/line.js` is 6.
 
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 

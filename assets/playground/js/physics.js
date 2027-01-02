@@ -23,19 +23,28 @@ G.BODY = { r: .4, foot: .26, stand: 1.5, crawl: .7, step: .45, jump: 6.7, gravit
     const m = st.spin; if (m && m.h <= top && m.h > y && Math.hypot(x - m.x, z - m.z) < m.r + .1) { y = m.h; on = 'spin'; }
     return [y, on];
   };
+  // the cockroach is always down low, and flies for a moment instead of crawling: time and rest in seconds, high = metres over the floor (lower than a jump, so a hand still reaches it), veer = how far it is thrown off its way (radians)
+  G.FLY = { time: 2, rest: 5, high: 1.1, speed: 1.15, turn: 3, veer: 1.1 };
+  G.bug = a => !a.demon && !!G.CAST && !!G.CAST[a.who] && G.CAST[a.who].id === 'bug';
+  const down = a => a.frozen || a.stun > 0 || a.sit > 0 || a.demon || a.out || a.gone;
+  G.fly = a => { if (!G.bug(a) || a.air > 0 || a.tired > 0 || a.dash > 0 || down(a)) return false; Object.assign(a, { air: G.FLY.time, top: a.y + G.FLY.high, way: a.yaw, off: 0, offTo: Math.random() < .5 ? -1 : 1, offT: 0 }); return true; };
+  G.flyTick = (a, dt) => { if (a.air > 0) { a.air -= dt; if (a.air <= 0 || down(a)) { a.air = 0; a.tired = G.FLY.rest; } } else a.tired = Math.max(0, (a.tired || 0) - dt); };
+  // it turns late and is thrown to one side and the other
+  const veer = (b, i, dt) => { const F = G.FLY; if (Math.hypot(i.mx, i.mz) > .12) b.way = turn(b.way, Math.atan2(i.mx, i.mz), Math.min(1, dt * F.turn)); if ((b.offT -= dt) <= 0) { b.offT = rand(.2, .42); b.offTo = (b.offTo > 0 === Math.random() < .8 ? -1 : 1) * rand(.45, 1) * F.veer; } b.off = lerp(b.off, b.offTo, Math.min(1, dt * 7)); return b.way + b.off; };
   // b: x y z vy ground crouch yaw. i: mx mz (-1..1, in the world), jump, crouch. Returns how fast it goes, 0..1.
   G.drive = (st, b, i, dt, speed) => {
-    let want = !!i.crouch; if (!want && b.crouch && G.blocked(st, b.x, b.y, b.z, B.stand, B.step, .3)) want = true; b.crouch = want;
+    const bug = G.bug(b), fly = bug && b.air > 0; if (fly) { const w = veer(b, i, dt); i = { mx: Math.sin(w), mz: Math.cos(w) }; b.ground = false; b.on = null; }
+    let want = bug || !!i.crouch; if (!want && b.crouch && G.blocked(st, b.x, b.y, b.z, B.stand, B.step, .3)) want = true; b.crouch = want;
     const h = b.crouch ? B.crawl : B.stand; let m = Math.hypot(i.mx, i.mz), mx = i.mx, mz = i.mz; if (m > 1) { mx /= m; mz /= m; m = 1; } if (m < .12) m = mx = mz = 0;
-    const v = speed * (b.crouch ? .5 : 1), k = Math.min(1, dt * (b.ground ? 14 : 5)); b.vx = (b.vx || 0) + (mx * v - (b.vx || 0)) * k; b.vz = (b.vz || 0) + (mz * v - (b.vz || 0)) * k;
+    const v = speed * (fly ? G.FLY.speed : b.crouch && !bug ? .5 : 1), k = Math.min(1, dt * (b.ground ? 14 : 5)); b.vx = (b.vx || 0) + (mx * v - (b.vx || 0)) * k; b.vz = (b.vz || 0) + (mz * v - (b.vz || 0)) * k;
     let vx = b.vx, vz = b.vz; if (b.on === 'slide') { vx *= .4; vz = 7 + b.vz * .15; }
     if (b.on === 'spin' && st.spin) { const s = st.spin, a = s.v * dt, dx = b.x - s.x, dz = b.z - s.z, c = Math.cos(a), n = Math.sin(a); const X = s.x + dx * c + dz * n, Z = s.z - dx * n + dz * c; if (!G.blocked(st, X, b.y, Z, h, B.step)) { b.x = X; b.z = Z; } b.yaw += a; }
     const step = b.ground ? B.step : .25, stuck = G.blocked(st, b.x, b.y, b.z, h, step), free = (x, z) => { if (G.blocked(st, x, b.y, z, h, step)) return stuck && Math.abs(x) < st.half - B.r && Math.abs(z) < st.half - B.r; const f = G.floor(st, x, z, b.y + step)[0]; return f <= b.y || !G.blocked(st, x, f, z, h, .02, .3); };
     const X = b.x + vx * dt, Z = b.z + vz * dt; if (free(X, Z)) { b.x = X; b.z = Z; } else if (free(X, b.z)) { b.x = X; b.vz *= .5; } else if (free(b.x, Z)) { b.z = Z; b.vx *= .5; } else { b.vx *= .5; b.vz *= .5; }
-    b.leapt = false; if (i.jump && b.ground && !b.crouch) { b.vy = B.jump; b.ground = false; b.leapt = true; }
-    b.vy = Math.max(-16, (b.vy || 0) - B.gravity * dt); let y = b.y + b.vy * dt;
+    b.leapt = false; if (i.jump && b.ground && (!b.crouch || bug)) { b.vy = B.jump; b.ground = false; b.leapt = true; }
+    if (fly) b.vy = clamp((Math.min(b.top, G.floor(st, b.x, b.z, b.y + step)[0] + G.FLY.high) + Math.sin(b.air * 11) * .1 - b.y) * 7, -2.4, 3.4); else b.vy = Math.max(-16, (b.vy || 0) - B.gravity * dt); let y = b.y + b.vy * dt;
     if (b.vy > 0) for (const s of G.around(st, b.x, b.z)) if (s.y0 >= b.y + h - .1 && s.y0 < y + h && near(s, b.x, b.z, .3)) { b.vy = 0; y = b.y; break; }
-    const [f, on] = G.floor(st, b.x, b.z, b.y + (b.vy > 0 ? 0 : step)); if (y <= f || (b.ground && b.vy <= 0 && b.y - f < B.step)) { b.y = f; b.vy = 0; b.ground = true; b.on = on; } else { b.y = y; b.ground = false; b.on = null; }
+    const [f, on] = G.floor(st, b.x, b.z, b.y + (b.vy > 0 ? 0 : step)); if (fly) b.y = Math.max(y, f); else if (y <= f || (b.ground && b.vy <= 0 && b.y - f < B.step)) { b.y = f; b.vy = 0; b.ground = true; b.on = on; } else { b.y = y; b.ground = false; b.on = null; }
     if (m) b.yaw = turn(b.yaw, Math.atan2(mx, mz), Math.min(1, dt * 12)); else if (b.on === 'slide') b.yaw = turn(b.yaw, 0, Math.min(1, dt * 12));
     return b.on === 'slide' ? 0 : m;
   };

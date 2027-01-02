@@ -17,7 +17,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       this.mode.start(this); this.maps();
     }
     say(k, a = -1, b = -1) { this.ev.push([++this.seq, k, a, b]); if (this.ev.length > 6) this.ev.shift(); }
-    freeze(r) { r.frozen = true; r.iced = this.t; r.run = r.vx = r.vz = 0; r.shoes = 0; r.call = 0; r.node = null; }
+    freeze(r) { r.frozen = true; r.iced = this.t; r.run = r.vx = r.vz = 0; r.shoes = 0; r.call = 0; r.air = 0; r.node = null; }
     thaw(r) { r.frozen = false; r.safe = R.safe; r.call = 0; r.ai.t = 0; delete this.frozenMaps[r.id]; }
     turn(a, side) { a.side = side; a.frozen = false; a.ai = { t: 0, rest: 9, moved: 0 }; }
     // a runner becomes a zombie, and stands still for a moment so that those beside him can get away
@@ -48,8 +48,8 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); this.mode.go(this); } } else this.left -= dt;
       this.mapT -= dt; if (this.mapT <= 0) { this.mapT = .25; this.maps(); }
       for (const a of this.a) {
-        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') G.dashTick(a, this.set, dt);
-        const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
+        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') { G.dashTick(a, this.set, dt); G.flyTick(a, dt); }
+        const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind === 'peer' && a.frozen) G.drive(this.st, a, { mx: 0, mz: 0, crouch: a.crouch }, dt, 1); /* frozen in the air: comes down */ if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); if (!still) { if (a.kind === 'me' ? mine && mine.fly : G.bug(a) && this.flit(a, dt)) G.fly(a); } const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
         a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase === 'count' && this.mode.free) this.pick(dt);
@@ -58,6 +58,9 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
         this.pick(dt); const w = this.mode.over(this) || (this.left <= 0 ? this.mode.late : null); if (w) { this.win = w; this.phase = 'over'; this.left = Math.max(0, this.left); this.say('over'); }
       }
     }
+    // does a computer cockroach take off now: mostly when somebody is close
+    flit(a, dt) { let d = 99; for (const b of this.foes(a)) d = Math.min(d, far(a, b)); return a.run > .5 && Math.random() < dt * (d < 2 ? .3 : d < 6 ? .8 : .04); }
+    foes(a) { return this.a.filter(b => b.side !== a.side && !b.frozen); }
     pick(dt) {
       this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z, y = 3] = pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
       for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = true; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }

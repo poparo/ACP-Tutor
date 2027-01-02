@@ -2,13 +2,13 @@
 // PeerJS's free server is used once, to let them find each other: it sees a room number and nothing else. No names leave a device, only which character, where it stands and what it touched.
 // Same four things as the other G.Line (me, all, tell, close), plus web, open() → the room's number, enter(number) and why(error). The device that opened the room is 'h'; the others talk only to it.
 {
-  const PRE = 'monster-playground-room-', VER = 5, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh', 'lo', 'lq'], room = G.Line, err = type => Object.assign(new Error(type), { type });
+  const PRE = 'monster-playground-room-', VER = 6, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh', 'lo', 'lq'], room = G.Line, err = type => Object.assign(new Error(type), { type });
   let lib = null; const load = () => lib = lib || (window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js' + location.search; const bad = () => { clearTimeout(late); lib = null; s.remove(); no(err('lib')); }, late = setTimeout(bad, 15000); s.onload = () => { clearTimeout(late); ok(); }; s.onerror = bad; document.head.append(s); }));
   // No relay: PeerJS's free one was shut down at the end of 2023, so two devices that cannot reach each other directly (often different networks) get the 'apart' message. A relay of our own would go in iceServers.
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] }, ...(window.PLAY_PEER || {}) }); // PLAY_PEER: another matching server, for the tests
   const read = d => { if (typeof d !== 'string' || d.length > 20000) return null; try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch (_) { return null; } };
   const WHY = { 'peer-unavailable': 'ไม่พบห้องนี้ ดูรหัสอีกครั้ง และให้เครื่องที่สร้างห้องเปิดหน้าห้องพักค้างไว้', full: 'ห้องนี้เต็มแล้ว เล่นได้ 4 เครื่อง', version: 'สองเครื่องเปิดเกมคนละรุ่น ปิดแล้วเปิดเกมใหม่ทั้งสองเครื่อง', mute: 'เจอห้องแล้ว แต่เครื่องที่สร้างห้องไม่ตอบ เปิดหน้าห้องพักบนเครื่องนั้นค้างไว้ แล้วลองใหม่', nets: 'เจอห้องแล้ว แต่สองเครื่องออกเน็ตคนละเส้น ปิดเน็ตมือถือกับ VPN ทั้งสองเครื่อง แล้วลองใหม่', rings: 'เจอห้องแล้ว แต่สองเครื่องอยู่คนละวงของไวไฟ ต่อไวไฟใหม่ให้เป็นตัวเดียวกัน แล้วลองใหม่',
-    apart: 'เจอห้องแล้ว แต่สองเครื่องคุยกันตรงๆ ไม่ได้ เครื่องไหนเป็น Android 17 ขึ้นไป ให้เปิด ตั้งค่า > แอป > Chrome > สิทธิ์ > อุปกรณ์ใกล้เคียง แล้วอนุญาต ถ้ายังไม่ได้ ให้มือถือเครื่องหนึ่งแชร์เน็ต แล้วทุกเครื่องมาต่อ', network: 'ต่อตัวจับคู่เครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', lib: 'โหลดตัวเชื่อมเครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' };
+    apart: 'เจอห้องแล้ว แต่สองเครื่องคุยกันตรงๆ ไม่ได้ มักแก้ได้ในตั้งค่าของเครื่อง', network: 'ต่อตัวจับคู่เครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', lib: 'โหลดตัวเชื่อมเครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' };
 
   // Android 17 keeps an app away from the other devices on the Wi-Fi till its owner allows it ("Nearby devices"), and Chrome does not ask for that by itself when two pages want to talk: both offer good addresses and nothing arrives.
   // The page cannot read that setting. It can only know that this is such an Android (Chrome's name tag always says 10; the hint tells the real one), and make Chrome ask by fetching something from the house. What comes back is thrown away.
@@ -70,7 +70,7 @@
         L.code = code; beat = setInterval(pulse, 1000);
       },
       close() { nth++; clearInterval(beat); clearTimeout(timer); timer = 0; flush(); for (const g of links.values()) send(g, { k: 'bye' }); links = new Map(); const p = peer; peer = null; L.me = null; L.code = ''; L.lost = null; L.off = false; L.door = L.missed = 0; if (p) setTimeout(() => { try { p.destroy(); } catch (_) {} }, 200); },
-      why: e => (e.type === 'apart' && droid.held() ? 'เจอห้องแล้ว แต่สองเครื่องคุยกันไม่ได้ เครื่องนี้เป็น Android ' + droid.v + ' ต้องอนุญาตให้ Chrome คุยกับเครื่องอื่นในไวไฟก่อน แตะปุ่มด้านล่าง' : WHY[e.type] || 'ต่อกันไม่ได้ ลองใหม่อีกครั้ง (' + e.type + ')') + (L.look && ['apart', 'nets', 'rings'].includes(e.type) ? ' (รหัสอาการ ' + L.look + (droid.v ? ' A' + droid.v : '') + ')' : '')
+      why: e => (e.type === 'apart' && droid.held() ? 'เจอห้องแล้ว แต่สองเครื่องคุยกันไม่ได้ เครื่องนี้เป็น Android ' + droid.v + ' ต้องอนุญาตให้ Chrome คุยกับเครื่องอื่นในไวไฟก่อน' : WHY[e.type] || 'ต่อกันไม่ได้ ลองใหม่อีกครั้ง (' + e.type + ')') + (L.look && ['apart', 'nets', 'rings'].includes(e.type) ? ' (รหัสอาการ ' + L.look + (droid.v ? ' A' + droid.v : '') + ')' : '')
     };
     return L;
   };

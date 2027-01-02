@@ -36,6 +36,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
       this.jobs = st.who.zones.map(z => z.jobs.map(j => ({ x: j.x, z: j.z, y: j.y || 0, two: !!j.two, p: 0, n: 0 }))); const k = pick(st.drops); this.put(4, k);
     }
     // the map of danger is only needed while there are demons
+    foes(a) { return this.a.filter(b => b.demon && b !== a && this.sees(a, b, 6)); }
     maps() { const l = this.dark > 0 ? this.a.filter(a => a.demon) : []; if (l.length) { this.danger = this.nav.flood(l.map(a => [this.spot(a).id, 0]), 'out'); this.away = this.nav.flee(this.danger); } }
     tell(a, k, i = -1, v = 0) { a.pe.push([++this.seq2, k, i, v]); if (a.pe.length > 6) a.pe.shift(); }
     pub(a) { return a.demon ? a.key : a.id; }
@@ -50,7 +51,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
       for (const a of this.a) {
         for (const k of ['safe', 'stun', 'wet', 'lips', 'hush', 'cd']) a[k] = Math.max(0, a[k] - dt); if (a.sit > 0 && (a.sit -= dt) <= 0) { a.sit = 0; a.votes = []; a.safe = W.safe; }
         if (!inside(a)) { if (a.kind === 'me') a.run = G.float(this.st, a, mine, dt); else if (a.kind === 'cpu' && a.out && a.cd <= 0 && Math.random() < dt * .08) { const s = pick(this.nav.good); a.x = s.x; a.y = s.y + 1; a.z = s.z; this.trick(a, Math.random() < .5 ? 'drop' : 'flick'); } continue; }
-        if (a.kind !== 'peer') { const still = a.sit > 0 || a.stun > 0; const i = still ? { mx: 0, mz: 0 } : a.kind === 'me' ? mine : this.think(a, dt); a.run = G.drive(this.st, a, i, dt, this.speed(a)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
+        if (a.kind !== 'peer') { G.flyTick(a, dt); const still = a.sit > 0 || a.stun > 0; if (!still && (a.kind === 'me' ? mine.fly : G.bug(a) && this.flit(a, dt))) G.fly(a); const i = still ? { mx: 0, mz: 0 } : a.kind === 'me' ? mine : this.think(a, dt); a.run = G.drive(this.st, a, i, dt, this.speed(a)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
         a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase !== 'go') return; this.fly(dt); this.pick(dt); this.work(dt); this.grab(); this.falls = this.falls.filter(f => (f.t -= dt) > 0);
@@ -107,7 +108,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
       const v = this.a[id], over = this.phase === 'over', R = v.demon ? W.demon.sight : W.dark.sight, place = a => [c(a.x), c(a.y), c(a.z), c(turn(0, a.yaw, 1)), Math.round(a.run * 10)];
       return { ph: ['count', 'go', 'over'].indexOf(this.phase), c: Math.round(Math.max(0, this.count) * 10), n: Math.round(this.next * 10), k: this.dark > 0 ? 1 : 0, z: this.zone, o: this.door ? 1 : 0, w: this.win,
         j: this.now.map(j => [Math.round(j.p * 100), j.n, this.need(j)]),
-        a: this.a.map(a => { const h = this.hidden(v, a), f = (a.out ? 1 : 0) | (a.gone ? 2 : 0) | (h ? 4 : 0) | (over && a.bad ? 8 : 0); return h ? [f] : [f | (a.crouch ? 16 : 0) | (a.ground ? 32 : 0) | (a.sit > 0 ? 64 : 0) | (a.lips > 0 ? 128 : 0) | (a.ball ? 256 : 0) | (a.wet > 0 ? 512 : 0) | (a.safe > 0 ? 1024 : 0), ...place(a), a.votes.length]; }),
+        a: this.a.map(a => { const h = this.hidden(v, a), f = (a.out ? 1 : 0) | (a.gone ? 2 : 0) | (h ? 4 : 0) | (over && a.bad ? 8 : 0); return h ? [f] : [f | (a.crouch ? 16 : 0) | (a.ground ? 32 : 0) | (a.sit > 0 ? 64 : 0) | (a.lips > 0 ? 128 : 0) | (a.ball ? 256 : 0) | (a.wet > 0 ? 512 : 0) | (a.safe > 0 ? 1024 : 0) | (a.air > 0 ? 2048 : 0), ...place(a), a.votes.length]; }),
         m: this.a.filter(a => a.demon && a !== v && far(a, v) <= R).map(a => [a.key, ...place(a), a.sit > 0 ? 1 : 0, a.votes.length]),
         d: this.drops.map(d => [d.id, d.k, c(d.x), c(d.y), c(d.z)]), b: this.balls.map(b => [b.id, c(b.x), c(b.y), c(b.z)]), f: this.falls.map(f => [f.id, c(f.x), c(f.y), c(f.z)]), e: this.ev, p: v.pe,
         me: [v.bad ? 1 : 0, v.full ? 1 : 0, v.demon ? 1 : 0, v.kit ? 1 : 0, v.ball, v.hits, Math.round(v.sit * 10), Math.round(v.cd * 10), v.stun > 0 ? 1 : 0, this.a.filter(a => a.sit > 0 && a.votes.includes(id)).map(a => this.pub(a))] };
@@ -148,7 +149,7 @@ G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b
   // a view after its journey, checked: the same on every device, the one that holds the round too
   const at = (r, i) => ({ x: num(r[i], -4100, 4100) / 100, y: num(r[i + 1], 0, 900) / 100, z: num(r[i + 2], -4100, 4100) / 100 }), body = (r, i) => ({ ...at(r, i), yaw: num(r[i + 3], -700, 700) / 100, run: num(r[i + 4], 0, 15) / 10 }), rows = (x, n) => arr(x, n).filter(Array.isArray);
   const read = s => { const m = arr(s.me, 10); return { phase: ['count', 'go', 'over'][int(s.ph, 0, 2)], count: num(s.c, 0, 999) / 10, next: num(s.n, 0, 9999) / 10, dark: !!s.k, zone: int(s.z, 0, 9), door: !!s.o, win: s.w === 'c' ? 'c' : s.w === 'r' ? 'r' : null, jobs: rows(s.j, 9).map(j => ({ p: num(j[0], 0, 100) / 100, n: int(j[1], 0, 9), need: int(j[2], 1, 2) })),
-    a: rows(s.a, D1).map(r => { const f = int(r[0], 0, 2047), o = { out: !!(f & 1), gone: !!(f & 2), unseen: !!(f & 4), bad: !!(f & 8) }; return o.unseen ? o : { ...o, ...body(r, 1), crouch: !!(f & 16), ground: !!(f & 32), sit: f & 64 ? 1 : 0, lips: !!(f & 128), held: !!(f & 256), wet: f & 512 ? 1 : 0, safe: f & 1024 ? 1 : 0, votes: int(r[6], 0, 9) }; }),
+    a: rows(s.a, D1).map(r => { const f = int(r[0], 0, 4095), o = { out: !!(f & 1), gone: !!(f & 2), unseen: !!(f & 4), bad: !!(f & 8) }; return o.unseen ? o : { ...o, ...body(r, 1), crouch: !!(f & 16), ground: !!(f & 32), sit: f & 64 ? 1 : 0, lips: !!(f & 128), held: !!(f & 256), wet: f & 512 ? 1 : 0, safe: f & 1024 ? 1 : 0, air: f & 2048 ? 1 : 0, votes: int(r[6], 0, 9) }; }),
     demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 24).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
     ev: rows(s.e, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8)]), mine: rows(s.p, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8), int(e[3], 0, 9)]),
     me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)) } }; };

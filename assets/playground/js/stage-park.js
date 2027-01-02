@@ -30,8 +30,5 @@ G.STAGE.park = () => {
   for (const [x, z] of st.trees) solid(x - .32, 0, z - .32, x + .32, 3, z + .32);
   st.drops = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const x = -34 + i * 8.5 + (hash(i, j, 5) - .5) * 3, z = -34 + j * 8.5 + (hash(i, j, 6) - .5) * 3; if (hash(i, j, 7) < .75 && !st.solids.some(s => x > s.x0 - .7 && x < s.x1 + .7 && z > s.z0 - .7 && z < s.z1 + .7)) st.drops.push([x, z]); }
   st.paths = [[[0, 0], [0, 19]], [[0, 12], [-13, 15], [-21, 24]], [[0, 12], [12, 15], [23, 18], [23, 26]], [[0, 0], [-14, 1], [-24, -2], [-28.5, -8]], [[-24, -2], [-23, 11], [-28.5, 11]], [[-14, 1], [-15, -18], [-19, -25]], [[0, 0], [14, -2], [22, 1], [29, 8], [29, 12]], [[14, -2], [20, -20], [26, -31]], [[0, 0], [2, -12], [5, -22], [2, -39]]];
-  // the solids by squares of 2 metres, half a metre wider for the bodies: 158 of them are too many to go through at every step
-  const n = st.half, none = [], cells = Array.from({ length: n * n }, () => []); for (const s of st.solids) for (let i = Math.max(0, Math.floor((s.x0 - .5 + n) / 2)); i <= Math.min(n - 1, Math.floor((s.x1 + .5 + n) / 2)); i++) for (let j = Math.max(0, Math.floor((s.z0 - .5 + n) / 2)); j <= Math.min(n - 1, Math.floor((s.z1 + .5 + n) / 2)); j++) cells[i * n + j].push(s);
-  st.grid = (x, z) => { const i = Math.floor((x + n) / 2), j = Math.floor((z + n) / 2); return i >= 0 && j >= 0 && i < n && j < n ? cells[i * n + j] : none; };
   return st;
 };

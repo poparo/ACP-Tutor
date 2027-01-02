@@ -1,6 +1,6 @@
 # Monster Playground
 
-Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, no build step. Two stages: the playground (40 x 40 m), and a big park (80 x 80 m) that only Who's the Monster? uses. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
+Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, no build step. Two stages: the playground (40 x 40 m), and a big park mansion. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
 
 ## Files
 - `js/modes.js` the rules of each way to play. `freeze` and `zombie`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), which is how zombie works; hide-and-seek can be added here. All numbers of the zombie game are in `G.ZOMBIE`.
@@ -8,7 +8,8 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - `js/draw.js` โอน้อยออก, one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
 - `js/sim.js` a round: touching, items, clock, computer players. All numbers are in `G.RULES` and `G.LEVELS`. No drawing, so it runs in Node.
 - `js/physics.js`, `js/nav.js` moving, jumping, crawling; ways for the computer players.
-- `js/stage-playground.js` the stage as plain boxes. A new stage = one more file with the same fields, plus its line in `G.STAGES`. `place` in `js/main.js` builds a stage when a mode asks for it (`stage` in the mode).
+- `js/stage-playground.js` the stage as plain boxes. A new stage = one more file with the same fields, plus its line in `G.STAGES`. `place` in `js/main.js` builds a stage when a round on it begins (`useStage`); the pages in between always stand on the mode).
+- `js/stage-mansion.js` คฤหาสน์เที่ยงคืน: the plan and, in the same file, its own drawing (`G.WORLDS.mansion`), which also brings its sky and lights (`enter`, `leave`).
 - `js/world.js` draws a stage. `js/body.js` one character (glow, ice, shield). `js/play.js` a round on the screen. `js/main.js` pages, buttons, Back. `js/net.js` several devices, `js/line.js` how their messages travel. `site.js` the ties to the site: exit, Back, save key.
 - `js/people.js`, `js/monsters.js`, `js/roach.js`, `js/util.js`, `lib/three.min.js` (three.js r160, MIT) copied from Rift in ACP-Tutor v2.56.0. Font: Mali (OFL).
 
@@ -29,7 +30,16 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` went up, so a device with the older game is told to reload.
 - Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
 
-## Who's the Monster?
+## Who'sThe mansion, and what a stage with floors needs
+- 80 x 80 m, a house of 60 x 48 m on two floors, 18 rooms, each with two ways out or more. Ways up: the big stairs (left and right), a small stair at each end. A slide goes down from the terrace. 56 places to hide and 43 places for items, on both floors. 430 solids.
+- Spots of the computer players are in the middle of each square metre, so doors begin at whole metres, walls are 16 cm, and a step has to lie across a .5 (steps of 20 cm, half a metre deep, moved by 25 cm).
+- No lamps are worked out while playing: their light is in the colours of the boxes. Shadows fall straight down, from just below the floor above the player. The ceiling upstairs is not solid and only seen from below, so the camera may rise through it.
+- `up: true` in a stage switches on what only a house needs: the computer wanders upstairs, does not walk down through a floor, does not run at somebody behind a wall, steps off a table; a hand does not go through a wall; the player is not drawn when the camera is closer than 1.75. Without `up` nothing changes: the same 24 rounds on the playground in Node gave exactly the same numbers before and after.
+- Changed in the shared files: `physics.js` `G.around` (solids in squares of 2 m, for every stage) and `G.bushAt` with a height; `nav.js` the ways as plain lists (about 5 times faster) and the `up` rules; `sim.js` `up` rules and `drops` as [x, z, y]; `play.js` hiding upstairs; `main.js` `useStage`; `net.js` positions up to 40 m instead of 20, and the stage's name is read; `index.html` one more file.
+- Left for when the stages are put together: raise `VER` in `js/line.js` (an older game would show the playground to a guest), a picture for the stage's card, and the cover.
+- Tested at phone size in a desktop browser: all stairs both ways, also slowly and at 20 pictures a second, the slide, a ring through the rooms of each floor, tunnels and tables, every place to hide; about 30 rounds of computer players in Node. Messages between devices only by reading them back in Node. Not tested: a real phone, two devices.
+
+## Several the Monster?
 - Always 6 players, at most 4 people; 2 of the 6 are drawn by luck, each with the same chance.
 - Nobody is told who is infected until the end, not even the other infected one. Every screen, also the host's, is drawn from `sim.view(id)`, which leaves out whatever that player may not know. A guest's view goes to that guest only (`to` in `js/line.js`), so it cannot be read on another guest's device. The host's device does hold the whole round in its memory, but never shows it.
 - All demons look the same (a big purple imp) and are sent without the player's id. In the dark a device hears only of those within `sight`. A demon turns back 1.5 seconds before the light and is not shown until then. What is secret makes no sound.

@@ -85,10 +85,11 @@
   const digit = d => { if (busy) return; G.sound.click(); msg = ''; if (d === 'x') digits = digits.slice(0, -1); else if (digits.length < 5) digits += d; if (digits.length < 5) return fill.rooms(); const code = digits; link('enter', () => net.line.enter(code), () => { wKey = ''; net.join('h', me.who); show('wait'); }); };
   const joinRound = h => { if (h.st === 'play' && h.rn !== net.rn && h.s) { net.rn = h.rn; begin(h.set, h.pl, h.rn); } };
   const roster = () => { const p = plan(), used = new Set(p.H.map(q => q.who)), free = G.CAST.map((_, i) => i).filter(i => !used.has(i)).sort(() => Math.random() - .5), r = p.H.map(q => ({ who: q.who, side: secret() ? 'r' : q.side, kind: q.me ? 'me' : 'peer', peer: q.id })); let c = secret() ? 0 : p.c - p.hc; for (let i = 0; i < p.cpu; i++) r.push({ who: free[i % free.length], side: c-- > 0 ? 'c' : 'r', kind: 'cpu' }); return { r, hc: p.hc }; };
-  const stop = () => { if (play) { play.end(); play = null; place('playground'); } };
+  const stop = () => { if (play) { play.end(); play = null; useStage('playground'); } };
   // the stage of the round: built when it is first needed, then kept. The pages stand in the playground
-  const places = {}, place = id => { const p = places[id] || (id === 'playground' ? places[id] = { st: stage, world: G.world } : (() => { const st = G.STAGE[id](); return places[id] = { st, world: new G.World(st) }; })()); if (p.world !== G.world) { G.scene.remove(G.world.g); G.world = p.world; G.scene.add(G.world.g); } return p.st; };
-  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; place('playground'); const st = place(G.MODES[s.mode].stage || 'playground'); play = new (G.MODES[s.mode].play || G.Play)({ st, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
+  // the stage of the round; the pages in between always stand on the playground. A stage's own drawing (G.WORLDS) also brings its sky and lights: enter and leave
+  const made = {}, useStage = id => { if (stage && stage.id === id) return; const k = made[id] || (made[id] = (st => ({ st, nav: new G.Nav(st), w: new (G.WORLDS && G.WORLDS[id] || G.World)(st) }))(G.STAGE[id]())), w = G.world; if (w) w.leave ? w.leave() : G.scene.remove(w.g); ({ st: stage, nav } = k); G.world = k.w; k.w.enter ? k.w.enter() : G.scene.add(k.w.g); };
+  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; useStage(s.stage || 'playground'); play = new (G.MODES[s.mode].play || G.Play)({ st: stage, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
   const tellSet = () => ({ mine: set.mine, draw: drawing(), mode: me.mode }), now = () => { if (dr) return dr.view(); const h = net.role === 'guest' && net.hear(); return h && h.dr || null; };
   // with the draw, the hands decide the sides first
   const start = () => { const { r, hc } = roster(); if (!drawing()) return go(r, hc); stop(); r.forEach(q => q.side = 'r'); dr = new G.Draw(r, plan().c); drT = 0; dKey = ''; if (hero) hero.root.visible = false; show('draw'); };
@@ -125,7 +126,7 @@
     R.render(G.scene, G.camera);
   };
   setTimeout(() => {
-    try { stage = G.STAGE.playground(); nav = new G.Nav(stage); G.world = new G.World(stage); G.scene.add(G.world.g); portraits(); } catch (e) { $('load').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้'; throw e; }
+    try { useStage('playground'); portraits(); } catch (e) { $('load').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้'; throw e; }
     $('pick').append(...G.CAST.map((c, i) => { const b = face(el('button', 'face'), i); b.setAttribute('aria-label', c.name); b.onclick = () => { me.who = i; save(); G.sound.click(); fill.title(); }; return b; })); document.title = G.TITLE; G.mute(!me.sound); size(); show('title'); $('pick').children[me.who].scrollIntoView({ inline: 'center', block: 'nearest' }); $('load').remove(); requestAnimationFrame(frame); G.test = { R, me, set, plan, start, show, DO, get page() { return page; }, get q() { return q; }, get dr() { return dr; }, get now() { return now(); } };
   }, 30);
 }

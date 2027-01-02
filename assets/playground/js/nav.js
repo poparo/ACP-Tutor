@@ -5,30 +5,35 @@
     constructor(st) {
       this.st = st; const n = st.half * 2, N = this.nodes = [], at = this.at = {}; this.n = n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        const x = i - st.half + .5, z = j - st.half + .5, ys = new Set([0]); for (const s of st.solids) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) ys.add(s.y1);
+        const x = i - st.half + .5, z = j - st.half + .5, ys = new Set([0]), S = G.around(st, x, z); for (const s of S) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) ys.add(s.y1);
         const m = st.spin; if (m && Math.hypot(x - m.x, z - m.z) < m.r) { ys.delete(0); ys.add(m.h); } const p = st.ramp; let q = null; if (p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) ys.add(q = p.y0 + (p.y1 - p.y0) * (z - p.z0) / (p.z1 - p.z0));
-        for (const y of ys) { if (st.solids.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.y0 <= y && s.y1 > y)) continue; const c = (h, s) => !G.blocked(st, x, y, z, h, s, .38), walk = c(B.stand, B.step); if (walk || c(B.crawl, B.step)) { const o = { id: N.length, x, y, z, i, j, crawl: !walk, ramp: y === q, out: [], in: [], ok: false }; N.push(o); (at[i * n + j] = at[i * n + j] || []).push(o); } }
+        for (const y of ys) { if (S.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.y0 <= y && s.y1 > y)) continue; const c = (h, s) => !G.blocked(st, x, y, z, h, s, .38), walk = c(B.stand, B.step); if (walk || c(B.crawl, B.step)) { const o = { id: N.length, x, y, z, i, j, crawl: !walk, ramp: y === q, out: [], in: [], ok: false }; N.push(o); (at[i * n + j] = at[i * n + j] || []).push(o); } }
       }
       for (const a of N) for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) {
         if (!di && !dj) continue; for (const b of at[(a.i + di) * n + a.j + dj] || []) {
-          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5)) continue;
+          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (st.up && dy < -.6 && G.floor(st, b.x, b.z, a.y + B.step)[0] > b.y + .1)) continue; // not down through the floor above
           const h = a.crawl || b.crawl ? B.crawl : B.stand, top = Math.max(a.y, b.y); let bad = false; for (const t of [.3, .5, .7]) if (G.blocked(st, lerp(a.x, b.x, t), top, lerp(a.z, b.z, t), h, B.step, .36)) bad = true;
           if (bad) continue; const c = Math.round((di && dj ? 14 : 10) * (b.crawl ? 1.9 : 1) + (dy < -.6 ? 6 : 0)); a.out.push([b.id, c]); b.in.push([a.id, c]);
         }
       }
+      // the same ways as plain lists of numbers, for speed
+      this.ways = {}; let most = N.length; for (const dir of ['out', 'in']) { const k = N.reduce((a, o) => a + o[dir].length, 0), w = this.ways[dir] = { at: new Int32Array(N.length + 1), to: new Int32Array(k), cost: new Int32Array(k) }; let e = 0; N.forEach((o, i) => { w.at[i] = e; for (const [b, c] of o[dir]) { w.to[e] = b; w.cost[e++] = c; } }); w.at[N.length] = e; most = Math.max(most, k + 2 * N.length); } this.pool = { node: new Int32Array(most), next: new Int32Array(most) }; this.head = new Int32Array(4096).fill(-1);
       // keep only the spots that can be reached from the open ground
       const s = this.near(st.start.x, 0, st.start.z, true), f = this.flood([[s.id, 0]], 'out'), g = this.flood([[s.id, 0]], 'in'); for (const o of N) o.ok = f[o.id] < FAR && g[o.id] < FAR; this.good = N.filter(o => o.ok && !o.ramp && !o.crawl);
     }
     near(x, y, z, any) {
+      // in a house, who stands on a table or a tunnel has to step off it, not look for the way below
       const i = Math.floor(x + this.st.half), j = Math.floor(z + this.st.half); let best = null, d = 1e9;
-      for (let r = 0; r < 4; r++) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && i + a >= 0 && j + b >= 0 && i + a < this.n && j + b < this.n) for (const o of this.at[(i + a) * this.n + j + b] || []) if (any || o.ok) { const dy = y - o.y, q = Math.hypot(o.x - x, o.z - z) + (dy < -.5 ? -dy * 3 : dy * .8); if (q < d) { d = q; best = o; } } if (best && d < r + .5) break; }
+      for (let r = 0; r < 4; r++) { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && i + a >= 0 && j + b >= 0 && i + a < this.n && j + b < this.n) for (const o of this.at[(i + a) * this.n + j + b] || []) if (any || o.ok) { const dy = y - o.y, q = Math.hypot(o.x - x, o.z - z) + (dy < -.5 ? -dy * 3 : dy * .8) + (this.st.up && o.crawl && dy > .8 ? 3 : 0); if (q < d) { d = q; best = o; } } if (best && d < r + .5) break; }
       return best || this.nodes[0];
     }
     // cheapest cost from the given spots to everywhere ('out') or from everywhere to them ('in'), in tenths of a metre. The starting costs may differ.
     flood(from, dir) {
-      const N = this.nodes, D = new Int32Array(N.length).fill(FAR), Q = []; let lo = 1e9, hi = -1e9; for (const [, c] of from) { lo = Math.min(lo, c); } const put = (id, c) => { const k = c - lo; (Q[k] || (Q[k] = [])).push(id); if (k > hi) hi = k; };
-      for (const [id, c] of from) if (c < D[id]) { D[id] = c; put(id, c); }
-      for (let k = 0; k <= hi; k++) { const q = Q[k]; if (!q) continue; for (let t = 0; t < q.length; t++) { const id = q[t]; if (D[id] !== k + lo) continue; for (const [b, c] of N[id][dir]) if (k + lo + c < D[b]) { D[b] = k + lo + c; put(b, D[b]); } } Q[k] = null; }
+      const { at, to, cost } = this.ways[dir], D = new Int32Array(this.nodes.length).fill(FAR), { node, next } = this.pool; let head = this.head, n = 0, lo = 1e9, hi = -1; for (const [, c] of from) lo = Math.min(lo, c);
+      // spots waiting, in one chain for each cost
+      const put = (id, k) => { if (k >= head.length) { const h = new Int32Array(k * 2).fill(-1); h.set(head); head = this.head = h; } node[n] = id; next[n] = head[k]; head[k] = n++; if (k > hi) hi = k; };
+      for (const [id, c] of from) if (c < D[id]) { D[id] = c; put(id, c - lo); }
+      for (let k = 0; k <= hi; k++) { let q = head[k]; head[k] = -1; for (; q >= 0; q = next[q]) { const id = node[q]; if (D[id] !== k + lo) continue; for (let e = at[id]; e < at[id + 1]; e++) { const c = k + lo + cost[e]; if (c < D[to[e]]) { D[to[e]] = c; put(to[e], c - lo); } } } }
       return D;
     }
     // a place to run to: far from danger, but not into a dead end (Dijkstra maps, after the roguelike trick)

@@ -49,8 +49,9 @@
   <ul>
     <li>วิ่งเล่นก่อน 10 วินาที แล้วจะมีคน<b class="green">กลายเป็นซอมบี้</b> ไม่มีใครรู้ว่าใคร</li>
     <li>โดนซอมบี้แตะ เราก็เป็นซอมบี้ ไปไล่แตะต่อได้เลย</li>
-    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก</li>
-    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุด 3 วินาที</li>
+    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก ยิ่งจับได้มาก<b class="green">ยิ่งพุ่งได้นาน</b></li>
+    <li>ซอมบี้<b>มองไม่เห็นคนที่อยู่ไกลหรือซ่อนในพุ่มไม้</b> ต้องเข้าใกล้ก่อน ยิ่งใกล้หมดเวลายิ่งมองได้ไกล</li>
+    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุดแป๊บนึง ยิ่งใกล้หมดเวลาของยิ่งตกเยอะ</li>
     <li>หมดเวลาแล้วยังรอด ชนะทุกคน ถ้าติดเชื้อหมด คนสุดท้ายที่โดนเป็นที่ 1</li>
   </ul>
   <p class="lab">Who's the Monster?</p>
@@ -91,7 +92,7 @@
   <p class="hint" id="wOnly" hidden>เล่น 6 คนเสมอ คอมพิวเตอร์เติมให้ครบ ไม่จับเวลา แต่ไฟดับถี่ขึ้นเรื่อยๆ คะแนนรวมทุกรอบจนกว่าจะออกจากห้อง</p>
   <div id="xWho"><p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
   <p class="lab" id="lC"></p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
-  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg" id="nZ"></div><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg" id="nR"></div></div>
+  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg six" id="nZ"></div><p class="hint"></p><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg six" id="nR"></div><p class="hint"></p></div>
   <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div></div>
   <p class="lab">ความเก่งของคอมพิวเตอร์</p><div class="seg" id="nL"></div>
   <button class="go" data-do="start" id="bStart">เริ่มเล่น</button><button class="plain" data-do="back">กลับ</button>

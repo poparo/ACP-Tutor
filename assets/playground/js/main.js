@@ -79,8 +79,10 @@
   const digit = d => { if (busy) return; G.sound.click(); msg = ''; if (d === 'x') digits = digits.slice(0, -1); else if (digits.length < 5) digits += d; if (digits.length < 5) return fill.rooms(); const code = digits; link('enter', () => net.line.enter(code), () => { wKey = ''; net.join('h', me.who); show('wait'); }); };
   const joinRound = h => { if (h.st === 'play' && h.rn !== net.rn && h.s) { net.rn = h.rn; begin(h.set, h.pl, h.rn); } };
   const roster = () => { const p = plan(), used = new Set(p.H.map(q => q.who)), free = G.CAST.map((_, i) => i).filter(i => !used.has(i)).sort(() => Math.random() - .5), r = p.H.map(q => ({ who: q.who, side: secret() ? 'r' : q.side, kind: q.me ? 'me' : 'peer', peer: q.id })); let c = secret() ? 0 : p.c - p.hc; for (let i = 0; i < p.cpu; i++) r.push({ who: free[i % free.length], side: c-- > 0 ? 'c' : 'r', kind: 'cpu' }); return { r, hc: p.hc }; };
-  const stop = () => { if (play) { play.end(); play = null; } };
-  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; play = new G.Play({ st: stage, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
+  // the stage in front: built the first time it is asked for, then kept. The pages stand in the first one.
+  const places = {}, at = id => { if (stage && stage.id === id) return; if (G.world) { G.world.g.removeFromParent(); if (G.world.off) G.world.off(); } if (!places[id]) { const st = G.STAGE[id](); places[id] = { st, nav: new G.Nav(st), world: new (G.WORLDS && G.WORLDS[id] || G.World)(st) }; } const p = places[id]; stage = p.st; nav = p.nav; G.world = p.world; G.scene.add(G.world.g); if (G.world.on) G.world.on(); };
+  const stop = () => { if (play) { play.end(); play = null; at('playground'); } };
+  const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; at(s.stage); play = new G.Play({ st: stage, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };
   const tellSet = () => ({ mine: set.mine, draw: drawing(), mode: me.mode }), now = () => { if (dr) return dr.view(); const h = net.role === 'guest' && net.hear(); return h && h.dr || null; };
   // with the draw, the hands decide the sides first
   const start = () => { const { r, hc } = roster(); if (!drawing()) return go(r, hc); stop(); r.forEach(q => q.side = 'r'); dr = new G.Draw(r, plan().c); drT = 0; dKey = ''; if (hero) hero.root.visible = false; show('draw'); };
@@ -117,7 +119,7 @@
     R.render(G.scene, G.camera);
   };
   setTimeout(() => {
-    try { stage = G.STAGE.playground(); nav = new G.Nav(stage); G.world = new G.World(stage); G.scene.add(G.world.g); portraits(); } catch (e) { $('load').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้'; throw e; }
+    try { at('playground'); portraits(); } catch (e) { $('load').textContent = 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้'; throw e; }
     $('pick').append(...G.CAST.map((c, i) => { const b = face(el('button', 'face'), i); b.setAttribute('aria-label', c.name); b.onclick = () => { me.who = i; save(); G.sound.click(); fill.title(); }; return b; })); document.title = G.TITLE; G.mute(!me.sound); size(); show('title'); $('pick').children[me.who].scrollIntoView({ inline: 'center', block: 'nearest' }); $('load').remove(); requestAnimationFrame(frame); G.test = { R, me, set, plan, start, show, DO, get page() { return page; }, get q() { return q; }, get dr() { return dr; }, get now() { return now(); } };
   }, 30);
 }

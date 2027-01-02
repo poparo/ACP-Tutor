@@ -11,11 +11,13 @@
       }
       for (const a of N) for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) {
         if (!di && !dj) continue; for (const b of at[(a.i + di) * n + a.j + dj] || []) {
-          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5)) continue;
+          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (st.floors && dy < -B.step && G.blocked(st, b.x, b.y, b.z, .5 - dy, .02, .1))) continue; // with floors above each other nobody drops through one
           const h = a.crawl || b.crawl ? B.crawl : B.stand, top = Math.max(a.y, b.y); let bad = false; for (const t of [.3, .5, .7]) if (G.blocked(st, lerp(a.x, b.x, t), top, lerp(a.z, b.z, t), h, B.step, .36)) bad = true;
           if (bad) continue; const c = Math.round((di && dj ? 14 : 10) * (b.crawl ? 1.9 : 1) + (dy < -.6 ? 6 : 0)); a.out.push([b.id, c]); b.in.push([a.id, c]);
         }
       }
+      // the same ways once more as plain rows of numbers: flood runs many times a second, and a large stage has 10,000 spots
+      this.ways = {}; for (const k of ['out', 'in']) { const s = new Int32Array(N.length + 1), w = []; N.forEach((o, i) => { for (const [b, c] of o[k]) w.push(b, c); s[i + 1] = w.length; }); this.ways[k] = { s, w: Int32Array.from(w) }; }
       // keep only the spots that can be reached from the open ground
       const s = this.near(st.start.x, 0, st.start.z, true), f = this.flood([[s.id, 0]], 'out'), g = this.flood([[s.id, 0]], 'in'); for (const o of N) o.ok = f[o.id] < FAR && g[o.id] < FAR; this.good = N.filter(o => o.ok && !o.ramp && !o.crawl);
     }
@@ -26,9 +28,9 @@
     }
     // cheapest cost from the given spots to everywhere ('out') or from everywhere to them ('in'), in tenths of a metre. The starting costs may differ.
     flood(from, dir) {
-      const N = this.nodes, D = new Int32Array(N.length).fill(FAR), Q = []; let lo = 1e9, hi = -1e9; for (const [, c] of from) { lo = Math.min(lo, c); } const put = (id, c) => { const k = c - lo; (Q[k] || (Q[k] = [])).push(id); if (k > hi) hi = k; };
+      const N = this.nodes, { s, w } = this.ways[dir], D = new Int32Array(N.length).fill(FAR), Q = []; let lo = 1e9, hi = -1e9; for (const [, c] of from) { lo = Math.min(lo, c); } const put = (id, c) => { const k = c - lo; (Q[k] || (Q[k] = [])).push(id); if (k > hi) hi = k; };
       for (const [id, c] of from) if (c < D[id]) { D[id] = c; put(id, c); }
-      for (let k = 0; k <= hi; k++) { const q = Q[k]; if (!q) continue; for (let t = 0; t < q.length; t++) { const id = q[t]; if (D[id] !== k + lo) continue; for (const [b, c] of N[id][dir]) if (k + lo + c < D[b]) { D[b] = k + lo + c; put(b, D[b]); } } Q[k] = null; }
+      for (let k = 0; k <= hi; k++) { const q = Q[k]; if (!q) continue; for (let t = 0; t < q.length; t++) { const id = q[t]; if (D[id] !== k + lo) continue; for (let e = s[id], z = s[id + 1]; e < z; e += 2) { const b = w[e], v = k + lo + w[e + 1]; if (v < D[b]) { D[b] = v; put(b, v); } } } Q[k] = null; }
       return D;
     }
     // a place to run to: far from danger, but not into a dead end (Dijkstra maps, after the roguelike trick)

@@ -57,7 +57,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       }
     }
     pick(dt) {
-      this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z] = pick(free), n = this.nav.near(x, 3, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
+      this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z, y = 3] = pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
       for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = true; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }
     }
 
@@ -91,7 +91,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       q.to = null; if (best) { if (!best.hid) q.saw = this.t; q.target = best.id; }
       // a hard one stays near the frozen when nobody is close
       if (hard && ice.length && (!best || s > 110) && this.a.filter(o => o.side === 'c').indexOf(a) === 0) { const x = ice.reduce((k, f) => k + f.x, 0) / ice.length, f = ice.reduce((m, o) => Math.hypot(o.x - x, o.z) < Math.hypot(m.x - x, m.z) ? o : m); if (far(a, f) > 4) q.map = this.mapTo(f); else { const g = Math.atan2(a.z - f.z, a.x - f.x) + .9; q.map = N.flood([[N.near(f.x + Math.cos(g) * 3.5, f.y, f.z + Math.sin(g) * 3.5).id, 0]], 'in'); } return; }
-      if (!best) { q.target = null; if (!q.goal || Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < 1.6 || Math.random() < .04) { const b = hard || Math.random() < .3 ? pick(this.st.bushes) : pick(N.good); q.goal = N.near(b.x, 0, b.z); } q.map = N.flood([[q.goal.id, 0]], 'in'); return; }
+      if (!best) { q.target = null; if (!q.goal || Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < 1.6 || Math.random() < .04) { const b = hard || Math.random() < .3 ? pick(this.st.bushes) : pick(N.good); q.goal = N.near(b.x, this.st.floors ? b.y || 0 : 0, b.z); } q.map = N.flood([[q.goal.id, 0]], 'in'); return; }
       const d = far(a, best), k = Math.min(1.6, d / L.chase) * L.lead, x = best.x + (best.vx || 0) * k, z = best.z + (best.vz || 0) * k; if (d < 3 && Math.abs(a.y - best.y) < .5 && N.clear(a.x, a.y, a.z, best.x, best.z)) { const m = Math.min(k, .25); q.to = { x: best.x + (best.vx || 0) * m, z: best.z + (best.vz || 0) * m }; return; }
       if (d < 1.9) { q.to = { x: best.x, z: best.z }; return; } q.map = N.flood([[N.near(x, best.y, z).id, 0]], 'in');
     }
@@ -102,7 +102,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       q.save = best ? best.id : null; if (best) { q.goal = null; if (far(a, best) < 2 && Math.abs(a.y - best.y) < .5) q.to = { x: best.x, z: best.z }; else q.map = this.mapTo(best); return; }
       const g = (!start || this.mode.free) && this.drops.find(o => far(a, o) < 9 && this.danger[N.near(o.x, o.y, o.z).id] > 60 && (this.mode.free ? this.mode.may(a, o.k) : !(o.k && a.shield))); if (g) { q.goal = null; q.map = N.flood([[N.near(g.x, g.y, g.z).id, 0]], 'in'); return; }
       if (q.goal && Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < .9) { q.still = q.bush ? rand(3, 7) : rand(.2, 1.2); q.duck = q.bush; q.goal = null; return; }
-      if (!q.goal) { q.bush = Math.random() < .3; for (let i = 0; i < 12; i++) { const b = q.bush ? pick(this.st.bushes) : pick(N.good), o = N.near(b.x, 0, b.z); if (this.danger[o.id] > (start ? 90 : 70) && Math.hypot(o.x - a.x, o.z - a.z) < 18) { q.goal = o; break; } } if (q.goal) q.map = N.flood([[q.goal.id, 0]], 'in'); else q.map = this.away; }
+      if (!q.goal) { q.bush = Math.random() < .3; for (let i = 0; i < 12; i++) { const b = q.bush ? pick(this.st.bushes) : pick(N.good), o = N.near(b.x, this.st.floors ? b.y || 0 : 0, b.z); if (this.danger[o.id] > (start ? 90 : 70) && Math.hypot(o.x - a.x, o.z - a.z) < 18) { q.goal = o; break; } } if (q.goal) q.map = N.flood([[q.goal.id, 0]], 'in'); else q.map = this.away; }
     }
   };
 }

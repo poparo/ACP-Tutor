@@ -2,17 +2,18 @@
 // A stage gives: solids [{x0,x1,y0,y1,z0,z1}], ramp (the slide, runs down along +z), spin (the merry-go-round), bushes [{x,z,r}], half (half the width of the field).
 G.BODY = { r: .4, foot: .26, stand: 1.5, crawl: .7, step: .45, jump: 6.7, gravity: 18 };
 {
+  const all = (st, x, z) => st.at ? st.at(x, z) : st.solids; // a large stage gives at(x, z): only the solids within half a metre of a place
   const B = G.BODY, near = (s, x, z, r) => { const dx = x - Math.min(s.x1, Math.max(s.x0, x)), dz = z - Math.min(s.z1, Math.max(s.z0, z)); return dx * dx + dz * dz < r * r; };
   const rampY = (p, x, z) => p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 ? p.y0 + (p.y1 - p.y0) * (z - p.z0) / (p.z1 - p.z0) : null;
   // would a body of height h standing at y be inside something? step = how high an edge it may walk onto
   G.blocked = (st, x, y, z, h, step, r = B.r) => {
     if (Math.abs(x) > st.half - r || Math.abs(z) > st.half - r) return true;
-    for (const s of st.solids) if (s.y1 > y + step && s.y0 < y + h && near(s, x, z, r)) return true;
+    for (const s of all(st, x, z)) if (s.y1 > y + step && s.y0 < y + h && near(s, x, z, r)) return true;
     const q = rampY(st.ramp, x, z); return q !== null && q > y + step + .1 && q - .2 < y + h;
   };
   // the highest thing under the feet that is not above "top"; out: on = the slide or the merry-go-round
   G.floor = (st, x, z, top, r = B.foot) => {
-    let y = 0, on = null; for (const s of st.solids) if (s.y1 <= top && s.y1 > y && near(s, x, z, r)) y = s.y1;
+    let y = 0, on = null; for (const s of all(st, x, z)) if (s.y1 <= top && s.y1 > y && near(s, x, z, r)) y = s.y1;
     const q = rampY(st.ramp, x, z); if (q !== null && q <= top + .1 && q > y) { y = q; on = 'slide'; }
     const m = st.spin; if (m && m.h <= top && m.h > y && Math.hypot(x - m.x, z - m.z) < m.r + .1) { y = m.h; on = 'spin'; }
     return [y, on];
@@ -28,7 +29,7 @@ G.BODY = { r: .4, foot: .26, stand: 1.5, crawl: .7, step: .45, jump: 6.7, gravit
     const X = b.x + vx * dt, Z = b.z + vz * dt; if (free(X, Z)) { b.x = X; b.z = Z; } else if (free(X, b.z)) { b.x = X; b.vz *= .5; } else if (free(b.x, Z)) { b.z = Z; b.vx *= .5; } else { b.vx *= .5; b.vz *= .5; }
     b.leapt = false; if (i.jump && b.ground && !b.crouch) { b.vy = B.jump; b.ground = false; b.leapt = true; }
     b.vy = Math.max(-16, (b.vy || 0) - B.gravity * dt); let y = b.y + b.vy * dt;
-    if (b.vy > 0) for (const s of st.solids) if (s.y0 >= b.y + h - .1 && s.y0 < y + h && near(s, b.x, b.z, .3)) { b.vy = 0; y = b.y; break; }
+    if (b.vy > 0) for (const s of all(st, b.x, b.z)) if (s.y0 >= b.y + h - .1 && s.y0 < y + h && near(s, b.x, b.z, .3)) { b.vy = 0; y = b.y; break; }
     const [f, on] = G.floor(st, b.x, b.z, b.y + (b.vy > 0 ? 0 : step)); if (y <= f || (b.ground && b.vy <= 0 && b.y - f < B.step)) { b.y = f; b.vy = 0; b.ground = true; b.on = on; } else { b.y = y; b.ground = false; b.on = null; }
     if (m) b.yaw = turn(b.yaw, Math.atan2(mx, mz), Math.min(1, dt * 12)); else if (b.on === 'slide') b.yaw = turn(b.yaw, 0, Math.min(1, dt * 12));
     return b.on === 'slide' ? 0 : m;

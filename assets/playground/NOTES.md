@@ -68,6 +68,12 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 
 Tested at phone size in a desktop browser without a graphics card: every spot of both floors can be reached and left; 400 walks led like a computer player's, 223 of them between floors, none stuck; 36 rounds of computer players in Node; the stairs with the thumb stick; the camera over 25,000 pictures, never inside a wall or through a ceiling; the same luck gives the same 12 rounds in the playground before and after. Not tested: a real phone.
 
+## Sound
+
+Effects are in `js/sound.js`, music in `js/music.js`: three short tunes written for this game and played by the browser's own sound system, no files. `menu` on the pages and in the waiting room, `day` on the daytime stages, `night` in the mansion and the school at night; 1.28 times as fast for the last 20 seconds of a round with a clock. Silent on the pause page and after the round, and everything stops while the page is hidden. The music steps back for the warning heartbeat. `tunes()` in `js/main.js` decides which one; two buttons (sound, music) on the first page and the pause page are remembered.
+
+Sound may start only inside a finished touch, so `G.wake` listens to pointerup and click too: until v2.60.0 it listened to pointerdown alone, which an iPhone does not count. `navigator.audioSession` is set to `playback` so the iPhone's silent switch does not mute the game. The heartbeat has a higher part as well, since a phone's speaker cannot play the low one. Not tested: a real phone, and how it sounds to an ear.
+
 ## Several devices
 One device holds the round; the others send their own position and what they touched. In the draw the host collects the hands and sends them out only when all are turned.
 

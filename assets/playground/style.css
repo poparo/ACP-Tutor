@@ -25,6 +25,7 @@ h2 { font-size: 27px; line-height: 1.25; text-align: center; text-wrap: balance;
 .lab { font-weight: 700; margin-top: 4px; }
 ul { padding: 0; list-style: none; display: grid; gap: 9px; }
 li { padding-left: 20px; position: relative; } li::before { content: ''; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; border-radius: 3px; background: var(--sun); border: 2px solid var(--ink); }
+ol { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 9px; } ol li { padding-left: 38px; counter-increment: n; } ol li::before { content: counter(n); top: 0; width: 28px; height: 28px; line-height: 23px; border-radius: 50%; text-align: center; font-weight: 700; font-size: 16px; box-sizing: border-box; } #fAsk { display: grid; gap: 8px; }
 .red { color: #c22f27; } .blue { color: #17679f; }
 
 #title { justify-content: space-between; align-items: center; }

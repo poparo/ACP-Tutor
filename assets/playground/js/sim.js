@@ -24,8 +24,8 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     infect(a, n, still) { this.turn(a, 'c'); Object.assign(a, { inf: n, shoes: 0, shield: false, ball: false, safe: 0, call: 0, stun: still, dash: 0, cool: 1 }); }
     // the one button of this mode: a zombie dashes, a person throws
     act(a) { if (this.phase !== 'go' || !this.mode.free) return; if (a.side === 'c') { if (G.dash(a, this.set)) this.say('dash', a.id); } else if (a.ball) this.throw(a); }
-    // is the air free between two places?
-    sight(a, b) { const n = Math.ceil(far(a, b) / .3); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) + 1.1, z = lerp(a.z, b.z, t); if (this.st.solids.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y > s.y0 && y < s.y1)) return false; } return true; }
+    // is the air free between two places? h = how high above the feet
+    sight(a, b, h = 1.1) { const n = Math.ceil(far(a, b) / .3); for (let i = 1; i < n; i++) { const t = i / n, x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) + h, z = lerp(a.z, b.z, t); if (this.st.solids.some(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && y > s.y0 && y < s.y1)) return false; } return true; }
     // it looks for the zombie by itself: small thumbs cannot run and aim. Ahead counts more than behind, and one already wet last. miss = how far off a computer throws
     throw(a, miss = 0) {
       const B = G.ZOMBIE.ball; let to = null, s = 1e9; for (const z of this.a) { const d = far(a, z); if (z.side !== 'c' || d > B.far || !this.sight(a, z)) continue; const k = d * ((z.x - a.x) * Math.sin(a.yaw) + (z.z - a.z) * Math.cos(a.yaw) > 0 ? 1 : 1.5) + (z.stun > 0 ? 30 : 0); if (k < s) { s = k; to = z; } }
@@ -37,10 +37,12 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
         for (const a of this.a) if (a.side === 'c' && Math.hypot(a.x - b.x, a.z - b.z) < B.hit && b.y > a.y - .1 && b.y < a.y + 1.9) { a.stun = Math.max(a.stun, G.ZOMBIE.wet); a.wet = G.ZOMBIE.wet; this.say('wet', a.id, b.by); return false; }
         return b.y > 0 && b.t < 3 && Math.abs(b.x) < H && Math.abs(b.z) < H && !this.st.solids.some(s => b.x > s.x0 && b.x < s.x1 && b.z > s.z0 && b.z < s.z1 && b.y > s.y0 && b.y < s.y1); });
     }
+    // in a house a hand does not go through a wall, but it does go into a tunnel or under a table
+    reach(a, b) { return !this.st.up || this.sight(a, b) || this.sight(a, b, .5); }
     // a chaser's hand on a runner
     touch(c, r) { if (r.frozen || r.safe > 0 || c.side !== 'c' || r.side !== 'r' || c.stun > 0) return; if (r.shield) { r.shield = false; r.safe = 1.5; c.stun = 1.2; this.say('block', r.id, c.id); return; } this.mode.catch(this, c, r); c.stun = .35; }
     // what a guest's machine says it saw: checked loosely, as his picture is a moment old
-    claim(from, k, id) { if (k === 'throw') { if (this.a[from] && this.a[from].side === 'r') this.act(this.a[from]); return; } const a = this.a[from], b = this.a[id]; if (!a || !b || a === b || this.phase !== 'go' || far(a, b) > 3.2) return; if (k === 'tag') this.touch(a, b); else if (k === 'thaw' && a.side === 'r' && b.side === 'r' && !a.frozen && b.frozen) this.mode.meet(this, a, b); }
+    claim(from, k, id) { if (k === 'throw') { if (this.a[from] && this.a[from].side === 'r') this.act(this.a[from]); return; } const a = this.a[from], b = this.a[id]; if (!a || !b || a === b || this.phase !== 'go' || far(a, b) > 3.2 || !this.reach(a, b)) return; if (k === 'tag') this.touch(a, b); else if (k === 'thaw' && a.side === 'r' && b.side === 'r' && !a.frozen && b.frozen) this.mode.meet(this, a, b); }
     step(dt, mine) {
       if (this.phase === 'over') return; this.t += dt;
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); this.mode.go(this); } } else this.left -= dt;
@@ -48,16 +50,16 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       for (const a of this.a) {
         a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') G.dashTick(a, this.set, dt);
         const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
-        a.hid = a.crouch && a.y < .5 && G.bushAt(this.st, a.x, a.z) >= 0;
+        a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase === 'count' && this.mode.free) this.pick(dt);
       if (this.phase === 'go') {
-        this.fly(dt); for (const a of this.a) for (const b of this.a) { if (a === b || Math.abs(a.y - b.y) > R.high) continue; const d = far(a, b); if (a.side === 'c' && b.side === 'r') { if (d < (a.kind === 'cpu' && b.kind === 'peer' ? .85 : R.reach)) this.touch(a, b); } else if (a.side === 'r' && b.side === 'r' && a.id < b.id && d < R.reach) { this.mode.meet(this, a, b); this.mode.meet(this, b, a); } }
+        this.fly(dt); for (const a of this.a) for (const b of this.a) { if (a === b || Math.abs(a.y - b.y) > R.high) continue; const d = far(a, b); if (a.side === 'c' && b.side === 'r') { if (d < (a.kind === 'cpu' && b.kind === 'peer' ? .85 : R.reach) && this.reach(a, b)) this.touch(a, b); } else if (a.side === 'r' && b.side === 'r' && a.id < b.id && d < R.reach && this.reach(a, b)) { this.mode.meet(this, a, b); this.mode.meet(this, b, a); } }
         this.pick(dt); const w = this.mode.over(this) || (this.left <= 0 ? this.mode.late : null); if (w) { this.win = w; this.phase = 'over'; this.left = Math.max(0, this.left); this.say('over'); }
       }
     }
     pick(dt) {
-      this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z] = pick(free), n = this.nav.near(x, 3, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
+      this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z, y = 3] = pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
       for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = true; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }
     }
 
@@ -91,18 +93,18 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       q.to = null; if (best) { if (!best.hid) q.saw = this.t; q.target = best.id; }
       // a hard one stays near the frozen when nobody is close
       if (hard && ice.length && (!best || s > 110) && this.a.filter(o => o.side === 'c').indexOf(a) === 0) { const x = ice.reduce((k, f) => k + f.x, 0) / ice.length, f = ice.reduce((m, o) => Math.hypot(o.x - x, o.z) < Math.hypot(m.x - x, m.z) ? o : m); if (far(a, f) > 4) q.map = this.mapTo(f); else { const g = Math.atan2(a.z - f.z, a.x - f.x) + .9; q.map = N.flood([[N.near(f.x + Math.cos(g) * 3.5, f.y, f.z + Math.sin(g) * 3.5).id, 0]], 'in'); } return; }
-      if (!best) { q.target = null; if (!q.goal || Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < 1.6 || Math.random() < .04) { const b = hard || Math.random() < .3 ? pick(this.st.bushes) : pick(N.good); q.goal = N.near(b.x, 0, b.z); } q.map = N.flood([[q.goal.id, 0]], 'in'); return; }
+      if (!best) { q.target = null; if (!q.goal || Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < 1.6 || Math.random() < .04) { const b = hard || Math.random() < .3 ? pick(this.st.bushes) : pick(N.good); q.goal = N.near(b.x, this.st.up ? b.y : 0, b.z); } q.map = N.flood([[q.goal.id, 0]], 'in'); return; }
       const d = far(a, best), k = Math.min(1.6, d / L.chase) * L.lead, x = best.x + (best.vx || 0) * k, z = best.z + (best.vz || 0) * k; if (d < 3 && Math.abs(a.y - best.y) < .5 && N.clear(a.x, a.y, a.z, best.x, best.z)) { const m = Math.min(k, .25); q.to = { x: best.x + (best.vx || 0) * m, z: best.z + (best.vz || 0) * m }; return; }
-      if (d < 1.9) { q.to = { x: best.x, z: best.z }; return; } q.map = N.flood([[N.near(x, best.y, z).id, 0]], 'in');
+      if (d < 1.9 && (!this.st.up || F[this.spot(best).id] < 45)) { q.to = { x: best.x, z: best.z }; return; } q.map = N.flood([[N.near(x, best.y, z).id, 0]], 'in');
     }
     evade(a, L) {
       const q = a.ai, N = this.nav, n = this.spot(a), d = this.danger[n.id] / 10, start = this.phase === 'count'; q.to = null;
       if (!start && d < L.flee + (q.fled ? 2.5 : 0) && a.safe < 1) { q.fled = true; q.goal = null; q.still = 0; q.map = this.away; return; } q.fled = false; if (q.still > 0) return;
       let best = null, s = 1e9; for (const f of this.a) { if (!f.frozen || f.side !== 'r') continue; const c = this.mapTo(f)[n.id] / 10, risk = this.danger[this.spot(f).id] / 10, by = this.a.filter(o => o !== a && o.kind === 'cpu' && o.ai.save === f.id).length; if (by > 1 || risk * L.dare < Math.min(c * .75, 4.5) + .5) continue; const k = c + by * 8 - (f.call > 0 ? 10 : 0); if (k < s) { s = k; best = f; } }
-      q.save = best ? best.id : null; if (best) { q.goal = null; if (far(a, best) < 2 && Math.abs(a.y - best.y) < .5) q.to = { x: best.x, z: best.z }; else q.map = this.mapTo(best); return; }
+      q.save = best ? best.id : null; if (best) { q.goal = null; if (far(a, best) < 2 && Math.abs(a.y - best.y) < .5 && (!this.st.up || this.mapTo(best)[n.id] < 45)) q.to = { x: best.x, z: best.z }; else q.map = this.mapTo(best); return; }
       const g = (!start || this.mode.free) && this.drops.find(o => far(a, o) < 9 && this.danger[N.near(o.x, o.y, o.z).id] > 60 && (this.mode.free ? this.mode.may(a, o.k) : !(o.k && a.shield))); if (g) { q.goal = null; q.map = N.flood([[N.near(g.x, g.y, g.z).id, 0]], 'in'); return; }
       if (q.goal && Math.hypot(a.x - q.goal.x, a.z - q.goal.z) < .9) { q.still = q.bush ? rand(3, 7) : rand(.2, 1.2); q.duck = q.bush; q.goal = null; return; }
-      if (!q.goal) { q.bush = Math.random() < .3; for (let i = 0; i < 12; i++) { const b = q.bush ? pick(this.st.bushes) : pick(N.good), o = N.near(b.x, 0, b.z); if (this.danger[o.id] > (start ? 90 : 70) && Math.hypot(o.x - a.x, o.z - a.z) < 18) { q.goal = o; break; } } if (q.goal) q.map = N.flood([[q.goal.id, 0]], 'in'); else q.map = this.away; }
+      if (!q.goal) { q.bush = Math.random() < .3; for (let i = 0; i < 12; i++) { const b = q.bush ? pick(this.st.bushes) : pick(N.good), o = N.near(b.x, this.st.up ? b.y : 0, b.z); if (this.danger[o.id] > (start ? 90 : 70) && Math.hypot(o.x - a.x, o.z - a.z) < 18) { q.goal = o; break; } } if (q.goal) q.map = N.flood([[q.goal.id, 0]], 'in'); else q.map = this.away; }
     }
   };
 }

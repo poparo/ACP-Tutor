@@ -32,7 +32,7 @@
     <p id="whoName"></p>
     <div id="pick"></div>
     <div class="row"><button class="go" data-do="solo">เล่น</button><button class="two" data-do="many">เล่นหลายคน</button></div>
-    <div class="row small"><button data-do="how">วิธีเล่น</button><button data-do="sound" id="bSound">เสียง: เปิด</button></div>
+    <div class="row small"><button data-do="how">วิธีเล่น</button><button data-do="sound" id="bSound">เสียง: เปิด</button><button data-do="music">เพลง: เปิด</button></div>
   </div>
 </section>
 
@@ -122,7 +122,7 @@
 
 <section id="pause" class="page sheet dim" hidden><div class="card">
   <h2>พักเกม</h2><p id="pNote" class="hint"></p>
-  <button class="go" data-do="resume">เล่นต่อ</button><button class="two" data-do="menu">กลับสู่เมนูหลัก</button><button class="plain" data-do="sound">เสียง: เปิด</button><button class="plain" data-do="quit">ออกเกม</button>
+  <button class="go" data-do="resume">เล่นต่อ</button><button class="two" data-do="menu">กลับสู่เมนูหลัก</button><div class="row"><button class="plain" data-do="sound">เสียง: เปิด</button><button class="plain" data-do="music">เพลง: เปิด</button></div><button class="plain" data-do="quit">ออกเกม</button>
 </div></section>
 
 <section id="leave" class="page sheet dim" hidden><div class="card">
@@ -139,7 +139,7 @@
 <div id="load">กำลังเตรียมสนาม</div>
 <script>
 if (parent === window || !parent.PlayHost) location.replace('../../#/game/playground');
-else ['site', 'lib/three.min', 'js/util', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+else ['site', 'lib/three.min', 'js/util', 'js/music', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
 </script>
 </body>
 </html>

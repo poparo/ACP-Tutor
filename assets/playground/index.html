@@ -103,14 +103,14 @@
 
 <section id="rooms" class="page sheet" hidden><div class="card">
   <div class="wL"><h2>เล่นหลายคน</h2><p id="rNote" class="hint"></p><div id="rList"></div>
-  <button class="go" data-do="open" id="bOpen">สร้างห้อง</button><button class="two" data-do="retry" id="bRetry" hidden></button></div>
+  <button class="go" data-do="open" id="bOpen">สร้างห้อง</button><button class="two" data-do="retry" id="bRetry" hidden></button><button class="two" data-do="near" id="bNear" hidden>อนุญาตให้ต่อกันในไวไฟ</button></div>
   <div id="rCode" hidden><p class="lab">หรือใส่รหัสห้องของเพื่อน</p><div id="rDigits" aria-live="polite"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="rPad"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="0">0</button><button data-n="x">ลบ</button></div></div>
   <button class="plain" data-do="back">กลับ</button><p class="ver"></p>
 </div></section>
 
 <section id="wait" class="page sheet" hidden><div class="card">
-  <div class="wL"><h2>ห้องพัก</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p></div>
+  <div class="wL"><h2>ห้องพัก</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p><button class="two" data-do="near" id="wNear" hidden>อนุญาตให้ต่อกันในไวไฟ</button></div>
   <div class="wR">  <div id="wPick"></div>
   <div id="wGo"><button class="go" data-do="ready" id="bReady">พร้อม</button><button class="go" data-do="start" id="bGo">เริ่มเล่น</button></div>
   <p id="wWhat" class="hint"></p><button class="two" data-do="choose" id="bWhat">เลือกด่านและแบบการเล่น</button>

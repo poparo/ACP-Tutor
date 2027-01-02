@@ -8,7 +8,18 @@
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] }, ...(window.PLAY_PEER || {}) }); // PLAY_PEER: another matching server, for the tests
   const read = d => { if (typeof d !== 'string' || d.length > 20000) return null; try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch (_) { return null; } };
   const WHY = { 'peer-unavailable': 'ไม่พบห้องนี้ ดูรหัสอีกครั้ง และให้เครื่องที่สร้างห้องเปิดหน้าห้องพักค้างไว้', full: 'ห้องนี้เต็มแล้ว เล่นได้ 4 เครื่อง', version: 'สองเครื่องเปิดเกมคนละรุ่น ปิดแล้วเปิดเกมใหม่ทั้งสองเครื่อง', mute: 'เจอห้องแล้ว แต่เครื่องที่สร้างห้องไม่ตอบ เปิดหน้าห้องพักบนเครื่องนั้นค้างไว้ แล้วลองใหม่', nets: 'เจอห้องแล้ว แต่สองเครื่องออกเน็ตคนละเส้น ปิดเน็ตมือถือกับ VPN ทั้งสองเครื่อง แล้วลองใหม่', rings: 'เจอห้องแล้ว แต่สองเครื่องอยู่คนละวงของไวไฟ ต่อไวไฟใหม่ให้เป็นตัวเดียวกัน แล้วลองใหม่',
-    apart: 'เจอห้องแล้ว แต่ไวไฟไม่ให้สองเครื่องนี้คุยกันตรงๆ ให้มือถือเครื่องหนึ่งแชร์เน็ต แล้วทุกเครื่องมาต่อ', network: 'ต่อตัวจับคู่เครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', lib: 'โหลดตัวเชื่อมเครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' };
+    apart: 'เจอห้องแล้ว แต่สองเครื่องคุยกันตรงๆ ไม่ได้ เครื่องไหนเป็น Android 17 ขึ้นไป ให้เปิด ตั้งค่า > แอป > Chrome > สิทธิ์ > อุปกรณ์ใกล้เคียง แล้วอนุญาต ถ้ายังไม่ได้ ให้มือถือเครื่องหนึ่งแชร์เน็ต แล้วทุกเครื่องมาต่อ', network: 'ต่อตัวจับคู่เครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', lib: 'โหลดตัวเชื่อมเครื่องไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' };
+
+  // Android 17 keeps an app away from the other devices on the Wi-Fi till its owner allows it ("Nearby devices"), and Chrome does not ask for that by itself when two pages want to talk: both offer good addresses and nothing arrives.
+  // The page cannot read that setting. It can only know that this is such an Android (Chrome's name tag always says 10; the hint tells the real one), and make Chrome ask by fetching something from the house. What comes back is thrown away.
+  const droid = G.droid = { v: 0, held: () => droid.v >= 17, at: '', asked: false };
+  try { const u = navigator.userAgentData; if (u && u.platform === 'Android') u.getHighEntropyValues(['platformVersion']).then(h => { droid.v = parseInt(h.platformVersion, 10) || 0; }).catch(() => {}); } catch (_) {}
+  const PRIV = /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./;
+  droid.ask = async () => {
+    droid.asked = true; const url = 'http://' + (PRIV.test(droid.at) ? droid.at : '192.168.1.1') + '/', o = { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }, cut = new AbortController(), late = setTimeout(() => cut.abort(), 30000);
+    try { let q; try { q = new Request(url, { ...o, targetAddressSpace: 'local' }); } catch (_) { q = new Request(url, o); } await fetch(q, { signal: cut.signal }); } catch (_) {} clearTimeout(late);
+  };
+  const meet = pc => { try { const m = [...String(pc.remoteDescription.sdp).matchAll(/a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ host/g)].map(x => x[1]).find(ip => PRIV.test(ip)); if (m) droid.at = m; } catch (_) {} }; // the other device's address in the house: the one to ask about; kept in this page only
 
   // Why two devices did not reach each other, from the addresses each of them offered. Nothing of it is sent or kept; the page shows letters only: H an address in the house, M one hidden by the browser (.local), S the address on the internet, 6 IPv6, 0 none.
   G.lineLook = (a, b) => {
@@ -34,7 +45,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); return; } if (away && Date.now() - away > 3000) fresh(); else again(); away = 0; }); addEventListener('online', fresh);
     // the device that opened the room: somebody is at the door
     const knock = c => {
-      let g = null; const at = L.door = Date.now(), gone = () => { if (!g && L.door === at) { L.door = 0; L.missed = Date.now(); changed(); } }, wait = setTimeout(gone, 25000); changed(); // door: somebody is trying to come in; missed: when somebody could not
+      let g = null; const at = L.door = Date.now(), gone = () => { meet(c.peerConnection); if (!g && L.door === at) { L.door = 0; L.missed = Date.now(); changed(); } }, wait = setTimeout(gone, 14500); changed(); // door: somebody is trying to come in; missed: when somebody could not
       const no = why => { try { c.send(JSON.stringify({ k: 'no', why })); } catch (_) {} setTimeout(() => c.close(), 400); };
       c.on('data', d => { const m = read(d); if (!m || L.me !== 'h') return; if (g) return hear(g, m); if (m.k !== 'hi') return; if (m.v !== VER) return no('version'); if (links.size >= G.DEVICES - 1) return no('full'); clearTimeout(wait); L.door = L.missed = 0; const id = 'g' + ++made; g = { id, c, p: {}, at: Date.now(), heard: Date.now(), in: true, q: null }; links.set(id, g); take(g, m.p); send(g, { k: 'hi', id, p: mine }); changed(); });
       c.on('close', () => { clearTimeout(wait); if (g) drop(g); else gone(); });
@@ -50,7 +61,7 @@
         // one try: till the other device has said hello. The first address pair does not always work, so a second try takes new ones
         const dial = (wait) => new Promise((ok, no) => {
           const c = peer.connect(PRE + code, { reliable: true, serialization: 'raw' }), pc = c.peerConnection, g = { id: 'h', c, p: {}, at: 0, heard: Date.now(), in: false, q: null }; let over = false; const sdp = k => { try { return pc[k] ? pc[k].sdp : ''; } catch (_) { return ''; } };
-          const end = f => v => { if (over) return; over = true; clearTimeout(late); clearInterval(met); L.lost = null; f(v); }, fail = e => { end(no)(e); if (!g.in) try { c.close(); } catch (_) {} }, apart = () => { const k = G.lineLook(sdp('localDescription'), sdp('remoteDescription')); L.look = k.code; fail(err(k.type)); };
+          const end = f => v => { if (over) return; over = true; clearTimeout(late); clearInterval(met); L.lost = null; f(v); }, fail = e => { end(no)(e); if (!g.in) try { c.close(); } catch (_) {} }, apart = () => { const k = G.lineLook(sdp('localDescription'), sdp('remoteDescription')); L.look = k.code; meet(pc); fail(err(k.type)); };
           const late = setTimeout(apart, wait), t0 = Date.now(), met = setInterval(() => { if (L.step !== 'met' && sdp('remoteDescription')) { L.step = 'met'; changed(); } else if (!over && !sdp('remoteDescription') && Date.now() - t0 > 7000) apart(); }, 200); L.lost = fail;
           c.on('open', () => send(g, { k: 'hi', v: VER, p: mine })); c.on('close', () => { if (!g.in) apart(); drop(g); });
           c.on('data', d => { const m = read(d); if (!m || t !== nth) return; if (g.in) return hear(g, m); if (over) return; if (m.k === 'no') fail(err(String(m.why))); else if (m.k === 'hi') { L.me = String(m.id); take(g, m.p); g.heard = Date.now(); g.in = true; links.set('h', g); g.q = { ...mine }; soon(); end(ok)(); } });
@@ -59,7 +70,7 @@
         L.code = code; beat = setInterval(pulse, 1000);
       },
       close() { nth++; clearInterval(beat); clearTimeout(timer); timer = 0; flush(); for (const g of links.values()) send(g, { k: 'bye' }); links = new Map(); const p = peer; peer = null; L.me = null; L.code = ''; L.lost = null; L.off = false; L.door = L.missed = 0; if (p) setTimeout(() => { try { p.destroy(); } catch (_) {} }, 200); },
-      why: e => (WHY[e.type] || 'ต่อกันไม่ได้ ลองใหม่อีกครั้ง (' + e.type + ')') + (L.look && ['apart', 'nets', 'rings'].includes(e.type) ? ' (รหัสอาการ ' + L.look + ')' : '')
+      why: e => (e.type === 'apart' && droid.held() ? 'เจอห้องแล้ว แต่สองเครื่องคุยกันไม่ได้ เครื่องนี้เป็น Android ' + droid.v + ' ต้องอนุญาตให้ Chrome คุยกับเครื่องอื่นในไวไฟก่อน แตะปุ่มด้านล่าง' : WHY[e.type] || 'ต่อกันไม่ได้ ลองใหม่อีกครั้ง (' + e.type + ')') + (L.look && ['apart', 'nets', 'rings'].includes(e.type) ? ' (รหัสอาการ ' + L.look + (droid.v ? ' A' + droid.v : '') + ')' : '')
     };
     return L;
   };

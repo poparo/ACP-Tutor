@@ -11,6 +11,7 @@
     beat() { tone('sine', 78, 46, .13, .5); tone('sine', 70, 42, .15, .4, .17); }, call() { tone('triangle', 660, 880, .14, .16); tone('triangle', 880, 660, .2, .16, .17); },
     tick() { tone('triangle', 620, 620, .08, .15); }, go() { tone('triangle', 784, 784, .1, .16); tone('triangle', 1175, 1175, .3, .16, .1); }, hurry() { tone('square', 990, 990, .06, .05); },
     won() { [392, 523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .4, .15, i * .1)); }, lost() { [440, 370, 294, 220].forEach((f, i) => tone('triangle', f, f * .97, .3, .15, i * .15)); },
+    zombie() { tone('sawtooth', 150, 62, .55, .16); tone('sawtooth', 113, 52, .6, .12, .05); tone('triangle', 420, 190, .3, .1); }, dash() { hiss(900, .3, .2, .7); tone('sawtooth', 110, 210, .22, .08); }, throw() { tone('sine', 300, 720, .14, .12); hiss(1500, .12, .08); }, splash() { hiss(1300, .28, .24, .6); hiss(3000, .18, .12, .7, .03); tone('sine', 520, 150, .16, .12); },
     click() { tone('triangle', 520, 690, .06, .12); }, no() { tone('triangle', 220, 160, .18, .16); }
   };
   G.sound = new Proxy(S, { get: (o, k) => (...a) => { const n = performance.now(); if (n - (last[k] || 0) < 45) return; last[k] = n; o[k] && o[k](...a); } });

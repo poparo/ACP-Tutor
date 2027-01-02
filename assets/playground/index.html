@@ -21,7 +21,7 @@
   <div id="arrows"></div>
   <div id="say"></div>
   <div id="big"></div>
-  <div id="keys"><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
+  <div id="keys"><button id="bAct" hidden></button><button id="bDuck">คลาน</button><button id="bJump">กระโดด</button></div>
 </div>
 
 <section id="title" class="page" hidden>
@@ -37,11 +37,23 @@
 
 <section id="how" class="page sheet" hidden><div class="card">
   <h2>วิธีเล่น</h2>
+  <p class="lab">แปะแข็ง</p>
   <ul>
     <li><b class="red">คนไล่</b> เรืองแสงสีแดง แตะใคร คนนั้นกลายเป็นน้ำแข็ง</li>
     <li><b class="blue">คนหนี</b> วิ่งไปแตะเพื่อนที่แข็ง เพื่อนจะละลายทันที</li>
     <li>โอน้อยออก: ทุกคนออกมือหงายหรือคว่ำ ฝั่งที่น้อยกว่ารอด เหลือ 2 คนเป่ายิ้งฉุบ คนแพ้เป็นคนไล่</li>
     <li>แข็งหมดทุกคนก่อนหมดเวลา คนไล่ชนะ ยังเหลือคนวิ่งอยู่ คนหนีชนะ</li>
+  </ul>
+  <p class="lab">ซอมบี้</p>
+  <ul>
+    <li>วิ่งเล่นก่อน 10 วินาที แล้วจะมีคน<b class="green">กลายเป็นซอมบี้</b> ไม่มีใครรู้ว่าใคร</li>
+    <li>โดนซอมบี้แตะ เราก็เป็นซอมบี้ ไปไล่แตะต่อได้เลย</li>
+    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก</li>
+    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุด 3 วินาที</li>
+    <li>หมดเวลาแล้วยังรอด ชนะทุกคน ถ้าติดเชื้อหมด คนสุดท้ายที่โดนเป็นที่ 1</li>
+  </ul>
+  <p class="lab">เล่นเหมือนกันทั้งสองแบบ</p>
+  <ul>
     <li>นิ้วซ้ายลากเพื่อวิ่ง นิ้วขวาลากเพื่อหันมอง</li>
     <li>คลานลอดอุโมงค์หรือใต้โต๊ะ หมอบในพุ่มไม้เพื่อซ่อน</li>
     <li>เก็บรองเท้าวิ่งเร็วขึ้น เก็บโล่กันแตะได้ 1 ครั้ง</li>
@@ -55,10 +67,12 @@
 
 <section id="setup" class="page sheet" hidden><div class="card">
   <h2>ตั้งค่าก่อนเล่น</h2><p class="code" hidden>รหัสห้อง <b></b></p>
-  <p class="lab">หาคนไล่ยังไง</p><div class="seg" id="nD"></div>
+  <p class="lab">เล่นแบบไหน</p><div class="seg" id="nM"></div>
+  <p class="lab" id="lD">หาคนไล่ยังไง</p><div class="seg" id="nD"></div>
   <p class="lab" id="sWho"></p><div id="sides"></div>
   <p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
-  <p class="lab">จำนวนคนไล่</p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
+  <p class="lab" id="lC"></p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
+  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg" id="nZ"></div><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg" id="nR"></div></div>
   <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div>
   <p class="lab">ความเก่งของคอมพิวเตอร์</p><div class="seg" id="nL"></div>
   <button class="go" data-do="start" id="bStart">เริ่มเล่น</button><button class="plain" data-do="back">กลับ</button>

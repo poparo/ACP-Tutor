@@ -2,9 +2,11 @@
 // Ids: 0-3 the family, 4-12 the monsters, in this order. Add new ones at the end.
 G.CAST = [...G.WHO.map((w, i) => ({ name: w.name, make: () => new G.Person(i), person: true })), ...G.ORDER.map(id => ({ name: G.KIND[id].name, make: () => G.monster(id), id }))];
 {
-  const TALL = 1.5, GREEN = new THREE.Color(.33, 1, .34); let wetM, zEye, zGlow, zArm;
+  const TALL = 1.5, GREEN = new THREE.Color(.33, 1, .34); let wetM, zEye, zGlow, zArm, lipM;
   // where the eyes are, in the little cubes of the part they are on: [part, [x, y, wide, high], ...], z = their front. Same order as G.CAST; the cockroach has its own head.
   const KID = ['head', 10, [2, 4, 2, 2], [7, 4, 2, 2]], EYES = [KID, KID, ['head', 10, [2, 5, 2, 2], [7, 5, 2, 2]], KID, ['body', 7, [1, 5, 3, 3], [5, 5, 3, 3]], ['body', 10, [2, 8, 3, 4], [7, 8, 3, 4]], ['lid', 10, [1, 3, 4, 4], [8, 3, 4, 4]], ['body', 11, [4, 8, 3, 2]], ['body', 9, [3, 6, 2, 2], [7, 6, 2, 2]], ['body', 11, [2, 19, 3, 3], [7, 19, 3, 3]], ['head', 11, [2, 5, 3, 3], [8, 5, 3, 3]], null, ['head', 12, [2, 6, 3, 2], [10, 6, 3, 2]]];
+  // mouths that are not simply under the eyes: [part, x, y, front, wide]; 6 the bin, 7 the lantern, 12 the demon king
+  const LIPS = { 6: ['body', 5.5, 9.6, 11, 9], 7: ['body', 5.5, 5.6, 11.4, 10], 12: ['head', 7.5, 3, 12.4, 8] };
   let ice, iceIn, iceM, edgeM, ringG, coneG, ballG, ballM; const ring = {};
   const shared = () => { if (ice) return; ice = new THREE.BoxGeometry(1.25, 1.8, 1.25); iceIn = new THREE.EdgesGeometry(ice); iceM = new THREE.MeshLambertMaterial({ color: 0x8fdcff, transparent: true, opacity: .55, emissive: 0x1c5f96, depthWrite: false }); edgeM = new THREE.LineBasicMaterial({ color: 0xffffff }); ringG = new THREE.RingGeometry(.5, .66, 28); ringG.rotateX(-Math.PI / 2); coneG = new THREE.ConeGeometry(.2, .36, 4); coneG.rotateX(Math.PI); ballG = new THREE.IcosahedronGeometry(1, 1); ballM = new THREE.MeshLambertMaterial({ color: 0xffdf5a, transparent: true, opacity: .3, emissive: 0x8a6a00, depthWrite: false, flatShading: true }); };
   const flat = c => ring[c] || (ring[c] = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9, depthWrite: false }));
@@ -22,6 +24,12 @@ G.CAST = [...G.WHO.map((w, i) => ({ name: w.name, make: () => new G.Person(i), p
       const m = this.m, parts = m.p || m, eye = (to, x, y, z, w, h, d) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), zEye), g = new THREE.Sprite(zGlow); e.position.set(x, y, z); g.position.set(x, y, z + d); g.scale.setScalar(Math.max(w, h) * 2.4); to.add(e, g); };
       if (this.bug) for (const s of [-1, 1]) eye(m.roach.head, s * .05, .016, .03, .032, .05, .03); else { const [part, z, ...l] = EYES[this.who], on = parts[part], { s, o } = on.geometry.userData; for (const [x, y, w, h] of l) eye(on, (x + w / 2 - o[0]) * s, (y + h / 2 - o[1]) * s, (z - o[2]) * s, w * s * 1.04, h * s * 1.04, s * .7); }
       if (this.C.person) this.zArms = [m.armL, m.armR]; else if (parts.aL && parts.aR) this.zArms = [parts.aL, parts.aR]; else { const mat = this.armM = G.solid(); this.zArms = [-1, 1].map(s => { const a = G.mesh(zArm, mat); a.position.set(s * (this.bug ? .15 : .4), .8, this.bug ? 0 : .3); this.tilt.add(a); return a; }); this.mats = [...this.mats, mat]; this.base.push(new THREE.Color(.75, .85, .6)); this.own = true; } if (parts.club) parts.club.visible = false; this.z = true;
+    }
+    // the purple mouth of somebody who has just drunk (Who's the Monster?), made the first time: a little under the eyes
+    lips(on) {
+      if (on && !this.mouth) { if (!lipM) lipM = new THREE.MeshBasicMaterial({ color: 0xb52bff }); const m = this.m, parts = m.p || m, e = this.mouth = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lipM);
+        if (this.bug) { e.scale.set(.13, .06, .09); e.position.set(0, -.07, .03); m.roach.head.add(e); } else { const [part, z, ...l] = EYES[this.who], [to, x, y, f, w] = LIPS[this.who] || [part, l.reduce((t, q) => t + q[0] + q[2] / 2, 0) / l.length, Math.min(...l.map(q => q[1])) - 2, z, 5], on = parts[to], { s, o } = on.geometry.userData; e.scale.set(s * w, s * 2.2, s * 1.4); e.position.set((x - o[0]) * s, (y - o[1]) * s, (f + .6 - o[2]) * s); on.add(e); } }
+      if (this.mouth) this.mouth.visible = !!on;
     }
     // s: crouch frozen side run safe shoes shield ground stun; mark = a ring colour for a human, or 0
     update(dt, s, mark) {

@@ -43,7 +43,7 @@
         else if (k === 'job') { S.shoes(); say('ภารกิจเสร็จ 1 อย่าง'); } else if (k === 'zone') { S.won(); say('ไปโซน ' + (i + 1) + ': ' + (this.st.who.zones[i] || {}).name); } else if (k === 'door') { S.won(); say('ประตูเปิดแล้ว รีบหนีออกไป!'); }
         else if (k === 'sit') { S.block(); if (a && (a === me || !a.unseen) && (a === me || far(a, me) < 12)) say(this.name(a) + 'ล้มนั่งแล้ว' + (a === me ? '' : ' เข้าไปใกล้แล้วโหวตได้')); } else if (k === 'vote') S.tick();
         else if ((k === 'caught' || k === 'voted') && a) { if (!a.fresh || a === me) this.burst(a, ['#ffffff', '#d9c2ff', '#ffe14a'], 22); S.poof(); say(a === me ? (k === 'voted' ? 'เราโดนโหวตออก' : 'โดนปีศาจจับได้') + ' กลายเป็นผีป่วนแล้ว' : this.name(a) + (k === 'voted' ? ' โดนโหวตออก' : ' โดนปีศาจจับ')); if (a === me) { G.inp.duck = false; if (navigator.vibrate) try { navigator.vibrate(120); } catch (_) {} } }
-        else if (k === 'gone' && a) { S.won(); say(this.name(a) + (a === me ? 'หนีออกได้แล้ว!' : ' หนีออกไปแล้ว')); if (a === me) G.inp.duck = false; } else if (k === 'over') { this.mode.won({ ...me, bad: this.my.bad }, this.a, this.win) ? S.won() : S.lost(); this.endT = 2.4; } }
+        else if (k === 'gone' && a) { S.won(); say(this.name(a) + (a === me ? 'หนีออกได้แล้ว!' : ' หนีออกไปแล้ว')); if (a === me) G.inp.duck = false; } else if (k === 'over') { const P = v.a.map(q => this.mode.score(q, v.a)); P[me.id] === Math.max(...P) ? S.won() : S.lost(); this.endT = 2.4; } }
       // news for this screen only. What is secret makes no sound: brothers and sisters sit side by side
       for (const [n, k, i, x] of v.mine) { if (n <= this.seen2) continue; this.seen2 = n; const a = this.a[i];
         if (k === 'drink') say('ดื่มแล้ว รอไฟดับ'); else if (k === 'ball') { S.shield(); say('ได้ลูกโป่งน้ำ ขว้างคนที่สงสัย'); } else if (k === 'kit') { S.shield(); say('ได้ชุดตรวจ ไปยืนใกล้คนที่สงสัย'); } else if (k === 'tested' && a) this.result = { t: 5, a, bad: !!x }; else if (k === 'wet') { S.splash(); if (x < W.ball.hits) say('โดนลูกโป่งน้ำ ' + x + '/' + W.ball.hits); } else if (k === 'hit') { S.splash(); if (x < W.ball.hits) say('ขว้างโดนแล้ว ' + x + '/' + W.ball.hits); } }
@@ -86,7 +86,7 @@
     }
     end() { G.sky(0); $('goal').hidden = $('bUse').hidden = true; $('bDuck').textContent = 'คลาน'; $('hot').style.opacity = 0; super.end(); }
     // the last page: now everybody may know
-    result_() { const me = this.me, got = this.a.filter(a => a.gone), bad = this.a.filter(a => a.bad), w = this.win === 'r'; return { who: w ? (me.gone ? 'เราหนีออกได้ ชนะ!' : 'คนที่หนีออกได้ชนะ!') : me.bad ? 'เราชนะ! ไม่มีใครหนีได้' : 'ฝ่ายติดเชื้อชนะ!', why: 'คนติดเชื้อคือ ' + bad.map(a => this.name(a)).join(' กับ '), list: [...got, ...this.a.filter(a => !a.gone && !a.bad), ...bad].map(a => [a.who, this.name(a), a.gone ? 'หนีออกได้' : a.bad ? 'ติดเชื้อ' : 'ออกไม่ทัน', a.bad ? 'c' : a.gone ? 'w' : '']) }; }
+    result_() { const P = a => this.mode.score(a, this.a), l = [...this.a].sort((a, b) => P(b) - P(a) || !!b.gone - !!a.gone), top = P(l[0]), mine = P(this.me); return { who: 'เราได้ ' + mine + ' คะแนน' + (mine === top ? ' ที่ 1!' : ''), why: 'คนติดเชื้อคือ ' + this.a.filter(a => a.bad).map(a => this.name(a)).join(' กับ '), list: l.map(a => [a.who, this.name(a), (a.gone ? 'หนีออกได้' : a.bad ? 'ติดเชื้อ' : 'ออกไม่ทัน') + ' · ' + P(a) + ' คะแนน', a.bad ? 'c' : a.gone ? 'w' : '']) }; }
   };
   G.MODES.who.play = G.WhoPlay;
 }

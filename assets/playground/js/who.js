@@ -7,6 +7,7 @@ G.WTM = {
   demon: { me: 6.4, cpu: [5.2, 5.9, 6.5], wake: .8, back: 1.5, rest: 1.2, sight: 14 }, // speed of a person's and a computer's demon (by level); stands still when it turns; turns back so long before the light; rests after a catch
   potion: { lips: 4, most: 7, every: 3, reach: 1.8 }, // lips = how long the mouth stays purple
   ball: { most: 12, every: 1.5, hold: 3, hits: 3, speed: 14, fall: 9, far: 11, hit: .85 }, // most = on the field at once; hold = in one pocket; hits = how many make a player sit down
+  score: { away: 3, left: 1 }, // points at the end: for getting away; for each infected one, for every other person who did not get away
   sit: 8, safe: 3, // sitting after the third balloon; then nobody can hit him for so long
   vote: { near: 5, need: 2 }, // how close a voter must be, how many votes
   kit: { reach: 2.6, cpu: 45 }, // computer players leave the test kit alone for so long
@@ -150,5 +151,5 @@ G.WTM = {
     demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 24).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
     ev: rows(s.e, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8)]), mine: rows(s.p, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8), int(e[3], 0, 9)]),
     me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)) } }; };
-  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, stage: 'park', sim: G.WhoSim, read, mates: s => s.set.level, start() {}, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
+  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, stage: 'park', sim: G.WhoSim, read, mates: s => s.set.level, start() {}, score: (a, all) => a.bad ? W.score.left * all.filter(b => !b.bad && !b.gone).length : a.gone ? W.score.away : 0, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
 }

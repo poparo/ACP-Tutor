@@ -142,6 +142,12 @@ G.STAGE['school-night'] = () => {
   st.drops.push(...[[0.5, 8.5], [-17.5, 6.5], [18.5, 16.5], [-10.5, 20.5], [7.5, 21.5], [-17.5, -17.5], [-.5, -14.5], [9.5, -24.5], [18.5, -18], [-22.5, 32.5], [-15.5, 33.5], [7.5, 34.5], [-37.5, 35.5], [29.5, 29.5], [35.5, 28.5], [24.5, 33.5], [-1.5, 31.5], [-29.5, -35.5], [29.5, -35.5]].map(([x, z]) => [x, z, 0]));
 
   // which solids are near a place: each step looks at about ten instead of all of them
+  // Who's the Monster?: the jobs of three zones, one zone after the other, and the last door
+  st.who = { time: 9, zones: [
+    { name: 'สนามกลาง', jobs: [{ x: 0, z: -12.5, name: 'เก็บลูกบาส' }, { x: -14, z: 18.5, name: 'ตีเส้นสนามบอล' }, { x: 17.5, z: 10.5, name: 'ยกประตูบอล', two: true }] },
+    { name: 'ตึกฝั่งตะวันตก', jobs: [{ x: -33.5, z: 8.5, name: 'กวาดใต้ถุน' }, { x: -31.5, z: -5.5, name: 'ติดบอร์ดความรู้' }, { x: -37.5, z: 6.5, y: 3.6, name: 'ยกโต๊ะเรียน ชั้น 2', two: true }] },
+    { name: 'ฝั่งสนามเด็กเล่น', jobs: [{ x: 33.5, z: 25.5, name: 'ปิดไฟหน้าสไลเดอร์' }, { x: 12.5, z: 24.5, name: 'เก็บกรวยจราจร' }, { x: 32.5, z: 38.5, name: 'เข็นม้าหมุน', two: true }] }
+  ], door: { x: -38.5, z: 30, r: Math.PI / 2 } };
   return st;
 };
 

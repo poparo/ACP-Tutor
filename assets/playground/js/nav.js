@@ -1,9 +1,10 @@
 // Ways for the computer players: one spot in each square metre on every floor they can stand on, joined where a body can walk, drop or slide.
 {
   const B = G.BODY, FAR = 1e6;
+  // strict: no way down through a floor. Always so in a stage with an upstairs (st.up)
   G.Nav = class {
-    constructor(st) {
-      this.st = st; const n = st.half * 2, N = this.nodes = [], at = this.at = {}; this.n = n;
+    constructor(st, strict) {
+      this.st = st; this.strict = strict = !!(strict || st.up); const n = st.half * 2, N = this.nodes = [], at = this.at = {}; this.n = n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const x = i - st.half + .5, z = j - st.half + .5, ys = new Set([0]), S = G.around(st, x, z); for (const s of S) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) ys.add(s.y1);
         const m = st.spin; if (m && Math.hypot(x - m.x, z - m.z) < m.r) { ys.delete(0); ys.add(m.h); } const p = st.ramp; let q = null; if (p && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) ys.add(q = p.y0 + (p.y1 - p.y0) * (z - p.z0) / (p.z1 - p.z0));
@@ -11,7 +12,7 @@
       }
       for (const a of N) for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) {
         if (!di && !dj) continue; for (const b of at[(a.i + di) * n + a.j + dj] || []) {
-          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (st.up && dy < -.6 && G.floor(st, b.x, b.z, a.y + B.step)[0] > b.y + .1) || (st.floors && dy < -B.step && G.blocked(st, b.x, b.y, b.z, .5 - dy, .02, .1))) continue; // not down through the floor above
+          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (strict && dy < -.6 && G.floor(st, b.x, b.z, a.y + B.step)[0] > b.y + .1) || (st.floors && dy < -B.step && G.blocked(st, b.x, b.y, b.z, .5 - dy, .02, .1))) continue; // not down through the floor above
           const h = a.crawl || b.crawl ? B.crawl : B.stand, top = Math.max(a.y, b.y); let bad = false; for (const t of [.3, .5, .7]) if (G.blocked(st, lerp(a.x, b.x, t), top, lerp(a.z, b.z, t), h, B.step, .36)) bad = true;
           if (bad) continue; const c = Math.round((di && dj ? 14 : 10) * (b.crawl ? 1.9 : 1) + (dy < -.6 ? 6 : 0)); a.out.push([b.id, c]); b.in.push([a.id, c]);
         }

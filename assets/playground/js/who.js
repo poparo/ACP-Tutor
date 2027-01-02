@@ -12,15 +12,16 @@ G.WTM = {
   vote: { near: 5, need: 2 }, // how close a voter must be, how many votes
   kit: { reach: 2.6, cpu: 45 }, // computer players leave the test kit alone for so long
   ghost: { wait: 20, speed: 11, high: 9 }, // a ghost's trick, every so many seconds
-  job: { time: 15, reach: 1.5, alone: 3 }, // alone = with so few players left inside, one is enough for a job for two
+  job: { time: 15, reach: 1.5, alone: 3 }, // time = seconds of work, unless the stage says otherwise (who.time: shorter where the ways are longer); alone = with so few players left inside, one is enough for a job for two
   cpu: { see: [.3, .55, .85], idle: [[5, 10], [3, 7], [1, 4]], miss: [1.1, .7, .3], arm: [1.3, .9, .6], unsure: .4 } // by level: chance to notice purple lips nearby, rest between jobs, how far off it throws, how long it takes to throw; chance to vote without knowing
 };
+// how far apart two are; on another floor counts as far away
+G.apart = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) + (Math.abs((a.y || 0) - (b.y || 0)) > 2.6 ? 15 : 0);
 {
-  const W = G.WTM, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), num = (x, lo, hi) => (x = Number(x), isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0), int = (x, lo, hi) => Math.round(num(x, lo, hi)), arr = (x, n) => (Array.isArray(x) ? x : []).slice(0, n), c = x => Math.round(x * 100), D1 = W.players; // ids from D1 up are demons: their own player's id is never sent
+  const W = G.WTM, far = G.apart, num = (x, lo, hi) => (x = Number(x), isFinite(x) ? Math.min(hi, Math.max(lo, x)) : 0), int = (x, lo, hi) => Math.round(num(x, lo, hi)), arr = (x, n) => (Array.isArray(x) ? x : []).slice(0, n), c = x => Math.round(x * 100), D1 = W.players; // ids from D1 up are demons: their own player's id is never sent
   const inside = a => !a.out && !a.gone;
-  // Its own copy of the ways: js/nav.js lets computer players on the tower aim for the ground right under the deck, where they stay for ever. The other two games have a clock and keep the map they have.
-  const ways = st => { if (st.who.nav) return st.who.nav; const N = new G.Nav(st), S = st.solids, through = (a, b) => b.y < a.y - .6 && S.some(s => b.x > s.x0 && b.x < s.x1 && b.z > s.z0 && b.z < s.z1 && s.y0 > b.y && s.y1 <= a.y + .1); for (const a of N.nodes) { a.out = a.out.filter(([id]) => !through(a, N.nodes[id])); a.in = a.in.filter(([id]) => !through(N.nodes[id], a)); }
-    const s = N.near(st.start.x, 0, st.start.z, true), f = N.flood([[s.id, 0]], 'out'), g = N.flood([[s.id, 0]], 'in'); for (const o of N.nodes) o.ok = f[o.id] < G.FAR && g[o.id] < G.FAR; N.good = N.nodes.filter(o => o.ok && !o.ramp && !o.crawl); return st.who.nav = N; };
+  // Its own ways in the first playground: the map there lets computer players on the tower aim for the ground right under the deck, where they stay for ever. The other two games have a clock and keep the map they have.
+  const ways = (st, nav) => nav.strict ? nav : st.who.nav || (st.who.nav = new G.Nav(st, true));
   // whom a balloon would fly at: whoever is most straight ahead. Used for the sign on the screen too.
   G.whoAim = (st, a, list) => { let to = null, s = 1e9; for (const b of list) { const d = far(a, b); if (b === a || d > W.ball.far || d < .01) continue; const k = ((b.x - a.x) * Math.sin(a.yaw) + (b.z - a.z) * Math.cos(a.yaw)) / d; if (k < .6 || !G.Sim.prototype.sight.call({ st }, a, b)) continue; const v = d * (2.2 - k); if (v < s) { s = v; to = b; } } return to; };
   // those who are out, or have got away, float about and pass through everything
@@ -29,10 +30,10 @@ G.WTM = {
   // Extra fields of a player: bad (infected), full (has drunk), demon, key (the demon's id this time), out, gone (got away), sit, hits, votes, ball (how many), kit, lips, hush (turned back, not yet seen), cd (the ghost's rest), pe (news for his own screen only)
   G.WhoSim = class extends G.Sim {
     constructor(st, nav, set, roster) {
-      super(st, ways(st), set, roster); Object.assign(this, { zone: 0, door: false, next: W.dark.first, every: W.dark.first, dark: 0, falls: [], ballT: 1, potT: 2, goals: new Map(), seq2: 0 });
+      super(st, ways(st, nav), set, roster); Object.assign(this, { zone: 0, door: false, next: W.dark.first, every: W.dark.first, dark: 0, falls: [], ballT: 1, potT: 2, goals: new Map(), seq2: 0 });
       for (const a of this.a) { Object.assign(a, { side: 'r', bad: false, full: false, demon: false, key: 0, out: false, gone: false, sit: 0, hits: 0, votes: [], ball: 0, kit: false, lips: 0, hush: 0, cd: 0, pe: [] }); a.ai = { t: rand(.3), moved: 0, sus: {}, idle: rand(1, 4) }; }
       const l = this.a.map(a => a.id); for (let n = 0; n < W.infected; n++) this.a[l.splice(Math.floor(Math.random() * l.length), 1)[0]].bad = true;
-      this.jobs = st.who.zones.map(z => z.jobs.map(j => ({ x: j.x, z: j.z, y: 0, two: !!j.two, p: 0, n: 0 }))); const k = pick(st.drops); this.put(4, k);
+      this.jobs = st.who.zones.map(z => z.jobs.map(j => ({ x: j.x, z: j.z, y: j.y || 0, two: !!j.two, p: 0, n: 0 }))); const k = pick(st.drops); this.put(4, k);
     }
     // the map of danger is only needed while there are demons
     maps() { const l = this.dark > 0 ? this.a.filter(a => a.demon) : []; if (l.length) { this.danger = this.nav.flood(l.map(a => [this.spot(a).id, 0]), 'out'); this.away = this.nav.flee(this.danger); } }
@@ -41,16 +42,16 @@ G.WTM = {
     byId(id) { return id >= D1 ? this.a.find(a => a.demon && a.key === id) : this.a[id] && !this.a[id].demon ? this.a[id] : null; }
     get now() { return this.jobs[this.zone] || []; }
     need(j) { return j.two && this.a.filter(inside).length > W.job.alone ? 2 : 1; }
-    put(k, [x, z]) { const n = this.nav.near(x, 3, z); this.drops.push({ id: ++this.seq, k, x: n.x, y: n.y, z: n.z }); }
+    put(k, [x, z, y = 3]) { const n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k, x: n.x, y: n.y, z: n.z }); }
 
     step(dt, mine) {
       if (this.phase === 'over') return; this.t += dt; mine = mine || { mx: 0, mz: 0 }; this.mapT -= dt; if (this.mapT <= 0) { this.mapT = .25; this.maps(); }
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); } } else this.power(dt);
       for (const a of this.a) {
         for (const k of ['safe', 'stun', 'wet', 'lips', 'hush', 'cd']) a[k] = Math.max(0, a[k] - dt); if (a.sit > 0 && (a.sit -= dt) <= 0) { a.sit = 0; a.votes = []; a.safe = W.safe; }
-        if (!inside(a)) { if (a.kind === 'me') a.run = G.float(this.st, a, mine, dt); else if (a.kind === 'cpu' && a.out && a.cd <= 0 && Math.random() < dt * .08) { const s = pick(this.nav.good); a.x = s.x; a.z = s.z; this.trick(a, Math.random() < .5 ? 'drop' : 'flick'); } continue; }
+        if (!inside(a)) { if (a.kind === 'me') a.run = G.float(this.st, a, mine, dt); else if (a.kind === 'cpu' && a.out && a.cd <= 0 && Math.random() < dt * .08) { const s = pick(this.nav.good); a.x = s.x; a.y = s.y + 1; a.z = s.z; this.trick(a, Math.random() < .5 ? 'drop' : 'flick'); } continue; }
         if (a.kind !== 'peer') { const still = a.sit > 0 || a.stun > 0; const i = still ? { mx: 0, mz: 0 } : a.kind === 'me' ? mine : this.think(a, dt); a.run = G.drive(this.st, a, i, dt, this.speed(a)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
-        a.hid = a.crouch && a.y < .5 && G.bushAt(this.st, a.x, a.z) >= 0;
+        a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase !== 'go') return; this.fly(dt); this.pick(dt); this.work(dt); this.grab(); this.falls = this.falls.filter(f => (f.t -= dt) > 0);
       if (this.door) for (const a of this.a) if (inside(a) && !a.bad && !(a.sit > 0) && far(a, this.st.who.door) < 2) { this.lose(a); a.gone = true; this.say('gone', a.id); }
@@ -63,16 +64,16 @@ G.WTM = {
       if (this.next <= 0) { this.every = Math.max(W.dark.least, this.every - W.dark.less); this.next += this.every; this.dark = W.dark.lasts; this.say('dark'); const l = this.a.filter(a => a.bad && a.full && inside(a)).sort(() => Math.random() - .5); l.forEach((a, i) => { Object.assign(a, { demon: true, full: false, key: D1 + i, stun: Math.max(a.stun, W.demon.wake), lips: 0, crouch: false }); a.ai.t = 0; }); this.maps(); }
     }
     // he leaves the field: the kit falls down for somebody else
-    lose(a) { if (a.kit) { a.kit = false; this.put(4, [a.x, a.z]); } Object.assign(a, { ball: 0, full: false, demon: false, sit: 0, lips: 0, stun: 0, votes: [], run: 0, vx: 0, vz: 0, alt: 1.5 }); }
+    lose(a) { if (a.kit) { a.kit = false; this.put(4, [a.x, a.z, a.y]); } Object.assign(a, { ball: 0, full: false, demon: false, sit: 0, lips: 0, stun: 0, votes: [], run: 0, vx: 0, vz: 0, alt: 1.5 }); }
     out(a, how) { this.lose(a); a.out = true; a.cd = 3; this.say(how, a.id); }
     grab() { for (const a of this.a) if (a.demon && !a.stun && !a.sit) for (const b of this.a) if (b !== a && inside(b) && !b.bad && !b.safe && Math.abs(a.y - b.y) < 1.4 && far(a, b) < (a.kind === 'cpu' && b.kind === 'peer' ? .85 : G.RULES.reach)) { a.stun = W.demon.rest; this.out(b, 'caught'); break; } }
     // jobs: whoever stands in the circle works, infected or not, so that nothing shows who is who
     work(dt) {
-      if (this.door) return; for (const j of this.now) { if (j.p >= 1) continue; j.n = this.a.filter(a => inside(a) && !a.demon && !a.sit && a.y < 1 && far(a, j) < W.job.reach).length; if (j.n >= this.need(j)) { j.p += dt / W.job.time; if (j.p >= 1) { j.p = 1; this.say('job', this.now.indexOf(j)); } } }
+      if (this.door) return; for (const j of this.now) { if (j.p >= 1) continue; j.n = this.a.filter(a => inside(a) && !a.demon && !a.sit && Math.abs(a.y - j.y) < 1 && far(a, j) < W.job.reach).length; if (j.n >= this.need(j)) { j.p += dt / (this.st.who.time || W.job.time); if (j.p >= 1) { j.p = 1; this.say('job', this.now.indexOf(j)); } } }
       if (this.now.every(j => j.p >= 1)) { this.zone++; if (this.zone >= this.jobs.length) { this.door = true; this.say('door'); } else this.say('zone', this.zone); }
     }
     pick(dt) {
-      const spot = () => { const f = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 2.5)); return f.length ? pick(f) : null; }, n = k => this.drops.filter(d => d.k === k).length;
+      const spot = () => { const f = this.st.drops.filter(([x, z, y = 0]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 2.5 && Math.abs(d.y - y) < 2)); return f.length ? pick(f) : null; }, n = k => this.drops.filter(d => d.k === k).length;
       for (const [k, T, o] of [[2, 'ballT', W.ball], [3, 'potT', W.potion]]) if ((this[T] -= dt) <= 0 && n(k) < o.most) { this[T] = o.every; const s = spot(); if (s) this.put(k, s); }
       for (const d of [...this.drops]) if (d.k !== 3) for (const a of this.a) { if (!inside(a) || a.demon || a.sit || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; if (d.k === 2 ? a.ball >= W.ball.hold : a.kind === 'cpu' && this.t < W.kit.cpu) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball++; else a.kit = true; this.tell(a, d.k === 2 ? 'ball' : 'kit'); break; }
     }
@@ -81,7 +82,7 @@ G.WTM = {
       const a = this.a[from]; if (!a || this.phase !== 'go' || a.gone) return; if (a.out) { if (k === 'drop' || k === 'flick') this.trick(a, k); return; } if (a.demon || a.sit > 0) return;
       if (k === 'throw') this.throwAt(a, G.whoAim(this.st, a, this.a.filter(inside))); else if (k === 'vote') this.vote(a, this.byId(id)); else if (k === 'drink') this.drink(a); else if (k === 'check') this.check(a, this.byId(id));
     }
-    trick(a, k) { if (a.cd > 0) return; a.cd = W.ghost.wait; if (k === 'flick') this.say('flick'); else this.falls.push({ id: ++this.seq, x: a.x, z: a.z, y: G.floor(this.st, a.x, a.z, 9)[0], t: 5 }); }
+    trick(a, k) { if (a.cd > 0) return; a.cd = W.ghost.wait; if (k === 'flick') this.say('flick'); else this.falls.push({ id: ++this.seq, x: a.x, z: a.z, y: G.floor(this.st, a.x, a.z, a.y + .3)[0], t: 5 }); }
     bottle(a) { return this.drops.find(d => d.k === 3 && Math.abs(a.y - d.y) < 1.4 && far(a, d) < W.potion.reach); }
     drink(a) {
       const d = this.bottle(a); if (!a.bad || a.full || !d) return; this.drops.splice(this.drops.indexOf(d), 1); a.full = true; a.lips = W.potion.lips; this.tell(a, 'drink');
@@ -151,5 +152,5 @@ G.WTM = {
     demons: rows(s.m, 3).map(r => ({ id: int(r[0], D1, D1 + 2), ...body(r, 1), sit: r[6] ? 1 : 0, votes: int(r[7], 0, 9) })), drops: rows(s.d, 24).map(d => ({ id: int(d[0], 0, 1e6), k: int(d[1], 2, 4), ...at(d, 2) })), balls: rows(s.b, 18).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })), falls: rows(s.f, 9).map(b => ({ id: int(b[0], 0, 1e6), ...at(b, 1) })),
     ev: rows(s.e, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8)]), mine: rows(s.p, 6).filter(e => typeof e[1] === 'string').map(e => [int(e[0], 0, 1e6), e[1], int(e[2], -1, 8), int(e[3], 0, 9)]),
     me: { bad: !!m[0], full: !!m[1], demon: !!m[2], kit: !!m[3], ball: int(m[4], 0, 9), hits: int(m[5], 0, 9), sit: num(m[6], 0, 999) / 10, cd: num(m[7], 0, 999) / 10, stun: m[8] ? 1 : 0, voted: arr(m[9], 9).map(i => int(i, 0, 8)) } }; };
-  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, stage: 'park', sim: G.WhoSim, read, mates: s => s.set.level, start() {}, score: (a, all) => a.bad ? W.score.left * all.filter(b => !b.bad && !b.gone).length : a.gone ? W.score.away : 0, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
+  G.MODES.who = { name: "Who's the Monster?", players: W.players, count: W.count, secret: true, private: true, sim: G.WhoSim, read, mates: s => s.set.level, start() {}, score: (a, all) => a.bad ? W.score.left * all.filter(b => !b.bad && !b.gone).length : a.gone ? W.score.away : 0, won: (a, all, win) => win === 'r' ? !!a.gone : !!win && !!a.bad };
 }

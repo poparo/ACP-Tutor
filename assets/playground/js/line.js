@@ -2,7 +2,7 @@
 // PeerJS's free server is used once, to let them find each other: it sees a room number and nothing else. No names leave a device, only which character, where it stands and what it touched.
 // Same four things as the other G.Line (me, all, tell, close), plus web, open() → the room's number, enter(number) and why(error). The device that opened the room is 'h'; the others talk only to it.
 {
-  const PRE = 'monster-playground-room-', VER = 5, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh', 'lo', 'lq'], room = G.Line, err = type => Object.assign(new Error(type), { type });
+  const PRE = 'monster-playground-room-', VER = 6, KEYS = ['h', 'j', 'who', 'st', 'set', 'pl', 'rn', 's', 'b', 'cl', 'dr', 'dh', 'lo', 'lq'], room = G.Line, err = type => Object.assign(new Error(type), { type });
   let lib = null; const load = () => lib = lib || (window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js' + location.search; s.onload = ok; s.onerror = () => { lib = null; s.remove(); no(err('lib')); }; document.head.append(s); }));
   // No relay: PeerJS's free one was shut down at the end of 2023, so two devices that cannot reach each other directly (often different networks) get the 'apart' message. A relay of our own would go in iceServers.
   const options = () => ({ debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, ...(window.PLAY_PEER || {}) }); // PLAY_PEER: another matching server, for the tests

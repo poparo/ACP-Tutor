@@ -87,8 +87,8 @@
       const to = []; if (go && !away) { if (my.bad && !my.full && !my.demon) { const b = v.drops.filter(d => d.k === 3).sort((p, q) => far(p, me) - far(q, me))[0]; if (b && far(b, me) > 3) to.push({ a: { x: b.x, y: b.y - .6, z: b.z, id: D1 + 3 }, k: 'drop' }); } if (v.door) { if (!my.bad || my.demon) to.push({ a: { ...this.st.who.door, y: 1.9, id: D1 }, k: 'door' }); } else this.jobs.forEach((j, i) => { if (v.jobs[i] && v.jobs[i].p < 1 && far(j, me) > 4) to.push({ a: { x: j.x, y: (j.y || 0) + 1.9, z: j.z, id: D1 + i }, k: v.jobs[i].need > 1 ? 'job two' : 'job' }); }); } G.hud.arrows(to);
     }
     end() { G.sky(0); $('goal').hidden = $('bUse').hidden = true; $('bDuck').textContent = 'คลาน'; $('hot').style.opacity = 0; super.end(); }
-    // the last page: now everybody may know. set.sum: the points from the rounds before this one
-    result_() { const P = a => this.mode.score(a, this.a), S = this.set.sum || [], T = a => (S[a.id] || 0) + P(a), more = S.some(v => v > 0), l = [...this.a].sort((a, b) => T(b) - T(a) || P(b) - P(a) || !!b.gone - !!a.gone), top = T(l[0]), mine = T(this.me); return { who: (more ? 'เรามีรวม ' : 'เราได้ ') + mine + ' คะแนน' + (mine === top ? ' ที่ 1!' : ''), why: 'คนติดเชื้อคือ ' + this.a.filter(a => a.bad).map(a => this.name(a)).join(' กับ '), list: l.map(a => [a.who, this.name(a), (a.gone ? 'หนีออกได้' : a.bad ? 'ติดเชื้อ' : 'ออกไม่ทัน') + ' +' + P(a) + ' · รวม ' + T(a), a.bad ? 'c' : a.gone ? 'w' : '']) }; }
+    // the last page: now everybody may know. The points are those of this round alone; every round starts again
+    result_() { const P = a => this.mode.score(a, this.a), l = [...this.a].sort((a, b) => P(b) - P(a) || !!b.gone - !!a.gone), mine = P(this.me); return { who: 'เราได้ ' + mine + ' คะแนน' + (mine === P(l[0]) ? ' ที่ 1!' : ''), why: 'คนติดเชื้อคือ ' + this.a.filter(a => a.bad).map(a => this.name(a)).join(' กับ '), list: l.map(a => [a.who, this.name(a), (a.gone ? 'หนีออกได้' : a.bad ? 'ติดเชื้อ' : 'ออกไม่ทัน') + ' +' + P(a), a.bad ? 'c' : a.gone ? 'w' : '']) }; }
   };
   G.MODES.who.play = G.WhoPlay;
 }

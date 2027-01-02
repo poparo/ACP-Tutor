@@ -31,6 +31,8 @@ G.CAST = [...G.WHO.map((w, i) => ({ name: w.name, make: () => new G.Person(i), p
         if (this.bug) { e.scale.set(.13, .06, .09); e.position.set(0, -.07, .03); m.roach.head.add(e); } else { const [part, z, ...l] = EYES[this.who], [to, x, y, f, w] = LIPS[this.who] || [part, l.reduce((t, q) => t + q[0] + q[2] / 2, 0) / l.length, Math.min(...l.map(q => q[1])) - 2, z, 5], on = parts[to], { s, o } = on.geometry.userData; e.scale.set(s * w, s * 2.2, s * 1.4); e.position.set((x - o[0]) * s, (y - o[1]) * s, (f + .6 - o[2]) * s); on.add(e); } }
       if (this.mouth) this.mouth.visible = !!on;
     }
+    // the cockroach takes off: its wings are heard by whoever is near
+    buzz(a, me) { const up = a.air > 0 && !a.fr && !a.frozen; if (up && !this.up && (!me || Math.hypot(a.x - me.x, a.z - me.z) < 16)) G.sound.fly(a === me ? 1 : .5); this.up = up; }
     // s: crouch frozen side run safe shoes shield ground stun; mark = a ring colour for a human, or 0
     update(dt, s, mark) {
       this.t += dt; const m = this.m, f = !!s.frozen, d = f ? 0 : dt, c = s.side === 'c'; const low = this.bug || s.crouch; this.duck = lerp(this.duck, low ? 1 : 0, Math.min(1, dt * 12)); const k = this.duck, run = f ? 0 : Math.min(1.3, s.run);

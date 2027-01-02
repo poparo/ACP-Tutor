@@ -13,7 +13,7 @@
    เกมที่จับเวลา: ใช้ GameBack.now() แทน Date.now() เวลาหยุดเองระหว่างถาม · เกมที่ขยับเองทุกเฟรม: ดู GameBack.asking() */
 (function () {
   'use strict';
-  var BIG = { rift: 1, chase: 1, sniper: 1, build: 1, lift: 1 }, TOP = 8, LOW = 3;
+  var BIG = { playground: 1, rift: 1, chase: 1, sniper: 1, build: 1, lift: 1 }, TOP = 8, LOW = 3;
   // สิ่งที่มีเฉพาะตอนเล่น: โครง round/match/hunt/sort, อะไรมาต่อไป, โครง stepgame/arith/hanyao, เกมสมการและจำนวน, words, mini, ภารกิจของ clock/fraction
   var PLAY = '.u-play,[data-pt="set"],.ar-top,.sv-play,.cs-play,.pb-play,.em-play,.wg-play,#mgPlay:not([hidden]),#mBox:not([hidden])';
   // ปุ่ม "เลือก Level" ของแต่ละเกม (ในหน้าเล่น หน้าผล และหน้าต่างจบรอบ) สองเกมสุดท้ายกดระดับที่เลือกอยู่ = ปิดภารกิจ

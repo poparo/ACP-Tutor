@@ -1,15 +1,25 @@
 # Monster Playground
 
-Freeze tag and zombie tag in 3D for a phone. Plain scripts, no build step. One stage so far. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
+Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, no build step. Five stages, and every mode can be played on each: the playground (40 x 40 m), and the park, the school field, the school at night and the mansion (80 x 80 m each). It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
 
 ## Files
 - `js/modes.js` the rules of each way to play. `freeze` and `zombie`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), which is how zombie works; hide-and-seek can be added here. All numbers of the zombie game are in `G.ZOMBIE`.
+- `js/who.js` Who's the Monster?: its rules, its computer players, and the view each device gets. All its numbers are in `G.WTM` at the top. `js/who-play.js` draws it. They extend `G.Sim` and `G.Play`; the two older games do not use them. Jobs and door are in `st.who` of every stage.
 - `js/draw.js` โอน้อยออก, one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
 - `js/sim.js` a round: touching, items, clock, computer players. All numbers are in `G.RULES` and `G.LEVELS`. No drawing, so it runs in Node.
 - `js/physics.js`, `js/nav.js` moving, jumping, crawling; ways for the computer players.
-- `js/stage-playground.js` the stage as plain boxes. A new stage = one more file with the same fields, plus its line in `G.STAGES`. `js/main.js` still builds only the playground.
+- `js/stage-playground.js` the stage as plain boxes. See "Stages" below.
 - `js/world.js` draws a stage. `js/body.js` one character (glow, ice, shield). `js/play.js` a round on the screen. `js/main.js` pages, buttons, Back. `js/net.js` several devices, `js/line.js` how their messages travel. `site.js` the ties to the site: exit, Back, save key.
 - `js/people.js`, `js/monsters.js`, `js/roach.js`, `js/util.js`, `lib/three.min.js` (three.js r160, MIT) copied from Rift in ACP-Tutor v2.56.0. Font: Mali (OFL).
+
+## Stages
+- One file each, `js/stage-*.js`. It adds its card to `G.STAGES` and its boxes to the stages by id; the picture of the card is `img/<id>.webp` (252 x 186). A stage needs `who: { zones, door: { x, z, r }, time? }` for Who's the Monster?, `time` being the seconds of a job (9 in the two houses, because the ways are longer).
+- `paint(c, P, s)` draws on the ground picture, `balls` are loose balls that are only drawn. A stage with a drawing of its own has `G.WORLDS[id]`, with `enter()` and `leave()` for its sky, fog and lights. `G.sky` in `js/main.js` darkens whatever light the stage has and puts the same light back.
+- `useStage` in `js/main.js` builds a stage the first time it is chosen and keeps it. Meanwhile the page says "กำลังเตรียมฉาก" (`prepare`). The host sends the stage's name with the settings, and a guest builds the same one as soon as the round starts.
+- `new G.Nav(st, strict)`: strict never leads a computer player down through a floor. All stages use it except the old playground, where freeze tag and zombie were left as they were; Who's the Monster? makes itself a strict one there.
+
+## School field (`js/stage-school.js`, id `school`)
+80 x 80 m, by day: football pitch in the middle, stands with a tunnel below in the west, basketball in the east, a school house with an open ground floor and a covered walk in the north, long jump, a garden and a small playground in the south. No real school's name, badge or photograph is used.
 
 ## Chosen while building
 - A human chaser runs 5.5, a human runner 5.2. Without it a chaser cannot catch a child who runs straight.
@@ -25,8 +35,39 @@ Freeze tag and zombie tag in 3D for a phone. Plain scripts, no build step. One s
 - Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 4 seconds of rest; both can be chosen on the page. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
 - Zombies pick up nothing: shoes would make them faster than people.
 - The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: it is always 3 seconds from the last hit. One balloon at a time.
-- On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` is 2, so a device with the older game is told to reload.
+- On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` went up, so a device with the older game is told to reload.
 - Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
+
+## Who's the Monster?
+- Always 6 players, at most 4 people; 2 of the 6 are drawn by luck, each with the same chance.
+- Nobody is told who is infected until the end, not even the other infected one. Every screen, also the host's, is drawn from `sim.view(id)`, which leaves out whatever that player may not know. A guest's view goes to that guest only (`to` in `js/line.js`), so it cannot be read on another guest's device. The host's device does hold the whole round in its memory, but never shows it.
+- All demons look the same (a big purple imp) and are sent without the player's id. In the dark a device hears only of those within `sight`. A demon turns back 1.5 seconds before the light and is not shown until then. What is secret makes no sound.
+- One drink is one blackout. A demon passes through the other infected one. At the end everybody gets points of his own (`G.WTM.score`): 3 for getting away; each infected one gets 1 for every other person who did not, voted out or not. The points add up from round to round until the room is left (or the first page is opened, when playing alone); the host keeps them (`sums` in `js/main.js`) and sends them with the round. A computer player who already has points is chosen first for the next round. The winning sound is for whoever has the most.
+- Blackouts are counted from the start of one to the start of the next. Each lasts 12 seconds.
+- The park has 7 potions and 12 balloons at most at once. Arrows lead to the jobs and the door, and for an infected one to the nearest potion.
+- Zones are parts of the same field, one after the other, without walls. Anybody standing in a circle works, infected or not, or a bar that stands still would give them away. A job for two can be done by one when 3 or fewer are left inside: the last person could never finish it otherwise.
+- A vote needs 2 voices from within 5 metres (1 when only two players are left). It is not said whether the one voted out was infected.
+- `js/nav.js` has a flaw: computer players on top of the tower aim for the ground straight below the deck and stand there. This game uses a strict one (see Stages).
+- Rounds of computer players only, in the park: the people win 23 of 24 on easy, 13 on medium, 11 on hard, in about 3 minutes. All 72 came to an end. On the other stages, 12 rounds each on easy, medium and hard: playground 10, 11, 9; school field 10, 7, 7; school at night 8, 7, 4; mansion 8, 8, 6.
+- `VER` in `js/line.js` is 4.
+
+## The mansion (`js/stage-mansion.js`, id `mansion`), and what a stage with floors needs
+- 80 x 80 m, a house of 60 x 48 m on two floors, 18 rooms, each with two ways out or more. Ways up: the big stairs (left and right), a small stair at each end. A slide goes down from the terrace. 56 places to hide and 43 places for items, on both floors. 430 solids.
+- Spots of the computer players are in the middle of each square metre, so doors begin at whole metres, walls are 16 cm, and a step has to lie across a .5 (steps of 20 cm, half a metre deep, moved by 25 cm).
+- No lamps are worked out while playing: their light is in the colours of the boxes. Shadows fall straight down, from just below the floor above the player. The ceiling upstairs is not solid and only seen from below, so the camera may rise through it.
+- `up: true` in a stage switches on what only a house needs: the computer wanders upstairs, does not walk down through a floor, does not run at somebody behind a wall, steps off a table; a hand does not go through a wall; the player is not drawn when the camera is closer than 1.75. Without `up` nothing changes: the same 24 rounds on the playground in Node gave exactly the same numbers before and after.
+- Changed in the shared files: `physics.js` `G.around` (solids in squares of 2 m, for every stage) and `G.bushAt` with a height; `nav.js` the ways as plain lists (about 5 times faster) and the `up` rules; `sim.js` `up` rules and `drops` as [x, z, y]; `play.js` hiding upstairs; `main.js` `useStage`; `net.js` positions up to 40 m instead of 20, and the stage's name is read; `index.html` one more file.
+- Tested at phone size in a desktop browser: all stairs both ways, also slowly and at 20 pictures a second, the slide, a ring through the rooms of each floor, tunnels and tables, every place to hide; about 30 rounds of computer players in Node. Messages between devices only by reading them back in Node. Not tested: a real phone, two devices.
+
+## School at night (`js/stage-school-night.js`, id `school-night`)
+- 80 x 80 metres, two floors: three long buildings (west, north, east) around the football field and the sports court, joined on the 2nd floor by two bridges. 6 stairs. The floors above are only drawn. No real school's name, badge or photograph is used.
+- One file holds the plain boxes and the drawing (`G.WORLDS['school-night']`). `enter()` and `leave()` of the drawing change the sky, fog and lights and put them back.
+- Everything stands on whole metres, because `js/nav.js` looks at the middle of each square metre. Walls are 16 cm thick: a body needs 40 cm.
+- About 540 solids.
+- The light of the lamps is worked out once, into the colours of the boxes and a small picture over the ground. Real lights: sky, moon and one soft lamp that follows the player.
+- On the 2nd floor a player hides behind or under things: the rule for bushes counts only on the ground.
+
+Tested at phone size in a desktop browser without a graphics card: every spot of both floors can be reached and left; 400 walks led like a computer player's, 223 of them between floors, none stuck; 36 rounds of computer players in Node; the stairs with the thumb stick; the camera over 25,000 pictures, never inside a wall or through a ceiling; the same luck gives the same 12 rounds in the playground before and after. Not tested: a real phone.
 
 ## Several devices
 One device holds the round; the others send their own position and what they touched. In the draw the host collects the hands and sends them out only when all are turned.
@@ -36,4 +77,4 @@ One device holds the round; the others send their own position and what they tou
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 
 ## Tested
-In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.
+In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Who's the Monster?: each rule in Node; on one device and with 4 pages in one room over WebRTC, reading what was really sent to each; freeze tag and zombie once more on one and on two pages. After the park was added, freeze tag and zombie still gave exactly the same 12 rounds in Node as before this game. All five stages together: 6 rounds of computer players for each mode on each stage in Node; in the browser each stage opened and looked at, the blackout by day and by night, points over two rounds, and two pages in one room over WebRTC that go from one stage to another in each mode (freeze tag, zombie, Who's the Monster?). Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.

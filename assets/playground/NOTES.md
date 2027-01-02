@@ -29,14 +29,27 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - A shield is no use to a chaser, so chasers leave it.
 - The picture gets simpler by itself when the phone is slow (sharpness, then shadows).
 
+## The cockroach
+- It always crawls, with a low body everywhere (`G.bug` in `js/physics.js`): it goes through tunnels and under tables and hides in bushes without a button. It is as fast as the others are on their feet. The crawl button is its button to fly.
+- `G.FLY`: 2 seconds in the air, then 5 of rest. It flies about 1.1 m over the floor, lower than a jump, so a hand still reaches it. The thumb only turns it slowly, and it is thrown to one side and the other (`veer`, every 0.2 to 0.4 seconds), 22 to 36 degrees off its way on average. It cannot be stopped or dropped early.
+- A flight ends when it is frozen, wet, sits down or is a demon. A zombie cockroach cannot dash while it flies. Computer cockroaches fly too, mostly when somebody is close.
+- The flight runs on the player's own device like walking does; one bit says that it is in the air. The camera follows slowly then and does not turn.
+- Checked in Node: 400 flights on each stage, 2.00 seconds each, 5 to 8 m, every one landed, none stuck or outside. Rounds of computer players with and without a cockroach end alike in the three modes.
+
 ## Zombie
 - Everybody runs for 10 seconds, then the clock starts and 1 player (2 from 7 players) turns. The first zombies are drawn by luck at that moment, not before, so no device can know. The page lets you choose 1 to 3.
 - Whoever is still a person when the time is up wins. If everybody is caught, the last one caught is first and the first zombies are last.
-- Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 4 seconds of rest; both can be chosen on the page. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
+- Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 5 seconds of rest. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
+- Chosen on the page by whoever opens the room, the same for everyone: the dash (.5 to 3 seconds) and the rest (1 to 5, or Auto: 5 at the start, 4 at the end, `G.restOf`). What the owner found best from playing has a star and the word recommended (`G.ZOMBIE.good`).
+- Each catch makes the dash of the zombie who made it .25 seconds longer, at most .5 on top of the chosen one (`G.dashOf`). The rest and the walking do not change with it.
+- A zombie does not see everybody (`G.ZOMBIE.see`, `sight` and `G.sees`): in the open up to 15 metres when the clock starts, growing evenly to 40 at the end; crouched in a bush 3 growing to 8. Half of that in the small playground, but never below 2. People see zombies as before. On a zombie's screen whoever he cannot see is not drawn, has no arrow, and his shoes, balloon or wings make no sign (`eyes` in `js/play.js`). Under the number of people he reads how far he sees. A balloon in the air and the line that says who was caught are still there for all.
+- A computer zombie follows the same numbers, and a wall or a tree between the two hides as well as a bush does. It remembers for 2 seconds whom it saw, and with nobody in sight it walks from place to place and looks into bushes.
+- Every device gets every place from the host and leaves out what it must not show; only Who's the Monster? keeps secrets in what is sent.
+- Things to pick up come faster as the clock runs out: one every 4 seconds and 5 on the field at the start, one every 2 and 10 at the end (`G.ZOMBIE.more`), spread over the field.
 - Zombies pick up nothing: shoes would make them faster than people.
-- The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: it is always 3 seconds from the last hit. One balloon at a time.
+- The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: the time counts anew. It stops for 1 to 1.5 seconds, drawn by the host at each hit (`G.ZOMBIE.wet`). One balloon at a time.
 - On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` went up, so a device with the older game is told to reload.
-- Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
+- Rounds of computer players only, 6 players, 2 minutes, 14 on each of the 5 stages (v2.63.0): with 5 seconds of rest the people win 58 of 70 on medium and 23 on hard, with 4.5 seconds 65 and 30, with 4 seconds 62 and 29; the game before (rest 4, balloon 3 seconds, no limit to what a zombie sees) gave 60 and 26. So the balance stayed, and among computer players the rest makes no clear difference: that shows with people.
 
 ## Who's the Monster?
 - Always 6 players, at most 4 people; 2 of the 6 are drawn by luck, each with the same chance.
@@ -68,6 +81,12 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 
 Tested at phone size in a desktop browser without a graphics card: every spot of both floors can be reached and left; 400 walks led like a computer player's, 223 of them between floors, none stuck; 36 rounds of computer players in Node; the stairs with the thumb stick; the camera over 25,000 pictures, never inside a wall or through a ceiling; the same luck gives the same 12 rounds in the playground before and after. Not tested: a real phone.
 
+## Sound
+
+Effects are in `js/sound.js`, music in `js/music.js`: three short tunes written for this game and played by the browser's own sound system, no files. `menu` on the pages and in the waiting room, `day` on the daytime stages, `night` in the mansion and the school at night; 1.28 times as fast for the last 20 seconds of a round with a clock. Silent on the pause page and after the round, and everything stops while the page is hidden. The music steps back for the warning heartbeat. `tunes()` in `js/main.js` decides which one; two buttons (sound, music) on the first page and the pause page are remembered.
+
+Sound may start only inside a finished touch, so `G.wake` listens to pointerup and click too: until v2.60.0 it listened to pointerdown alone, which an iPhone does not count. `navigator.audioSession` is set to `playback` so the iPhone's silent switch does not mute the game. The heartbeat has a higher part as well, since a phone's speaker cannot play the low one. Not tested: a real phone, and how it sounds to an ear.
+
 ## Several devices
 One device holds the round; the others send their own position and what they touched. In the draw the host collects the hands and sends them out only when all are turned.
 
@@ -77,13 +96,15 @@ There is no relay: PeerJS's free one was shut down at the end of 2023, and anoth
 
 Joining never waits without an end: every try has a time limit, a second try with a new connection follows by itself, the page counts the seconds, and a failure gives a reason and a button to try again. The reason comes from the two connection descriptions (`G.lineLook`): the host's device did not answer, two different internet connections, two different local networks, or one network that does not let the two reach each other. The letters after it tell what each side offered: H a local address, M a local address hidden by the browser, S an internet address, 6 IPv6. No address is shown, sent or kept. When the host's page comes back after a sleep it registers at the introducing server again, because the old line can be dead without a sign. The waiting room shows the version and tells when somebody tried to get in and could not.
 
-Android 17 keeps Chrome away from the other devices on the Wi-Fi till it is allowed to ("Nearby devices" in the app's permissions), and nothing asks for it while two pages try to connect: both offer good addresses and no packet arrives. The page cannot read that setting, so on Android 17 and up (`G.droid`, from the browser's client hints) a failed join offers a button that fetches something from the house (`ask`: the other device's address, else 192.168.1.1; the answer is thrown away). That is meant to make Chrome and then Android ask; the path in the settings is on the page for when they do not. The host's waiting room offers the same, because one device that is not allowed stops both. `A17` after the reason's letters is the Android version. Not yet seen on a real Android 17 device.
+Android 17 keeps Chrome away from the other devices on the Wi-Fi till it is allowed to ("Nearby devices" in the app's permissions), and nothing asks for it while two pages try to connect: both offer good addresses and no packet arrives. The page cannot read that setting, so on Android 17 and up (`G.droid`, from the browser's client hints) the page of fixes (`fix` in `js/main.js`) has, below the steps, a button that fetches something from the house (`ask`: the other device's address, else 192.168.1.1; the answer is thrown away). That is meant to make Chrome and then Android ask; the path in the settings comes first, since that is what made real devices join. The host's waiting room offers the same page for 5 minutes after somebody failed to come in, because one device that is not allowed stops both. `A17` after the reason's letters is the Android version. The button has not been seen at work on a real device; the settings path has (Android version not noted).
+
+The page of fixes shows the steps for the kind of device it is opened on, the other kind one tap away. iPhone and iPad: Apple's technical note TN3179 says Safari needs no permission for the local network, and its support page 102229 gives the path for any other app (Settings, Privacy & Security, Local Network; the Thai names are from the Thai page). Not tried on a real one.
 
 Public message servers without an account (MQTT brokers of EMQX and HiveMQ) were looked at as a way round: their owners offer them for short tests, not for a game that is in use.
 
 The waiting room (page `wait`) is the same page for everybody: the number, who is in, the characters, a ready button. Nobody brings a character along; it is chosen there. The host alone decides who gets one (`seat`, `want`, `ask`, `pick` in `js/net.js`): a guest asks with a numbered wish (`lq`), the host sends the whole list (`lo`) with the number of the last wish it answered, so two who press the same one at the same moment get one yes and one no. Whoever leaves frees the character and holds nobody up. Only the host starts, and only with 2 devices or more that are all ready; ready is cleared after every round. Computer friends take what is left. The host's Back asks first, since it closes the room.
 
-Others are drawn 100 ms late between two known places (`G.Trail` in `js/util.js`), by the sender's own clock, so they glide when messages come unevenly. The rules still use the last place known. `VER` in `js/line.js` is 5.
+Others are drawn 100 ms late between two known places (`G.Trail` in `js/util.js`), by the sender's own clock, so they glide when messages come unevenly. The rules still use the last place known. `VER` in `js/line.js` is 6.
 
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 

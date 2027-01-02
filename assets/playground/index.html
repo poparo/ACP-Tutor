@@ -32,7 +32,7 @@
     <p id="whoName"></p>
     <div id="pick"></div>
     <div class="row"><button class="go" data-do="solo">เล่น</button><button class="two" data-do="many">เล่นหลายคน</button></div>
-    <div class="row small"><button data-do="how">วิธีเล่น</button><button data-do="sound" id="bSound">เสียง: เปิด</button></div>
+    <div class="row small"><button data-do="how">วิธีเล่น</button><button data-do="sound" id="bSound">เสียง: เปิด</button><button data-do="music">เพลง: เปิด</button></div>
   </div>
 </section>
 
@@ -49,8 +49,9 @@
   <ul>
     <li>วิ่งเล่นก่อน 10 วินาที แล้วจะมีคน<b class="green">กลายเป็นซอมบี้</b> ไม่มีใครรู้ว่าใคร</li>
     <li>โดนซอมบี้แตะ เราก็เป็นซอมบี้ ไปไล่แตะต่อได้เลย</li>
-    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก</li>
-    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุด 3 วินาที</li>
+    <li>ซอมบี้เดินช้ากว่าคน แต่กดพุ่งได้ พุ่งแล้วต้องพัก ยิ่งจับได้มาก<b class="green">ยิ่งพุ่งได้นาน</b></li>
+    <li>ซอมบี้<b>มองไม่เห็นคนที่อยู่ไกลหรือซ่อนในพุ่มไม้</b> ต้องเข้าใกล้ก่อน ยิ่งใกล้หมดเวลายิ่งมองได้ไกล</li>
+    <li>เก็บ<b class="blue">ลูกบอลน้ำ</b> กดขว้าง ซอมบี้โดนแล้วหยุดแป๊บนึง ยิ่งใกล้หมดเวลาของยิ่งตกเยอะ</li>
     <li>หมดเวลาแล้วยังรอด ชนะทุกคน ถ้าติดเชื้อหมด คนสุดท้ายที่โดนเป็นที่ 1</li>
   </ul>
   <p class="lab">Who's the Monster?</p>
@@ -67,11 +68,13 @@
     <li>เครื่องหนึ่งกดสร้างห้อง เครื่องอื่นกดเล่นหลายคนแล้วใส่เลขห้อง</li>
     <li>เลือกตัวในห้องพัก ตัวที่เพื่อนเลือกแล้วจะกดไม่ได้</li>
     <li>กดพร้อมครบทุกคน หัวห้องจึงกดเริ่มได้</li>
+    <li>จอยไม่ติด กดดูวิธีแก้ที่ขึ้นมาใต้ข้อความ</li>
   </ul>
   <p class="lab">วิธีบังคับ</p>
   <ul>
     <li>นิ้วซ้ายลากเพื่อวิ่ง นิ้วขวาลากเพื่อหันมอง</li>
     <li>คลานลอดอุโมงค์หรือใต้โต๊ะ หมอบในพุ่มไม้เพื่อซ่อน</li>
+    <li>แมลงสาบคลานตลอด มีปุ่มบินแทนปุ่มคลาน บินได้ครั้งละ 2 วินาที พัก 5 วินาที และบินสะเปะสะปะ</li>
     <li>แปะแข็งกับซอมบี้: เก็บรองเท้าวิ่งเร็วขึ้น เก็บโล่กันแตะได้ 1 ครั้ง</li>
   </ul>
   <button class="go" data-do="back">เข้าใจแล้ว</button>
@@ -89,7 +92,7 @@
   <p class="hint" id="wOnly" hidden>เล่น 6 คนเสมอ คอมพิวเตอร์เติมให้ครบ ไม่จับเวลา แต่ไฟดับถี่ขึ้นเรื่อยๆ คะแนนรวมทุกรอบจนกว่าจะออกจากห้อง</p>
   <div id="xWho"><p class="lab">คอมพิวเตอร์มาเล่นด้วย</p><div class="step"><button data-cpu="-1" aria-label="ลด">−</button><output id="cpu"></output><button data-cpu="1" aria-label="เพิ่ม">+</button><span id="sum"></span></div>
   <p class="lab" id="lC"></p><div class="seg" id="nC"></div><p class="hint" id="mix"></p>
-  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg" id="nZ"></div><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg" id="nR"></div></div>
+  <div id="zOnly" hidden><p class="lab">ซอมบี้พุ่งนาน (วินาที)</p><div class="seg six" id="nZ"></div><p class="hint"></p><p class="lab">พุ่งแล้วต้องพัก (วินาที)</p><div class="seg six" id="nR"></div><p class="hint"></p></div>
   <p class="lab">เวลา (นาที)</p><div class="seg" id="nT"></div></div>
   <p class="lab">ความเก่งของคอมพิวเตอร์</p><div class="seg" id="nL"></div>
   <button class="go" data-do="start" id="bStart">เริ่มเล่น</button><button class="plain" data-do="back">กลับ</button>
@@ -102,14 +105,36 @@
 
 <section id="rooms" class="page sheet" hidden><div class="card">
   <div class="wL"><h2>เล่นหลายคน</h2><p id="rNote" class="hint"></p><div id="rList"></div>
-  <button class="go" data-do="open" id="bOpen">สร้างห้อง</button><button class="two" data-do="retry" id="bRetry" hidden></button><button class="two" data-do="near" id="bNear" hidden>อนุญาตให้ต่อกันในไวไฟ</button></div>
+  <button class="go" data-do="open" id="bOpen">สร้างห้อง</button><button class="go" data-do="fix" id="bFix" hidden>ดูวิธีแก้</button><button class="two" data-do="retry" id="bRetry" hidden></button></div>
   <div id="rCode" hidden><p class="lab">หรือใส่รหัสห้องของเพื่อน</p><div id="rDigits" aria-live="polite"><i></i><i></i><i></i><i></i><i></i></div>
     <div id="rPad"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="0">0</button><button data-n="x">ลบ</button></div></div>
   <button class="plain" data-do="back">กลับ</button><p class="ver"></p>
 </div></section>
 
+<section id="fix" class="page sheet" hidden><div class="card">
+  <h2>จอยไม่ได้ แก้แบบนี้</h2>
+  <p class="hint">ทำทั้งเครื่องที่สร้างห้องและเครื่องที่จอย เลือกแบบของเครื่อง</p>
+  <div class="seg" id="fKind"><button data-k="droid">Android</button><button data-k="ios">iPhone, iPad</button></div>
+  <ol id="fDroid">
+    <li>เปิด<b>ตั้งค่า</b>ของเครื่อง แตะ<b>แอป</b> แล้วแตะ <b>Chrome</b></li>
+    <li>แตะ<b>สิทธิ์</b> แตะ<b>อุปกรณ์ใกล้เคียง</b> แล้วเลือก<b>อนุญาต</b></li>
+    <li>กลับมารีเฟรชหน้าเกม แล้วสร้างห้องหรือเข้าห้องใหม่</li>
+  </ol>
+  <div id="fAsk" hidden><p class="hint" id="fNote" aria-live="polite"></p><button class="two" data-do="near" id="bNear">ให้จอถามสิทธิ์ตอนนี้</button></div>
+  <ol id="fIos">
+    <li>เปิดเกมนี้ด้วย <b>Safari</b> ซึ่งไม่ต้องขอสิทธิ์</li>
+    <li>ถ้าใช้ Chrome หรือแอปอื่น เปิด<b>การตั้งค่า</b> แตะ<b>ความเป็นส่วนตัวและความปลอดภัย</b> แตะ<b>เครือข่ายในพื้นที่</b> แล้วเปิดให้แอปนั้น</li>
+    <li>กลับมารีเฟรชหน้าเกม แล้วสร้างห้องหรือเข้าห้องใหม่</li>
+  </ol>
+  <p class="lab">ถ้ายังไม่ได้</p>
+  <ul>
+    <li>ต่อไวไฟชื่อเดียวกันทุกเครื่อง แล้วปิด VPN</li>
+    <li>ให้มือถือเครื่องหนึ่งเปิดฮอตสปอต แล้วเครื่องอื่นมาต่อ</li>
+  </ul>
+  <button class="go" data-do="again2" id="fGo"></button><button class="plain" data-do="back">กลับ</button>
+</div></section>
 <section id="wait" class="page sheet" hidden><div class="card">
-  <div class="wL"><h2>ห้องพัก</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p><button class="two" data-do="near" id="wNear" hidden>อนุญาตให้ต่อกันในไวไฟ</button></div>
+  <div class="wL"><h2>ห้องพัก</h2><p class="code" hidden>รหัสห้อง <b></b></p><div id="wList"></div><p id="wNote" class="hint" aria-live="polite"></p><button class="two" data-do="fix" id="wFix" hidden>ดูวิธีแก้</button></div>
   <div class="wR">  <div id="wPick"></div>
   <div id="wGo"><button class="go" data-do="ready" id="bReady">พร้อม</button><button class="go" data-do="start" id="bGo">เริ่มเล่น</button></div>
   <p id="wWhat" class="hint"></p><button class="two" data-do="choose" id="bWhat">เลือกด่านและแบบการเล่น</button>
@@ -123,7 +148,7 @@
 
 <section id="pause" class="page sheet dim" hidden><div class="card">
   <h2>พักเกม</h2><p id="pNote" class="hint"></p>
-  <button class="go" data-do="resume">เล่นต่อ</button><button class="two" data-do="menu">กลับสู่เมนูหลัก</button><button class="plain" data-do="sound">เสียง: เปิด</button><button class="plain" data-do="quit">ออกเกม</button>
+  <button class="go" data-do="resume">เล่นต่อ</button><button class="two" data-do="menu">กลับสู่เมนูหลัก</button><div class="row"><button class="plain" data-do="sound">เสียง: เปิด</button><button class="plain" data-do="music">เพลง: เปิด</button></div><button class="plain" data-do="quit">ออกเกม</button>
 </div></section>
 
 <section id="leave" class="page sheet dim" hidden><div class="card">
@@ -140,7 +165,7 @@
 <div id="load">กำลังเตรียมสนาม</div>
 <script>
 if (parent === window || !parent.PlayHost) location.replace('../../#/game/playground');
-else ['site', 'lib/three.min', 'js/util', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
+else ['site', 'lib/three.min', 'js/util', 'js/music', 'js/sound', 'js/people', 'js/roach', 'js/monsters', 'js/body', 'js/physics', 'js/nav', 'js/stage-playground', 'js/stage-park', 'js/stage-school', 'js/stage-school-night', 'js/stage-mansion', 'js/world', 'js/modes', 'js/draw', 'js/sim', 'js/who', 'js/net', 'js/line', 'js/play', 'js/who-play', 'js/main'].forEach(function (f) { document.write('<script src="' + f + '.js' + location.search + '"><\/script>'); }); // เลขเวอร์ชันท้ายไฟล์ตามหน้าที่เปิด
 </script>
 </body>
 </html>

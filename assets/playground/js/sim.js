@@ -8,7 +8,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
 {
   const R = G.RULES, far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   G.Sim = class {
-    // set: { mode, time (seconds), level, mates (the level of computer runners), and for zombie: first (how many), dash, rest (seconds) }; roster: [{ who, side, kind: 'me' | 'peer' | 'cpu', peer }]
+    // set: { mode, time (seconds), level, mates (the level of computer runners), and for zombie: first (how many), dash, rest (seconds; rest 0 = by the clock) }; roster: [{ who, side, kind: 'me' | 'peer' | 'cpu', peer }]
     constructor(st, nav, set, roster) {
       Object.assign(this, { st, nav, set, mode: G.MODES[set.mode || 'freeze'], t: 0, phase: 'count', left: set.time, count: G.MODES[set.mode || 'freeze'].count || R.count, drops: [], balls: [], ev: [], seq: 0, dropT: 2, mapT: 0, win: null, frozenMaps: {} });
       const run = roster.filter(r => r.side === 'r').length; let c = 0, k = 0;
@@ -17,7 +17,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       this.mode.start(this); this.maps();
     }
     say(k, a = -1, b = -1) { this.ev.push([++this.seq, k, a, b]); if (this.ev.length > 6) this.ev.shift(); }
-    freeze(r) { r.frozen = true; r.iced = this.t; r.run = r.vx = r.vz = 0; r.shoes = 0; r.call = 0; r.node = null; }
+    freeze(r) { r.frozen = true; r.iced = this.t; r.run = r.vx = r.vz = 0; r.shoes = 0; r.call = 0; r.air = 0; r.node = null; }
     thaw(r) { r.frozen = false; r.safe = R.safe; r.call = 0; r.ai.t = 0; delete this.frozenMaps[r.id]; }
     turn(a, side) { a.side = side; a.frozen = false; a.ai = { t: 0, rest: 9, moved: 0 }; }
     // a runner becomes a zombie, and stands still for a moment so that those beside him can get away
@@ -34,7 +34,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     }
     fly(dt) {
       const B = G.ZOMBIE.ball, H = this.st.half; this.balls = this.balls.filter(b => { b.t += dt; b.vy -= B.fall * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-        for (const a of this.a) if (a.side === 'c' && Math.hypot(a.x - b.x, a.z - b.z) < B.hit && b.y > a.y - .1 && b.y < a.y + 1.9) { a.stun = Math.max(a.stun, G.ZOMBIE.wet); a.wet = G.ZOMBIE.wet; this.say('wet', a.id, b.by); return false; }
+        for (const a of this.a) if (a.side === 'c' && Math.hypot(a.x - b.x, a.z - b.z) < B.hit && b.y > a.y - .1 && b.y < a.y + 1.9) { a.stun = Math.max(a.stun, rand(...G.ZOMBIE.wet)); a.wet = a.stun; this.say('wet', a.id, b.by); return false; }
         return b.y > 0 && b.t < 3 && Math.abs(b.x) < H && Math.abs(b.z) < H && !this.st.solids.some(s => b.x > s.x0 && b.x < s.x1 && b.z > s.z0 && b.z < s.z1 && b.y > s.y0 && b.y < s.y1); });
     }
     // in a house a hand does not go through a wall, but it does go into a tunnel or under a table
@@ -48,8 +48,8 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); this.mode.go(this); } } else this.left -= dt;
       this.mapT -= dt; if (this.mapT <= 0) { this.mapT = .25; this.maps(); }
       for (const a of this.a) {
-        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') G.dashTick(a, this.set, dt);
-        const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
+        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') { G.dashTick(a, this.set, dt, this.left); G.flyTick(a, dt); }
+        const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind === 'peer' && a.frozen) G.drive(this.st, a, { mx: 0, mz: 0, crouch: a.crouch }, dt, 1); /* frozen in the air: comes down */ if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); if (!still) { if (a.kind === 'me' ? mine && mine.fly : G.bug(a) && this.flit(a, dt)) G.fly(a); } const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
         a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
       if (this.phase === 'count' && this.mode.free) this.pick(dt);
@@ -58,8 +58,11 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
         this.pick(dt); const w = this.mode.over(this) || (this.left <= 0 ? this.mode.late : null); if (w) { this.win = w; this.phase = 'over'; this.left = Math.max(0, this.left); this.say('over'); }
       }
     }
+    // does a computer cockroach take off now: mostly when somebody is close
+    flit(a, dt) { let d = 99; for (const b of this.foes(a)) d = Math.min(d, far(a, b)); return a.run > .5 && Math.random() < dt * (d < 2 ? .3 : d < 6 ? .8 : .04); }
+    foes(a) { return this.a.filter(b => b.side !== a.side && !b.frozen); }
     pick(dt) {
-      this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < this.mode.drops.most) { this.dropT = this.mode.drops.every; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const [x, z, y = 3] = pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
+      const D = this.mode.drops, m = D.more ? lerp(1, D.more, clamp(1 - this.left / this.set.time, 0, 1)) : 1; this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < Math.round(D.most * m)) { this.dropT = D.every / m; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const gap = q => Math.min(99, ...this.drops.map(d => Math.hypot(d.x - q[0], d.z - q[1]))), [x, z, y = 3] = D.more ? [pick(free), pick(free), pick(free)].reduce((a, b) => gap(b) > gap(a) ? b : a) /* all over the field, not in a heap */ : pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
       for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = true; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }
     }
 
@@ -86,7 +89,11 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       // it takes a moment to see the zombie and raise the arm
       if (!a.ball || !this.a.some(c => c.side === 'c' && !c.stun && near(c, 5.5))) { q.arm = 0; return; } const l = this.mates; q.arm = (q.arm || 0) + dt; if (q.arm > [.9, .55, .3][l]) { q.arm = 0; this.throw(a, [1.1, .7, .3][l]); }
     }
-    seen(c, r) { return !r.hid || far(c, r) < 2 || (c.ai.target === r.id && this.t - (c.ai.saw || -9) < .8); }
+    seen(c, r) {
+      // a zombie remembers for a moment whom it saw, or every tree would save him
+      if (this.mode.sight) { const q = c.ai, m = q.mem || (q.mem = {}); if (G.sees(this.mode.sight(this.set, this.left, this.st.half), c, r, (a, b) => this.sight(a, b) || this.sight(a, b, 1.6))) { m[r.id] = this.t; return true; } return this.t - (m[r.id] ?? -9) < (r.hid ? .8 : G.ZOMBIE.see.keep); }
+      return !r.hid || far(c, r) < 2 || (c.ai.target === r.id && this.t - (c.ai.saw || -9) < .8);
+    }
     hunt(a, L) {
       const q = a.ai, N = this.nav, F = N.flood([[this.spot(a).id, 0]], 'out'), hard = L === G.LEVELS[2], ice = this.a.filter(r => r.side === 'r' && r.frozen); let best = null, s = 1e9;
       for (const r of this.a) { if (r.side !== 'r' || r.frozen || !this.seen(a, r)) continue; let c = F[this.spot(r).id] + r.safe * 25 + (r.id === q.target ? -18 : 0) + (r.shoes > 0 && hard ? 40 : 0); if (this.a.some(o => o !== a && o.side === 'c' && o.kind === 'cpu' && o.ai.target === r.id)) c += hard ? 70 : 35; if (hard && ice.some(f => far(f, r) < 6)) c -= 35; if (c < s) { s = c; best = r; } }

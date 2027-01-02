@@ -39,11 +39,17 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 ## Zombie
 - Everybody runs for 10 seconds, then the clock starts and 1 player (2 from 7 players) turns. The first zombies are drawn by luck at that moment, not before, so no device can know. The page lets you choose 1 to 3.
 - Whoever is still a person when the time is up wins. If everybody is caught, the last one caught is first and the first zombies are last.
-- Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 4 seconds of rest; both can be chosen on the page. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
+- Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 5 seconds of rest. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
+- Chosen on the page by whoever opens the room, the same for everyone: the dash (.5 to 3 seconds) and the rest (1 to 5, or Auto: 5 at the start, 4 at the end, `G.restOf`). What the owner found best from playing has a star and the word recommended (`G.ZOMBIE.good`).
+- Each catch makes the dash of the zombie who made it .25 seconds longer, at most .5 on top of the chosen one (`G.dashOf`). The rest and the walking do not change with it.
+- A zombie does not see everybody (`G.ZOMBIE.see`, `sight` and `G.sees`): in the open up to 15 metres when the clock starts, growing evenly to 40 at the end; crouched in a bush 3 growing to 8. Half of that in the small playground, but never below 2. People see zombies as before. On a zombie's screen whoever he cannot see is not drawn, has no arrow, and his shoes, balloon or wings make no sign (`eyes` in `js/play.js`). Under the number of people he reads how far he sees. A balloon in the air and the line that says who was caught are still there for all.
+- A computer zombie follows the same numbers, and a wall or a tree between the two hides as well as a bush does. It remembers for 2 seconds whom it saw, and with nobody in sight it walks from place to place and looks into bushes.
+- Every device gets every place from the host and leaves out what it must not show; only Who's the Monster? keeps secrets in what is sent.
+- Things to pick up come faster as the clock runs out: one every 4 seconds and 5 on the field at the start, one every 2 and 10 at the end (`G.ZOMBIE.more`), spread over the field.
 - Zombies pick up nothing: shoes would make them faster than people.
-- The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: it is always 3 seconds from the last hit. One balloon at a time.
+- The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: the time counts anew. It stops for 1 to 1.5 seconds, drawn by the host at each hit (`G.ZOMBIE.wet`). One balloon at a time.
 - On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` went up, so a device with the older game is told to reload.
-- Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
+- Rounds of computer players only, 6 players, 2 minutes, 14 on each of the 5 stages (v2.63.0): with 5 seconds of rest the people win 58 of 70 on medium and 23 on hard, with 4.5 seconds 65 and 30, with 4 seconds 62 and 29; the game before (rest 4, balloon 3 seconds, no limit to what a zombie sees) gave 60 and 26. So the balance stayed, and among computer players the rest makes no clear difference: that shows with people.
 
 ## Who's the Monster?
 - Always 6 players, at most 4 people; 2 of the 6 are drawn by luck, each with the same chance.

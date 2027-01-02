@@ -1,0 +1,19 @@
+// Short, soft sounds made in code, after the ones in Rift. No music.
+{
+  let ac, out, on = true; const last = {};
+  const tone = (type, a, b, len, vol, at = 0) => { if (!ac || !on) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .02); };
+  let nb; const hiss = (f, len, vol, q = 1, at = 0) => { if (!ac || !on) return; const t = ac.currentTime + at, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } s.buffer = nb; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + len); };
+  const S = {
+    freeze() { tone('sine', 1600, 620, .22, .16); tone('triangle', 2200, 1400, .18, .08, .04); hiss(2600, .25, .16, .9); tone('sine', 190, 70, .2, .25); },
+    thaw() { [523, 784, 1047].forEach((f, i) => tone('triangle', f, f * 1.02, .2, .15, i * .07)); hiss(1700, .2, .1, .7); },
+    shoes() { [392, 523, 659, 1047].forEach((f, i) => tone('triangle', f, f * 1.1, .1, .14, i * .05)); }, shield() { tone('sine', 420, 840, .25, .16); tone('triangle', 840, 1260, .3, .08, .1); }, block() { tone('triangle', 900, 300, .16, .2); tone('sine', 240, 90, .2, .25); },
+    jump() { tone('sine', 260, 520, .13, .12); }, duck() { tone('sine', 380, 210, .1, .1); }, leaf() { hiss(3200, .16, .1, .6); hiss(2100, .14, .08, .6, .08); },
+    beat() { tone('sine', 78, 46, .13, .5); tone('sine', 70, 42, .15, .4, .17); }, call() { tone('triangle', 660, 880, .14, .16); tone('triangle', 880, 660, .2, .16, .17); },
+    tick() { tone('triangle', 620, 620, .08, .15); }, go() { tone('triangle', 784, 784, .1, .16); tone('triangle', 1175, 1175, .3, .16, .1); }, hurry() { tone('square', 990, 990, .06, .05); },
+    won() { [392, 523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .4, .15, i * .1)); }, lost() { [440, 370, 294, 220].forEach((f, i) => tone('triangle', f, f * .97, .3, .15, i * .15)); },
+    click() { tone('triangle', 520, 690, .06, .12); }, no() { tone('triangle', 220, 160, .18, .16); }
+  };
+  G.sound = new Proxy(S, { get: (o, k) => (...a) => { const n = performance.now(); if (n - (last[k] || 0) < 45) return; last[k] = n; o[k] && o[k](...a); } });
+  G.wake = () => { if (!ac) { try { ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .8; out.connect(g).connect(ac.destination); } catch (_) {} } if (ac && ac.state === 'suspended') ac.resume(); };
+  G.mute = v => { on = !v; };
+}

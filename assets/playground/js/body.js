@@ -46,7 +46,7 @@ G.CAST = [...G.WHO.map((w, i) => ({ name: w.name, make: () => new G.Person(i), p
       this.tilt.rotation.z = s.stun > 0 && !f ? Math.sin(this.t * 22) * (s.wet > 0 ? .05 : .12) : this.z ? Math.sin(this.t * 6) * .1 * Math.min(1, run + .25) : 0;
       const p = .5 + .5 * Math.sin(this.t * 5); if (this.z) this.mats.forEach((q, i) => { q.color.copy(this.base[i]).multiply(GREEN); if (s.wet > 0) q.emissive.setRGB(.02, .12, .3); else q.emissive.setRGB(.02, .18 + .05 * p, .02); }); else for (const q of this.mats) if (f) q.emissive.setRGB(.05, .22, .42); else if (c) q.emissive.setRGB(.24 + .2 * p, .01, .005); else if (!m.mats) q.emissive.setScalar(0);
       this.ice.visible = f; this.ice.scale.y = low ? .56 : 1; this.ice.position.y = low ? .5 : .9; this.ring.visible = c || !!mark; this.ring.material = flat(c ? (this.z ? 0x54d63a : 0xff2d2d) : mark || 0xffffff); this.cone.material = flat(this.z ? 0x54d63a : 0xff2d2d); this.wetB.visible = s.wet > 0; this.wetB.scale.setScalar((.95 + .05 * Math.sin(this.t * 9)) * B); this.held.visible = !!s.ball; this.ring.scale.setScalar(c ? 1.15 + .12 * p : 1); this.cone.visible = c; this.cone.rotation.y = this.t * 3; this.cone.position.y = (low ? 1.2 : 2) + .1 * p;
-      this.ball.visible = !!s.shield || (s.safe > 0 && Math.sin(this.t * 24) > 0); this.ball.scale.setScalar((s.shield ? 1.02 : .95) * B); this.ball.rotation.y = this.t; this.wind.visible = s.shoes > 0 || s.dash > 0; this.wind.scale.setScalar(.7 + (this.t * 2.2 % 1) * .7);
+      this.ball.visible = G.shieldOn(s) || (s.safe > 0 && Math.sin(this.t * 24) > 0); this.ball.scale.setScalar((s.shield ? 1.02 : .95) * B); this.ball.rotation.y = this.t; this.wind.visible = s.shoes > 0 || s.dash > 0; this.wind.scale.setScalar(.7 + (this.t * 2.2 % 1) * .7);
     }
   };
 }

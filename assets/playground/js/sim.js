@@ -1,5 +1,7 @@
 // A round: who is where, touching, things to pick up, the clock, and how the computer players think. No drawing here.
-G.RULES = { reach: 1.1, high: 1.4, safe: 2, count: 5, run: 5.2, chase: 5.5, shoes: [6, 1.4], shoesC: [4, 1.22], near: 8 };
+G.RULES = { reach: 1.1, high: 1.4, safe: 2, count: 5, run: 5.2, chase: 5.5, shoes: [6, 1.4], shoesC: [4, 1.22], near: 8, shield: 10, fade: 3 }; // shield = seconds till an unused shield runs out; for the last ones (fade) it blinks
+// a.shield = the seconds it still holds (on a guest's screen only yes or no). Is it drawn at this moment?
+G.shieldOn = a => a.shield === true || a.shield > 0 && (a.shield > G.RULES.fade || Math.sin(a.shield * 8) > -.3);
 // computer players by level: chaser's speed, how often it thinks, how far ahead it aims; runner's speed and how far off it starts to flee, how daring it is with a frozen friend
 G.LEVELS = [{ name: 'ง่าย', chase: 4.25, think: .6, lead: 0, rest: 7, run: 4.2, flee: 4, dare: .6 }, { name: 'กลาง', chase: 5, think: .35, lead: .35, rest: 14, run: 4.7, flee: 5.5, dare: .8 }, { name: 'ยาก', chase: 5.5, think: .2, lead: .8, rest: 0, run: 5.1, flee: 7, dare: 1 }];
 // how fast anyone goes now (the guests' own machines use this too: paceOf)
@@ -12,7 +14,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     constructor(st, nav, set, roster) {
       Object.assign(this, { st, nav, set, mode: G.MODES[set.mode || 'freeze'], t: 0, phase: 'count', left: set.time, count: G.MODES[set.mode || 'freeze'].count || R.count, drops: [], balls: [], ev: [], seq: 0, dropT: 2, mapT: 0, win: null, frozenMaps: {} });
       const run = roster.filter(r => r.side === 'r').length; let c = 0, k = 0;
-      this.a = roster.map((r, id) => { const ch = r.side === 'c', g = ch ? (c++ - 1) * 1.3 : k++ / run * Math.PI * 2 + .4, x = ch ? .5 + g : .5 + Math.cos(g) * 5.2, z = ch ? .5 : .5 + Math.sin(g) * 5.2; const a = { id, who: r.who, side: r.side, kind: r.kind, peer: r.peer, x, y: 0, z, vx: 0, vy: 0, vz: 0, yaw: ch ? 0 : Math.PI / 2 - g, ground: true, crouch: false, run: 0, frozen: false, safe: 0, shoes: 0, shield: false, ball: false, call: 0, stun: 0, wet: 0, dash: 0, cool: 0, inf: 0, hid: false, tags: 0, thaws: 0, ai: { t: rand(.3), rest: rand(4, 9), moved: 0 } };
+      this.a = roster.map((r, id) => { const ch = r.side === 'c', g = ch ? (c++ - 1) * 1.3 : k++ / run * Math.PI * 2 + .4, x = ch ? .5 + g : .5 + Math.cos(g) * 5.2, z = ch ? .5 : .5 + Math.sin(g) * 5.2; const a = { id, who: r.who, side: r.side, kind: r.kind, peer: r.peer, x, y: 0, z, vx: 0, vy: 0, vz: 0, yaw: ch ? 0 : Math.PI / 2 - g, ground: true, crouch: false, run: 0, frozen: false, safe: 0, shoes: 0, shield: 0, ball: false, call: 0, stun: 0, wet: 0, dash: 0, cool: 0, inf: 0, hid: false, tags: 0, thaws: 0, ai: { t: rand(.3), rest: rand(4, 9), moved: 0 } };
         if (G.blocked(st, x, 0, z, 1.5, .3)) { const n = nav.near(x, 0, z); a.x = n.x; a.z = n.z; a.y = n.y; } return a; });
       this.mode.start(this); this.maps();
     }
@@ -21,7 +23,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     thaw(r) { r.frozen = false; r.safe = R.safe; r.call = 0; r.ai.t = 0; delete this.frozenMaps[r.id]; }
     turn(a, side) { a.side = side; a.frozen = false; a.ai = { t: 0, rest: 9, moved: 0 }; }
     // a runner becomes a zombie, and stands still for a moment so that those beside him can get away
-    infect(a, n, still) { this.turn(a, 'c'); Object.assign(a, { inf: n, shoes: 0, shield: false, ball: false, safe: 0, call: 0, stun: still, dash: 0, cool: 1 }); }
+    infect(a, n, still) { this.turn(a, 'c'); Object.assign(a, { inf: n, shoes: 0, shield: 0, ball: false, safe: 0, call: 0, stun: still, dash: 0, cool: 1 }); }
     // the one button of this mode: a zombie dashes, a person throws
     act(a) { if (this.phase !== 'go' || !this.mode.free) return; if (a.side === 'c') { if (G.dash(a, this.set)) this.say('dash', a.id); } else if (a.ball) this.throw(a); }
     // is the air free between two places? h = how high above the feet
@@ -40,7 +42,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     // in a house a hand does not go through a wall, but it does go into a tunnel or under a table
     reach(a, b) { return !this.st.up || this.sight(a, b) || this.sight(a, b, .5); }
     // a chaser's hand on a runner
-    touch(c, r) { if (r.frozen || r.safe > 0 || c.side !== 'c' || r.side !== 'r' || c.stun > 0) return; if (r.shield) { r.shield = false; r.safe = 1.5; c.stun = 1.2; this.say('block', r.id, c.id); return; } this.mode.catch(this, c, r); c.stun = .35; }
+    touch(c, r) { if (r.frozen || r.safe > 0 || c.side !== 'c' || r.side !== 'r' || c.stun > 0) return; if (r.shield) { r.shield = 0; r.safe = 1.5; c.stun = 1.2; this.say('block', r.id, c.id); return; } this.mode.catch(this, c, r); c.stun = .35; }
     // what a guest's machine says it saw: checked loosely, as his picture is a moment old
     claim(from, k, id) { if (k === 'throw') { if (this.a[from] && this.a[from].side === 'r') this.act(this.a[from]); return; } const a = this.a[from], b = this.a[id]; if (!a || !b || a === b || this.phase !== 'go' || far(a, b) > 3.2 || !this.reach(a, b)) return; if (k === 'tag') this.touch(a, b); else if (k === 'thaw' && a.side === 'r' && b.side === 'r' && !a.frozen && b.frozen) this.mode.meet(this, a, b); }
     step(dt, mine) {
@@ -48,7 +50,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
       if (this.phase === 'count') { this.count -= dt; if (this.count <= 0) { this.phase = 'go'; this.say('go'); this.mode.go(this); } } else this.left -= dt;
       this.mapT -= dt; if (this.mapT <= 0) { this.mapT = .25; this.maps(); }
       for (const a of this.a) {
-        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') { G.dashTick(a, this.set, dt, this.left); G.flyTick(a, dt); }
+        a.safe = Math.max(0, a.safe - dt); a.shoes = Math.max(0, a.shoes - dt); a.shield = Math.max(0, a.shield - dt); a.call = Math.max(0, a.call - dt); a.stun = Math.max(0, a.stun - dt); a.wet = Math.min(a.stun, a.wet); if (a.kind !== 'peer') { G.dashTick(a, this.set, dt, this.left); G.flyTick(a, dt); }
         const still = a.frozen || a.stun > 0 || (a.side === 'c' && this.phase === 'count'); if (a.kind === 'peer' && a.frozen) G.drive(this.st, a, { mx: 0, mz: 0, crouch: a.crouch }, dt, 1); /* frozen in the air: comes down */ if (a.kind !== 'peer') { if (a.kind === 'me' && mine && mine.act) this.act(a); if (!still) { if (a.kind === 'me' ? mine && mine.fly : G.bug(a) && this.flit(a, dt)) G.fly(a); } const i = a.kind === 'me' ? G.dashWay(a, mine || { mx: 0, mz: 0 }) : still ? { mx: 0, mz: 0 } : this.think(a, dt), stop = { mx: 0, mz: 0, crouch: a.crouch && a.frozen }; if (a.kind === 'me' && a.frozen && i.call) a.call = 3; a.run = G.drive(this.st, a, still ? stop : i, dt, G.paceOf(a, this.set, a.side === 'r' ? this.mates : this.set.level)); if (a.leapt) a.hop = (a.hop || 0) + 1; }
         a.hid = a.crouch && G.bushAt(this.st, a.x, a.z, a.y) >= 0;
       }
@@ -63,7 +65,7 @@ G.paceOf = (a, set, cpuLevel) => { const m = G.MODES[set.mode || 'freeze']; retu
     foes(a) { return this.a.filter(b => b.side !== a.side && !b.frozen); }
     pick(dt) {
       const D = this.mode.drops, m = D.more ? lerp(1, D.more, clamp(1 - this.left / this.set.time, 0, 1)) : 1; this.dropT -= dt; if (this.dropT <= 0 && this.drops.length < Math.round(D.most * m)) { this.dropT = D.every / m; const free = this.st.drops.filter(([x, z]) => !this.drops.some(d => Math.hypot(d.x - x, d.z - z) < 3) && !this.a.some(a => Math.hypot(a.x - x, a.z - z) < 3)); if (free.length) { const gap = q => Math.min(99, ...this.drops.map(d => Math.hypot(d.x - q[0], d.z - q[1]))), [x, z, y = 3] = D.more ? [pick(free), pick(free), pick(free)].reduce((a, b) => gap(b) > gap(a) ? b : a) /* all over the field, not in a heap */ : pick(free), n = this.nav.near(x, y, z); this.drops.push({ id: ++this.seq, k: this.mode.drops.kind(this), x: n.x, y: n.y, z: n.z }); } }
-      for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = true; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }
+      for (const d of [...this.drops]) for (const a of this.a) { if (a.frozen || !this.mode.may(a, d.k) || Math.abs(a.y - d.y) > 1.4 || far(a, d) > 1) continue; this.drops.splice(this.drops.indexOf(d), 1); if (d.k === 2) a.ball = true; else if (d.k) a.shield = R.shield; else a.shoes = a.side === 'c' ? R.shoesC[0] : R.shoes[0]; this.say(['shoes', 'shield', 'ball'][d.k], a.id); break; }
     }
 
     // ---- the computer players ----

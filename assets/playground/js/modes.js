@@ -27,8 +27,8 @@ G.MODES = {
     over: sim => sim.a.some(q => q.side === 'r') ? null : 'c',
     // whoever is still a person when the time is up; if nobody is, the last one caught
     won: (a, all, win) => win === 'r' ? a.side === 'r' : !!win && a.inf === Math.max(...all.map(q => q.inf)),
-    // a zombie takes nothing (shoes would make it faster than people); one balloon and one shield at a time
-    may: (a, k) => a.side === 'r' && !(k === 1 && a.shield) && !(k === 2 && a.ball),
+    // a zombie takes nothing (shoes would make it faster than people); one balloon at a time. A second shield starts the seconds again
+    may: (a, k) => a.side === 'r' && !(k === 2 && a.ball),
     pace(a, set) { const Z = G.ZOMBIE, q = a.kind === 'cpu' ? Z.cpu[set.level] : { walk: Z.walk, rush: Z.rush }; return a.dash > 0 ? q.rush : q.walk; },
     mates: sim => sim.a.some(a => a.side === 'c' && a.kind !== 'cpu') ? sim.set.level : 1,
     // how far a zombie sees now: it grows all the time, from the first second to the last

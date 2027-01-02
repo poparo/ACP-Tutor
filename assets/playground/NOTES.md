@@ -27,6 +27,7 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - Chasers count 5 seconds first. Computer runners are "medium" unless a human chases; then they follow the chosen level.
 - The draw: palm up or down, the smaller side is safe, an equal split or all the same is shown again, until as many are left as there are chasers. With two left for one place it is rock-paper-scissors and the loser chases. 7 seconds to press; after that the hand is chosen by luck. It goes on at once when every person has pressed. Someone who leaves is played by the computer.
 - A shield is no use to a chaser, so chasers leave it.
+- A shield runs out by itself 10 seconds after it is picked up (`G.RULES.shield`; the owner's wish, Jan 2 2027); a touch before that is still blocked and uses it up. Another one starts the 10 seconds again. For the last 3 seconds it blinks slowly (`G.shieldOn`), on the other devices too: the host sends the blink as the shield's own yes or no, so the messages are as before. Checked in Node.
 - The picture gets simpler by itself when the phone is slow (sharpness, then shadows).
 
 ## The cockroach

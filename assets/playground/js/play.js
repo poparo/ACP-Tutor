@@ -41,7 +41,7 @@
       else if (k === 'wet' && a) { G.sound.splash(); if (a === me) G.hud.say('โดนลูกบอลน้ำ! หยุดแป๊บนึง'); else if (b === me) G.hud.say('โดนเต็มๆ! รีบหนีไปเลย'); }
       else if (k === 'ball' && a) { if (!a.dim) this.burst(a, ['#38b6ff', '#ffffff'], 8); if (a === me) { G.sound.shield(); G.hud.say('ได้ลูกบอลน้ำ กดขว้างใส่ซอมบี้'); } }
       else if (k === 'shoes' && a) { if (!a.dim) this.burst(a, ['#ff4d3d', '#ffe14a'], 10); if (a === me) { G.sound.shoes(); G.hud.say('รองเท้าเร็ว!'); } }
-      else if (k === 'shield' && a) { if (!a.dim) this.burst(a, ['#2f8fe0', '#ffcf3a'], 10); if (a === me) { G.sound.shield(); G.hud.say('ได้โล่ กันแตะได้ 1 ครั้ง'); } }
+      else if (k === 'shield' && a) { if (!a.dim) this.burst(a, ['#2f8fe0', '#ffcf3a'], 10); if (a === me) { G.sound.shield(); G.hud.say('ได้โล่ ' + R.shield + ' วินาที กันแตะได้ 1 ครั้ง'); } }
       else if (k === 'over') { const w = this.mode.won(me, this.a, this.win); w ? G.sound.won() : G.sound.lost(); this.endT = 2.4; } } }
     // A zombie does not see everybody (modes.js, sight): whoever is too far off or hidden is not drawn on his screen, has no arrow and makes no sound or sparks that would give him away. Everyone else sees all.
     eyes(dt) {

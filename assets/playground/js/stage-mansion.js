@@ -1,7 +1,7 @@
 // "คฤหาสน์เที่ยงคืน": a house of two floors at night with a small garden around it. Everything of this stage is in this file: the plan first (plain numbers, runs without a screen), then its own drawing (G.WORLDS.mansion).
 // The plan: a hall in the middle with a big staircase that splits, a gallery around the hall upstairs, three rooms in each wing on each floor, and a room before and behind the hall. Every room has at least two ways out. Small stairs at both ends, and a slide from the terrace.
 // +z is the front (south). Upstairs is 4 metres up. Spots for the computer players are in the middle of each square metre (.5), so doors begin at whole metres, walls are thin, and a step of a stair has to lie across a .5.
-G.STAGES.splice(1, 0, { id: 'mansion', name: 'คฤหาสน์เที่ยงคืน', text: '2 ชั้น บันไดใหญ่ ผีน่ารัก' });
+G.STAGES.push({ id: 'mansion', name: 'คฤหาสน์เที่ยงคืน', text: '2 ชั้น บันไดใหญ่ ผีน่ารัก' });
 G.STAGE.mansion = () => {
   const F = 4, st = { id: 'mansion', half: 40, up: true, solids: [], see: [], glow: [], lamps: [], walls: [], rugs: [], bushes: [], trees: [], hedges: [], start: { x: .5, z: 4.5 }, house: { x: 30, z: 24, f: F, low: 3.8, top: 7.6 } };
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), glow = (x0, y0, z0, x1, y1, z1, c) => st.glow.push([x0, y0, z0, x1, y1, z1, c]), hit = (x0, y0, z0, x1, y1, z1) => st.solids.push({ x0, y0, z0, x1, y1, z1 }), solid = (x0, y0, z0, x1, y1, z1, c) => { hit(x0, y0, z0, x1, y1, z1); see(x0, y0, z0, x1, y1, z1, c); };

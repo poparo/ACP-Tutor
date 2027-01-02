@@ -1,5 +1,6 @@
 // The big park, 80 x 80 metres, for Who's the Monster? Same fields as stage-playground.js. Zone 1 in the south, zone 2 in the west, zone 3 in the east, the last door in the north; everybody starts in the middle.
 // The same on every device: what is scattered comes from hash(), never from Math.random().
+G.STAGES.push({ id: 'park', name: 'สวนสนุกใหญ่', text: 'กว้าง 80 เมตร อุโมงค์ ม้าหมุน' });
 G.STAGE.park = () => {
   const st = { id: 'park', name: 'สวนสนุกใหญ่', half: 40, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -2.5, x1: 2.5, z0: 20, z1: 25 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', WOOD = '#b9763f', DK = '#8d5629';
   const see = (x0, y0, z0, x1, y1, z1, c) => st.see.push([x0, y0, z0, x1, y1, z1, c]), solid = (x0, y0, z0, x1, y1, z1, c) => { st.solids.push({ x0, y0, z0, x1, y1, z1 }); if (c) see(x0, y0, z0, x1, y1, z1, c); };

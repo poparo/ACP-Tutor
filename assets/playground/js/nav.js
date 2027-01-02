@@ -11,7 +11,7 @@
       }
       for (const a of N) for (let di = -1; di < 2; di++) for (let dj = -1; dj < 2; dj++) {
         if (!di && !dj) continue; for (const b of at[(a.i + di) * n + a.j + dj] || []) {
-          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (st.up && dy < -.6 && G.floor(st, b.x, b.z, a.y + B.step)[0] > b.y + .1)) continue; // not down through the floor above
+          if (Math.abs(b.i - a.i) > 1 || Math.abs(b.j - a.j) > 1) continue; const dy = b.y - a.y; if (dy > B.step || dy < -2.7 || (b.ramp && dy >= 0) || (a.ramp && !b.ramp && dy < -.5) || (st.up && dy < -.6 && G.floor(st, b.x, b.z, a.y + B.step)[0] > b.y + .1) || (st.floors && dy < -B.step && G.blocked(st, b.x, b.y, b.z, .5 - dy, .02, .1))) continue; // not down through the floor above
           const h = a.crawl || b.crawl ? B.crawl : B.stand, top = Math.max(a.y, b.y); let bad = false; for (const t of [.3, .5, .7]) if (G.blocked(st, lerp(a.x, b.x, t), top, lerp(a.z, b.z, t), h, B.step, .36)) bad = true;
           if (bad) continue; const c = Math.round((di && dj ? 14 : 10) * (b.crawl ? 1.9 : 1) + (dy < -.6 ? 6 : 0)); a.out.push([b.id, c]); b.in.push([a.id, c]);
         }

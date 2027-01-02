@@ -1,6 +1,6 @@
 // The first stage: a playground in the sun. Everything solid is a plain box that is also drawn; "see" boxes are only drawn.
-// To add a stage: one more file like this with a new id, and its card in G.STAGES shows by itself.
-G.STAGES = [{ id: 'playground', name: 'สนามเด็กเล่น', text: 'สไลเดอร์ ชิงช้า อุโมงค์' }, { id: 'school', name: 'สนามโรงเรียน', soon: true }, { id: 'indoor', name: 'ในบ้าน', soon: true }];
+// To add a stage: one more file like this with a new id that pushes its own card to G.STAGES (the cards stand in the order of the files in index.html).
+G.STAGES = [{ id: 'playground', name: 'สนามเด็กเล่น', text: 'สไลเดอร์ ชิงช้า อุโมงค์' }];
 G.STAGE = {};
 G.STAGE.playground = () => {
   const st = { id: 'playground', half: 20, solids: [], see: [], start: { x: .5, z: 4.5 }, sand: { x0: -2, x1: 3, z0: -2, z1: 3 } }, R = '#e8483f', Y = '#ffc62e', B = '#2f8fe0', GR = '#3fb25f', W = '#fff7e6', WOOD = '#b9763f', DK = '#8d5629';

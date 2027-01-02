@@ -86,7 +86,6 @@
   const joinRound = h => { if (h.st === 'play' && h.rn !== net.rn && h.s) { net.rn = h.rn; begin(h.set, h.pl, h.rn); } };
   const roster = () => { const p = plan(), used = new Set(p.H.map(q => q.who)), free = G.CAST.map((_, i) => i).filter(i => !used.has(i)).sort(() => Math.random() - .5), r = p.H.map(q => ({ who: q.who, side: secret() ? 'r' : q.side, kind: q.me ? 'me' : 'peer', peer: q.id })); let c = secret() ? 0 : p.c - p.hc; for (let i = 0; i < p.cpu; i++) r.push({ who: free[i % free.length], side: c-- > 0 ? 'c' : 'r', kind: 'cpu' }); return { r, hc: p.hc }; };
   const stop = () => { if (play) { play.end(); play = null; useStage('playground'); } };
-  // the stage of the round: built when it is first needed, then kept. The pages stand in the playground
   // the stage of the round; the pages in between always stand on the playground. A stage's own drawing (G.WORLDS) also brings its sky and lights: enter and leave
   const made = {}, useStage = id => { if (stage && stage.id === id) return; const k = made[id] || (made[id] = (st => ({ st, nav: new G.Nav(st), w: new (G.WORLDS && G.WORLDS[id] || G.World)(st) }))(G.STAGE[id]())), w = G.world; if (w) w.leave ? w.leave() : G.scene.remove(w.g); ({ st: stage, nav } = k); G.world = k.w; k.w.enter ? k.w.enter() : G.scene.add(k.w.g); };
   const begin = (s, r, guest) => { stop(); if (hero) hero.root.visible = false; useStage(s.stage || 'playground'); play = new (G.MODES[s.mode].play || G.Play)({ st: stage, nav, set: s, roster: r, guest }); G.play = play; G.hud.begin(play); show(null); keepAwake(); };

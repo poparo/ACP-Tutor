@@ -49,7 +49,6 @@ Freeze tag, zombie tag and Who's the Monster? in 3D for a phone. Plain scripts, 
 - A vote needs 2 voices from within 5 metres (1 when only two players are left). It is not said whether the one voted out was infected.
 - `js/nav.js` has a flaw: computer players on top of the tower aim for the ground straight below the deck and stand there. This game uses a strict one (see Stages).
 - Rounds of computer players only, in the park: the people win 23 of 24 on easy, 13 on medium, 11 on hard, in about 3 minutes. All 72 came to an end. On the other stages, 12 rounds each on easy, medium and hard: playground 10, 11, 9; school field 10, 7, 7; school at night 8, 7, 4; mansion 8, 8, 6.
-- `VER` in `js/line.js` is 4.
 
 ## The mansion (`js/stage-mansion.js`, id `mansion`), and what a stage with floors needs
 - 80 x 80 m, a house of 60 x 48 m on two floors, 18 rooms, each with two ways out or more. Ways up: the big stairs (left and right), a small stair at each end. A slide goes down from the terrace. 56 places to hide and 43 places for items, on both floors. 430 solids.
@@ -74,7 +73,15 @@ One device holds the round; the others send their own position and what they tou
 
 `G.Line` in `js/line.js` is the only part that knows how messages travel: WebRTC through PeerJS, with no account. The host opens a room and gets 5 digits, the others type them, 4 devices at most. PeerJS's public server only introduces the devices to each other; after that they talk directly, so the same Wi-Fi is the safe way to play. No names or other details of the players are sent, only the character, positions and touches. `window.PLAY_PEER` points the game at another introducing server, for tests.
 
+There is no relay: PeerJS's free one was shut down at the end of 2023, and another needs an account. Two devices that cannot reach each other directly (two networks, a guest Wi-Fi that keeps devices apart) are told so in plain words. The host's device registers again at once when its screen comes back on, or nobody finds the room.
+
+The waiting room (page `wait`) is the same page for everybody: the number, who is in, the characters, a ready button. Nobody brings a character along; it is chosen there. The host alone decides who gets one (`seat`, `want`, `ask`, `pick` in `js/net.js`): a guest asks with a numbered wish (`lq`), the host sends the whole list (`lo`) with the number of the last wish it answered, so two who press the same one at the same moment get one yes and one no. Whoever leaves frees the character and holds nobody up. Only the host starts, and only with 2 devices or more that are all ready; ready is cleared after every round. Computer friends take what is left. The host's Back asks first, since it closes the room.
+
+Others are drawn 100 ms late between two known places (`G.Trail` in `js/util.js`), by the sender's own clock, so they glide when messages come unevenly. The rules still use the last place known. `VER` in `js/line.js` is 5.
+
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 
 ## Tested
+The waiting room: three pages with real buttons only (wrong number, the same character at once, start refused until all are ready, one who leaves, one who comes during a round, a second round, the host closing), and two pages inside the real site page. Not tested: two real phones.
+
 In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Who's the Monster?: each rule in Node; on one device and with 4 pages in one room over WebRTC, reading what was really sent to each; freeze tag and zombie once more on one and on two pages. After the park was added, freeze tag and zombie still gave exactly the same 12 rounds in Node as before this game. All five stages together: 6 rounds of computer players for each mode on each stage in Node; in the browser each stage opened and looked at, the blackout by day and by night, points over two rounds, and two pages in one room over WebRTC that go from one stage to another in each mode (freeze tag, zombie, Who's the Monster?). Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.

@@ -53,3 +53,10 @@ class Vox {
 }
 G.solid = () => new THREE.MeshLambertMaterial({ vertexColors: true });
 G.mesh = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m; };
+// Somebody who is moved by another device: the places it tells come about 20 times a second and never evenly. They are kept with the time they were sent at and shown a tenth of a second later, so the steps in between are even, also when the Wi-Fi hiccups.
+G.Trail = class {
+  constructor() { this.l = []; }
+  add(t, x, y, z, yaw) { const l = this.l, e = l[l.length - 1]; if (e && t <= e.t) return; if (e && (Math.hypot(x - e.x, z - e.z) > 4 || t - e.t > 1000)) l.length = 0; l.push({ t, x, y, z, yaw }); if (l.length > 16) l.shift(); }
+  // moves o to where he was a tenth of a second ago
+  show(o, now, dt) { const l = this.l; if (!l.length) return; const t = now - 100; let i = l.length - 1; while (i > 0 && l[i].t > t) i--; const a = l[i], b = l[i + 1], k = b ? clamp((t - a.t) / (b.t - a.t), 0, 1) : 0, x = b ? lerp(a.x, b.x, k) : a.x, y = b ? lerp(a.y, b.y, k) : a.y, z = b ? lerp(a.z, b.z, k) : a.z, yaw = b ? turn(a.yaw, b.yaw, k) : a.yaw, s = Math.hypot(x - o.x, z - o.z) > 4 ? 1 : Math.min(1, dt * 30); o.x = lerp(o.x, x, s); o.y = lerp(o.y, y, s); o.z = lerp(o.z, z, s); o.yaw = turn(o.yaw, yaw, s); }
+};

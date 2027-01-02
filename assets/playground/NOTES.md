@@ -1,9 +1,9 @@
 # Monster Playground
 
-Freeze tag in 3D for a phone. Plain scripts, no build step. One stage so far. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
+Freeze tag and zombie tag in 3D for a phone. Plain scripts, no build step. One stage so far. It opens from the site at `#/game/playground`: `assets/playground.js` puts `index.html` in a frame, and `index.html` opened by itself goes back there. This folder is the source of the game.
 
 ## Files
-- `js/modes.js` the rules of each way to play. Only `freeze`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), so hide-and-seek and zombie land (a tagged runner becomes a chaser, the last one left wins) can be added here.
+- `js/modes.js` the rules of each way to play. `freeze` and `zombie`. A mode says what happens when a chaser touches a runner (`catch`), when two runners touch (`meet`), and who has won (`over`). A side can change in the middle of a round (`sim.turn`), which is how zombie works; hide-and-seek can be added here. All numbers of the zombie game are in `G.ZOMBIE`.
 - `js/draw.js` โอน้อยออก, one of the two ways to choose the chasers before a round: the rules (`G.Draw`, times in `G.DRAW`) and the drawn hands. The page is `fill.draw` and `drawn` in `js/main.js`.
 - `js/sim.js` a round: touching, items, clock, computer players. All numbers are in `G.RULES` and `G.LEVELS`. No drawing, so it runs in Node.
 - `js/physics.js`, `js/nav.js` moving, jumping, crawling; ways for the computer players.
@@ -19,6 +19,15 @@ Freeze tag in 3D for a phone. Plain scripts, no build step. One stage so far. It
 - A shield is no use to a chaser, so chasers leave it.
 - The picture gets simpler by itself when the phone is slow (sharpness, then shadows).
 
+## Zombie
+- Everybody runs for 10 seconds, then the clock starts and 1 player (2 from 7 players) turns. The first zombies are drawn by luck at that moment, not before, so no device can know. The page lets you choose 1 to 3.
+- Whoever is still a person when the time is up wins. If everybody is caught, the last one caught is first and the first zombies are last.
+- Every zombie walks slower (3.2 to 4.05) than the slowest person (4.2). The dash is 1 second, then 4 seconds of rest; both can be chosen on the page. A new zombie stands still for 1.5 seconds (the first ones 2), or it would catch everyone beside it at once.
+- Zombies pick up nothing: shoes would make them faster than people.
+- The balloon finds the nearest zombie within 11 metres by itself, because small thumbs cannot run and aim. A wet zombie can be hit again: it is always 3 seconds from the last hit. One balloon at a time.
+- On a guest's device the dash runs there and only the sign that it is dashing is sent; the throw is asked for and the host does it. `VER` in `js/line.js` is 2, so a device with the older game is told to reload.
+- Rounds of computer players only, 2 minutes: easy almost always leaves survivors, medium about half of the rounds with 5 players, hard seldom.
+
 ## Several devices
 One device holds the round; the others send their own position and what they touched. In the draw the host collects the hands and sends them out only when all are turned.
 
@@ -27,4 +36,4 @@ One device holds the round; the others send their own position and what they tou
 The cover `assets/games/playground.webp` is shot by `_tools/game-art/homemade-covers.js playground`.
 
 ## Tested
-In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.
+In a desktop browser without a graphics card, at phone size: tag, thaw, shield, both endings, computer and human chaser, 9 players with 3 chasers, pause, Back, leaving, the draw, and two pages in one room over WebRTC with an introducing server on the same computer (wrong number, a round, the draw, a guest who leaves and returns, a host who leaves). Zombie: a round on one device with the real buttons, both endings, the balloon, the dash, and two pages in one room over WebRTC; rounds of computer players in Node. Freeze tag gave exactly the same 24 rounds in Node before and after zombie was added. Not tested: a real phone, sound by ear, a room between real devices, PeerJS's public server.
